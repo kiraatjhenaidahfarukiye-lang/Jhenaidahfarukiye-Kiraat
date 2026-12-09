@@ -805,7 +805,7 @@
 
     function transliterateLatinToBengali(input) {
       if (!input || typeof input !== "string") return "";
-      if (/[\u0980-\u9FF]/.test(input)) return input;
+      if (/[\u0980-\u09FF]/.test(input)) return input;
       const digitMap = { '0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯' };
       const C = { 'kh':'খ','gh':'ঘ','chh':'ছ','ch':'চ','jh':'ঝ','th':'থ','dh':'ধ','ph':'ফ','bh':'ভ','sh':'শ','ss':'ষ','ng':'ঙ','ny':'ঞ','k':'ক','g':'গ','j':'জ','z':'জ','t':'ত','d':'দ','n':'ন','p':'প','f':'ফ','b':'ব','v':'ভ','m':'ম','y':'য','r':'র','l':'ল','s':'স','h':'হ','q':'ক','x':'ক্স','w':'ও' };
       const VI = { 'aa':'আ','a':'আ','ee':'ঈ','ii':'ঈ','i':'ই','oo':'ঊ','uu':'ঊ','u':'উ','ai':'ঐ','e':'এ','au':'ঔ','ou':'ঔ','o':'ও' };

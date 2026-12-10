@@ -5,7 +5,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_IJEy3EKn5SSkVz73Qp3z2w_jP1-R1O4";
 const HADIS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzpkA4-ttXX_oVacZzaTNewWuYdjFpcV0IlZnDrjT1C2T_wJawKdOwWzMTEPO4dsBG_/exec?kurs=Jhenaidah%20Farukiye";
 
 let APP_PIN = "1234";
-let YONETICI_PIN = "9999";
+let YONETICI_PIN = "1888";
 
 const STORAGE_KEYS = {
   design: "farukiye_design_v1",

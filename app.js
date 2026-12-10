@@ -1,0 +1,2534 @@
+// Jhenaidah Farukiye - Ultra-Fast Modular Engine (app.js)
+const SUPABASE_URL = "https://wftfgkahgaxibmyvuvzh.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_epj2sDjnQDoM2dntVEd68Q_srcNLtSN";
+const HADIS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzpkA4-ttXX_oVacZzaTNewWuYdjFpcV0IlZnDrjT1C2T_wJawKdOwWzMTEPO4dsBG_/exec?kurs=Jhenaidah%20Farukiye";
+
+let APP_PIN = "1234";
+let YONETICI_PIN = "9999";
+
+const STORAGE_KEYS = {
+  design: "farukiye_design_v1",
+  namaz: "farukiye_namaz_v1",
+  sinavNotes: "farukiye_sinav_notes_v1",
+  bootSnapshot: "farukiye_sb_boot_snap_v8"
+};
+
+const EMOJI = {
+  teacher: "\u{1F468}\u{1F3FB}\u200D\u{1F4BC}",
+  setor: "\u2705",
+  vermeyen: "\u274C",
+  izin: "\u{1F4CC}",
+  hasta: "\u{1F912}",
+  flowers: ["\u{1FAB7}", "\u{1F339}", "\u{1F337}", "\u{1F33A}", "\u{1F338}", "\u{1F33C}", "\u{1F33B}", "\u{1F490}"]
+};
+
+const DEFAULT_GROUPS = [
+  { id: "Agus He", title: "Agus He", leader: "Agus arya", flower: EMOJI.flowers[0] },
+  { id: "Masud He", title: "Masud He", leader: "Masudurrahman", flower: EMOJI.flowers[1] },
+  { id: "Raşit He", title: "Raşit He", leader: "Abdul Raşit", flower: EMOJI.flowers[2] },
+  { id: "Şerif He", title: "Şerif He", leader: "Ahmet Şerif", flower: EMOJI.flowers[3] }
+];
+
+const DAYS_TR = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+const MONTHS_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+const MONTHS_BN = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+
+const STATUS_OPTIONS = [
+  { key: "Setor", label: `${EMOJI.setor} Verdi`, icon: EMOJI.setor, cls: "active-setor" },
+  { key: "Tidak Setor", label: `${EMOJI.vermeyen} Vermedi`, icon: EMOJI.vermeyen, cls: "active-vermeyen" },
+  { key: "Izin", label: `${EMOJI.izin} İzinli`, icon: EMOJI.izin, cls: "active-izin" },
+  { key: "Sakit", label: `${EMOJI.hasta} Hasta`, icon: EMOJI.hasta, cls: "active-hasta" }
+];
+
+const VAKIT_LIST = ["Sabah", "Öğle", "İkindi", "Akşam", "Yatsı"];
+const SYNC_COOLDOWN_MS = 25000;
+const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+
+let currentPin = "";
+let currentDate = getTodayISO();
+let currentHadithText = "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ";
+let groups = DEFAULT_GROUPS.map(g => ({ ...g }));
+let students = [];
+let holidays = [];
+let allLogs = [];
+let monthlyHistory = [];
+let dailyEntries = {};
+let namazEntries = {};
+let sinavNotes = {};
+
+let hazirlikStudents = [];
+let hazirlikEntries = {};
+let deletedHazirlikStudentIds = [];
+let deletedStudentIds = [];
+let deletedGroupIds = [];
+
+const loadedMonthsSet = new Set();
+const loadedNamazDates = new Set();
+let lastSyncTimeStr = "";
+let lastSyncEpoch = 0;
+let isSyncingNow = false;
+let inFlightWrites = 0;
+let lastSavedGunlukHash = "";
+let prewarmBootPromise = null;
+
+let selectedGunlukGroupId = "";
+let selectedTalebeGroupId = "";
+let selectedRaporMonth = currentDate.slice(0, 7);
+let selectedRaporGroupId = "";
+let selectedRaporStudentId = "";
+let yoneticiUnlocked = false;
+let hasFetchedInitialData = false;
+let historyLoaded = false;
+let currentHomeFilter = "bugun";
+
+let _logByDateSid = new Map();
+let _loggedDatesByStudent = new Map();
+let _maxLogDateByStudent = new Map();
+let _logsByStudentSorted = new Map();
+let _studentsByGroup = new Map();
+let _groupById = new Map();
+const _statsCache = new Map();
+const _missingCache = new Map();
+
+const $ = (id) => document.getElementById(id);
+
+const blessingOverlay = $("blessingOverlay");
+const pinScreen = $("pinScreen");
+const pinCard = $("pinCard");
+const appScreen = $("appScreen");
+const pinInput = $("pinInput");
+const pinSubmitBtn = $("pinSubmitBtn");
+const pinError = $("pinError");
+const turkishDateDisplay = $("turkishDateDisplay");
+
+const pageHome = $("pageHome");
+const pageGunlukGroups = $("pageGunlukGroups");
+const pageGunlukDetail = $("pageGunlukDetail");
+const pageTalebeGroups = $("pageTalebeGroups");
+const pageTalebeDetail = $("pageTalebeDetail");
+const pageRaporGroups = $("pageRaporGroups");
+const pageRaporStudents = $("pageRaporStudents");
+const pageRaporDetail = $("pageRaporDetail");
+const pageDashboard = $("pageDashboard");
+const pageHazirlik = $("pageHazirlik");
+const pageHadis = $("pageHadis");
+const pageNamaz = $("pageNamaz");
+const pageYoneticiAuth = $("pageYoneticiAuth");
+const pageYoneticiPanel = $("pageYoneticiPanel");
+const pageSettings = $("pageSettings");
+
+const ALL_PAGES = [
+  pageHome, pageGunlukGroups, pageGunlukDetail,
+  pageTalebeGroups, pageTalebeDetail,
+  pageRaporGroups, pageRaporStudents, pageRaporDetail,
+  pageDashboard, pageHazirlik, pageHadis, pageNamaz,
+  pageYoneticiAuth, pageYoneticiPanel, pageSettings
+];
+
+const datePicker = $("datePicker");
+const raporMonthInput = $("raporMonthInput");
+const dashMonthInput = $("dashMonthInput");
+const dashGroupFilter = $("dashGroupFilter");
+const namazDateInput = $("namazDateInput");
+const namazGroupFilter = $("namazGroupFilter");
+const holidayGroupSelect = $("holidayGroupSelect");
+const hazirlikDateInput = $("hazirlikDateInput");
+
+raporMonthInput.value = selectedRaporMonth;
+dashMonthInput.value = selectedRaporMonth;
+namazDateInput.value = currentDate;
+hazirlikDateInput.value = currentDate;
+
+function getTodayISO() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+function getNowTimeHHMM() {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+}
+
+function parseISO(isoStr) {
+  const p = isoStr.split("-").map(Number);
+  return new Date(p[0], p[1] - 1, p[2]);
+}
+
+function formatTurkishDate(isoStr) {
+  const dt = parseISO(isoStr);
+  return `${DAYS_TR[dt.getDay()]} ${dt.getDate()} ${MONTHS_TR[dt.getMonth()]} ${dt.getFullYear()}`;
+}
+
+function toBengaliDigits(num) {
+  const map = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+  return String(num).replace(/\d/g, (d) => map[Number(d)]);
+}
+
+function formatBengaliMonthYear(ym) {
+  const [y, m] = ym.split("-").map(Number);
+  return `${MONTHS_BN[(m || 1) - 1]} ${toBengaliDigits(y || new Date().getFullYear())}`;
+}
+
+const BENGALI_NAME_DICT = {
+  muhammad: "মুহাম্মদ", mohammad: "মোহাম্মদ", mohammed: "মোহাম্মদ", muhammod: "মুহাম্মদ", mohammod: "মোহাম্মদ",
+  ahmad: "আহমদ", ahmed: "আহমেদ", abdullah: "আব্দুল্লাহ", abdul: "আব্দুল", abdur: "আব্দুর", abdus: "আব্দুস",
+  rahman: "রহমান", rahim: "রহিম", karim: "করিম", kareem: "করিম", rahima: "রহিমা", karima: "করিমা",
+  fatima: "ফাতিমা", fatema: "ফাতেমা", fatma: "ফাতমা", ayesha: "আয়েশা", aisha: "আয়েশা", aysha: "আয়েশা",
+  khadija: "খাদিজা", khadijah: "খাদিজা", hasan: "হাসান", hassan: "হাসান", hossain: "হোসেন", hussain: "হুসাইন",
+  husain: "হুসাইন", hosen: "হোসেন", ali: "আলী", omar: "ওমর", umar: "ওমর", usman: "উসমান", othman: "ওসমান",
+  osman: "ওসমান", ibrahim: "ইব্রাহিম", ismail: "ইসমাইল", yusuf: "ইউসুফ", musa: "মুসা", isa: "ঈসা", essa: "ঈসা",
+  sulaiman: "সুলাইমান", suleiman: "সুলাইমান", solaiman: "সোলাইমান", dawud: "দাউদ", daud: "দাউদ",
+  zakaria: "জাকারিয়া", zakariya: "জাকারিয়া", yahya: "ইয়াহিয়া", amin: "আমিন", ameen: "আমিন", aminul: "আমিনুল",
+  islam: "ইসলাম", islamul: "ইসলামুল", haque: "হক", haq: "হক", huq: "হক", khan: "খান", khatun: "খাতুন",
+  begum: "বেগম", siddique: "সিদ্দিক", siddiq: "সিদ্দিক", siddiqui: "সিদ্দিকী", akhtar: "আখতার", akter: "আক্তার",
+  jahan: "জাহান", nur: "নূর", noor: "নূর", nurul: "নুরুল", hafiz: "হাফিজ", hafez: "হাফেজ",
+  ahmet: "আহমেত", mehmet: "মেহমেত", mustafa: "মুস্তফা", ayse: "আয়শে", emine: "এমিনে", huseyin: "হুসেইন", hussein: "হুসেইন"
+};
+
+function transliterateLatinToBengali(input) {
+  if (!input || typeof input !== "string") return "";
+  if (/[\u0980-\u09FF]/.test(input)) return input;
+  const digitMap = { 0:"০",1:"১",2:"২",3:"৩",4:"৪",5:"৫",6:"৬",7:"৭",8:"৮",9:"৯" };
+  const C = { kh:"খ",gh:"ঘ",chh:"ছ",ch:"চ",jh:"ঝ",th:"থ",dh:"ধ",ph:"ফ",bh:"ভ",sh:"শ",ss:"ষ",ng:"ঙ",ny:"ঞ",k:"ক",g:"গ",j:"জ",z:"জ",t:"ত",d:"দ",n:"ন",p:"প",f:"ফ",b:"ব",v:"ভ",m:"ম",y:"য",r:"র",l:"ল",s:"স",h:"হ",q:"ক",x:"ক্স",w:"ও" };
+  const VI = { aa:"আ",a:"আ",ee:"ঈ",ii:"ঈ",i:"ই",oo:"ঊ",uu:"ঊ",u:"উ",ai:"ঐ",e:"এ",au:"ঔ",ou:"ঔ",o:"ও" };
+  const VK = { aa:"া",a:"",ee:"ী",ii:"ী",i:"ি",oo:"ূ",uu:"ূ",u:"ু",ai:"ৈ",e:"ে",au:"ৌ",ou:"ৌ",o:"ো" };
+
+  function translitWord(w) {
+    const lower = w.toLowerCase();
+    if (BENGALI_NAME_DICT[lower]) return BENGALI_NAME_DICT[lower];
+    let out = "", i = 0;
+    while (i < lower.length) {
+      let matched = false;
+      for (let len = 3; len >= 1; len--) {
+        const s = lower.substr(i, len);
+        if (C[s]) {
+          out += C[s]; i += len; matched = true;
+          for (let vlen = 2; vlen >= 1; vlen--) {
+            const vs = lower.substr(i, vlen);
+            if (VK[vs] !== undefined) { out += VK[vs]; i += vlen; break; }
+          }
+          break;
+        }
+      }
+      if (!matched) {
+        for (let vlen = 2; vlen >= 1; vlen--) {
+          const vs = lower.substr(i, vlen);
+          if (VI[vs]) { out += VI[vs]; i += vlen; matched = true; break; }
+        }
+      }
+      if (!matched) { out += w[i]; i++; }
+    }
+    return out;
+  }
+  return input.split(/(\s+)/).map(part => {
+    if (/^\s+$/.test(part)) return part;
+    if (/[a-zA-Z]/.test(part)) return translitWord(part);
+    return part.replace(/[0-9]/g, d => digitMap[d]);
+  }).join("");
+}
+
+function normName(s) {
+  return String(s || "").trim()
+    .replace(/[İIı]/g, "i").toLowerCase()
+    .replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c")
+    .replace(/\s+/g, " ");
+}
+
+function escHtml(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// --- SUPABASE FAST CLIENT ---
+const BASE_REST_URL = (() => {
+  const clean = String(SUPABASE_URL).trim().replace(/\/+$/, "");
+  return clean.endsWith("/rest/v1") ? clean : `${clean}/rest/v1`;
+})();
+
+function isSupabaseConfigured() {
+  return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && !SUPABASE_URL.startsWith("BURAYA_"));
+}
+
+async function sbFetch(path, options = {}, timeoutMs = 8000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${BASE_REST_URL}${path}`, {
+      cache: "no-store",
+      ...options,
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      },
+      signal: controller.signal
+    });
+    const text = await res.text();
+    const data = text ? JSON.parse(text) : null;
+    if (!res.ok) throw new Error((data && (data.message || data.error)) || `HTTP ${res.status}`);
+    return data;
+  } catch (err) {
+    if (err.name === "AbortError") throw new Error("Bağlantı zaman aşımına uğradı.");
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function sbRpc(fnName, payload = {}, timeoutMs = 8000) {
+  return sbFetch(`/rpc/${fnName}`, { method: "POST", body: JSON.stringify(payload) }, timeoutMs);
+}
+
+function getMonthRange(ym) {
+  const [y, m] = ym.split("-").map(Number);
+  return { start: `${ym}-01`, end: `${ym}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}` };
+}
+
+function normalizeStudentRow(s, fallbackGroup = "Agus He") {
+  return {
+    id: String(s.id).trim(),
+    name: String(s.name || "").trim(),
+    group: String(s.group_id || s.group || fallbackGroup).trim(),
+    waPhone: String(s.wa_phone ?? s.waPhone ?? "").trim(),
+    juz: Math.min(30, Math.max(1, Number(s.juz) || 1)),
+    tur: Math.max(1, Number(s.tur) || 1),
+    dersMode: String(s.ders_mode || s.dersMode || "YENI_SAYFA").trim().toUpperCase() === "HASLAMA" ? "HASLAMA" : "YENI_SAYFA",
+    awaitingTurChoice: Boolean(s.awaiting_tur_choice ?? s.awaitingTurChoice ?? false)
+  };
+}
+
+function sortStudentsList(arr) {
+  return arr.sort((a, b) => {
+    const na = /^\d+$/.test(a.id) ? Number(a.id) : Number.MAX_SAFE_INTEGER;
+    const nb = /^\d+$/.test(b.id) ? Number(b.id) : Number.MAX_SAFE_INTEGER;
+    return (na - nb) || a.id.localeCompare(b.id);
+  });
+}
+
+function normalizeLogRow(l) {
+  return {
+    date: String(l.log_date || l.date || "").trim().slice(0, 10),
+    group: String(l.group_id || l.group || "").trim(),
+    studentId: String(l.student_id || l.studentId || "").trim(),
+    studentName: String(l.student_name || l.studentName || "").trim(),
+    status: String(l.status || "").trim(),
+    juz: Math.min(30, Math.max(1, Number(l.juz) || 1)),
+    tur: Math.max(1, Number(l.tur) || 1),
+    dersMode: String(l.ders_mode || l.dersMode || "").trim().toUpperCase() === "HASLAMA" ? "HASLAMA" : "YENI_SAYFA",
+    turChoiceAction: String(l.tur_choice_action ?? l.turChoiceAction ?? "").trim()
+  };
+}
+
+function mergeLogsForMonth(ym, newMonthLogs) {
+  const filtered = allLogs.filter(l => String(l.date || "").slice(0, 7) !== ym);
+  allLogs = filtered.concat(newMonthLogs.map(normalizeLogRow));
+  loadedMonthsSet.add(ym);
+  rebuildIndexes();
+}
+
+async function ensureMonthLogsLoaded(ym, force = false) {
+  if (!force && loadedMonthsSet.has(ym)) return;
+  if (!isSupabaseConfigured()) return;
+  const range = getMonthRange(ym);
+  const logRows = await sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`);
+  mergeLogsForMonth(ym, logRows || []);
+}
+
+// Core boot fetch: slim 5-query parallel multiplex (Hazırlık/Namaz/History lazy-loaded only when opened)
+async function fetchCoreBootData(dateStr) {
+  if (!isSupabaseConfigured()) throw new Error("Supabase URL veya Anon Key ayarlanmamış.");
+  const ym = dateStr.slice(0, 7);
+  const range = getMonthRange(ym);
+
+  const [settingsRows, groupRows, studentRows, holidayRows, logRows] = await Promise.all([
+    sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin").catch(() => []),
+    sbFetch("/groups?select=id,title,leader,flower&order=sort_order.asc,id.asc"),
+    sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,ders_mode,awaiting_tur_choice&order=id.asc"),
+    sbFetch("/holidays?select=id,group_id,type,start_date,end_date,note&order=start_date.asc").catch(() => []),
+    sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`)
+  ]);
+
+  if (settingsRows && settingsRows[0]) {
+    if (settingsRows[0].app_pin) APP_PIN = String(settingsRows[0].app_pin).trim();
+    if (settingsRows[0].yonetici_pin) YONETICI_PIN = String(settingsRows[0].yonetici_pin).trim();
+  }
+
+  const mappedGroups = (groupRows || []).map((g, idx) => ({
+    id: String(g.id).trim(),
+    title: String(g.title || g.id).trim(),
+    leader: String(g.leader || `Hoca ${idx + 1}`).trim(),
+    flower: String(g.flower || EMOJI.flowers[idx % EMOJI.flowers.length]).trim()
+  }));
+
+  const defGrp = (mappedGroups[0] && mappedGroups[0].id) || "Agus He";
+  const mappedStudents = sortStudentsList((studentRows || []).map(s => normalizeStudentRow(s, defGrp)));
+
+  const mappedHolidays = (holidayRows || []).map(h => ({
+    id: String(h.id).trim(),
+    groupId: String(h.group_id || "ALL").trim() || "ALL",
+    type: String(h.type || "TATIL").trim() || "TATIL",
+    start: String(h.start_date || "").slice(0, 10),
+    end: String(h.end_date || h.start_date || "").slice(0, 10),
+    note: String(h.note || "").trim()
+  }));
+
+  lastSyncTimeStr = getNowTimeHHMM();
+  lastSyncEpoch = Date.now();
+
+  return {
+    ok: true,
+    ym,
+    groups: mappedGroups,
+    students: mappedStudents,
+    holidays: mappedHolidays,
+    logs: (logRows || []).map(normalizeLogRow),
+    hadithText: (settingsRows && settingsRows[0] && settingsRows[0].hadith_text) || currentHadithText
+  };
+}
+
+// Ultra-lightweight delta sync: only 2 small requests (students + current month logs)
+async function fetchLightDeltaData(ym) {
+  const range = getMonthRange(ym);
+  const [studentRows, logRows] = await Promise.all([
+    sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,ders_mode,awaiting_tur_choice&order=id.asc"),
+    sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`)
+  ]);
+  const defGrp = (groups[0] && groups[0].id) || "Agus He";
+  lastSyncTimeStr = getNowTimeHHMM();
+  lastSyncEpoch = Date.now();
+  return {
+    ym,
+    students: sortStudentsList((studentRows || []).map(s => normalizeStudentRow(s, defGrp))),
+    logs: (logRows || []).map(normalizeLogRow)
+  };
+}
+
+function rebuildIndexes() {
+  _groupById = new Map();
+  _studentsByGroup = new Map();
+  for (let i = 0; i < groups.length; i++) {
+    const g = groups[i];
+    _groupById.set(g.id, g);
+    _studentsByGroup.set(g.id, []);
+  }
+  const fallbackGid = (groups[0] && groups[0].id) || "Agus He";
+  for (let i = 0; i < students.length; i++) {
+    const st = students[i];
+    const gid = String(st.group || fallbackGid).trim();
+    if (!_studentsByGroup.has(gid)) _studentsByGroup.set(gid, []);
+    _studentsByGroup.get(gid).push(st);
+  }
+
+  _logByDateSid = new Map();
+  _loggedDatesByStudent = new Map();
+  _maxLogDateByStudent = new Map();
+  _logsByStudentSorted = new Map();
+
+  for (let i = 0; i < allLogs.length; i++) {
+    const l = allLogs[i];
+    const sid = l.studentId;
+    const dt = l.date;
+    if (!sid || !dt) continue;
+    _logByDateSid.set(`${dt}__${sid}`, l);
+    let dSet = _loggedDatesByStudent.get(sid);
+    if (!dSet) { dSet = new Set(); _loggedDatesByStudent.set(sid, dSet); }
+    dSet.add(dt);
+
+    const prevMax = _maxLogDateByStudent.get(sid);
+    if (!prevMax || dt > prevMax) _maxLogDateByStudent.set(sid, dt);
+
+    let sArr = _logsByStudentSorted.get(sid);
+    if (!sArr) { sArr = []; _logsByStudentSorted.set(sid, sArr); }
+    sArr.push(l);
+  }
+  _logsByStudentSorted.forEach(arr => arr.sort((a, b) => a.date.localeCompare(b.date)));
+  _statsCache.clear();
+  _missingCache.clear();
+}
+
+// Deferred non-blocking localStorage snapshot
+function scheduleSaveBootSnapshot() {
+  if (!currentPin) return;
+  clearTimeout(scheduleSaveBootSnapshot._t);
+  scheduleSaveBootSnapshot._t = setTimeout(() => {
+    try {
+      const todayYm = getTodayISO().slice(0, 7);
+      const snap = {
+        pin: String(currentPin),
+        savedAt: Date.now(),
+        ym: todayYm,
+        groups,
+        students,
+        holidays,
+        logs: allLogs.filter(l => l.date.slice(0, 7) === todayYm),
+        hadithText: currentHadithText,
+        appPin: APP_PIN,
+        yoneticiPin: YONETICI_PIN
+      };
+      localStorage.setItem(STORAGE_KEYS.bootSnapshot, JSON.stringify(snap));
+    } catch (_) {}
+  }, 80);
+}
+
+function loadBootSnapshot(pin) {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.bootSnapshot);
+    if (!raw) return null;
+    const snap = JSON.parse(raw);
+    if (!snap || (pin && String(snap.pin) !== String(pin))) return null;
+    if ((Date.now() - Number(snap.savedAt || 0)) > 24 * 60 * 60 * 1000) return null;
+    return snap;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function syncLatestLogsFromServer(forceFull = false) {
+  if (!isSupabaseConfigured() || !currentPin || isSyncingNow || inFlightWrites > 0) return;
+  if (!forceFull && (Date.now() - lastSyncEpoch) < SYNC_COOLDOWN_MS) return;
+
+  isSyncingNow = true;
+  const syncBtn = $("syncHomeBtn");
+  if (forceFull && syncBtn) syncBtn.textContent = "⏳...";
+  try {
+    const todayISO = getTodayISO();
+    const data = forceFull
+      ? await fetchCoreBootData(todayISO)
+      : await fetchLightDeltaData(todayISO.slice(0, 7));
+
+    hasFetchedInitialData = true;
+    const editingDetail = !pageGunlukDetail.classList.contains("hidden") || !pageTalebeDetail.classList.contains("hidden");
+    applyServerPayload(data, currentDate, { skipDailyRebuild: editingDetail });
+
+    if (!pageHome.classList.contains("hidden")) renderMissingStudentsHome();
+    if (!pageGunlukGroups.classList.contains("hidden") || !pageTalebeGroups.classList.contains("hidden")) {
+      renderGroupSelectionPages();
+    }
+    if (forceFull) showToast(`✅ Senkronize edildi (${lastSyncTimeStr})`);
+  } catch (err) {
+    if (forceFull) showToast("Senkronizasyon hatası: " + err.message);
+  } finally {
+    isSyncingNow = false;
+    if (syncBtn) syncBtn.textContent = "🔄 Yenile";
+  }
+}
+
+function navigateTo(targetPage) {
+  for (let i = 0; i < ALL_PAGES.length; i++) {
+    const p = ALL_PAGES[i];
+    if (p === targetPage) {
+      p.classList.remove("hidden");
+      p.classList.add("page-transition");
+    } else {
+      p.classList.add("hidden");
+      p.classList.remove("page-transition");
+    }
+  }
+  window.scrollTo(0, 0);
+  if (targetPage === pageHome) {
+    renderMissingStudentsHome();
+    syncLatestLogsFromServer(false);
+  }
+}
+
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.add("hidden"), 2200);
+}
+
+function playAllahRaziOlsun() {
+  blessingOverlay.classList.remove("hidden");
+  clearTimeout(playAllahRaziOlsun._timer);
+  playAllahRaziOlsun._timer = setTimeout(() => blessingOverlay.classList.add("hidden"), 800);
+}
+
+const THEME_BAR_COLORS = {
+  iznik: "#0a2640",
+  suleymaniye: "#042b24",
+  bogaz: "#162436"
+};
+
+function loadLocalPreferences() {
+  let cfg = { theme: "iznik", corner: "standart", anim: "acik" };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.design);
+    if (raw) cfg = { ...cfg, ...JSON.parse(raw) };
+  } catch (_) {}
+  if ($("setThemeSelect")) $("setThemeSelect").value = cfg.theme || "iznik";
+  $("setCornerSelect").value = cfg.corner || "standart";
+  $("setAnimSelect").value = cfg.anim || "acik";
+  applyDesign(cfg);
+
+  try {
+    const rawNamaz = localStorage.getItem(STORAGE_KEYS.namaz);
+    if (rawNamaz) namazEntries = JSON.parse(rawNamaz);
+  } catch (_) {}
+
+  try {
+    const rawSinav = localStorage.getItem(STORAGE_KEYS.sinavNotes);
+    if (rawSinav) sinavNotes = JSON.parse(rawSinav);
+  } catch (_) {}
+}
+
+function applyDesign(cfg) {
+  const th = cfg.theme || "iznik";
+  document.body.setAttribute("data-theme", th);
+  document.body.setAttribute("data-corner", cfg.corner || "standart");
+  document.body.classList.toggle("no-anim", cfg.anim === "kapali");
+  const metaTh = $("metaThemeColor");
+  if (metaTh) metaTh.setAttribute("content", THEME_BAR_COLORS[th] || "#0a2640");
+  try { localStorage.setItem(STORAGE_KEYS.design, JSON.stringify(cfg)); } catch (_) {}
+}
+
+function saveCurrentDesignChoice() {
+  applyDesign({
+    theme: $("setThemeSelect") ? $("setThemeSelect").value : "iznik",
+    corner: $("setCornerSelect").value,
+    anim: $("setAnimSelect").value
+  });
+  showToast("Ayarlar kaydedildi");
+}
+
+if ($("setThemeSelect")) $("setThemeSelect").addEventListener("change", saveCurrentDesignChoice);
+$("setCornerSelect").addEventListener("change", saveCurrentDesignChoice);
+$("setAnimSelect").addEventListener("change", saveCurrentDesignChoice);
+
+function getScheduleMatchForStudentOnDate(student, isoStr) {
+  if (parseISO(isoStr).getDay() === 0) return { type: "PAZAR", note: "Pazar" };
+  for (let i = 0; i < holidays.length; i++) {
+    const h = holidays[i];
+    if (!h.start) continue;
+    const end = h.end || h.start;
+    if (isoStr >= h.start && isoStr <= end) {
+      const tg = h.groupId || "ALL";
+      if (tg === "ALL" || tg === student.group) return { type: h.type || "TATIL", note: h.note || "" };
+    }
+  }
+  return null;
+}
+
+function isHolidayISO(isoStr) {
+  if (parseISO(isoStr).getDay() === 0) return true;
+  return holidays.some(h => h.start && isoStr >= h.start && isoStr <= (h.end || h.start) && (h.groupId || "ALL") === "ALL");
+}
+
+function syncGroups() {
+  if (!groups.length) groups = DEFAULT_GROUPS.map(g => ({ ...g }));
+  const ids = new Set(groups.map(g => g.id));
+  students.forEach((st, i) => {
+    const gid = String(st.group || groups[0].id).trim();
+    st.group = gid;
+    if (!ids.has(gid)) {
+      ids.add(gid);
+      groups.push({ id: gid, title: gid, leader: `Hoca ${groups.length + 1}`, flower: EMOJI.flowers[(groups.length + i) % EMOJI.flowers.length] });
+    }
+  });
+
+  const prevDash = dashGroupFilter.value;
+  const prevNamaz = namazGroupFilter.value;
+  let dashHtml = `<option value="ALL">Tüm Gruplar</option>`;
+  let namazHtml = `<option value="ALL">Tüm Gruplar</option>`;
+  let holHtml = `<option value="ALL">Tüm Gruplar</option>`;
+
+  for (let i = 0; i < groups.length; i++) {
+    const g = groups[i];
+    const eid = escHtml(g.id);
+    dashHtml += `<option value="${eid}">${escHtml(g.flower || "🌸")} ${escHtml(g.title)} (${escHtml(g.leader || "-")})</option>`;
+    namazHtml += `<option value="${eid}">${escHtml(g.flower || "🌸")} ${escHtml(g.title)}</option>`;
+    holHtml += `<option value="${eid}">${escHtml(g.title)} • ${escHtml(g.leader || "-")}</option>`;
+  }
+
+  dashGroupFilter.innerHTML = dashHtml;
+  namazGroupFilter.innerHTML = namazHtml;
+  holidayGroupSelect.innerHTML = holHtml;
+
+  if (ids.has(prevDash)) dashGroupFilter.value = prevDash;
+  if (ids.has(prevNamaz)) namazGroupFilter.value = prevNamaz;
+  rebuildIndexes();
+}
+
+function getGroupObj(gid) { return _groupById.get(gid) || groups[0]; }
+function getGroupFlower(gid) {
+  const g = getGroupObj(gid);
+  return (g && g.flower) ? g.flower : EMOJI.flowers[0];
+}
+function getStudentsByGroup(gid) { return _studentsByGroup.get(gid) || []; }
+
+function applyServerPayload(data, targetDate, opts = {}) {
+  if (data.appPin) APP_PIN = String(data.appPin);
+  if (data.yoneticiPin) YONETICI_PIN = String(data.yoneticiPin);
+
+  if (Array.isArray(data.groups) && data.groups.length) {
+    groups = data.groups.map((g, idx) => ({
+      id: String(g.id || `Grup ${idx + 1}`).trim(),
+      title: String(g.title || g.id || `Grup ${idx + 1}`).trim(),
+      leader: String(g.leader || `Hoca ${idx + 1}`).trim(),
+      flower: String(g.flower || EMOJI.flowers[idx % EMOJI.flowers.length]).trim()
+    }));
+  }
+
+  if (Array.isArray(data.students)) {
+    const defGrp = (groups[0] && groups[0].id) || "Agus He";
+    students = sortStudentsList(data.students.map(s => normalizeStudentRow(s, defGrp)));
+  }
+
+  if (Array.isArray(data.holidays)) holidays = data.holidays;
+  if (Array.isArray(data.logs)) mergeLogsForMonth(data.ym || targetDate.slice(0, 7), data.logs);
+  if (Array.isArray(data.monthlyHistory)) monthlyHistory = data.monthlyHistory;
+
+  if (data.hadithText) {
+    currentHadithText = data.hadithText;
+    $("hadithDisplay").textContent = currentHadithText;
+  }
+
+  syncGroups();
+  if (!opts.skipDailyRebuild) buildDailyEntriesForDate(targetDate);
+  if (!opts.skipSnapshot) scheduleSaveBootSnapshot();
+}
+
+function applySavePayload(data, dateStr, records, groupId) {
+  if (Array.isArray(data.students)) {
+    const defGrp = (groups[0] && groups[0].id) || "Agus He";
+    students = sortStudentsList(data.students.map(s => normalizeStudentRow(s, defGrp)));
+  }
+  if (Array.isArray(data.monthLogs)) {
+    mergeLogsForMonth(data.ym || dateStr.slice(0, 7), data.monthLogs);
+  } else if (records && records.length && dateStr) {
+    const updatedMap = new Map();
+    records.forEach(r => {
+      const sid = String(r.id).trim();
+      updatedMap.set(`${dateStr}__${sid}`, {
+        date: dateStr,
+        group: groupId,
+        studentId: sid,
+        studentName: r.name,
+        status: r.status,
+        juz: Math.min(30, Math.max(1, Number(r.juz) || 1)),
+        tur: Math.max(1, Number(r.tur) || 1),
+        dersMode: r.dersMode === "HASLAMA" ? "HASLAMA" : "YENI_SAYFA",
+        turChoiceAction: r.turChoice || ""
+      });
+    });
+    const nextLogs = allLogs.filter(l => !updatedMap.has(`${l.date}__${l.studentId}`));
+    updatedMap.forEach(v => nextLogs.push(v));
+    allLogs = nextLogs;
+  }
+
+  lastSyncTimeStr = getNowTimeHHMM();
+  lastSyncEpoch = Date.now();
+  syncGroups();
+  buildDailyEntriesForDate(dateStr);
+  scheduleSaveBootSnapshot();
+}
+
+// Local optimistic updater for 0ms perceived save latency
+function applyOptimisticAttendance(dateStr, records, groupId) {
+  const updatedMap = new Map();
+  records.forEach(r => {
+    const sid = String(r.id).trim();
+    updatedMap.set(`${dateStr}__${sid}`, {
+      date: dateStr,
+      group: groupId,
+      studentId: sid,
+      studentName: r.name,
+      status: r.status,
+      juz: r.juz,
+      tur: r.tur,
+      dersMode: r.dersMode,
+      turChoiceAction: r.turChoice || ""
+    });
+
+    const maxDt = _maxLogDateByStudent.get(sid) || "";
+    if (!maxDt || dateStr >= maxDt) {
+      const st = students.find(s => s.id === sid);
+      if (st) {
+        if ((r.turChoice || "").startsWith("POSTPONE")) {
+          st.juz = 30; st.tur = r.tur; st.dersMode = r.dersMode; st.awaitingTurChoice = true;
+        } else if (r.status === "Setor") {
+          if (r.juz < 30) {
+            st.juz = r.juz + 1; st.tur = r.tur; st.dersMode = r.dersMode; st.awaitingTurChoice = false;
+          } else {
+            st.juz = 30; st.tur = r.tur; st.dersMode = r.dersMode; st.awaitingTurChoice = true;
+          }
+        } else {
+          st.juz = r.juz; st.tur = r.tur; st.dersMode = r.dersMode; st.awaitingTurChoice = false;
+        }
+      }
+    }
+  });
+
+  const nextLogs = allLogs.filter(l => !updatedMap.has(`${l.date}__${l.studentId}`));
+  updatedMap.forEach(v => nextLogs.push(v));
+  allLogs = nextLogs;
+  rebuildIndexes();
+  buildDailyEntriesForDate(dateStr);
+}
+
+function applyOptimisticStudentRealign(editedStudents) {
+  const ymCur = getTodayISO().slice(0, 7);
+  editedStudents.forEach(st => {
+    if (!st._realignLogs) return;
+    const stLogs = (_logsByStudentSorted.get(st.id) || [])
+      .filter(l => l.date.slice(0, 7) === ymCur)
+      .slice()
+      .sort((a, b) => b.date.localeCompare(a.date));
+    let afterJ = st.juz;
+    let afterT = st.tur;
+    const modeVal = st.dersMode === "HASLAMA" ? "HASLAMA" : "YENI_SAYFA";
+    for (let i = 0; i < stLogs.length; i++) {
+      const lg = stLogs[i];
+      if (lg.status === "Setor") {
+        if (afterJ > 1) { lg.juz = afterJ - 1; lg.tur = afterT; }
+        else if (modeVal === "HASLAMA") { lg.juz = 30; lg.tur = afterT; }
+        else if (afterT > 1) { lg.juz = 30; lg.tur = afterT - 1; }
+        else { lg.juz = 1; lg.tur = 1; }
+      } else {
+        lg.juz = afterJ; lg.tur = afterT;
+      }
+      lg.dersMode = modeVal;
+      afterJ = lg.juz;
+      afterT = lg.tur;
+    }
+  });
+  rebuildIndexes();
+  buildDailyEntriesForDate(currentDate);
+}
+
+function parseTurChoiceTag(tag, fallbackTur) {
+  const raw = String(tag || "").trim();
+  if (!raw) return { kind: "", baseTur: fallbackTur };
+  const parts = raw.split(":");
+  const parsedBase = Number(parts[1]);
+  return { kind: parts[0] || "", baseTur: parsedBase >= 1 ? parsedBase : fallbackTur };
+}
+
+function computeBackfillJuzTur(anchor, statusKey) {
+  const aJuz = Math.min(30, Math.max(1, Number(anchor.juz) || 1));
+  const aTur = Math.max(1, Number(anchor.tur) || 1);
+  const aMode = anchor.dersMode === "HASLAMA" ? "HASLAMA" : "YENI_SAYFA";
+  if (statusKey === "Setor") {
+    if (aJuz > 1) return { juz: aJuz - 1, tur: aTur, dersMode: aMode };
+    if (aMode === "HASLAMA") return { juz: 30, tur: aTur, dersMode: aMode };
+    if (aTur > 1) return { juz: 30, tur: aTur - 1, dersMode: aMode };
+    return { juz: 1, tur: 1, dersMode: aMode };
+  }
+  return { juz: aJuz, tur: aTur, dersMode: aMode };
+}
+
+function buildDailyEntriesForDate(dateStr) {
+  const next = {};
+  for (let s = 0; s < students.length; s++) {
+    const st = students[s];
+    const sid = st.id;
+    const stMode = st.dersMode === "HASLAMA" ? "HASLAMA" : "YENI_SAYFA";
+    const stJuz = st.juz;
+    const stTur = st.tur;
+    const existingLog = _logByDateSid.get(`${dateStr}__${sid}`);
+
+    if (existingLog) {
+      const logTur = existingLog.tur || stTur;
+      const parsed = parseTurChoiceTag(existingLog.turChoiceAction, logTur);
+      next[sid] = {
+        status: existingLog.status || "",
+        juz: existingLog.juz || stJuz,
+        tur: logTur,
+        dersMode: existingLog.dersMode || stMode,
+        needsTurChoice: Boolean(parsed.kind),
+        baseTur: parsed.baseTur,
+        turChoice: existingLog.turChoiceAction || "",
+        showYeniSubmenu: false,
+        backfillAnchor: null
+      };
+      continue;
+    }
+
+    const stLogs = _logsByStudentSorted.get(sid) || [];
+    let prevLog = null, nextLog = null;
+    for (let i = 0; i < stLogs.length; i++) {
+      const l = stLogs[i];
+      if (l.date < dateStr) prevLog = l;
+      else if (l.date > dateStr) { nextLog = l; break; }
+    }
+
+    if (!prevLog && nextLog) {
+      const anchor = { juz: nextLog.juz || stJuz, tur: nextLog.tur || stTur, dersMode: nextLog.dersMode || stMode };
+      next[sid] = { status: "", juz: anchor.juz, tur: anchor.tur, dersMode: anchor.dersMode, needsTurChoice: false, baseTur: anchor.tur, turChoice: "", showYeniSubmenu: false, backfillAnchor: anchor };
+    } else if (prevLog && nextLog) {
+      const pJuz = prevLog.juz || 1;
+      const pTur = prevLog.tur || 1;
+      const promptMidChoice = (prevLog.status === "Setor" && pJuz >= 30) || String(prevLog.turChoiceAction || "").startsWith("POSTPONE");
+      const midJuz = (prevLog.status === "Setor" && pJuz < 30) ? (pJuz + 1) : pJuz;
+      next[sid] = { status: "", juz: promptMidChoice ? 30 : midJuz, tur: pTur, dersMode: prevLog.dersMode || stMode, needsTurChoice: promptMidChoice, baseTur: pTur, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
+    } else {
+      const maxLogDt = _maxLogDateByStudent.get(sid) || "";
+      const shouldPromptChoice = Boolean(st.awaitingTurChoice) && (!maxLogDt || dateStr > maxLogDt);
+      next[sid] = { status: "", juz: shouldPromptChoice ? 30 : stJuz, tur: stTur, dersMode: stMode, needsTurChoice: shouldPromptChoice, baseTur: stTur, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
+    }
+  }
+  dailyEntries = next;
+}
+
+// Instant date switch if month is already cached in memory!
+async function loadData(dateStr, forceServer = false) {
+  currentDate = dateStr;
+  datePicker.value = currentDate;
+  turkishDateDisplay.textContent = formatTurkishDate(currentDate);
+
+  const targetMonth = currentDate.slice(0, 7);
+  if (!forceServer && hasFetchedInitialData) {
+    if (!loadedMonthsSet.has(targetMonth)) {
+      await ensureMonthLogsLoaded(targetMonth, false);
+    }
+    buildDailyEntriesForDate(currentDate);
+    return;
+  }
+
+  const data = await fetchCoreBootData(currentDate);
+  hasFetchedInitialData = true;
+  applyServerPayload(data, currentDate);
+}
+
+async function loadHistoryIfNeeded(force = false) {
+  if (historyLoaded && !force) return true;
+  if (!isSupabaseConfigured()) return false;
+  try {
+    const rows = await sbFetch("/monthly_history?select=month_ym,group_id,student_id,student_name,verdi,vermedi,hususi,rate&order=month_ym.desc&limit=5000");
+    monthlyHistory = (rows || []).map(r => ({
+      month: String(r.month_ym || "").trim(),
+      group: String(r.group_id || "").trim(),
+      studentId: String(r.student_id || "").trim(),
+      studentName: String(r.student_name || "").trim(),
+      verdi: Number(r.verdi) || 0,
+      vermedi: Number(r.vermedi) || 0,
+      hususi: Number(r.hususi) || 0,
+      rate: Number(r.rate) || 0
+    }));
+    _statsCache.clear();
+    historyLoaded = true;
+    return true;
+  } catch (err) {
+    showToast("Geçmiş veri hatası: " + err.message);
+    return false;
+  }
+}
+
+function getMissingDatesForGroup(groupId, ym) {
+  const cacheKey = `${groupId}__${ym}__${allLogs.length}__${holidays.length}`;
+  if (_missingCache.has(cacheKey)) return _missingCache.get(cacheKey);
+
+  const todayISO = getTodayISO();
+  if (ym !== todayISO.slice(0, 7)) {
+    _missingCache.set(cacheKey, []);
+    return [];
+  }
+
+  const [y, m] = ym.split("-").map(Number);
+  const maxDay = Math.min(new Date(y, m, 0).getDate(), Number(todayISO.slice(8, 10)));
+  const grpStudents = getStudentsByGroup(groupId);
+  if (!grpStudents.length) { _missingCache.set(cacheKey, []); return []; }
+
+  const loggedByDate = new Set();
+  grpStudents.forEach(s => {
+    const dSet = _loggedDatesByStudent.get(s.id);
+    if (dSet) dSet.forEach(dt => loggedByDate.add(dt));
+  });
+
+  const missing = [];
+  for (let d = 1; d <= maxDay; d++) {
+    const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    if (!isHolidayISO(iso) && !loggedByDate.has(iso)) missing.push(iso);
+  }
+  _missingCache.set(cacheKey, missing);
+  return missing;
+}
+
+// Fast event-delegated Home Missing Students box
+function renderMissingStudentsHome() {
+  const box = $("missingStudentsBox");
+  const todayStr = getTodayISO();
+  const missingMap = new Map();
+
+  if (currentHomeFilter === "bugun") {
+    for (let i = 0; i < students.length; i++) {
+      const st = students[i];
+      const log = _logByDateSid.get(`${todayStr}__${st.id}`);
+      if (!log || log.status === "Tidak Setor") {
+        const sched = getScheduleMatchForStudentOnDate(st, todayStr);
+        if (sched && (sched.type === "PAZAR" || sched.type === "TATIL" || sched.type === "KONTROL_3AY")) continue;
+        missingMap.set(st.id, { student: st, count: 1, isPending: !log, icon: !log ? "⏳" : "❌" });
+      }
+    }
+  } else {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const dayOfWeek = today.getDay();
+    const monday = new Date(today);
+    monday.setDate(today.getDate() + (dayOfWeek === 0 ? -6 : 1 - dayOfWeek));
+
+    for (let i = 0; i < 6; i++) {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      if (d > today) break;
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      if (isHolidayISO(iso)) continue;
+      for (let s = 0; s < students.length; s++) {
+        const st = students[s];
+        const sched = getScheduleMatchForStudentOnDate(st, iso);
+        if (sched && (sched.type === "PAZAR" || sched.type === "TATIL" || sched.type === "KONTROL_3AY")) continue;
+        const log = _logByDateSid.get(`${iso}__${st.id}`);
+        if (!log || log.status === "Tidak Setor") {
+          const cur = missingMap.get(st.id) || { student: st, count: 0, isPending: false, icon: "" };
+          cur.count++;
+          missingMap.set(st.id, cur);
+        }
+      }
+    }
+  }
+
+  const syncTag = lastSyncTimeStr ? `<span style="font-size:0.72rem; font-weight:600; opacity:0.75;">Son senkron: ${lastSyncTimeStr}</span>` : "";
+
+  if (missingMap.size > 0) {
+    const subNote = currentHomeFilter === "bugun"
+      ? `<div style="font-size:0.75rem; color:var(--danger-tx); opacity:0.85; margin-bottom:10px;">❌ = Vermedi &nbsp;•&nbsp; ⏳ = Henüz yoklama kaydedilmedi (Gruba gitmek için isme dokunun)</div>`
+      : "";
+    let chipsHtml = "";
+    missingMap.forEach(m => {
+      const badge = currentHomeFilter === "buhafta" ? ` <span class="badge">${m.count}x</span>` : "";
+      const prefix = m.icon ? `${m.icon} ` : "";
+      chipsHtml += `<button type="button" class="missing-chip${m.isPending ? " chip-pending" : ""}" data-goto-group="${escHtml(m.student.group)}">${prefix}${escHtml(m.student.name)} <small style="opacity:0.75">(${escHtml(m.student.group)})</small>${badge}</button>`;
+    });
+    box.innerHTML = `<div class="missing-students-box"><div class="missing-title"><span>⚠️ ${currentHomeFilter === "bugun" ? "Bugün" : "Bu Hafta"} dersini vermeyenler (${missingMap.size}):</span>${syncTag}</div>${subNote}<div class="missing-list">${chipsHtml}</div></div>`;
+  } else {
+    box.innerHTML = `<div class="missing-success">🌟 Harika! ${currentHomeFilter === "bugun" ? "Bugün" : "Bu Hafta"} tüm talebeler dersini verdi (veya izinli).${lastSyncTimeStr ? `<div style="font-size:0.74rem; opacity:0.75; margin-top:4px;">Son senkron: ${lastSyncTimeStr}</div>` : ""}</div>`;
+  }
+}
+
+$("missingStudentsBox").addEventListener("click", async (e) => {
+  const chip = e.target.closest("[data-goto-group]");
+  if (!chip) return;
+  selectedGunlukGroupId = chip.getAttribute("data-goto-group");
+  await loadData(getTodayISO(), false);
+  renderGunlukDetailPage();
+  navigateTo(pageGunlukDetail);
+});
+
+$("filterBtnBugun").addEventListener("click", () => {
+  currentHomeFilter = "bugun";
+  $("filterBtnBugun").classList.add("active");
+  $("filterBtnBuHafta").classList.remove("active");
+  renderMissingStudentsHome();
+});
+$("filterBtnBuHafta").addEventListener("click", () => {
+  currentHomeFilter = "buhafta";
+  $("filterBtnBuHafta").classList.add("active");
+  $("filterBtnBugun").classList.remove("active");
+  renderMissingStudentsHome();
+});
+$("syncHomeBtn").addEventListener("click", () => syncLatestLogsFromServer(true));
+
+// 0ms Group Card Rendering & Instant Navigation (No Blocking Fetch!)
+function renderGroupSelectionPages() {
+  const todayStr = getTodayISO();
+  let gHtml = "", tHtml = "", rHtml = "";
+
+  groups.forEach(grp => {
+    const flower = getGroupFlower(grp.id);
+    const gStudents = getStudentsByGroup(grp.id);
+    const count = gStudents.length;
+    let enteredToday = 0;
+    for (let i = 0; i < count; i++) {
+      if (_logByDateSid.has(`${todayStr}__${gStudents[i].id}`)) enteredToday++;
+    }
+    const statusBadge = count > 0
+      ? `<div class="group-pick-status ${enteredToday >= count ? "st-done" : "st-wait"}">${enteredToday >= count ? "✅" : "⏳"} Bugün: ${enteredToday}/${count} Kayıtlı</div>`
+      : "";
+    const baseInner = `<div class="group-pick-top"><span>${escHtml(flower)}</span><span class="group-pick-count">${count} Talebe</span></div><div class="group-pick-title">${escHtml(grp.title)}</div><div class="group-pick-hoca">${EMOJI.teacher} Hoca: ${escHtml(grp.leader || "-")}</div>`;
+    const eg = escHtml(grp.id);
+    gHtml += `<button type="button" class="group-pick-btn" data-pick-gunluk="${eg}">${baseInner}${statusBadge}</button>`;
+    tHtml += `<button type="button" class="group-pick-btn" data-pick-talebe="${eg}">${baseInner}</button>`;
+    rHtml += `<button type="button" class="group-pick-btn" data-pick-rapor="${eg}">${baseInner}</button>`;
+  });
+
+  $("gunlukGroupsGrid").innerHTML = gHtml;
+  $("talebeGroupsGrid").innerHTML = tHtml;
+  $("raporGroupsGrid").innerHTML = rHtml;
+}
+
+$("gunlukGroupsGrid").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-pick-gunluk]");
+  if (!btn) return;
+  selectedGunlukGroupId = btn.getAttribute("data-pick-gunluk");
+  buildDailyEntriesForDate(currentDate);
+  renderGunlukDetailPage();
+  navigateTo(pageGunlukDetail);
+});
+
+$("talebeGroupsGrid").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-pick-talebe]");
+  if (!btn) return;
+  selectedTalebeGroupId = btn.getAttribute("data-pick-talebe");
+  renderTalebeDetailPage();
+  navigateTo(pageTalebeDetail);
+});
+
+$("raporGroupsGrid").addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-pick-rapor]");
+  if (!btn) return;
+  selectedRaporGroupId = btn.getAttribute("data-pick-rapor");
+  await ensureMonthLogsLoaded(selectedRaporMonth, false).catch(() => {});
+  renderRaporStudentsPage();
+  navigateTo(pageRaporStudents);
+});
+
+function renderGunlukDetailPage() {
+  if (!selectedGunlukGroupId) return;
+  const grp = getGroupObj(selectedGunlukGroupId);
+  const flower = getGroupFlower(selectedGunlukGroupId);
+  const list = getStudentsByGroup(selectedGunlukGroupId);
+
+  $("gunlukDetailTitle").textContent = `📖 ${flower} ${grp.title}`;
+  $("gunlukHocaBadge").textContent = `${EMOJI.teacher} Hoca: ${grp.leader || "-"}`;
+  $("waPreviewTitle").textContent = `📜 ${flower} ${grp.title} WhatsApp Önizlemesi`;
+  $("sinavNoteInput").value = sinavNotes[`${selectedGunlukGroupId}__${currentDate}`] || "";
+
+  const delDateBtn = $("deleteGunlukDateBtn");
+  if (delDateBtn) {
+    delDateBtn.classList.toggle("hidden", !list.some(st => _logByDateSid.has(`${currentDate}__${st.id}`)));
+  }
+
+  const missingBox = $("missingDatesBox");
+  const missing = getMissingDatesForGroup(selectedGunlukGroupId, currentDate.slice(0, 7));
+  if (missing.length > 0) {
+    missingBox.classList.remove("hidden");
+    missingBox.innerHTML = `<div>⚠️ Uyarı: Bu grupta şu tarihlerde ders kaydı eksik:</div><div class="missing-chips">${missing.map(m => `<button type="button" class="missing-date-btn" data-fill-date="${m}">📅 ${formatTurkishDate(m)} Doldur</button>`).join("")}</div>`;
+  } else {
+    missingBox.classList.add("hidden");
+    missingBox.innerHTML = "";
+  }
+
+  const listEl = $("gunlukStudentList");
+  listEl.innerHTML = "";
+
+  if (!list.length) {
+    listEl.innerHTML = `<div class="student-card">Bu grupta henüz talebe bulunmuyor.</div>`;
+    $("waPreview").textContent = buildWhatsAppMessage();
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  const holidayToday = isHolidayISO(currentDate);
+
+  list.forEach((st, idx) => {
+    const sid = st.id;
+    if (!dailyEntries[sid]) {
+      dailyEntries[sid] = { status: "", juz: st.juz || 1, tur: st.tur || 1, dersMode: st.dersMode || "YENI_SAYFA", needsTurChoice: false, baseTur: st.tur || 1, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
+    }
+    const entry = dailyEntries[sid];
+    const sched = getScheduleMatchForStudentOnDate(st, currentDate);
+    const isControl = sched && sched.type === "KONTROL_3AY";
+
+    if (isControl && !entry.status) {
+      entry.status = "Izin";
+      if (entry.needsTurChoice && !entry.turChoice) entry.turChoice = `POSTPONE:${entry.baseTur || entry.tur || 1}`;
+    }
+
+    const isAwaitingSelectionScreen = entry.needsTurChoice && (!entry.turChoice || entry.turChoice.startsWith("POSTPONE"));
+    const isHaslamaCard = !isAwaitingSelectionScreen && entry.dersMode === "HASLAMA";
+
+    const card = document.createElement("div");
+    card.className = "student-card" + (isAwaitingSelectionScreen ? " card-tur-choice" : (isHaslamaCard ? " card-haslama" : ""));
+
+    if (isAwaitingSelectionScreen) {
+      const baseTurVal = Math.max(1, Number(entry.baseTur) || Number(st.tur) || 1);
+      const top = document.createElement("div");
+      top.className = "student-top";
+      top.innerHTML = `<span class="student-name">${idx + 1}. ${escHtml(st.name)}</span><span class="juz-tur-pill" style="background:#dcfce7; border-color:#4ade80; color:#14532d;">🎉 Tur ${baseTurVal} (Cüz 30) Tamamlandı!</span>`;
+      card.appendChild(top);
+
+      const choiceBox = document.createElement("div");
+      choiceBox.className = "tur-choice-box";
+
+      if (!entry.showYeniSubmenu) {
+        choiceBox.innerHTML = `<div class="tur-choice-title">📌 Yeni tur için program seçin:</div><div class="tur-choice-grid"><button type="button" class="tur-choice-btn btn-pick-haslama" data-act="haslama"><span>♨️ Haşlama</span><small>Cüz 1 • Tur ${baseTurVal}</small></button><button type="button" class="tur-choice-btn btn-pick-yeni" data-act="open-yeni"><span>📖 Yeni Sayfa</span><small>1 veya 2 Yeni Sayfa</small></button></div>`;
+        choiceBox.querySelector('[data-act="haslama"]').addEventListener("click", () => {
+          entry.turChoice = `HASLAMA:${baseTurVal}`; entry.dersMode = "HASLAMA"; entry.juz = 1; entry.tur = baseTurVal; entry.status = isControl ? "Izin" : ""; entry.showYeniSubmenu = false;
+          renderGunlukDetailPage();
+        });
+        choiceBox.querySelector('[data-act="open-yeni"]').addEventListener("click", () => {
+          entry.showYeniSubmenu = true; renderGunlukDetailPage();
+        });
+      } else {
+        choiceBox.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><span class="tur-choice-title">📖 Kaç yeni sayfa eklenecek?</span><button type="button" class="tur-change-mini-btn" data-act="back-choice">← Geri</button></div><div class="tur-choice-grid"><button type="button" class="tur-choice-btn btn-pick-yeni" data-act="yeni-1"><span>1 Yeni Sayfa</span><small>Cüz 1 • Tur ${baseTurVal + 1}</small></button><button type="button" class="tur-choice-btn btn-pick-yeni" data-act="yeni-2"><span>2 Yeni Sayfa</span><small>Cüz 1 • Tur ${baseTurVal + 2}</small></button></div>`;
+        choiceBox.querySelector('[data-act="back-choice"]').addEventListener("click", () => { entry.showYeniSubmenu = false; renderGunlukDetailPage(); });
+        choiceBox.querySelector('[data-act="yeni-1"]').addEventListener("click", () => {
+          entry.turChoice = `YENI_1:${baseTurVal}`; entry.dersMode = "YENI_SAYFA"; entry.juz = 1; entry.tur = baseTurVal + 1; entry.status = isControl ? "Izin" : ""; entry.showYeniSubmenu = false;
+          renderGunlukDetailPage();
+        });
+        choiceBox.querySelector('[data-act="yeni-2"]').addEventListener("click", () => {
+          entry.turChoice = `YENI_2:${baseTurVal}`; entry.dersMode = "YENI_SAYFA"; entry.juz = 1; entry.tur = baseTurVal + 2; entry.status = isControl ? "Izin" : ""; entry.showYeniSubmenu = false;
+          renderGunlukDetailPage();
+        });
+      }
+
+      const postponeWrap = document.createElement("div");
+      postponeWrap.className = "tur-postpone-wrap";
+      postponeWrap.innerHTML = `<span class="tur-postpone-lbl">Bugün ders vermediyse (seçimi yarına bırak):</span>`;
+      const pGrid = document.createElement("div");
+      pGrid.className = "tur-postpone-grid";
+
+      STATUS_OPTIONS.filter(o => o.key !== "Setor").forEach(opt => {
+        const pBtn = document.createElement("button");
+        pBtn.type = "button";
+        const isAct = !holidayToday && entry.turChoice.startsWith("POSTPONE") && entry.status === opt.key;
+        pBtn.className = "st-btn" + (isAct ? ` ${opt.cls}` : "");
+        pBtn.textContent = opt.label;
+        pBtn.addEventListener("click", () => {
+          entry.turChoice = `POSTPONE:${baseTurVal}`; entry.status = opt.key; entry.juz = 30; entry.tur = baseTurVal;
+          renderGunlukDetailPage();
+        });
+        pGrid.appendChild(pBtn);
+      });
+      postponeWrap.appendChild(pGrid);
+      choiceBox.appendChild(postponeWrap);
+      card.appendChild(choiceBox);
+      frag.appendChild(card);
+      return;
+    }
+
+    const activeStatus = isControl ? "Izin" : entry.status;
+    const hasSavedLogToday = _logByDateSid.has(`${currentDate}__${sid}`);
+    let nextInfoTag = "";
+    if (hasSavedLogToday) {
+      if (activeStatus === "Setor") nextInfoTag = entry.juz >= 30 ? " • 🎉 Tur Bitti" : ` • Yarın: Cüz ${entry.juz + 1}`;
+      else if (activeStatus) nextInfoTag = ` • Yarın: Cüz ${entry.juz}`;
+    }
+    const tagExtra = isControl ? " • 3 Aylık Kontrolü (İzin)" : (sched ? ` • ${sched.note || "Tatil"}` : "");
+    let choiceModeLabel = "";
+    if (entry.turChoice && entry.turChoice.startsWith("YENI_1")) choiceModeLabel = "1 Yeni Sayfa • ";
+    else if (entry.turChoice && entry.turChoice.startsWith("YENI_2")) choiceModeLabel = "2 Yeni Sayfa • ";
+
+    const top = document.createElement("div");
+    top.className = "student-top";
+
+    const leftNameWrap = document.createElement("div");
+    leftNameWrap.style.cssText = "display:flex; align-items:center; gap:8px; flex-wrap:wrap;";
+    leftNameWrap.innerHTML = `<span class="student-name">${idx + 1}. ${escHtml(st.name)}</span>` + (isHaslamaCard ? `<span class="haslama-badge">♨️ HAŞLAMA</span>` : "");
+
+    const rightPillWrap = document.createElement("div");
+    rightPillWrap.style.cssText = "display:flex; align-items:center; gap:6px; flex-wrap:wrap;";
+    const pillSpan = document.createElement("span");
+    pillSpan.className = "juz-tur-pill" + (isHaslamaCard ? " pill-haslama" : "");
+    pillSpan.textContent = `${choiceModeLabel}Cüz ${entry.juz} • Tur ${entry.tur}${nextInfoTag}${tagExtra}`;
+    rightPillWrap.appendChild(pillSpan);
+
+    if (entry.needsTurChoice) {
+      const changeBtn = document.createElement("button");
+      changeBtn.type = "button";
+      changeBtn.className = "tur-change-mini-btn";
+      changeBtn.textContent = "↺ Değiştir";
+      changeBtn.addEventListener("click", () => {
+        entry.turChoice = ""; entry.status = ""; entry.juz = 30;
+        entry.tur = Math.max(1, Number(entry.baseTur) || Number(st.tur) || 1);
+        entry.showYeniSubmenu = false;
+        renderGunlukDetailPage();
+      });
+      rightPillWrap.appendChild(changeBtn);
+    }
+
+    top.appendChild(leftNameWrap);
+    top.appendChild(rightPillWrap);
+
+    const grpRow = document.createElement("div");
+    grpRow.className = "status-group";
+    const btnRefs = [];
+
+    STATUS_OPTIONS.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "st-btn" + (!holidayToday && activeStatus === opt.key ? ` ${opt.cls}` : "");
+      btn.textContent = opt.label;
+      btn.dataset.statusKey = opt.key;
+      btn.addEventListener("click", () => {
+        entry.status = opt.key;
+        if (entry.backfillAnchor) {
+          const bf = computeBackfillJuzTur(entry.backfillAnchor, opt.key);
+          entry.juz = bf.juz; entry.tur = bf.tur; entry.dersMode = bf.dersMode;
+          pillSpan.textContent = `${choiceModeLabel}Cüz ${entry.juz} • Tur ${entry.tur} • Sonraki: Cüz ${entry.backfillAnchor.juz}${tagExtra}`;
+        }
+        if (!holidayToday) {
+          btnRefs.forEach(b => {
+            b.classList.remove("active-setor", "active-vermeyen", "active-izin", "active-hasta");
+            if (b.dataset.statusKey === opt.key) b.classList.add(opt.cls);
+          });
+        }
+        $("waPreview").textContent = buildWhatsAppMessage();
+      });
+      btnRefs.push(btn);
+      grpRow.appendChild(btn);
+    });
+
+    card.appendChild(top);
+    card.appendChild(grpRow);
+    frag.appendChild(card);
+  });
+
+  listEl.appendChild(frag);
+  $("waPreview").textContent = buildWhatsAppMessage();
+}
+
+$("missingDatesBox").addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-fill-date]");
+  if (!btn) return;
+  try {
+    await loadData(btn.getAttribute("data-fill-date"), false);
+    renderGunlukDetailPage();
+  } catch (err) { showToast(err.message); }
+});
+
+function buildWhatsAppMessage() {
+  const grp = getGroupObj(selectedGunlukGroupId);
+  const flower = getGroupFlower(selectedGunlukGroupId);
+  const list = getStudentsByGroup(selectedGunlukGroupId);
+  const noteVal = (sinavNotes[`${selectedGunlukGroupId}__${currentDate}`] || "").trim();
+
+  const lines = [
+    `${flower}${formatTurkishDate(currentDate)}${flower}`,
+    `${EMOJI.teacher}: ${grp.leader || "Hoca"}`,
+    `ders veren :`
+  ];
+  list.forEach((st, idx) => {
+    const entry = dailyEntries[st.id] || { status: "" };
+    const sched = getScheduleMatchForStudentOnDate(st, currentDate);
+    const effKey = (sched && sched.type === "KONTROL_3AY") ? "Izin" : entry.status;
+    let statusStr = "⏳";
+    if (effKey === "Setor") statusStr = EMOJI.setor;
+    else if (effKey === "Tidak Setor") statusStr = EMOJI.vermeyen;
+    else if (effKey === "Izin") statusStr = EMOJI.izin;
+    else if (effKey === "Sakit") statusStr = EMOJI.hasta;
+    lines.push(`${idx + 1}. ${st.name}${statusStr}`);
+  });
+  if (noteVal) lines.push("", `📝 Not: ${noteVal}`);
+  return lines.join("\n");
+}
+
+function collectSelectedGunlukRecords() {
+  const list = getStudentsByGroup(selectedGunlukGroupId);
+  const records = [];
+  list.forEach(st => {
+    const sid = st.id;
+    const entry = dailyEntries[sid] || { status: "", juz: st.juz || 1, tur: st.tur || 1, dersMode: st.dersMode || "YENI_SAYFA", needsTurChoice: false, baseTur: st.tur || 1, turChoice: "" };
+    const sched = getScheduleMatchForStudentOnDate(st, currentDate);
+    const isControl = sched && sched.type === "KONTROL_3AY";
+    const finalStatus = isControl ? "Izin" : (entry.status || "");
+    if (finalStatus) {
+      let turChoiceVal = entry.turChoice || "";
+      if (isControl && entry.needsTurChoice && !turChoiceVal) turChoiceVal = `POSTPONE:${entry.baseTur || st.tur || 1}`;
+      records.push({
+        id: sid,
+        name: st.name,
+        status: finalStatus,
+        juz: Math.min(30, Math.max(1, Number(entry.juz) || 1)),
+        tur: Math.max(1, Number(entry.tur) || 1),
+        dersMode: entry.dersMode === "HASLAMA" ? "HASLAMA" : "YENI_SAYFA",
+        turChoice: turChoiceVal
+      });
+    }
+  });
+  return { records, totalCount: list.length };
+}
+
+function renderTalebeDetailPage() {
+  if (!selectedTalebeGroupId) return;
+  const grp = getGroupObj(selectedTalebeGroupId);
+  const flower = getGroupFlower(selectedTalebeGroupId);
+
+  $("talebeDetailTitle").textContent = `👥 ${flower} ${grp.title}`;
+  $("talebeGroupLabel").textContent = `${flower} ${grp.title} Talebe Listesi`;
+  const hocaInp = $("talebeHocaInput");
+  hocaInp.value = grp.leader || "";
+  hocaInp.oninput = () => { grp.leader = hocaInp.value; grp._dirty = true; _statsCache.clear(); };
+
+  const list = getStudentsByGroup(selectedTalebeGroupId);
+  const tList = $("talebeList");
+  tList.innerHTML = "";
+
+  if (!list.length) {
+    tList.innerHTML = `<div class="student-card">Bu grupta talebe yok. '+ Talebe Ekle' butonuna basın.</div>`;
+    return;
+  }
+
+  const todayStr = getTodayISO();
+  function describeHint(st) {
+    const tLog = _logByDateSid.get(`${todayStr}__${st.id}`);
+    const curJ = Math.min(30, Math.max(1, Number(st.juz) || 1));
+    const curT = Math.max(1, Number(st.tur) || 1);
+    if (st.awaitingTurChoice) return `🎉 Tur ${curT} (Cüz 30) tamamlandı • Sıradaki derste Haşlama / Yeni Sayfa seçilecek`;
+    if (tLog) {
+      if (st._realignLogs) {
+        if (tLog.status === "Setor") return `🔄 Kaydedince ➔ Bugün (Verdi): Cüz ${curJ > 1 ? curJ - 1 : 30} • Yarın: Cüz ${curJ} • Tur ${curT}`;
+        const stLbl = tLog.status === "Tidak Setor" ? "Vermedi" : (tLog.status === "Izin" ? "İzinli" : "Hasta");
+        return `🔄 Kaydedince ➔ Bugün (${stLbl}): Cüz ${curJ} • Yarın: Cüz ${curJ} • Tur ${curT}`;
+      }
+      const actualJ = Math.min(30, Math.max(1, Number(tLog.juz) || curJ));
+      if (tLog.status === "Setor") return `✅ Bugün verildi: Cüz ${actualJ} ➔ Yarınki Hedef: Cüz ${curJ} • Tur ${curT}`;
+      const stLbl = tLog.status === "Tidak Setor" ? "Vermedi" : (tLog.status === "Izin" ? "İzinli" : "Hasta");
+      return `📌 Bugün (${stLbl}): Cüz ${actualJ} ➔ Sıradaki Hedef: Cüz ${curJ} • Tur ${curT}`;
+    }
+    return `📖 Bugün okunacak hedef: Cüz ${curJ} • Tur ${curT}`;
+  }
+
+  const frag = document.createDocumentFragment();
+  list.forEach(st => {
+    if (!st.dersMode) st.dersMode = "YENI_SAYFA";
+    const isHaslama = st.dersMode === "HASLAMA";
+    const card = document.createElement("div");
+    card.className = "student-card" + (isHaslama ? " card-haslama" : "");
+    card.innerHTML = `
+      <div class="talebe-edit-row">
+        <div><span class="field-lbl">Ad Soyad</span><input type="text" class="t-name" style="width:100%;" value="${escHtml(st.name)}" placeholder="Ad Soyad" /></div>
+        <div><span class="field-lbl">Veli WA No</span><input type="tel" class="t-wa" style="width:100%;" value="${escHtml(st.waPhone || "")}" placeholder="88017..." /></div>
+        <div><span class="field-lbl">Sıradaki Cüz</span><input type="number" min="1" max="30" class="t-juz" style="width:100%;" value="${st.juz || 1}" /></div>
+        <div><span class="field-lbl">Tur</span><input type="number" min="1" max="99" class="t-tur" style="width:100%;" value="${st.tur || 1}" /></div>
+        <div><button type="button" class="btn-del" title="Talebe Sil">🗑️</button></div>
+      </div>
+      <div class="t-hint-line" style="font-size:0.76rem; font-weight:700; color:var(--emerald); padding-top:2px;">${describeHint(st)}</div>
+      <div class="talebe-mode-row">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span class="field-lbl" style="margin:0;">Program Durumu:</span>
+          ${st.awaitingTurChoice ? `<span class="juz-tur-pill" style="background:#dcfce7; border-color:#4ade80; color:#14532d;">🎉 Tur Seçimi Bekliyor</span>` : ""}
+        </div>
+        <div class="talebe-mode-btns">
+          <button type="button" class="mode-toggle-btn btn-mode-yeni ${!isHaslama ? "active-mode-yeni" : ""}">📖 Yeni Sayfa</button>
+          <button type="button" class="mode-toggle-btn btn-mode-haslama ${isHaslama ? "active-mode-haslama" : ""}">♨️ Haşlama</button>
+        </div>
+      </div>
+    `;
+    const hintEl = card.querySelector(".t-hint-line");
+    card.querySelector(".t-name").addEventListener("input", e => { st.name = e.target.value; st._dirty = true; _statsCache.clear(); });
+    card.querySelector(".t-wa").addEventListener("input", e => { st.waPhone = e.target.value; st._dirty = true; });
+    card.querySelector(".t-juz").addEventListener("input", e => {
+      st.juz = Math.min(30, Math.max(1, Number(e.target.value) || 1));
+      st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
+      hintEl.textContent = describeHint(st);
+    });
+    card.querySelector(".t-tur").addEventListener("input", e => {
+      st.tur = Math.max(1, Number(e.target.value) || 1);
+      st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
+      hintEl.textContent = describeHint(st);
+    });
+    card.querySelector(".btn-mode-yeni").addEventListener("click", () => {
+      st.dersMode = "YENI_SAYFA"; st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
+      renderTalebeDetailPage();
+    });
+    card.querySelector(".btn-mode-haslama").addEventListener("click", () => {
+      st.dersMode = "HASLAMA"; st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
+      renderTalebeDetailPage();
+    });
+    card.querySelector(".btn-del").addEventListener("click", () => {
+      deletedStudentIds.push(st.id);
+      students = students.filter(x => x.id !== st.id);
+      rebuildIndexes();
+      renderTalebeDetailPage();
+      showToast("Talebe listeden çıkarıldı (Kaydet'e basın)");
+    });
+    frag.appendChild(card);
+  });
+  tList.appendChild(frag);
+}
+
+function computeMonthlyStatsForStudent(student, ym) {
+  const cacheKey = `${student.id}__${ym}__${student.group}__${allLogs.length}__${holidays.length}__${monthlyHistory.length}`;
+  if (_statsCache.has(cacheKey)) return _statsCache.get(cacheKey);
+
+  const stLogs = _logsByStudentSorted.get(student.id) || [];
+  let hasLogsForMonth = false, verdi = 0, vermedi = 0, hususi = 0;
+  for (let i = 0; i < stLogs.length; i++) {
+    const l = stLogs[i];
+    if (l.date.slice(0, 7) !== ym) continue;
+    hasLogsForMonth = true;
+    if (parseISO(l.date).getDay() === 0) continue;
+    const sched = getScheduleMatchForStudentOnDate(student, l.date);
+    if (sched && sched.type === "KONTROL_3AY") { hususi++; continue; }
+    if (sched && sched.type === "TATIL") continue;
+    if (l.status === "Setor" || l.status === "Verdi") verdi++;
+    else if (l.status === "Tidak Setor" || l.status === "Vermedi") vermedi++;
+    else if (l.status === "Izin" || l.status === "Sakit" || l.status === "Hususi") hususi++;
+  }
+
+  if (hasLogsForMonth) {
+    const res = { verdi, vermedi, hususi, totalWorkDays: verdi + vermedi + hususi };
+    _statsCache.set(cacheKey, res);
+    return res;
+  }
+
+  const targetNorm = normName(student.name);
+  const mh = monthlyHistory.find(m => m.month === ym && ((m.studentId && m.studentId === student.id) || (targetNorm && normName(m.studentName) === targetNorm)));
+  const res = mh
+    ? { verdi: mh.verdi || 0, vermedi: mh.vermedi || 0, hususi: mh.hususi || 0, totalWorkDays: (mh.verdi || 0) + (mh.vermedi || 0) + (mh.hususi || 0) }
+    : { verdi: 0, vermedi: 0, hususi: 0, totalWorkDays: 0 };
+  _statsCache.set(cacheKey, res);
+  return res;
+}
+
+function buildBengaliParentReport(student, ym) {
+  const grp = getGroupObj(student.group);
+  const stats = computeMonthlyStatsForStudent(student, ym);
+  return [
+    `*ঝিনাইদহ ফারুকিয়া*`,
+    `*হিফজ বিভাগ*`,
+    `মাসিক পড়া মূল্যায়ন প্রতিবেদন ${formatBengaliMonthYear(ym)}`,
+    ``,
+    `শিক্ষার্থীর নাম: *${transliterateLatinToBengali(student.name || "")}*`,
+    ``,
+    `*মোট কার্যদিবস: ${toBengaliDigits(stats.totalWorkDays)} দিন*`,
+    `*নিয়মিত পড়া দিয়েছে: ${toBengaliDigits(stats.verdi)} দিন*`,
+    `*পড়া দিতে পারেনি: ${toBengaliDigits(stats.vermedi)} দিন*`,
+    `*বিশেষ কারণে ক্লাসে অনুপস্থিত: ${toBengaliDigits(stats.hususi)} দিন*`,
+    ``,
+    `বিশেষ অনুরোধ: পড়াশোনায় মনোযোগ ও নিয়মিত পড়ার অভ্যাস ফেরাতে বেশি বেশি আল্লাহর সাহায্য চাওয়া, ব্যক্তিগত আমল বৃদ্ধি, প্রতিদিনের পড়া প্রতিদিন শেষ না করে ঘুমাতে না যাওয়া। অভিভাবক তদারকি ও সহযোগিতা প্রয়োজন।`,
+    ``,
+    `ধন্যবাদ,`,
+    `_${grp && grp.leader ? grp.leader : "Hoca"}_`
+  ].join("\n");
+}
+
+function openWhatsAppWithMessage(msg, rawPhone) {
+  if (!msg || !msg.trim()) return;
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg); } catch (_) {}
+  const cleanPhone = String(rawPhone || "").replace(/[^\d]/g, "");
+  const url = cleanPhone
+    ? `https://api.whatsapp.com/send?phone=${encodeURIComponent(cleanPhone)}&text=${encodeURIComponent(msg)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+  window.open(url, "_blank");
+}
+
+function renderRaporStudentsPage() {
+  if (!selectedRaporGroupId) return;
+  const grp = getGroupObj(selectedRaporGroupId);
+  const flower = getGroupFlower(selectedRaporGroupId);
+  const list = getStudentsByGroup(selectedRaporGroupId);
+
+  $("raporStudentsTitle").textContent = `📊 ${flower} ${grp.title} • Talebe Listesi`;
+  const rList = $("raporStudentList");
+  if (!list.length) {
+    rList.innerHTML = `<div class="student-card">Bu grupta talebe bulunmuyor.</div>`;
+    return;
+  }
+
+  rList.innerHTML = list.map((st, idx) => {
+    const s = computeMonthlyStatsForStudent(st, selectedRaporMonth);
+    const esid = escHtml(st.id);
+    return `<div class="rapor-student-card"><div class="student-top"><span class="student-name">${idx + 1}. ${escHtml(st.name)}</span><span class="juz-tur-pill">${st.waPhone ? `WA: ${escHtml(st.waPhone)}` : "WA No Yok"}</span></div><div class="rapor-stats-row"><div class="rapor-stat-chip">✅ Verdi: ${s.verdi}</div><div class="rapor-stat-chip">❌ Vermedi: ${s.vermedi}</div><div class="rapor-stat-chip">📌 Hususi Durum: ${s.hususi}</div></div><div class="rapor-actions-row"><button type="button" class="st-btn" data-open-rapor="${esid}">📄 Raporu Aç</button><button type="button" class="btn btn-wa btn-sm" data-wa-rapor="${esid}">📲 WA Gönder</button></div></div>`;
+  }).join("");
+}
+
+$("raporStudentList").addEventListener("click", (e) => {
+  const openBtn = e.target.closest("[data-open-rapor]");
+  if (openBtn) {
+    selectedRaporStudentId = openBtn.getAttribute("data-open-rapor");
+    renderRaporDetailPage();
+    navigateTo(pageRaporDetail);
+    return;
+  }
+  const waBtn = e.target.closest("[data-wa-rapor]");
+  if (waBtn) {
+    const st = students.find(s => s.id === waBtn.getAttribute("data-wa-rapor"));
+    if (st) openWhatsAppWithMessage(buildBengaliParentReport(st, selectedRaporMonth), st.waPhone);
+  }
+});
+
+function renderRaporDetailPage() {
+  const st = students.find(s => s.id === String(selectedRaporStudentId));
+  if (!st) return;
+  $("raporDetailTitle").textContent = `📊 ${st.name}`;
+  $("raporWaPhoneInput").value = st.waPhone || "";
+  $("bengaliReportPreview").textContent = buildBengaliParentReport(st, selectedRaporMonth);
+}
+
+async function renderDashboardPage() {
+  const ym = dashMonthInput.value || getTodayISO().slice(0, 7);
+  if (!loadedMonthsSet.has(ym)) {
+    await ensureMonthLogsLoaded(ym, false).catch(() => {});
+  }
+
+  const filterG = dashGroupFilter.value || "ALL";
+  const targetGroups = filterG === "ALL" ? groups : groups.filter(g => g.id === filterG);
+
+  let sumVerdi = 0, sumVermedi = 0, barsHtml = "";
+  targetGroups.forEach(grp => {
+    const gStudents = getStudentsByGroup(grp.id);
+    let gVerdi = 0, gVermedi = 0;
+    gStudents.forEach(st => {
+      const c = computeMonthlyStatsForStudent(st, ym);
+      gVerdi += c.verdi; gVermedi += c.vermedi;
+    });
+    sumVerdi += gVerdi; sumVermedi += gVermedi;
+    const tot = gVerdi + gVermedi;
+    const pct = tot > 0 ? Math.round((gVerdi / tot) * 100) : 0;
+
+    const prevMonths = [...new Set(monthlyHistory.filter(m => m.group === grp.id && m.month < ym).map(m => m.month))]
+      .sort().slice(-2).map(mKey => {
+        const rowsM = monthlyHistory.filter(r => r.group === grp.id && r.month === mKey);
+        const sM = rowsM.reduce((a, b) => a + (b.verdi || 0), 0);
+        const vM = rowsM.reduce((a, b) => a + (b.vermedi || 0), 0);
+        return `${mKey}: %${(sM + vM) > 0 ? Math.round((sM / (sM + vM)) * 100) : 0}`;
+      });
+
+    barsHtml += `<div class="bar-row"><div class="bar-meta"><span>${escHtml(getGroupFlower(grp.id))} ${escHtml(grp.title)} (%${pct} • Verdi ${gVerdi} / Vermedi ${gVermedi})</span><span>${prevMonths.length ? prevMonths.join(" • ") : ym}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div></div>`;
+  });
+  $("groupChartBars").innerHTML = barsHtml;
+
+  const totalAll = sumVerdi + sumVermedi;
+  $("kpiSetorVal").textContent = String(sumVerdi);
+  $("kpiVermeyenVal").textContent = String(sumVermedi);
+  $("kpiRateVal").textContent = `%${totalAll > 0 ? Math.round((sumVerdi / totalAll) * 100) : 0}`;
+
+  const poolStudents = filterG === "ALL" ? students : getStudentsByGroup(filterG);
+  const ranked = poolStudents
+    .map(st => {
+      const c = computeMonthlyStatsForStudent(st, ym);
+      const denom = c.verdi + c.vermedi;
+      return { student: st, ...c, consistency: denom > 0 ? c.verdi / denom : 0 };
+    })
+    .sort((a, b) => (b.verdi - a.verdi) || (b.consistency - a.consistency) || (a.vermedi - b.vermedi));
+
+  $("rankListBox").innerHTML = ranked.length
+    ? ranked.map((item, idx) => {
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
+        return `<div class="rank-item"><span>${medal} ${escHtml(item.student.name)} <small style="opacity:0.75;">(${escHtml(item.student.group)})</small></span><span>✅ ${item.verdi} • ❌ ${item.vermedi} • %${Math.round(item.consistency * 100)}</span></div>`;
+      }).join("")
+    : `<div class="rank-item">Veri bulunamadı.</div>`;
+}
+
+// --- HAZIRLIK (LAZY-LOADED) ---
+async function loadHazirlikForDate(hDate) {
+  if (!isSupabaseConfigured()) return;
+  try {
+    const [stRows, logRows] = await Promise.all([
+      sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note&order=id.asc"),
+      sbFetch(`/hazirlik_logs?log_date=eq.${hDate}&select=student_id,status,lesson_note`)
+    ]);
+    hazirlikStudents = (stRows || []).map(hs => ({
+      id: String(hs.id),
+      name: String(hs.name || "").trim(),
+      waPhone: String(hs.wa_phone || "").trim(),
+      level: String(hs.level || "Elif-Ba").trim(),
+      pageNote: String(hs.page_note || "Ders 1").trim()
+    }));
+    const logMap = new Map();
+    (logRows || []).forEach(l => logMap.set(String(l.student_id), l));
+    hazirlikEntries = {};
+    hazirlikStudents.forEach(hs => {
+      const ex = logMap.get(hs.id);
+      hazirlikEntries[hs.id] = { status: ex ? ex.status : "", lessonNote: (ex && ex.lesson_note) ? ex.lesson_note : hs.pageNote };
+    });
+  } catch (_) {}
+}
+
+function renderHazirlikPage() {
+  const yList = $("hazirlikYoklamaList");
+  yList.innerHTML = "";
+  if (!hazirlikStudents.length) {
+    yList.innerHTML = `<div class="student-card">Henüz hazırlık talebesi eklenmemiş. 'Hazırlık Talebeleri' sekmesinden talebe ekleyin.</div>`;
+  } else {
+    const frag = document.createDocumentFragment();
+    hazirlikStudents.forEach((hs, idx) => {
+      if (!hazirlikEntries[hs.id]) hazirlikEntries[hs.id] = { status: "", lessonNote: hs.pageNote || "Ders 1" };
+      const entry = hazirlikEntries[hs.id];
+      const card = document.createElement("div");
+      card.className = "student-card";
+      card.innerHTML = `<div class="student-top"><span class="student-name">${idx + 1}. ${escHtml(hs.name)}</span><span class="juz-tur-pill">${escHtml(hs.level)}</span></div><div><input type="text" style="width:100%;" value="${escHtml(entry.lessonNote || "")}" placeholder="Ders / Sayfa (Örn: Elif-Ba Sayfa 12)" /></div>`;
+      card.querySelector("input").addEventListener("input", e => { entry.lessonNote = e.target.value; });
+
+      const grpRow = document.createElement("div");
+      grpRow.className = "status-group";
+      const btnRefs = [];
+      STATUS_OPTIONS.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "st-btn" + (entry.status === opt.key ? ` ${opt.cls}` : "");
+        btn.textContent = opt.label;
+        btn.dataset.statusKey = opt.key;
+        btn.addEventListener("click", () => {
+          entry.status = opt.key;
+          btnRefs.forEach(b => {
+            b.classList.remove("active-setor", "active-vermeyen", "active-izin", "active-hasta");
+            if (b.dataset.statusKey === opt.key) b.classList.add(opt.cls);
+          });
+        });
+        btnRefs.push(btn);
+        grpRow.appendChild(btn);
+      });
+      card.appendChild(grpRow);
+      frag.appendChild(card);
+    });
+    yList.appendChild(frag);
+  }
+
+  const mList = $("hazirlikStudentsManageList");
+  mList.innerHTML = "";
+  if (!hazirlikStudents.length) {
+    mList.innerHTML = `<div class="student-card">Liste boş. '+ Talebe Ekle' butonuna basın.</div>`;
+    return;
+  }
+  const mFrag = document.createDocumentFragment();
+  hazirlikStudents.forEach(hs => {
+    const card = document.createElement("div");
+    card.className = "student-card";
+    card.innerHTML = `<div class="hazirlik-edit-row"><div><span class="field-lbl">Ad Soyad</span><input type="text" class="hz-name" style="width:100%;" value="${escHtml(hs.name)}" placeholder="Ad Soyad" /></div><div><span class="field-lbl">Veli WA No</span><input type="tel" class="hz-wa" style="width:100%;" value="${escHtml(hs.waPhone || "")}" placeholder="88017..." /></div><div><span class="field-lbl">Seviye</span><select class="hz-level" style="width:100%;"><option value="Elif-Ba" ${hs.level === "Elif-Ba" ? "selected" : ""}>Elif-Ba</option><option value="Yüzüne" ${hs.level === "Yüzüne" ? "selected" : ""}>Yüzüne</option><option value="Kısa Sureler" ${hs.level === "Kısa Sureler" ? "selected" : ""}>Kısa Sureler</option></select></div><div><span class="field-lbl">Mevcut Ders</span><input type="text" class="hz-page" style="width:100%;" value="${escHtml(hs.pageNote || "")}" placeholder="Ders 1" /></div><div><button type="button" class="btn-del" title="Sil">🗑️</button></div></div>`;
+    card.querySelector(".hz-name").addEventListener("input", e => { hs.name = e.target.value; });
+    card.querySelector(".hz-wa").addEventListener("input", e => { hs.waPhone = e.target.value; });
+    card.querySelector(".hz-level").addEventListener("change", e => { hs.level = e.target.value; });
+    card.querySelector(".hz-page").addEventListener("input", e => { hs.pageNote = e.target.value; });
+    card.querySelector(".btn-del").addEventListener("click", () => {
+      deletedHazirlikStudentIds.push(hs.id);
+      hazirlikStudents = hazirlikStudents.filter(x => x.id !== hs.id);
+      renderHazirlikPage();
+      showToast("Talebe listeden çıkarıldı (Kaydet'e basın)");
+    });
+    mFrag.appendChild(card);
+  });
+  mList.appendChild(mFrag);
+}
+
+function buildHazirlikWhatsAppMessage() {
+  const hDate = hazirlikDateInput.value || getTodayISO();
+  const lines = [`🌱 *Hazırlık (Pra-Tahfidz) Yoklaması*`, `📅 ${formatTurkishDate(hDate)}`, ``];
+  hazirlikStudents.forEach((hs, idx) => {
+    const entry = hazirlikEntries[hs.id] || { status: "", lessonNote: hs.pageNote };
+    let stEmoji = "⏳";
+    if (entry.status === "Setor") stEmoji = EMOJI.setor;
+    else if (entry.status === "Tidak Setor") stEmoji = EMOJI.vermeyen;
+    else if (entry.status === "Izin") stEmoji = EMOJI.izin;
+    else if (entry.status === "Sakit") stEmoji = EMOJI.hasta;
+    lines.push(`${idx + 1}. ${hs.name} (${hs.level} - ${entry.lessonNote || hs.pageNote}) ${stEmoji}`);
+  });
+  return lines.join("\n");
+}
+
+$("hazirlikTabYoklama").addEventListener("click", () => {
+  $("hazirlikTabYoklama").classList.add("active");
+  $("hazirlikTabTalebeler").classList.remove("active");
+  $("hazirlikYoklamaView").classList.remove("hidden");
+  $("hazirlikTalebelerView").classList.add("hidden");
+  renderHazirlikPage();
+});
+$("hazirlikTabTalebeler").addEventListener("click", () => {
+  $("hazirlikTabTalebeler").classList.add("active");
+  $("hazirlikTabYoklama").classList.remove("active");
+  $("hazirlikTalebelerView").classList.remove("hidden");
+  $("hazirlikYoklamaView").classList.add("hidden");
+  renderHazirlikPage();
+});
+hazirlikDateInput.addEventListener("change", async () => {
+  await loadHazirlikForDate(hazirlikDateInput.value || getTodayISO());
+  renderHazirlikPage();
+});
+$("addHazirlikStudentBtn").addEventListener("click", () => {
+  hazirlikStudents.push({ id: "HZ_" + Date.now(), name: "", waPhone: "", level: "Elif-Ba", pageNote: "Ders 1" });
+  renderHazirlikPage();
+});
+
+$("saveHazirlikStudentsBtn").addEventListener("click", async () => {
+  const clean = hazirlikStudents.filter(s => s.name.trim() !== "").map(s => ({
+    id: s.id, name: s.name.trim(), waPhone: (s.waPhone || "").trim(), level: s.level || "Elif-Ba", pageNote: (s.pageNote || "Ders 1").trim()
+  }));
+  const delIds = deletedHazirlikStudentIds.slice();
+  deletedHazirlikStudentIds = [];
+  hazirlikStudents = clean;
+  renderHazirlikPage();
+  playAllahRaziOlsun();
+
+  inFlightWrites++;
+  try {
+    const res = await sbRpc("save_hazirlik_students", { p_students: clean, p_deleted_ids: delIds });
+    if (!res || !res.ok) throw new Error((res && res.error) || "Kaydedilemedi.");
+    if (res.students) hazirlikStudents = res.students;
+  } catch (err) {
+    showToast("Hata: " + err.message);
+  } finally {
+    inFlightWrites--;
+  }
+});
+
+$("saveHazirlikYoklamaBtn").addEventListener("click", async () => {
+  if (!hazirlikStudents.length) return;
+  const filled = hazirlikStudents.filter(hs => hazirlikEntries[hs.id] && hazirlikEntries[hs.id].status);
+  if (!filled.length) { showToast("⚠️ Lütfen en az bir hazırlık talebesi için durum seçin!"); return; }
+
+  const hDate = hazirlikDateInput.value || getTodayISO();
+  const records = filled.map(hs => ({
+    id: hs.id, name: hs.name, status: hazirlikEntries[hs.id].status, lessonNote: (hazirlikEntries[hs.id].lessonNote || hs.pageNote || "").trim()
+  }));
+  playAllahRaziOlsun();
+
+  inFlightWrites++;
+  try {
+    const res = await sbRpc("save_hazirlik_attendance", { p_date: hDate, p_records: records });
+    if (!res || !res.ok) throw new Error((res && res.error) || "Kaydedilemedi.");
+    if (res.students) hazirlikStudents = res.students;
+  } catch (err) {
+    showToast("Hata: " + err.message);
+  } finally {
+    inFlightWrites--;
+  }
+});
+
+$("waHazirlikBtn").addEventListener("click", () => {
+  const filled = hazirlikStudents.filter(hs => hazirlikEntries[hs.id] && hazirlikEntries[hs.id].status);
+  if (filled.length > 0 && isSupabaseConfigured()) {
+    const hDate = hazirlikDateInput.value || getTodayISO();
+    const records = filled.map(hs => ({ id: hs.id, name: hs.name, status: hazirlikEntries[hs.id].status, lessonNote: (hazirlikEntries[hs.id].lessonNote || hs.pageNote || "").trim() }));
+    sbFetch("/rpc/save_hazirlik_attendance", { method: "POST", keepalive: true, body: JSON.stringify({ p_date: hDate, p_records: records }) }).catch(() => {});
+  }
+  openWhatsAppWithMessage(buildHazirlikWhatsAppMessage(), "");
+});
+
+// --- HADİS IFRAME ---
+function renderHadisPage() {
+  const iframe = $("hadisIframe");
+  const warn = $("hadisUrlWarning");
+  const tabLink = $("openHadisTabLink");
+  const cleanHadis = (HADIS_SCRIPT_URL || "").trim();
+  if (!cleanHadis || cleanHadis.startsWith("BURAYA_")) {
+    warn.classList.remove("hidden"); tabLink.href = "#"; iframe.src = "about:blank"; return;
+  }
+  warn.classList.add("hidden");
+  tabLink.href = cleanHadis;
+  if (iframe.getAttribute("src") !== cleanHadis) iframe.src = cleanHadis;
+}
+
+// --- NAMAZ YOKLAMASI (EVENT DELEGATED & INSTANT) ---
+async function loadNamazFromServer(nDate, force = false) {
+  if (!force && loadedNamazDates.has(nDate)) return;
+  if (!isSupabaseConfigured()) return;
+  try {
+    const rows = await sbFetch(`/prayer_logs?log_date=eq.${nDate}&select=student_id,sabah,ogle,ikindi,aksam,yatsi`);
+    if (!namazEntries[nDate]) namazEntries[nDate] = {};
+    (rows || []).forEach(r => {
+      namazEntries[nDate][String(r.student_id)] = { Sabah: !!r.sabah, "Öğle": !!r.ogle, "İkindi": !!r.ikindi, "Akşam": !!r.aksam, "Yatsı": !!r.yatsi };
+    });
+    loadedNamazDates.add(nDate);
+    try { localStorage.setItem(STORAGE_KEYS.namaz, JSON.stringify(namazEntries)); } catch (_) {}
+  } catch (_) {}
+}
+
+function renderNamazPage() {
+  const nDate = namazDateInput.value || getTodayISO();
+  const filterG = namazGroupFilter.value || "ALL";
+  if (!namazEntries[nDate]) namazEntries[nDate] = {};
+  const box = $("namazStudentList");
+  const list = filterG === "ALL" ? students : getStudentsByGroup(filterG);
+
+  if (!list.length) {
+    box.innerHTML = `<div class="student-card">Talebe listesi boş.</div>`;
+    return;
+  }
+
+  box.innerHTML = list.map((st, idx) => {
+    if (!namazEntries[nDate][st.id]) namazEntries[nDate][st.id] = {};
+    const stPray = namazEntries[nDate][st.id];
+    const esid = escHtml(st.id);
+    const vBtns = VAKIT_LIST.map(v => {
+      const act = !!stPray[v];
+      return `<button type="button" class="st-btn${act ? " active-pray" : ""}" data-pray-sid="${esid}" data-pray-vakit="${v}">${act ? "✅" : "○"} ${v}</button>`;
+    }).join("");
+    return `<div class="student-card" data-namaz-card="${esid}"><div class="student-top"><span class="student-name">${idx + 1}. ${escHtml(st.name)}</span><span class="juz-tur-pill">${escHtml(st.group)}</span></div><div class="prayer-group">${vBtns}<button type="button" class="st-btn" style="background:var(--card);" data-pray-all="${esid}">⚡ Tümü</button></div></div>`;
+  }).join("");
+}
+
+$("namazStudentList").addEventListener("click", (e) => {
+  const nDate = namazDateInput.value || getTodayISO();
+  if (!namazEntries[nDate]) namazEntries[nDate] = {};
+
+  const vBtn = e.target.closest("[data-pray-vakit]");
+  if (vBtn) {
+    const sid = vBtn.getAttribute("data-pray-sid");
+    const vakit = vBtn.getAttribute("data-pray-vakit");
+    if (!namazEntries[nDate][sid]) namazEntries[nDate][sid] = {};
+    const next = !namazEntries[nDate][sid][vakit];
+    namazEntries[nDate][sid][vakit] = next;
+    vBtn.classList.toggle("active-pray", next);
+    vBtn.textContent = `${next ? "✅" : "○"} ${vakit}`;
+    return;
+  }
+
+  const allBtn = e.target.closest("[data-pray-all]");
+  if (allBtn) {
+    const sid = allBtn.getAttribute("data-pray-all");
+    if (!namazEntries[nDate][sid]) namazEntries[nDate][sid] = {};
+    const stPray = namazEntries[nDate][sid];
+    const targetVal = !VAKIT_LIST.every(v => !!stPray[v]);
+    VAKIT_LIST.forEach(v => { stPray[v] = targetVal; });
+    const card = allBtn.closest("[data-namaz-card]");
+    if (card) {
+      card.querySelectorAll("[data-pray-vakit]").forEach(b => {
+        const vk = b.getAttribute("data-pray-vakit");
+        b.classList.toggle("active-pray", targetVal);
+        b.textContent = `${targetVal ? "✅" : "○"} ${vk}`;
+      });
+    }
+  }
+});
+
+function buildNamazWhatsAppMessage() {
+  const nDate = namazDateInput.value || getTodayISO();
+  const filterG = namazGroupFilter.value || "ALL";
+  const list = filterG === "ALL" ? students : getStudentsByGroup(filterG);
+  const dayData = namazEntries[nDate] || {};
+  const lines = [`🕌 *5 Vakit Namaz Yoklaması*`, `📅 ${formatTurkishDate(nDate)} (${filterG === "ALL" ? "Tüm Gruplar" : filterG})`, ``];
+  list.forEach((st, idx) => {
+    const p = dayData[st.id] || {};
+    const count = VAKIT_LIST.filter(v => !!p[v]).length;
+    const missingVakit = VAKIT_LIST.filter(v => !p[v]);
+    lines.push(`${idx + 1}. ${st.name}: ${count === 5 ? "✅ Tam (5/5)" : `⚠️ ${count}/5 (Eksik: ${missingVakit.join(", ")})`}`);
+  });
+  return lines.join("\n");
+}
+
+function buildNamazBatchPayload(nDate) {
+  const dayData = namazEntries[nDate] || {};
+  return students.map(st => {
+    const p = dayData[st.id] || {};
+    return { studentId: st.id, sabah: !!p.Sabah, ogle: !!p["Öğle"], ikindi: !!p["İkindi"], aksam: !!p["Akşam"], yatsi: !!p["Yatsı"] };
+  });
+}
+
+// --- YÖNETİCİ PANELİ ---
+function renderYoneticiGroupsList() {
+  const box = $("yoneticiGroupsListBox");
+  box.innerHTML = groups.map((g, idx) => {
+    const count = getStudentsByGroup(g.id).length;
+    return `<div class="rank-item"><span>${escHtml(g.flower || "🌸")} <strong>${escHtml(g.title)}</strong> • Hoca: ${escHtml(g.leader || "-")} <small>(${count} Talebe)</small></span><button type="button" class="btn-del" data-del-grp="${idx}" ${groups.length <= 1 ? "disabled" : ""}>Sil</button></div>`;
+  }).join("");
+}
+
+$("yoneticiGroupsListBox").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-del-grp]");
+  if (!btn) return;
+  const idx = Number(btn.getAttribute("data-del-grp"));
+  const g = groups[idx];
+  if (!g) return;
+  if (getStudentsByGroup(g.id).length > 0) {
+    showToast("⚠️ Önce bu gruptaki talebeleri silin veya taşıyın!");
+    return;
+  }
+  deletedGroupIds.push(g.id);
+  groups.splice(idx, 1);
+  syncGroups();
+  renderYoneticiGroupsList();
+  showToast("Grup silindi (Kaydet'e basın)");
+});
+
+function renderHolidayList() {
+  const hBox = $("holidayListBox");
+  if (!holidays.length) {
+    hBox.innerHTML = `<div class="field-lbl">Henüz tatil / kontrol planı eklenmedi.</div>`;
+    return;
+  }
+  hBox.innerHTML = holidays.map((h, i) => {
+    const gLabel = (h.groupId || "ALL") === "ALL" ? "Tüm Gruplar" : h.groupId;
+    const tLabel = h.type === "KONTROL_3AY" ? "3 Aylık Kontrolü (İzin)" : "Tatil";
+    return `<div class="rank-item"><span>📌 <strong>${escHtml(gLabel)}</strong> • ${tLabel} • ${h.start}${h.end && h.end !== h.start ? ` → ${h.end}` : ""} (${escHtml(h.note || "-")})</span><button type="button" class="st-btn" data-del-hol="${i}">Sil</button></div>`;
+  }).join("");
+}
+
+$("holidayListBox").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-del-hol]");
+  if (!btn) return;
+  holidays.splice(Number(btn.getAttribute("data-del-hol")), 1);
+  rebuildIndexes();
+  renderHolidayList();
+});
+
+// --- NAVIGATION BINDINGS (0ms INSTANT) ---
+$("menuGunlukBtn").addEventListener("click", () => {
+  renderGroupSelectionPages();
+  navigateTo(pageGunlukGroups);
+});
+$("menuTalebeBtn").addEventListener("click", () => {
+  renderGroupSelectionPages();
+  navigateTo(pageTalebeGroups);
+});
+$("menuRaporBtn").addEventListener("click", async () => {
+  renderGroupSelectionPages();
+  navigateTo(pageRaporGroups);
+  await Promise.all([loadHistoryIfNeeded(false), ensureMonthLogsLoaded(selectedRaporMonth, false)]).catch(() => {});
+});
+$("menuDashboardBtn").addEventListener("click", async () => {
+  navigateTo(pageDashboard);
+  await loadHistoryIfNeeded(false);
+  await renderDashboardPage();
+});
+$("menuHazirlikBtn").addEventListener("click", async () => {
+  renderHazirlikPage();
+  navigateTo(pageHazirlik);
+  await loadHazirlikForDate(hazirlikDateInput.value || getTodayISO());
+  if (!pageHazirlik.classList.contains("hidden")) renderHazirlikPage();
+});
+$("menuHadisBtn").addEventListener("click", () => { renderHadisPage(); navigateTo(pageHadis); });
+$("menuNamazBtn").addEventListener("click", async () => {
+  renderNamazPage();
+  navigateTo(pageNamaz);
+  await loadNamazFromServer(namazDateInput.value || getTodayISO(), false);
+  if (!pageNamaz.classList.contains("hidden")) renderNamazPage();
+});
+
+$("applySinavNoteBtn").addEventListener("click", () => {
+  if (!selectedGunlukGroupId) return;
+  sinavNotes[`${selectedGunlukGroupId}__${currentDate}`] = $("sinavNoteInput").value.trim();
+  try { localStorage.setItem(STORAGE_KEYS.sinavNotes, JSON.stringify(sinavNotes)); } catch (_) {}
+  $("waPreview").textContent = buildWhatsAppMessage();
+  showToast("Sınav notu kaydedildi");
+});
+
+$("reloadHadisFrameBtn").addEventListener("click", () => {
+  const iframe = $("hadisIframe");
+  const cleanHadis = (HADIS_SCRIPT_URL || "").trim();
+  if (cleanHadis && !cleanHadis.startsWith("BURAYA_")) {
+    iframe.src = "about:blank";
+    setTimeout(() => { iframe.src = cleanHadis; }, 40);
+    showToast("Hadis sayfası yenileniyor...");
+  }
+});
+
+$("openYoneticiBtn").addEventListener("click", () => {
+  syncGroups();
+  renderYoneticiGroupsList();
+  renderHolidayList();
+  $("hadithEditInput").value = currentHadithText;
+  $("editAppPinInput").value = APP_PIN;
+  $("editYoneticiPinInput").value = YONETICI_PIN;
+  navigateTo(yoneticiUnlocked ? pageYoneticiPanel : pageYoneticiAuth);
+});
+$("openSettingsBtn").addEventListener("click", () => navigateTo(pageSettings));
+
+$("backFromGunlukGroupsBtn").addEventListener("click", () => navigateTo(pageHome));
+$("backFromGunlukDetailBtn").addEventListener("click", () => { renderGroupSelectionPages(); navigateTo(pageGunlukGroups); });
+$("backFromTalebeGroupsBtn").addEventListener("click", () => navigateTo(pageHome));
+$("backFromTalebeDetailBtn").addEventListener("click", () => { renderGroupSelectionPages(); navigateTo(pageTalebeGroups); });
+$("backFromRaporGroupsBtn").addEventListener("click", () => navigateTo(pageHome));
+$("backFromRaporStudentsBtn").addEventListener("click", () => { renderGroupSelectionPages(); navigateTo(pageRaporGroups); });
+$("backFromRaporDetailBtn").addEventListener("click", () => { renderRaporStudentsPage(); navigateTo(pageRaporStudents); });
+$("backFromDashboardBtn").addEventListener("click", () => navigateTo(pageHome));
+$("backFromHazirlikBtn").addEventListener("click", () => navigateTo(pageHome));
+$("backFromHadisBtn").addEventListener("click", () => navigateTo(pageHome));
+$("backFromNamazBtn").addEventListener("click", () => navigateTo(pageHome));
+$("backFromYoneticiAuthBtn").addEventListener("click", () => navigateTo(pageHome));
+$("backFromYoneticiPanelBtn").addEventListener("click", () => navigateTo(pageHome));
+$("backFromSettingsBtn").addEventListener("click", () => navigateTo(pageHome));
+
+raporMonthInput.addEventListener("change", async () => {
+  selectedRaporMonth = raporMonthInput.value || getTodayISO().slice(0, 7);
+  await ensureMonthLogsLoaded(selectedRaporMonth, false).catch(() => {});
+  if (selectedRaporGroupId && !pageRaporStudents.classList.contains("hidden")) renderRaporStudentsPage();
+});
+
+$("raporWaPhoneInput").addEventListener("input", (e) => {
+  const st = students.find(s => s.id === String(selectedRaporStudentId));
+  if (st) st.waPhone = e.target.value.trim();
+});
+
+dashMonthInput.addEventListener("change", renderDashboardPage);
+dashGroupFilter.addEventListener("change", renderDashboardPage);
+
+namazDateInput.addEventListener("change", async () => {
+  renderNamazPage();
+  await loadNamazFromServer(namazDateInput.value || getTodayISO(), true);
+  renderNamazPage();
+});
+namazGroupFilter.addEventListener("change", renderNamazPage);
+
+// --- OPTIMISTIC INSTANT SAVES ---
+$("saveNamazBtn").addEventListener("click", async () => {
+  const nDate = namazDateInput.value || getTodayISO();
+  try { localStorage.setItem(STORAGE_KEYS.namaz, JSON.stringify(namazEntries)); } catch (_) {}
+  playAllahRaziOlsun();
+
+  if (!isSupabaseConfigured()) return;
+  inFlightWrites++;
+  try {
+    const records = buildNamazBatchPayload(nDate);
+    const res = await sbRpc("save_prayer_batch", { p_date: nDate, p_records: records });
+    if (!res || !res.ok) throw new Error((res && res.error) || "Namaz kaydı sunucuya yazılamadı.");
+  } catch (err) {
+    showToast("Hata: " + err.message);
+  } finally {
+    inFlightWrites--;
+  }
+});
+
+$("waNamazBtn").addEventListener("click", () => {
+  const nDate = namazDateInput.value || getTodayISO();
+  try { localStorage.setItem(STORAGE_KEYS.namaz, JSON.stringify(namazEntries)); } catch (_) {}
+  if (isSupabaseConfigured()) {
+    sbFetch("/rpc/save_prayer_batch", { method: "POST", keepalive: true, body: JSON.stringify({ p_date: nDate, p_records: buildNamazBatchPayload(nDate) }) }).catch(() => {});
+  }
+  openWhatsAppWithMessage(buildNamazWhatsAppMessage(), "");
+});
+
+$("waBengaliBtn").addEventListener("click", () => {
+  openWhatsAppWithMessage($("bengaliReportPreview").textContent || "", $("raporWaPhoneInput").value.trim());
+});
+
+$("yoneticiUnlockBtn").addEventListener("click", () => {
+  const yPin = $("yoneticiPinInput");
+  if (yPin.value.trim() === YONETICI_PIN) {
+    yoneticiUnlocked = true;
+    yPin.value = "";
+    syncGroups();
+    renderYoneticiGroupsList();
+    renderHolidayList();
+    $("hadithEditInput").value = currentHadithText;
+    $("editAppPinInput").value = APP_PIN;
+    $("editYoneticiPinInput").value = YONETICI_PIN;
+    navigateTo(pageYoneticiPanel);
+    showToast("Yönetici paneli açıldı");
+  } else {
+    showToast("Hatalı Yönetici PIN kodu!");
+    pageYoneticiAuth.classList.remove("anim-shake");
+    void pageYoneticiAuth.offsetWidth;
+    pageYoneticiAuth.classList.add("anim-shake");
+  }
+});
+
+function commitPendingGroupInput(silent = false) {
+  const tInp = $("newGroupTitleInput");
+  const lInp = $("newGroupLeaderInput");
+  const fSel = $("newGroupFlowerSelect");
+  const rawTitle = tInp.value.trim();
+  if (silent && !rawTitle) return false;
+
+  const nextIdx = groups.length;
+  const title = rawTitle || `Grup ${nextIdx + 1}`;
+  const leader = lInp.value.trim() || `Hoca ${nextIdx + 1}`;
+  const flower = fSel.value || EMOJI.flowers[nextIdx % EMOJI.flowers.length];
+  if (groups.some(g => g.id === title)) {
+    if (!silent) showToast("Bu grup zaten var!");
+    return false;
+  }
+  groups.push({ id: title, title, leader, flower, _dirty: true });
+  tInp.value = ""; lInp.value = "";
+  syncGroups();
+  renderYoneticiGroupsList();
+  if (!silent) showToast(`${flower} ${title} eklendi`);
+  return true;
+}
+
+function commitPendingHolidayInput(silent = false) {
+  const sInp = $("holidayStartInput");
+  const start = sInp.value;
+  if (!start) {
+    if (!silent) showToast("Başlangıç tarihi seçin");
+    return false;
+  }
+  const groupId = $("holidayGroupSelect").value || "ALL";
+  const type = $("holidayTypeSelect").value || "TATIL";
+  const end = $("holidayEndInput").value || start;
+  const note = $("holidayNoteInput").value.trim() || (type === "KONTROL_3AY" ? "3 Aylık Kontrolü" : "Tatil");
+
+  holidays.push({ id: "H" + Date.now(), groupId, type, start, end: end < start ? start : end, note });
+  sInp.value = ""; $("holidayEndInput").value = ""; $("holidayNoteInput").value = "";
+  rebuildIndexes();
+  renderHolidayList();
+  if (!silent) showToast("Plan eklendi");
+  return true;
+}
+
+$("addGroupActionBtn").addEventListener("click", () => commitPendingGroupInput(false));
+$("addHolidayBtn").addEventListener("click", () => commitPendingHolidayInput(false));
+
+// Delta Save for Talebe Verileri (only modified group/students, zero holiday wipe!)
+$("saveTalebeBtn").addEventListener("click", async () => {
+  if (!isSupabaseConfigured()) { showToast("Supabase ayarlanmamış."); return; }
+  const grp = getGroupObj(selectedTalebeGroupId);
+  const groupStudents = getStudentsByGroup(selectedTalebeGroupId).filter(s => s.name.trim() !== "");
+  const dirtyStudents = groupStudents.filter(s => s._dirty || s._realignLogs);
+  const delSids = deletedStudentIds.slice();
+
+  if (!grp._dirty && !dirtyStudents.length && !delSids.length) {
+    playAllahRaziOlsun();
+    return;
+  }
+
+  const payloadGroups = grp._dirty ? [{ id: grp.id, title: grp.title, leader: grp.leader.trim(), flower: grp.flower }] : [];
+  const payloadStudents = dirtyStudents.map(s => ({
+    id: s.id,
+    name: s.name.trim(),
+    group: s.group,
+    waPhone: (s.waPhone || "").trim(),
+    juz: Math.min(30, Math.max(1, Number(s.juz) || 1)),
+    tur: Math.max(1, Number(s.tur) || 1),
+    dersMode: s.dersMode === "HASLAMA" ? "HASLAMA" : "YENI_SAYFA",
+    awaitingTurChoice: Boolean(s.awaitingTurChoice),
+    realignLogs: Boolean(s._realignLogs)
+  }));
+
+  // Instant optimistic UI update
+  applyOptimisticStudentRealign(dirtyStudents);
+  delete grp._dirty;
+  dirtyStudents.forEach(s => { delete s._dirty; delete s._realignLogs; });
+  deletedStudentIds = [];
+  renderTalebeDetailPage();
+  playAllahRaziOlsun();
+
+  inFlightWrites++;
+  try {
+    const data = await sbRpc("save_config_and_students", {
+      p_groups: payloadGroups,
+      p_students: payloadStudents,
+      p_holidays: null,
+      p_hadith_text: null,
+      p_app_pin: null,
+      p_yonetici_pin: null,
+      p_deleted_student_ids: delSids,
+      p_deleted_group_ids: []
+    });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Kaydedilemedi.");
+    applyServerPayload({
+      ym: data.ym || getTodayISO().slice(0, 7),
+      groups: data.groups,
+      students: data.students,
+      logs: Array.isArray(data.monthLogs) ? data.monthLogs : undefined
+    }, currentDate, { skipDailyRebuild: false });
+    if (!pageTalebeDetail.classList.contains("hidden")) renderTalebeDetailPage();
+  } catch (err) {
+    showToast("Kayıt hatası: " + err.message);
+  } finally {
+    inFlightWrites--;
+  }
+});
+
+// Fast Save for Yönetici Paneli (sends p_students: [] so 35 students are never unnecessarily rewritten!)
+$("saveYoneticiBtn").addEventListener("click", async () => {
+  if (!isSupabaseConfigured()) { showToast("Supabase ayarlanmamış."); return; }
+  commitPendingGroupInput(true);
+  commitPendingHolidayInput(true);
+
+  const nextAppPin = $("editAppPinInput").value.trim() || APP_PIN;
+  const nextYoneticiPin = $("editYoneticiPinInput").value.trim() || YONETICI_PIN;
+  if (nextAppPin.length !== 4) { showToast("Giriş PIN kodu 4 haneli olmalıdır!"); return; }
+  if (nextYoneticiPin.length < 4) { showToast("Yönetici PIN kodu en az 4 haneli olmalıdır!"); return; }
+
+  const nextHadith = $("hadithEditInput").value.trim() || "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ";
+  const cleanGroups = groups.map((g, i) => ({
+    id: String(g.id).trim(),
+    title: String(g.title || g.id).trim(),
+    leader: String(g.leader || `Hoca ${i + 1}`).trim(),
+    flower: String(g.flower || EMOJI.flowers[i % EMOJI.flowers.length]).trim()
+  }));
+  const delGids = deletedGroupIds.slice();
+  deletedGroupIds = [];
+
+  APP_PIN = nextAppPin;
+  YONETICI_PIN = nextYoneticiPin;
+  currentHadithText = nextHadith;
+  $("hadithDisplay").textContent = nextHadith;
+  renderYoneticiGroupsList();
+  renderHolidayList();
+  playAllahRaziOlsun();
+
+  inFlightWrites++;
+  try {
+    const data = await sbRpc("save_config_and_students", {
+      p_groups: cleanGroups,
+      p_students: [],
+      p_holidays: holidays,
+      p_hadith_text: nextHadith,
+      p_app_pin: nextAppPin,
+      p_yonetici_pin: nextYoneticiPin,
+      p_deleted_student_ids: [],
+      p_deleted_group_ids: delGids
+    });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Kaydedilemedi.");
+    applyServerPayload({
+      groups: data.groups || cleanGroups,
+      holidays: data.holidays || holidays,
+      hadithText: nextHadith,
+      appPin: APP_PIN,
+      yoneticiPin: YONETICI_PIN
+    }, currentDate, { skipDailyRebuild: true });
+  } catch (err) {
+    showToast("Hata: " + err.message);
+  } finally {
+    inFlightWrites--;
+  }
+});
+
+$("addTalebeBtn").addEventListener("click", () => {
+  if (!selectedTalebeGroupId) return;
+  const newId = String(Date.now());
+  students.push({ id: newId, name: "", waPhone: "", group: selectedTalebeGroupId, juz: 1, tur: 1, dersMode: "YENI_SAYFA", awaitingTurChoice: false, _dirty: true });
+  dailyEntries[newId] = { status: "", juz: 1, tur: 1, dersMode: "YENI_SAYFA", needsTurChoice: false, baseTur: 1, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
+  rebuildIndexes();
+  renderTalebeDetailPage();
+});
+
+$("deleteGunlukDateBtn").addEventListener("click", async () => {
+  if (!selectedGunlukGroupId || !currentDate) return;
+  if (!confirm(`${formatTurkishDate(currentDate)} tarihindeki ${selectedGunlukGroupId} yoklama kaydı silinsin mi?`)) return;
+
+  const btn = $("deleteGunlukDateBtn");
+  btn.disabled = true;
+  inFlightWrites++;
+  try {
+    const data = await sbRpc("delete_attendance_for_date", { p_date: currentDate, p_group_id: selectedGunlukGroupId });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Kayıt silinemedi.");
+    lastSavedGunlukHash = "";
+    applySavePayload({ ym: data.ym || currentDate.slice(0, 7), students: data.students || students, monthLogs: data.monthLogs }, currentDate, [], selectedGunlukGroupId);
+    renderGunlukDetailPage();
+    showToast("🗑️ Seçili günün kaydı silindi ve cüzler güncellendi");
+  } catch (err) {
+    showToast("Hata: " + err.message);
+  } finally {
+    inFlightWrites--;
+    btn.disabled = false;
+  }
+});
+
+datePicker.addEventListener("change", async () => {
+  if (!datePicker.value) return;
+  try {
+    await loadData(datePicker.value, false);
+    if (selectedGunlukGroupId) renderGunlukDetailPage();
+  } catch (err) { showToast(err.message); }
+});
+
+// Optimistic Instant Günlük Ders Save + Deduplication
+async function executeGunlukSave(records, totalCount, showBlessing = true) {
+  const saveDate = currentDate;
+  const saveGroup = selectedGunlukGroupId;
+  const hash = `${saveDate}|${saveGroup}|${JSON.stringify(records)}`;
+
+  const backupStudents = JSON.stringify(students);
+  const backupLogs = JSON.stringify(allLogs);
+
+  lastSavedGunlukHash = hash;
+  applyOptimisticAttendance(saveDate, records, saveGroup);
+  renderGunlukDetailPage();
+  if (showBlessing) {
+    playAllahRaziOlsun();
+    if (records.length < totalCount) showToast(`✅ ${records.length}/${totalCount} talebe kaydedildi`);
+  }
+
+  inFlightWrites++;
+  try {
+    const data = await sbRpc("save_attendance_batch", { p_date: saveDate, p_group_id: saveGroup, p_records: records });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Kaydedilemedi.");
+    historyLoaded = false;
+    applySavePayload({ ym: data.ym || saveDate.slice(0, 7), students: data.students || students, monthLogs: data.monthLogs }, saveDate, records, saveGroup);
+    if (!pageGunlukDetail.classList.contains("hidden") && selectedGunlukGroupId === saveGroup && currentDate === saveDate) {
+      renderGunlukDetailPage();
+    }
+  } catch (err) {
+    lastSavedGunlukHash = "";
+    students = JSON.parse(backupStudents);
+    allLogs = JSON.parse(backupLogs);
+    rebuildIndexes();
+    buildDailyEntriesForDate(currentDate);
+    if (!pageGunlukDetail.classList.contains("hidden")) renderGunlukDetailPage();
+    showToast("⚠️ Kayıt başarısız: " + err.message);
+  } finally {
+    inFlightWrites--;
+  }
+}
+
+$("saveGunlukBtn").addEventListener("click", () => {
+  if (!selectedGunlukGroupId) return;
+  if (!isSupabaseConfigured()) { showToast("Supabase ayarlanmamış."); return; }
+  const { records, totalCount } = collectSelectedGunlukRecords();
+  if (!records.length) { showToast("⚠️ Lütfen en az bir talebe için durum seçin!"); return; }
+  executeGunlukSave(records, totalCount, true);
+});
+
+$("waGunlukBtn").addEventListener("click", () => {
+  if (!selectedGunlukGroupId) return;
+  const { records, totalCount } = collectSelectedGunlukRecords();
+  const hash = `${currentDate}|${selectedGunlukGroupId}|${JSON.stringify(records)}`;
+  const msg = buildWhatsAppMessage();
+
+  if (records.length > 0 && isSupabaseConfigured() && hash !== lastSavedGunlukHash) {
+    executeGunlukSave(records, totalCount, false);
+  }
+  openWhatsAppWithMessage(msg, "");
+});
+
+// Gentle background sync (60s when tab visible on Home, 25s cooldown)
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && currentPin && !pageHome.classList.contains("hidden")) {
+    syncLatestLogsFromServer(false);
+  }
+});
+
+setInterval(() => {
+  if (document.visibilityState === "visible" && currentPin && !pageHome.classList.contains("hidden")) {
+    syncLatestLogsFromServer(false);
+  }
+}, 60000);
+
+// --- INSTANT PRE-WARMED LOGIN & SNAPSHOT BOOT ---
+pinSubmitBtn.addEventListener("click", async () => {
+  const entered = pinInput.value.trim();
+  pinError.classList.add("hidden");
+
+  if (entered.length !== 4) {
+    pinError.textContent = "PIN kodu 4 haneli olmalıdır!";
+    pinError.classList.remove("hidden");
+    pinCard.classList.remove("anim-shake"); void pinCard.offsetWidth; pinCard.classList.add("anim-shake");
+    return;
+  }
+
+  if (!isSupabaseConfigured()) {
+    pinError.textContent = "Lütfen SUPABASE_URL ve SUPABASE_ANON_KEY değerlerini girin.";
+    pinError.classList.remove("hidden");
+    return;
+  }
+
+  // Instant Snapshot Login (0ms) if device already has cached snapshot
+  const snap = loadBootSnapshot("");
+  if (snap && snap.appPin) APP_PIN = String(snap.appPin);
+  if (snap && snap.yoneticiPin) YONETICI_PIN = String(snap.yoneticiPin);
+
+  if (snap && (entered === APP_PIN || entered === YONETICI_PIN)) {
+    currentPin = entered;
+    currentDate = getTodayISO();
+    datePicker.value = currentDate;
+    turkishDateDisplay.textContent = formatTurkishDate(currentDate);
+    try {
+      sessionStorage.setItem("farukiye_sb_pin", currentPin);
+      sessionStorage.setItem("farukiye_sb_pin_ts", String(Date.now()));
+    } catch (_) {}
+
+    hasFetchedInitialData = true;
+    applyServerPayload(snap, currentDate, { skipSnapshot: true });
+    pinScreen.classList.add("hidden");
+    appScreen.classList.remove("hidden");
+    navigateTo(pageHome);
+
+    // Reconcile fresh data silently in background
+    (prewarmBootPromise || fetchCoreBootData(currentDate)).then(fresh => {
+      prewarmBootPromise = null;
+      applyServerPayload(fresh, currentDate);
+      if (!pageHome.classList.contains("hidden")) renderMissingStudentsHome();
+    }).catch(() => {});
+    return;
+  }
+
+  pinSubmitBtn.disabled = true;
+  pinSubmitBtn.innerHTML = `<span class="spinner"></span> Giriş...`;
+
+  try {
+    const todayISO = getTodayISO();
+    const data = await (prewarmBootPromise || fetchCoreBootData(todayISO));
+    prewarmBootPromise = null;
+
+    if (entered !== APP_PIN && entered !== YONETICI_PIN) {
+      pinError.textContent = "Hatalı PIN kodu!";
+      pinError.classList.remove("hidden");
+      pinCard.classList.remove("anim-shake"); void pinCard.offsetWidth; pinCard.classList.add("anim-shake");
+      return;
+    }
+
+    currentPin = entered;
+    currentDate = todayISO;
+    datePicker.value = currentDate;
+    turkishDateDisplay.textContent = formatTurkishDate(currentDate);
+
+    try {
+      sessionStorage.setItem("farukiye_sb_pin", currentPin);
+      sessionStorage.setItem("farukiye_sb_pin_ts", String(Date.now()));
+    } catch (_) {}
+
+    hasFetchedInitialData = true;
+    applyServerPayload(data, currentDate);
+    pinScreen.classList.add("hidden");
+    appScreen.classList.remove("hidden");
+    navigateTo(pageHome);
+  } catch (err) {
+    pinError.textContent = err.message || "Bağlantı hatası!";
+    pinError.classList.remove("hidden");
+    pinCard.classList.remove("anim-shake"); void pinCard.offsetWidth; pinCard.classList.add("anim-shake");
+  } finally {
+    pinSubmitBtn.disabled = false;
+    pinSubmitBtn.innerHTML = `Giriş Yap`;
+  }
+});
+
+pinInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") pinSubmitBtn.click();
+});
+
+$("logoutBtn").addEventListener("click", () => {
+  currentPin = "";
+  yoneticiUnlocked = false;
+  hasFetchedInitialData = false;
+  historyLoaded = false;
+  loadedMonthsSet.clear();
+  loadedNamazDates.clear();
+  _statsCache.clear();
+  _missingCache.clear();
+  try {
+    sessionStorage.removeItem("farukiye_sb_pin");
+    sessionStorage.removeItem("farukiye_sb_pin_ts");
+  } catch (_) {}
+  pinInput.value = "";
+  appScreen.classList.add("hidden");
+  pinScreen.classList.remove("hidden");
+});
+
+// Boot Sequence
+window.addEventListener("DOMContentLoaded", async () => {
+  loadLocalPreferences();
+  if (!isSupabaseConfigured()) return;
+
+  let savedPin = null, savedTs = 0;
+  try {
+    savedPin = sessionStorage.getItem("farukiye_sb_pin");
+    savedTs = Number(sessionStorage.getItem("farukiye_sb_pin_ts")) || 0;
+  } catch (_) {}
+
+  const todayISO = getTodayISO();
+  const sessionValid = savedPin && savedTs && (Date.now() - savedTs) < SESSION_TTL_MS;
+
+  if (!sessionValid) {
+    try {
+      sessionStorage.removeItem("farukiye_sb_pin");
+      sessionStorage.removeItem("farukiye_sb_pin_ts");
+    } catch (_) {}
+    // Pre-warm boot data in background while user enters PIN -> 0ms login!
+    prewarmBootPromise = fetchCoreBootData(todayISO).catch(() => null);
+    return;
+  }
+
+  currentPin = savedPin;
+  currentDate = todayISO;
+  datePicker.value = currentDate;
+  turkishDateDisplay.textContent = formatTurkishDate(currentDate);
+
+  // Instant 0ms Snapshot Boot + Silent Background Sync
+  const snap = loadBootSnapshot(currentPin);
+  if (snap) {
+    hasFetchedInitialData = true;
+    applyServerPayload(snap, currentDate, { skipSnapshot: true });
+    pinScreen.classList.add("hidden");
+    appScreen.classList.remove("hidden");
+    navigateTo(pageHome);
+    fetchCoreBootData(todayISO).then(fresh => {
+      applyServerPayload(fresh, currentDate);
+      if (!pageHome.classList.contains("hidden")) renderMissingStudentsHome();
+    }).catch(() => {});
+    return;
+  }
+
+  try {
+    const data = await fetchCoreBootData(todayISO);
+    hasFetchedInitialData = true;
+    applyServerPayload(data, currentDate);
+    pinScreen.classList.add("hidden");
+    appScreen.classList.remove("hidden");
+    navigateTo(pageHome);
+  } catch (_) {}
+});

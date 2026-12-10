@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" id="metaThemeColor" content="#0a2640" />
   <title>Jhenaidah Farukiye</title>
-  <link rel="preconnect" href="https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/" crossorigin>
+  <!-- Ganti dengan Project URL akun Supabase BARU Anda -->
+  <link rel="preconnect" href="https://TEMPEL_URL_SUPABASE_BARU_DI_SINI" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="style.css?v=ist1">
+  <link rel="stylesheet" href="style.css?v=ist2">
   <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@600;700&family=Hind+Siliguri:wght@400;600&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
   <noscript>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@600;700&family=Hind+Siliguri:wght@400;600&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap">
   </noscript>
 </head>
 <body data-theme="iznik">
@@ -33,13 +34,43 @@
         <img src="logo.png" alt="Logo" class="pin-logo" onerror="this.style.display='none'; document.getElementById('pinLogoFallback').style.display='block';" />
         <div id="pinLogoFallback" class="pin-logo-fallback" style="display:none;">☪</div>
       </div>
-      <div class="pin-ornament">🌷 ۞ 🌷</div>
+      <div class="pin-kicker">HAFIZLIK &amp; DERS TAKİP</div>
       <h1>Jhenaidah Farukiye</h1>
-      <p>Lütfen 4 haneli PIN kodunu girin</p>
-      <input type="password" id="pinInput" class="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" autocomplete="off" />
-      <button id="pinSubmitBtn" class="btn btn-primary" style="width:100%;" type="button">Giriş Yap</button>
+      <p>4 haneli PIN kodunu girin</p>
+
+      <div id="pinDots" class="pin-dots" aria-label="PIN girişi">
+        <span class="pin-dot active"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <div id="pinKeypad" class="pin-keypad" role="group" aria-label="Sayı tuş takımı">
+        <button type="button" class="pin-key" data-key="1">1</button>
+        <button type="button" class="pin-key" data-key="2">2</button>
+        <button type="button" class="pin-key" data-key="3">3</button>
+        <button type="button" class="pin-key" data-key="4">4</button>
+        <button type="button" class="pin-key" data-key="5">5</button>
+        <button type="button" class="pin-key" data-key="6">6</button>
+        <button type="button" class="pin-key" data-key="7">7</button>
+        <button type="button" class="pin-key" data-key="8">8</button>
+        <button type="button" class="pin-key" data-key="9">9</button>
+        <button type="button" class="pin-key pin-key-util" data-key="clear">Temizle</button>
+        <button type="button" class="pin-key" data-key="0">0</button>
+        <button type="button" class="pin-key pin-key-util" data-key="back" aria-label="Sil">⌫</button>
+      </div>
+
+      <div id="pinStatusLine" class="pin-status-line"></div>
       <div id="pinError" class="error-msg hidden"></div>
+
+      <input type="password" id="pinInput" class="sr-only" maxlength="4" inputmode="numeric" autocomplete="off" tabindex="-1" />
+      <button id="pinSubmitBtn" class="sr-only" type="button" tabindex="-1">Giriş Yap</button>
     </div>
+
+    <svg class="pin-skyline" viewBox="0 0 1200 130" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#fffdf7" opacity="0.14" d="M0,130 L0,104 L38,104 Q54,84 70,104 L96,104 L98,34 L101,14 L104,34 L106,104 L132,104 Q152,74 176,74 Q196,42 240,40 L240,26 L243,26 L243,40 Q287,42 307,74 Q331,74 351,104 L374,104 L376,28 L379,10 L382,28 L384,104 L425,104 L427,44 L430,26 L433,44 L435,104 L490,108 L630,108 L638,98 L644,98 L646,74 L651,64 L656,74 L658,98 L666,98 L674,108 L835,106 Q865,86 898,98 L938,98 L938,52 L935,52 L954,22 L973,52 L970,52 L970,98 L1018,98 Q1048,74 1082,98 L1132,98 L1134,38 L1137,20 L1140,38 L1142,98 L1200,102 L1200,130 Z" />
+      <path fill="#fffdf7" opacity="0.18" d="M0,120 Q150,110 300,120 T600,120 T900,120 T1200,120 L1200,130 L0,130 Z" />
+    </svg>
   </div>
 
   <div id="appScreen" class="container hidden">
@@ -67,7 +98,7 @@
     <!-- ANA SAYFA -->
     <section id="pageHome" aria-label="Ana Sayfa">
       <div class="hadith-box">
-        <div class="hadith-label">🌷 Haftalık Hadis-i Şerif 🌷</div>
+        <div class="hadith-label">۞ Haftalık Hadis-i Şerif ۞</div>
         <div id="hadithDisplay" class="hadith-arabic">خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ</div>
       </div>
 
@@ -488,6 +519,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist1" defer></script>
+  <script src="app.js?v=ist2" defer></script>
 </body>
 </html>

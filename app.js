@@ -1,6 +1,7 @@
 // Jhenaidah Farukiye - Ultra-Fast Modular Engine (app.js)
-const SUPABASE_URL = "https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/";
-const SUPABASE_ANON_KEY = "sb_publishable_IJEy3EKn5SSkVz73Qp3z2w_jP1-R1O4";
+// PENTING: Tempel Project URL dan Anon/Publishable Key dari akun Supabase BARU Anda di bawah ini
+const SUPABASE_URL = "TEMPEL_URL_SUPABASE_BARU_DI_SINI";
+const SUPABASE_ANON_KEY = "TEMPEL_KEY_SUPABASE_BARU_DI_SINI";
 const HADIS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzpkA4-ttXX_oVacZzaTNewWuYdjFpcV0IlZnDrjT1C2T_wJawKdOwWzMTEPO4dsBG_/exec?kurs=Jhenaidah%20Farukiye";
 
 let APP_PIN = "1234";
@@ -245,7 +246,9 @@ const BASE_REST_URL = (() => {
 })();
 
 function isSupabaseConfigured() {
-  return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && !SUPABASE_URL.startsWith("BURAYA_"));
+  const u = String(SUPABASE_URL || "").trim();
+  const k = String(SUPABASE_ANON_KEY || "").trim();
+  return Boolean(u && k && !u.startsWith("BURAYA_") && !u.startsWith("TEMPEL_") && !k.startsWith("BURAYA_") && !k.startsWith("TEMPEL_"));
 }
 
 async function sbFetch(path, options = {}, timeoutMs = 8000) {
@@ -2369,21 +2372,102 @@ setInterval(() => {
   }
 }, 60000);
 
-// --- INSTANT PRE-WARMED LOGIN & SNAPSHOT BOOT ---
+// --- INSTANT PRE-WARMED LOGIN, TACTILE KEYPAD & SNAPSHOT BOOT ---
+const pinDotsEl = $("pinDots");
+const pinKeypadEl = $("pinKeypad");
+const pinStatusLine = $("pinStatusLine");
+let pinEntryBusy = false;
+
+function renderPinDots() {
+  if (!pinDotsEl) return;
+  const val = pinInput.value;
+  const dots = pinDotsEl.querySelectorAll(".pin-dot");
+  dots.forEach((dot, idx) => {
+    dot.classList.toggle("filled", idx < val.length);
+    dot.classList.toggle("active", idx === val.length && val.length < 4);
+  });
+}
+
+function resetPinEntry(clearError = false) {
+  pinInput.value = "";
+  renderPinDots();
+  if (clearError) pinError.classList.add("hidden");
+}
+
+function triggerPinShake(msg) {
+  pinError.textContent = msg;
+  pinError.classList.remove("hidden");
+  const target = pinDotsEl || pinCard;
+  target.classList.remove("anim-shake");
+  void target.offsetWidth;
+  target.classList.add("anim-shake");
+  setTimeout(() => {
+    if (!pinScreen.classList.contains("hidden") && !pinEntryBusy) {
+      resetPinEntry(false);
+    }
+  }, 380);
+}
+
+function handlePinKeyInput(key) {
+  if (pinEntryBusy) return;
+  if (key === "clear") {
+    resetPinEntry(true);
+    return;
+  }
+  if (key === "back") {
+    pinInput.value = pinInput.value.slice(0, -1);
+    pinError.classList.add("hidden");
+    renderPinDots();
+    return;
+  }
+  if (/^[0-9]$/.test(key) && pinInput.value.length < 4) {
+    pinError.classList.add("hidden");
+    pinInput.value += key;
+    renderPinDots();
+    if (pinInput.value.length === 4) {
+      setTimeout(() => pinSubmitBtn.click(), 90);
+    }
+  }
+}
+
+if (pinKeypadEl) {
+  pinKeypadEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-key]");
+    if (!btn) return;
+    handlePinKeyInput(btn.getAttribute("data-key"));
+  });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (pinScreen.classList.contains("hidden") || pinEntryBusy) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^[0-9]$/.test(e.key)) {
+    e.preventDefault();
+    handlePinKeyInput(e.key);
+  } else if (e.key === "Backspace") {
+    e.preventDefault();
+    handlePinKeyInput("back");
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    handlePinKeyInput("clear");
+  } else if (e.key === "Enter" && pinInput.value.length === 4) {
+    e.preventDefault();
+    pinSubmitBtn.click();
+  }
+});
+
 pinSubmitBtn.addEventListener("click", async () => {
+  if (pinEntryBusy) return;
   const entered = pinInput.value.trim();
   pinError.classList.add("hidden");
 
   if (entered.length !== 4) {
-    pinError.textContent = "PIN kodu 4 haneli olmalıdır!";
-    pinError.classList.remove("hidden");
-    pinCard.classList.remove("anim-shake"); void pinCard.offsetWidth; pinCard.classList.add("anim-shake");
+    triggerPinShake("PIN kodu 4 haneli olmalıdır!");
     return;
   }
 
   if (!isSupabaseConfigured()) {
-    pinError.textContent = "Lütfen SUPABASE_URL ve SUPABASE_ANON_KEY değerlerini girin.";
-    pinError.classList.remove("hidden");
+    triggerPinShake("Lütfen app.js içinde SUPABASE_URL ve SUPABASE_ANON_KEY değerlerini girin.");
     return;
   }
 
@@ -2406,6 +2490,7 @@ pinSubmitBtn.addEventListener("click", async () => {
     applyServerPayload(snap, currentDate, { skipSnapshot: true });
     pinScreen.classList.add("hidden");
     appScreen.classList.remove("hidden");
+    resetPinEntry(true);
     navigateTo(pageHome);
 
     // Reconcile fresh data silently in background
@@ -2417,8 +2502,9 @@ pinSubmitBtn.addEventListener("click", async () => {
     return;
   }
 
-  pinSubmitBtn.disabled = true;
-  pinSubmitBtn.innerHTML = `<span class="spinner"></span> Giriş...`;
+  pinEntryBusy = true;
+  if (pinDotsEl) pinDotsEl.classList.add("is-loading");
+  if (pinStatusLine) pinStatusLine.innerHTML = `<span class="spinner"></span> Kontrol ediliyor...`;
 
   try {
     const todayISO = getTodayISO();
@@ -2426,9 +2512,8 @@ pinSubmitBtn.addEventListener("click", async () => {
     prewarmBootPromise = null;
 
     if (entered !== APP_PIN && entered !== YONETICI_PIN) {
-      pinError.textContent = "Hatalı PIN kodu!";
-      pinError.classList.remove("hidden");
-      pinCard.classList.remove("anim-shake"); void pinCard.offsetWidth; pinCard.classList.add("anim-shake");
+      pinEntryBusy = false;
+      triggerPinShake("Hatalı PIN kodu!");
       return;
     }
 
@@ -2446,19 +2531,16 @@ pinSubmitBtn.addEventListener("click", async () => {
     applyServerPayload(data, currentDate);
     pinScreen.classList.add("hidden");
     appScreen.classList.remove("hidden");
+    resetPinEntry(true);
     navigateTo(pageHome);
   } catch (err) {
-    pinError.textContent = err.message || "Bağlantı hatası!";
-    pinError.classList.remove("hidden");
-    pinCard.classList.remove("anim-shake"); void pinCard.offsetWidth; pinCard.classList.add("anim-shake");
+    pinEntryBusy = false;
+    triggerPinShake(err.message || "Bağlantı hatası!");
   } finally {
-    pinSubmitBtn.disabled = false;
-    pinSubmitBtn.innerHTML = `Giriş Yap`;
+    pinEntryBusy = false;
+    if (pinDotsEl) pinDotsEl.classList.remove("is-loading");
+    if (pinStatusLine) pinStatusLine.innerHTML = "";
   }
-});
-
-pinInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") pinSubmitBtn.click();
 });
 
 $("logoutBtn").addEventListener("click", () => {
@@ -2474,7 +2556,7 @@ $("logoutBtn").addEventListener("click", () => {
     sessionStorage.removeItem("farukiye_sb_pin");
     sessionStorage.removeItem("farukiye_sb_pin_ts");
   } catch (_) {}
-  pinInput.value = "";
+  resetPinEntry(true);
   appScreen.classList.add("hidden");
   pinScreen.classList.remove("hidden");
 });

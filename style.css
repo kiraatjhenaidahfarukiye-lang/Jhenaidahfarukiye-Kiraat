@@ -557,70 +557,206 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   font-weight: 700; font-size: 0.92rem;
 }
 
-/* Alt Menü Kartları & Hafızlık Akordeonu */
-.section-box {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--emerald-light);
-  border-radius: var(--radius-card);
-  margin-bottom: 12px;
-  overflow: hidden;
+/* Alt Menü Kartları & Hafızlık İşlemleri Banner'ı */
+.menu-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
-.section-btn {
-  background: none; border: none;
-  padding: 15px 16px; width: 100%;
-  text-align: left;
-  display: flex; align-items: center; justify-content: space-between;
-  font-size: 1.04rem; font-weight: 700;
+
+.menu-banner-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.38rem;
+  flex-shrink: 0;
+}
+
+.menu-banner-icon.icon-gold {
+  background: linear-gradient(145deg, #fffdf8 0%, var(--gold-soft) 100%);
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 2px 8px rgba(199, 153, 59, 0.16);
+}
+
+.menu-banner-icon.icon-teal {
+  background: linear-gradient(145deg, #f0f9fb 0%, #e1f2f6 100%);
+  border: 1px solid rgba(22, 114, 132, 0.35);
+}
+
+.menu-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.menu-banner-title {
+  font-family: var(--font-display);
+  font-feature-settings: "lnum" 1;
+  font-size: 1.34rem;
+  font-weight: 700;
   color: var(--emerald-deep);
-  cursor: pointer;
-  font-family: var(--font-body);
-  letter-spacing: -0.1px;
+  line-height: 1.15;
+  letter-spacing: 0.15px;
 }
-.section-icon { font-size: 1.35rem; margin-right: 6px; }
+
+.menu-banner-sub {
+  font-family: var(--font-body);
+  font-size: 0.77rem;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.menu-banner-arrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-light);
+  color: var(--emerald);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, background 0.14s ease, color 0.14s ease;
+}
 
 details.hafizlik-accordion {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--gold);
+  background: linear-gradient(155deg, var(--card) 0%, var(--gold-soft) 100%);
+  border: 1.5px solid var(--gold-light);
+  border-left: 5px solid var(--gold);
   border-radius: var(--radius-card);
   margin-bottom: 12px;
+  box-shadow: 0 4px 14px rgba(10, 38, 64, 0.06);
+  overflow: hidden;
 }
-details.hafizlik-accordion > summary {
-  padding: 15px 16px;
-  font-family: var(--font-body);
-  font-size: 1.05rem; font-weight: 700;
-  color: var(--emerald-deep);
-  cursor: pointer; list-style: none;
-  display: flex; justify-content: space-between; align-items: center;
+
+details.hafizlik-accordion > summary.hafizlik-summary {
+  padding: 14px 15px;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
 }
-details.hafizlik-accordion > summary::-webkit-details-marker { display: none; }
-details.hafizlik-accordion[open] > summary {
-  border-bottom: 1px dashed var(--border);
-  background: var(--gold-soft);
-  border-radius: calc(var(--radius-card) - 2px) calc(var(--radius-card) - 2px) 0 0;
+
+details.hafizlik-accordion > summary.hafizlik-summary::-webkit-details-marker {
+  display: none;
 }
+
+details.hafizlik-accordion[open] > summary.hafizlik-summary {
+  border-bottom: 1px dashed var(--gold-light);
+  background: linear-gradient(135deg, var(--emerald-deep) 0%, var(--emerald) 100%);
+}
+
+details.hafizlik-accordion[open] .menu-banner-title {
+  color: #ffffff;
+}
+
+details.hafizlik-accordion[open] .menu-banner-sub {
+  color: var(--gold-light);
+}
+
+details.hafizlik-accordion[open] .menu-banner-icon.icon-gold {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(229, 206, 154, 0.55);
+}
+
+details.hafizlik-accordion[open] .acc-chevron {
+  transform: rotate(180deg);
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(229, 206, 154, 0.45);
+  color: var(--gold-light);
+}
+
 .accordion-content {
   padding: 12px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+  background: var(--card);
 }
+
 .acc-btn {
-  background: var(--gold-soft);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  background: linear-gradient(180deg, var(--card) 0%, var(--gold-soft) 100%);
+  border: 1px solid var(--gold-light);
+  border-radius: 11px;
   padding: 12px 6px;
   text-align: center;
   cursor: pointer;
-  font-weight: 700;
   color: var(--emerald-deep);
-  font-size: 0.8rem;
-  line-height: 1.25;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
 }
-.acc-btn:active, .acc-btn:hover { background: var(--emerald); color: #fffdf7; border-color: var(--emerald); }
-.acc-btn span { font-size: 1.4rem; }
+
+.acc-btn:active, .acc-btn:hover {
+  background: var(--emerald);
+  color: #fffdf7;
+  border-color: var(--emerald);
+  transform: translateY(-1px);
+}
+
+.acc-btn-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: rgba(18, 67, 107, 0.07);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.acc-btn:hover .acc-btn-icon, .acc-btn:active .acc-btn-icon {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.acc-btn-lbl {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.1px;
+}
+
+.section-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--emerald-light);
+  border-radius: var(--radius-card);
+  margin-bottom: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(10, 38, 64, 0.04);
+}
+
+.section-btn {
+  background: none;
+  border: none;
+  padding: 13px 15px;
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.section-btn:active {
+  background: var(--gold-soft);
+}
 
 /* Alt Çubuk (Ayarlar / Yönetici / Çıkış) */
 .footer-actions { display: flex; justify-content: center; gap: 8px; margin-top: 24px; margin-bottom: 18px; flex-wrap: wrap; }
@@ -855,6 +991,8 @@ details.subtle-slip > summary { cursor: pointer; font-weight: 800; color: var(--
   .huge-action-btn { padding: 16px 15px; margin-bottom: 10px; }
   .huge-btn-title { font-size: 1.52rem; }
   .huge-btn-icon { width: 44px; height: 44px; font-size: 1.85rem; }
+  .menu-banner-title { font-size: 1.24rem; }
+  .menu-banner-icon { width: 40px; height: 40px; font-size: 1.26rem; }
   .subpage-shell { padding: 13px 11px; }
   .action-bar, .special-sched-row { grid-template-columns: 1fr; gap: 8px; }
   .status-group { grid-template-columns: repeat(2, 1fr); gap: 7px; }

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="style.css?v=ist2">
+  <link rel="stylesheet" href="style.css?v=ist3">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -126,27 +126,54 @@
       </button>
 
       <details class="hafizlik-accordion">
-        <summary>
-          <span>📚 Hafızlık İşlemleri</span>
-          <span style="font-size: 0.95rem; color: var(--muted);">▼</span>
+        <summary class="hafizlik-summary">
+          <div class="menu-banner-left">
+            <span class="menu-banner-icon icon-gold">📚</span>
+            <div class="menu-banner-text">
+              <span class="menu-banner-title">Hafızlık İşlemleri</span>
+              <span class="menu-banner-sub">Talebe Verileri • Aylık Rapor • Grafik</span>
+            </div>
+          </div>
+          <span class="menu-banner-arrow acc-chevron" aria-hidden="true">▾</span>
         </summary>
         <div class="accordion-content">
-          <button id="menuTalebeBtn" class="acc-btn" type="button"><span>👥</span> Talebe Verileri</button>
-          <button id="menuRaporBtn" class="acc-btn" type="button"><span>📊</span> Aylık Rapor</button>
-          <button id="menuDashboardBtn" class="acc-btn" type="button"><span>🏆</span> Grafik &amp; Sıralama</button>
+          <button id="menuTalebeBtn" class="acc-btn" type="button">
+            <span class="acc-btn-icon">👥</span>
+            <span class="acc-btn-lbl">Talebe Verileri</span>
+          </button>
+          <button id="menuRaporBtn" class="acc-btn" type="button">
+            <span class="acc-btn-icon">📊</span>
+            <span class="acc-btn-lbl">Aylık Rapor</span>
+          </button>
+          <button id="menuDashboardBtn" class="acc-btn" type="button">
+            <span class="acc-btn-icon">🏆</span>
+            <span class="acc-btn-lbl">Grafik &amp; Sıralama</span>
+          </button>
         </div>
       </details>
 
       <div class="section-box">
         <button id="menuHazirlikBtn" class="section-btn" type="button">
-          <span><span class="section-icon">🌱</span> Hazırlık (Pra-Tahfidz)</span>
-          <span style="font-size:1rem; color:var(--muted);">➔</span>
+          <div class="menu-banner-left">
+            <span class="menu-banner-icon icon-teal">🌱</span>
+            <div class="menu-banner-text">
+              <span class="menu-banner-title">Hazırlık</span>
+              <span class="menu-banner-sub">Pra-Tahfidz • Elif-Ba &amp; Yüzüne</span>
+            </div>
+          </div>
+          <span class="menu-banner-arrow" aria-hidden="true">→</span>
         </button>
       </div>
       <div class="section-box">
         <button id="menuHadisBtn" class="section-btn" type="button">
-          <span><span class="section-icon">📜</span> Daimi (Hadis Takibi)</span>
-          <span style="font-size:1rem; color:var(--muted);">➔</span>
+          <div class="menu-banner-left">
+            <span class="menu-banner-icon icon-teal">📜</span>
+            <div class="menu-banner-text">
+              <span class="menu-banner-title">Daimi</span>
+              <span class="menu-banner-sub">Haftalık Hadis Ezber Takibi</span>
+            </div>
+          </div>
+          <span class="menu-banner-arrow" aria-hidden="true">→</span>
         </button>
       </div>
 

@@ -1144,68 +1144,450 @@ function getMissingDatesForGroup(groupId, ym) {
   return missing;
 }
 
-// Fast event-delegated Home Missing Students box
+// Fast event-delegated Home Missing Students box + Weekly Mading PDF Generator
+const DAYS_TR_SHORT = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+let _pdfLibsPromise = null;
+let _lastGeneratedPdfBlob = null;
+let _lastGeneratedPdfName = "";
+
+function getCurrentWeekContext() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const dow = today.getDay();
+  const monday = new Date(today);
+  monday.setDate(today.getDate() + (dow === 0 ? -6 : 1 - dow));
+
+  const saturday = new Date(monday);
+  saturday.setDate(monday.getDate() + 5);
+
+  const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const days = [];
+  for (let i = 0; i < 6; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    if (d > today) break;
+    days.push({ iso: toISO(d), shortDay: DAYS_TR_SHORT[d.getDay()] });
+  }
+
+  const mStr = `${monday.getDate()} ${MONTHS_TR[monday.getMonth()]}`;
+  const sStr = `${saturday.getDate()} ${MONTHS_TR[saturday.getMonth()]} ${saturday.getFullYear()}`;
+  const rangeText = `${mStr} – ${sStr}`;
+
+  return {
+    mondayISO: toISO(monday),
+    saturdayISO: toISO(saturday),
+    todayISO: toISO(today),
+    rangeText,
+    days
+  };
+}
+
+function getWeeklyVermediList() {
+  const week = getCurrentWeekContext();
+  const map = new Map();
+
+  for (let i = 0; i < week.days.length; i++) {
+    const dayObj = week.days[i];
+    if (isHolidayISO(dayObj.iso)) continue;
+
+    for (let s = 0; s < students.length; s++) {
+      const st = students[s];
+      const sched = getScheduleMatchForStudentOnDate(st, dayObj.iso);
+      if (sched && (sched.type === "PAZAR" || sched.type === "TATIL" || sched.type === "KONTROL_3AY")) continue;
+
+      const log = _logByDateSid.get(`${dayObj.iso}__${st.id}`);
+      // Sadece "Vermedi" (Tidak Setor) olarak kaydedilenler sayılır
+      if (log && log.status === "Tidak Setor") {
+        const cur = map.get(st.id) || { student: st, count: 0, missedDays: [] };
+        cur.count++;
+        cur.missedDays.push(dayObj.shortDay);
+        map.set(st.id, cur);
+      }
+    }
+  }
+
+  const list = Array.from(map.values());
+  list.sort((a, b) => (b.count - a.count) || a.student.name.localeCompare(b.student.name, "tr"));
+  return { week, list };
+}
+
+function getMissLevelClass(count) {
+  if (count >= 4) return "lvl-4";
+  if (count === 3) return "lvl-3";
+  if (count === 2) return "lvl-2";
+  return "lvl-1";
+}
+
+function getPdfBadgeStyle(count) {
+  if (count >= 4) {
+    return "background:#ff0000;color:#ffffff;border:2px solid #ffffff;box-shadow:0 0 0 3px rgba(255,0,0,0.38),0 4px 12px rgba(255,0,0,0.62);";
+  }
+  if (count === 3) {
+    return "background:#b91c1c;color:#ffffff;border:1.5px solid #7f1d1d;box-shadow:0 2px 5px rgba(185,28,28,0.3);";
+  }
+  if (count === 2) {
+    return "background:#ea580c;color:#ffffff;border:1.5px solid #c2410c;box-shadow:0 2px 5px rgba(234,88,12,0.26);";
+  }
+  return "background:#f59e0b;color:#ffffff;border:1.5px solid #d97706;box-shadow:0 2px 4px rgba(245,158,11,0.24);";
+}
+
 function renderMissingStudentsHome() {
   const box = $("missingStudentsBox");
   const todayStr = getTodayISO();
-  const missingMap = new Map();
+  const syncTag = lastSyncTimeStr ? `<span style="font-size:0.72rem; font-weight:600; opacity:0.75;">Son senkron: ${lastSyncTimeStr}</span>` : "";
 
   if (currentHomeFilter === "bugun") {
+    const missingList = [];
     for (let i = 0; i < students.length; i++) {
       const st = students[i];
       const log = _logByDateSid.get(`${todayStr}__${st.id}`);
       if (!log || log.status === "Tidak Setor") {
         const sched = getScheduleMatchForStudentOnDate(st, todayStr);
         if (sched && (sched.type === "PAZAR" || sched.type === "TATIL" || sched.type === "KONTROL_3AY")) continue;
-        missingMap.set(st.id, { student: st, count: 1, isPending: !log, icon: !log ? "⏳" : "❌" });
+        missingList.push({ student: st, isPending: !log, icon: !log ? "⏳" : "❌" });
       }
     }
-  } else {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const dayOfWeek = today.getDay();
-    const monday = new Date(today);
-    monday.setDate(today.getDate() + (dayOfWeek === 0 ? -6 : 1 - dayOfWeek));
 
-    for (let i = 0; i < 6; i++) {
-      const d = new Date(monday);
-      d.setDate(monday.getDate() + i);
-      if (d > today) break;
-      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      if (isHolidayISO(iso)) continue;
-      for (let s = 0; s < students.length; s++) {
-        const st = students[s];
-        const sched = getScheduleMatchForStudentOnDate(st, iso);
-        if (sched && (sched.type === "PAZAR" || sched.type === "TATIL" || sched.type === "KONTROL_3AY")) continue;
-        const log = _logByDateSid.get(`${iso}__${st.id}`);
-        if (!log || log.status === "Tidak Setor") {
-          const cur = missingMap.get(st.id) || { student: st, count: 0, isPending: false, icon: "" };
-          cur.count++;
-          missingMap.set(st.id, cur);
-        }
-      }
+    if (missingList.length > 0) {
+      const subNote = `<div style="font-size:0.75rem; color:var(--danger-tx); opacity:0.85; margin-bottom:10px;">❌ = Vermedi &nbsp;•&nbsp; ⏳ = Henüz yoklama kaydedilmedi</div>`;
+      const chipsHtml = missingList.map(m =>
+        `<button type="button" class="missing-chip${m.isPending ? " chip-pending" : ""}" data-goto-group="${escHtml(m.student.group)}">${m.icon} ${escHtml(m.student.name)} <small style="opacity:0.75">(${escHtml(m.student.group)})</small></button>`
+      ).join("");
+      box.innerHTML = `<div class="missing-students-box"><div class="missing-title"><span>⚠️ Bugün dersini vermeyenler (${missingList.length}):</span>${syncTag}</div>${subNote}<div class="missing-list">${chipsHtml}</div></div>`;
+    } else {
+      box.innerHTML = `<div class="missing-success">🌟 Harika! Bugün tüm talebeler dersini verdi (veya izinli).${lastSyncTimeStr ? `<div style="font-size:0.74rem; opacity:0.75; margin-top:4px;">Son senkron: ${lastSyncTimeStr}</div>` : ""}</div>`;
     }
+    return;
   }
 
-  const syncTag = lastSyncTimeStr ? `<span style="font-size:0.72rem; font-weight:600; opacity:0.75;">Son senkron: ${lastSyncTimeStr}</span>` : "";
+  // BU HAFTA (Sadece Vermedi / Tidak Setor olanlar, çoktan aza sıralı + PDF Gönder butonu)
+  const { list } = getWeeklyVermediList();
 
-  if (missingMap.size > 0) {
-    const subNote = currentHomeFilter === "bugun"
-      ? `<div style="font-size:0.75rem; color:var(--danger-tx); opacity:0.85; margin-bottom:10px;">❌ = Vermedi &nbsp;•&nbsp; ⏳ = Henüz yoklama kaydedilmedi</div>`
-      : "";
-    let chipsHtml = "";
-    missingMap.forEach(m => {
-      const badge = currentHomeFilter === "buhafta" ? ` <span class="badge">${m.count}x</span>` : "";
-      const prefix = m.icon ? `${m.icon} ` : "";
-      chipsHtml += `<button type="button" class="missing-chip${m.isPending ? " chip-pending" : ""}" data-goto-group="${escHtml(m.student.group)}">${prefix}${escHtml(m.student.name)} <small style="opacity:0.75">(${escHtml(m.student.group)})</small>${badge}</button>`;
-    });
-    box.innerHTML = `<div class="missing-students-box"><div class="missing-title"><span>⚠️ ${currentHomeFilter === "bugun" ? "Bugün" : "Bu Hafta"} dersini vermeyenler (${missingMap.size}):</span>${syncTag}</div>${subNote}<div class="missing-list">${chipsHtml}</div></div>`;
+  if (list.length > 0) {
+    const chipsHtml = list.map(m => {
+      const lvlCls = getMissLevelClass(m.count);
+      return `<button type="button" class="missing-chip" data-goto-group="${escHtml(m.student.group)}">${escHtml(m.student.name)} <small style="opacity:0.75">(${escHtml(m.student.group)})</small> <span class="badge ${lvlCls}">${m.count}x</span></button>`;
+    }).join("");
+
+    box.innerHTML = `
+      <div class="missing-students-box">
+        <div class="missing-title">
+          <span>⚠️ Bu Hafta dersini vermeyenler (${list.length}):</span>
+          <div class="missing-title-right">
+            ${syncTag}
+            <button type="button" id="openWeeklyPdfBtn" class="btn-pdf-mading">📄 PDF Gönder</button>
+          </div>
+        </div>
+        <div class="missing-list">${chipsHtml}</div>
+      </div>`;
   } else {
-    box.innerHTML = `<div class="missing-success">🌟 Harika! ${currentHomeFilter === "bugun" ? "Bugün" : "Bu Hafta"} tüm talebeler dersini verdi (veya izinli).${lastSyncTimeStr ? `<div style="font-size:0.74rem; opacity:0.75; margin-top:4px;">Son senkron: ${lastSyncTimeStr}</div>` : ""}</div>`;
+    box.innerHTML = `<div class="missing-success">🌟 Harika! Bu Hafta dersini vermeyen talebe bulunmuyor.${lastSyncTimeStr ? `<div style="font-size:0.74rem; opacity:0.75; margin-top:4px;">Son senkron: ${lastSyncTimeStr}</div>` : ""}</div>`;
   }
 }
 
+function loadScriptOnce(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
+    const s = document.createElement("script");
+    s.src = src;
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error("PDF kütüphanesi yüklenemedi."));
+    document.head.appendChild(s);
+  });
+}
+
+function ensurePdfLibsLoaded() {
+  if (window.html2canvas && window.jspdf && window.jspdf.jsPDF) return Promise.resolve();
+  if (!_pdfLibsPromise) {
+    _pdfLibsPromise = Promise.all([
+      loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"),
+      loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")
+    ]).catch(err => {
+      _pdfLibsPromise = null;
+      throw err;
+    });
+  }
+  return _pdfLibsPromise;
+}
+
+function loadLogoDataUrl() {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    const timer = setTimeout(() => resolve(""), 1500);
+    img.onload = () => {
+      clearTimeout(timer);
+      try {
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth || 160;
+        c.height = img.naturalHeight || 160;
+        c.getContext("2d").drawImage(img, 0, 0);
+        resolve(c.toDataURL("image/png"));
+      } catch (_) { resolve(""); }
+    };
+    img.onerror = () => { clearTimeout(timer); resolve(""); };
+    img.src = "logo.png";
+  });
+}
+
+function buildWeeklyPosterPageHtml(pageRows, startIndex, pageNum, totalPages, meta) {
+  const isFirst = pageNum === 1;
+  const isLast = pageNum === totalPages;
+  const compactRow = totalPages === 1 && meta.totalStudents > 13;
+  const cellPad = compactRow ? "6px 10px" : "9px 12px";
+  const nameSize = compactRow ? "14px" : "15.5px";
+  const badgeFont = compactRow ? "13px" : "14.5px";
+
+  const logoBlock = meta.logoDataUrl
+    ? `<img src="${meta.logoDataUrl}" alt="Logo" style="width:62px;height:62px;object-fit:contain;border-radius:50%;background:#fffdf7;padding:5px;border:2.5px solid #c7993b;box-shadow:0 4px 12px rgba(0,0,0,0.28);" />`
+    : `<div style="width:62px;height:62px;border-radius:50%;background:#fffdf7;border:2.5px solid #c7993b;display:flex;align-items:center;justify-content:center;font-size:30px;color:#0a2640;font-weight:700;">☪</div>`;
+
+  const skylineSvg = `
+    <svg viewBox="0 0 1200 110" width="734" height="48" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:-1px;width:100%;height:48px;pointer-events:none;">
+      <path fill="#fffdf7" opacity="0.22" d="M0,110 L0,86 L38,86 Q54,68 70,86 L96,86 L98,26 L101,10 L104,26 L106,86 L132,86 Q152,60 176,60 Q196,34 240,32 L240,20 L243,20 L243,32 Q287,34 307,60 Q331,60 351,86 L374,86 L376,22 L379,8 L382,22 L384,86 L425,86 L427,36 L430,22 L433,36 L435,86 L490,90 L630,90 L638,82 L644,82 L646,60 L651,52 L656,60 L658,82 L666,82 L674,90 L835,88 Q865,70 898,82 L938,82 L938,44 L935,44 L954,18 L973,44 L970,44 L970,82 L1018,82 Q1048,60 1082,82 L1132,82 L1134,32 L1137,16 L1140,32 L1142,82 L1200,86 L1200,110 Z" />
+      <path fill="#fffdf7" opacity="0.28" d="M0,100 Q150,92 300,100 T600,100 T900,100 T1200,100 L1200,110 L0,110 Z" />
+    </svg>`;
+
+  const headerHtml = isFirst ? `
+    <div style="position:relative;overflow:hidden;background:linear-gradient(155deg,#0a2640 0%,#12436b 58%,#167284 100%);color:#fffdf7;border:2px solid #c7993b;border-radius:16px;padding:18px 24px 50px;margin-bottom:14px;box-shadow:0 8px 20px rgba(10,38,64,0.18);">
+      <div style="position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#c7993b,#fff4d2,#c7993b,#b83b2b,#c7993b);"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          ${logoBlock}
+          <div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#e5ce9a;margin-bottom:3px;">HAFIZLIK BÖLÜMÜ • HAFTALIK PANO</div>
+            <div style="font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:700;line-height:1.1;color:#ffffff;">Jhenaidah Farukiye</div>
+            <div style="font-size:14px;font-weight:600;color:#e5ce9a;margin-top:4px;">Haftalık Ders Vermeyen Talebeler Listesi</div>
+          </div>
+        </div>
+        <div style="text-align:right;background:rgba(255,255,255,0.1);border:1px solid rgba(229,206,154,0.45);border-radius:10px;padding:8px 13px;">
+          <div style="font-size:10.5px;font-weight:700;letter-spacing:1px;color:#e5ce9a;text-transform:uppercase;">Hafta Aralığı</div>
+          <div style="font-size:13.5px;font-weight:700;color:#ffffff;margin-top:2px;">${escHtml(meta.rangeText)}</div>
+          <div style="font-size:11px;color:#e5ce9a;margin-top:2px;">Pazartesi – Cumartesi</div>
+        </div>
+      </div>
+      ${skylineSvg}
+    </div>
+    <div style="display:flex;gap:12px;margin-bottom:14px;">
+      <div style="flex:1;background:#ffffff;border:1.5px solid #d7d2c4;border-top:4px solid #12436b;border-radius:11px;padding:10px 12px;text-align:center;">
+        <div style="font-size:11px;font-weight:700;color:#5f6c78;text-transform:uppercase;letter-spacing:0.6px;">Ders Vermeyen Talebe</div>
+        <div style="font-size:24px;font-weight:800;color:#0a2640;margin-top:2px;">${meta.totalStudents} <span style="font-size:13px;font-weight:600;color:#5f6c78;">Kişi</span></div>
+      </div>
+      <div style="flex:1;background:#ffffff;border:1.5px solid #d7d2c4;border-top:4px solid #ea580c;border-radius:11px;padding:10px 12px;text-align:center;">
+        <div style="font-size:11px;font-weight:700;color:#5f6c78;text-transform:uppercase;letter-spacing:0.6px;">Toplam Eksik Ders</div>
+        <div style="font-size:24px;font-weight:800;color:#c2410c;margin-top:2px;">${meta.totalMisses} <span style="font-size:13px;font-weight:600;color:#5f6c78;">Kez</span></div>
+      </div>
+      <div style="flex:1;background:#fff5f5;border:1.5px solid #fecaca;border-top:4px solid #ff0000;border-radius:11px;padding:10px 12px;text-align:center;">
+        <div style="font-size:11px;font-weight:700;color:#991b1b;text-transform:uppercase;letter-spacing:0.6px;">Kritik (3x ve Üzeri)</div>
+        <div style="font-size:24px;font-weight:800;color:#dc2626;margin-top:2px;">${meta.criticalCount} <span style="font-size:13px;font-weight:600;color:#991b1b;">Kişi</span></div>
+      </div>
+    </div>` : `
+    <div style="display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#0a2640,#12436b);color:#fffdf7;border:2px solid #c7993b;border-radius:12px;padding:12px 18px;margin-bottom:14px;">
+      <div style="font-family:'Playfair Display',Georgia,serif;font-size:20px;font-weight:700;">Jhenaidah Farukiye • Haftalık Takip (Devam)</div>
+      <div style="font-size:12.5px;font-weight:700;color:#e5ce9a;">${escHtml(meta.rangeText)} • Sayfa ${pageNum}/${totalPages}</div>
+    </div>`;
+
+  const rowsHtml = pageRows.map((item, idx) => {
+    const rank = startIndex + idx + 1;
+    const isCritical4 = item.count >= 4;
+    const rowBg = isCritical4 ? "#fff1f2" : (idx % 2 === 1 ? "#faf7ef" : "#ffffff");
+    const leftBorder = isCritical4 ? "border-left:5px solid #ff0000;" : (item.count === 3 ? "border-left:4px solid #b91c1c;" : "");
+    const badgeStyle = getPdfBadgeStyle(item.count);
+    const daysText = item.missedDays.join(", ");
+
+    return `
+      <tr style="background:${rowBg};">
+        <td style="padding:${cellPad};border-bottom:1px solid #e5dfd0;text-align:center;font-weight:800;color:#0a2640;font-size:13.5px;width:48px;${leftBorder}">${rank}</td>
+        <td style="padding:${cellPad};border-bottom:1px solid #e5dfd0;font-weight:700;color:${isCritical4 ? "#7f1d1d" : "#18232e"};font-size:${nameSize};">${escHtml(item.student.name)}</td>
+        <td style="padding:${cellPad};border-bottom:1px solid #e5dfd0;font-weight:600;color:#475569;font-size:13px;width:140px;">${escHtml(item.student.group)}</td>
+        <td style="padding:${cellPad};border-bottom:1px solid #e5dfd0;font-weight:600;color:#5f6c78;font-size:12.5px;width:165px;">${escHtml(daysText)}</td>
+        <td style="padding:${cellPad};border-bottom:1px solid #e5dfd0;text-align:center;width:96px;">
+          <span style="display:inline-block;min-width:56px;padding:4px 12px;border-radius:999px;font-weight:800;font-size:${badgeFont};letter-spacing:0.3px;${badgeStyle}">${item.count}x</span>
+        </td>
+      </tr>`;
+  }).join("");
+
+  const footerHtml = isLast ? `
+    <div style="margin-top:auto;padding-top:12px;">
+      <div style="background:linear-gradient(180deg,#ffffff 0%,#faf5e8 100%);border:2px solid #c7993b;border-radius:13px;padding:12px 16px;text-align:center;margin-bottom:10px;">
+        <div style="display:inline-block;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#12436b;background:#faf5e8;border:1px solid #e5ce9a;padding:2px 12px;border-radius:99px;margin-bottom:6px;">۞ Haftalık Hadis-i Şerif ۞</div>
+        <div style="font-family:'Amiri',serif;font-size:23px;line-height:1.55;color:#0a2640;direction:rtl;letter-spacing:0;word-spacing:normal;">${escHtml(meta.hadithText)}</div>
+        <div style="font-size:12px;font-weight:600;color:#475569;margin-top:5px;">İstikrarlı olalım; günlük dersimizi vaktinde ve eksiksiz verelim.</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;background:#ffffff;border:1px solid #d7d2c4;border-radius:10px;font-size:11px;font-weight:700;color:#475569;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#f59e0b;vertical-align:middle;margin-right:4px;"></span>1x Turuncu</span>
+          <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#ea580c;vertical-align:middle;margin-right:4px;"></span>2x Kırmızı-Turuncu</span>
+          <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#b91c1c;vertical-align:middle;margin-right:4px;"></span>3x Kırmızı</span>
+          <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#ff0000;box-shadow:0 0 6px #ff0000;vertical-align:middle;margin-right:4px;"></span>4x+ Parlak Kırmızı</span>
+        </div>
+        <div style="color:#64748b;">Tarih: ${escHtml(meta.printDateTr)} ${totalPages > 1 ? `• Sayfa ${pageNum}/${totalPages}` : ""}</div>
+      </div>
+    </div>` : `
+    <div style="margin-top:auto;padding-top:10px;text-align:right;font-size:11.5px;font-weight:700;color:#64748b;">
+      Devamı sonraki sayfada • Sayfa ${pageNum}/${totalPages}
+    </div>`;
+
+  return `
+    <div style="width:794px;height:1123px;box-sizing:border-box;padding:28px 30px 24px;background-color:#f3f1ea;color:#18232e;font-family:'Outfit',-apple-system,BlinkMacSystemFont,sans-serif;display:flex;flex-direction:column;position:relative;overflow:hidden;">
+      ${headerHtml}
+      <div style="background:#ffffff;border:1.5px solid #d7d2c4;border-radius:13px;overflow:hidden;box-shadow:0 4px 14px rgba(10,38,64,0.06);">
+        <table style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr style="background:linear-gradient(135deg,#0a2640 0%,#12436b 100%);color:#fffdf7;">
+              <th style="padding:10px 8px;text-align:center;font-size:12px;font-weight:700;letter-spacing:0.5px;width:48px;">#</th>
+              <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;letter-spacing:0.5px;">TALEBE ADI</th>
+              <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;letter-spacing:0.5px;width:140px;">GRUP</th>
+              <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;letter-spacing:0.5px;width:165px;">VERMEDİĞİ GÜNLER</th>
+              <th style="padding:10px 10px;text-align:center;font-size:12px;font-weight:700;letter-spacing:0.5px;width:96px;">EKSİK</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+      ${footerHtml}
+    </div>`;
+}
+
+async function openWeeklyVermediPdfModal(triggerBtn) {
+  if (triggerBtn) {
+    triggerBtn.disabled = true;
+    triggerBtn.textContent = "⏳ Hazırlanıyor...";
+  }
+  try {
+    const weekCheck = getCurrentWeekContext();
+    const monYm = weekCheck.mondayISO.slice(0, 7);
+    const todYm = weekCheck.todayISO.slice(0, 7);
+    if (monYm !== todYm) await ensureMonthLogsLoaded(monYm, false).catch(() => {});
+
+    const { week, list } = getWeeklyVermediList();
+    if (!list.length) {
+      showToast("Bu hafta ders vermeyen talebe bulunmuyor.");
+      return;
+    }
+
+    await ensurePdfLibsLoaded();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready.catch(() => {});
+    const logoDataUrl = await loadLogoDataUrl();
+
+    const meta = {
+      rangeText: week.rangeText,
+      printDateTr: formatTurkishDate(week.todayISO),
+      hadithText: currentHadithText || "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ",
+      logoDataUrl,
+      totalStudents: list.length,
+      totalMisses: list.reduce((sum, x) => sum + x.count, 0),
+      criticalCount: list.filter(x => x.count >= 3).length
+    };
+
+    const chunks = [];
+    if (list.length <= 18) {
+      chunks.push({ rows: list, startIndex: 0 });
+    } else {
+      let pos = 0;
+      chunks.push({ rows: list.slice(0, 19), startIndex: 0 });
+      pos = 19;
+      while (pos < list.length) {
+        const remaining = list.length - pos;
+        const take = remaining <= 18 ? remaining : 21;
+        chunks.push({ rows: list.slice(pos, pos + take), startIndex: pos });
+        pos += take;
+      }
+    }
+
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:-10000px;top:0;z-index:-1;pointer-events:none;";
+    document.body.appendChild(host);
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+    const previewImgs = [];
+
+    try {
+      for (let i = 0; i < chunks.length; i++) {
+        host.innerHTML = buildWeeklyPosterPageHtml(chunks[i].rows, chunks[i].startIndex, i + 1, chunks.length, meta);
+        const pageEl = host.firstElementChild;
+        const canvas = await window.html2canvas(pageEl, {
+          scale: 2.2,
+          useCORS: true,
+          backgroundColor: "#f3f1ea",
+          width: 794,
+          height: 1123
+        });
+        const imgData = canvas.toDataURL("image/jpeg", 0.94);
+        previewImgs.push(imgData);
+        if (i > 0) pdf.addPage("a4", "portrait");
+        pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+      }
+    } finally {
+      host.remove();
+    }
+
+    _lastGeneratedPdfBlob = pdf.output("blob");
+    _lastGeneratedPdfName = `Jhenaidah_Farukiye_Haftalik_${week.todayISO}.pdf`;
+
+    const wrap = $("weeklyPdfPreviewWrap");
+    wrap.innerHTML = previewImgs.map((src, i) =>
+      `<img src="${src}" alt="PDF Sayfa ${i + 1}" class="pdf-preview-img" />`
+    ).join("");
+
+    $("weeklyPdfModal").classList.remove("hidden");
+  } catch (err) {
+    showToast("PDF oluşturma hatası: " + (err.message || err));
+  } finally {
+    if (triggerBtn) {
+      triggerBtn.disabled = false;
+      triggerBtn.textContent = "📄 PDF Gönder";
+    }
+  }
+}
+
+function triggerWeeklyPdfDownload() {
+  if (!_lastGeneratedPdfBlob) return;
+  const url = URL.createObjectURL(_lastGeneratedPdfBlob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = _lastGeneratedPdfName || "Jhenaidah_Farukiye_Haftalik.pdf";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  showToast("⬇️ PDF indirildi");
+}
+
+$("closeWeeklyPdfBtn").addEventListener("click", () => {
+  $("weeklyPdfModal").classList.add("hidden");
+});
+$("weeklyPdfModal").addEventListener("click", (e) => {
+  if (e.target === $("weeklyPdfModal")) $("weeklyPdfModal").classList.add("hidden");
+});
+$("downloadWeeklyPdfBtn").addEventListener("click", triggerWeeklyPdfDownload);
+$("shareWeeklyPdfBtn").addEventListener("click", async () => {
+  if (!_lastGeneratedPdfBlob) return;
+  const file = new File([_lastGeneratedPdfBlob], _lastGeneratedPdfName, { type: "application/pdf" });
+  try {
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        title: "Jhenaidah Farukiye • Haftalık Takip",
+        text: "Haftalık ders vermeyen talebeler listesi (Pano PDF)",
+        files: [file]
+      });
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === "AbortError") return;
+  }
+  triggerWeeklyPdfDownload();
+  showToast("Tarayıcı direkt dosya paylaşımını desteklemiyor, PDF indirildi.");
+});
+
 $("missingStudentsBox").addEventListener("click", async (e) => {
+  const pdfBtn = e.target.closest("#openWeeklyPdfBtn");
+  if (pdfBtn) {
+    openWeeklyVermediPdfModal(pdfBtn);
+    return;
+  }
   const chip = e.target.closest("[data-goto-group]");
   if (!chip) return;
   selectedGunlukGroupId = chip.getAttribute("data-goto-group");
@@ -1220,12 +1602,19 @@ $("filterBtnBugun").addEventListener("click", () => {
   $("filterBtnBuHafta").classList.remove("active");
   renderMissingStudentsHome();
 });
-$("filterBtnBuHafta").addEventListener("click", () => {
+
+$("filterBtnBuHafta").addEventListener("click", async () => {
   currentHomeFilter = "buhafta";
   $("filterBtnBuHafta").classList.add("active");
   $("filterBtnBugun").classList.remove("active");
+  const week = getCurrentWeekContext();
+  if (week.mondayISO.slice(0, 7) !== week.todayISO.slice(0, 7)) {
+    await ensureMonthLogsLoaded(week.mondayISO.slice(0, 7), false).catch(() => {});
+  }
+  ensurePdfLibsLoaded().catch(() => {});
   renderMissingStudentsHome();
 });
+
 $("syncHomeBtn").addEventListener("click", () => syncLatestLogsFromServer(true));
 
 // 0ms Group Card Rendering & Instant Navigation (No Blocking Fetch!)

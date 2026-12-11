@@ -1075,3 +1075,116 @@ details.subtle-slip > summary { cursor: pointer; font-weight: 800; color: var(--
   .pin-key { height: 54px; font-size: 1.35rem; }
   .pin-dot { width: 42px; height: 48px; }
 }
+
+/* ==========================================================================
+   Bu Hafta PDF Mading Butonu, Renkli 1x-4x+ Rozetleri & PDF Önizleme Modalı
+   ========================================================================== */
+.missing-title-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-pdf-mading {
+  background: linear-gradient(135deg, var(--emerald-deep) 0%, var(--emerald) 100%);
+  color: #fffdf7;
+  border: 1.5px solid var(--gold);
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 3px 8px rgba(10, 38, 64, 0.2);
+}
+.btn-pdf-mading:active { transform: scale(0.97); }
+.btn-pdf-mading:disabled { opacity: 0.65; cursor: wait; }
+
+/* 1x Oranye | 2x Oranye Kemerahan | 3x Merah | 4x+ Merah Menyala */
+.missing-chip .badge.lvl-1 {
+  background: #f59e0b;
+  color: #ffffff;
+}
+.missing-chip .badge.lvl-2 {
+  background: #ea580c;
+  color: #ffffff;
+}
+.missing-chip .badge.lvl-3 {
+  background: #b91c1c;
+  color: #ffffff;
+}
+.missing-chip .badge.lvl-4 {
+  background: #ff0000;
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 0, 0, 0.32), 0 0 10px rgba(255, 0, 0, 0.68);
+  border: 1px solid #ffffff;
+}
+
+/* PDF Önizleme & Paylaşım Modalı */
+.pdf-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  background: rgba(10, 38, 64, 0.84);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+.pdf-modal-card {
+  background: var(--card);
+  border: 2px solid var(--gold);
+  border-radius: var(--radius-card);
+  width: 100%;
+  max-width: 520px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+  animation: pageEnter 0.14s ease-out;
+}
+.pdf-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background: linear-gradient(135deg, var(--emerald-deep), var(--emerald));
+  color: #fffdf7;
+  font-weight: 800;
+  font-size: 0.92rem;
+  border-bottom: 2px solid var(--gold);
+}
+.pdf-preview-wrap {
+  padding: 12px;
+  background: #e5e2d9;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+.pdf-preview-img {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  background: #fff;
+}
+.pdf-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 12px;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 480px) {
+  .pdf-modal-actions { grid-template-columns: 1fr; }
+}

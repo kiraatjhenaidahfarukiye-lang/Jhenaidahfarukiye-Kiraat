@@ -1187,7 +1187,7 @@ function renderMissingStudentsHome() {
 
   if (missingMap.size > 0) {
     const subNote = currentHomeFilter === "bugun"
-      ? `<div style="font-size:0.75rem; color:var(--danger-tx); opacity:0.85; margin-bottom:10px;">❌ = Vermedi &nbsp;•&nbsp; ⏳ = Henüz yoklama kaydedilmedi (Gruba gitmek için isme dokunun)</div>`
+      ? `<div style="font-size:0.75rem; color:var(--danger-tx); opacity:0.85; margin-bottom:10px;">❌ = Vermedi &nbsp;•&nbsp; ⏳ = Henüz yoklama kaydedilmedi</div>`
       : "";
     let chipsHtml = "";
     missingMap.forEach(m => {

@@ -5,7 +5,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_IJEy3EKn5SSkVz73Qp3z2w_jP1-R1O4";
 const HADIS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzpkA4-ttXX_oVacZzaTNewWuYdjFpcV0IlZnDrjT1C2T_wJawKdOwWzMTEPO4dsBG_/exec?kurs=Jhenaidah%20Farukiye";
 
 let APP_PIN = "1234";
-let YONETICI_PIN = "9999";
+let YONETICI_PIN = "1888";
 
 const STORAGE_KEYS = {
   bootSnapshot: "farukiye_sb_boot_snap_v10"
@@ -56,6 +56,7 @@ let namazEntries = {};
 let sinavNotes = {};
 
 let hazirlikStudents = [];
+let namazExtraStudents = [];
 let hazirlikEntries = {};
 let deletedHazirlikStudentIds = [];
 let deletedStudentIds = [];
@@ -761,12 +762,15 @@ function syncGroups() {
     holHtml += `<option value="${eid}">${escHtml(g.title)} • ${escHtml(g.leader || "-")}</option>`;
   }
 
+  namazHtml += `<option value="HAZIRLIK">🌱 Hazırlık</option>`;
+  namazHtml += `<option value="EXTRA">🕌 Grupsuz / Diğer</option>`;
+
   dashGroupFilter.innerHTML = dashHtml;
   namazGroupFilter.innerHTML = namazHtml;
   holidayGroupSelect.innerHTML = holHtml;
 
   if (ids.has(prevDash)) dashGroupFilter.value = prevDash;
-  if (ids.has(prevNamaz)) namazGroupFilter.value = prevNamaz;
+  if (ids.has(prevNamaz) || prevNamaz === "HAZIRLIK" || prevNamaz === "EXTRA") namazGroupFilter.value = prevNamaz;
   rebuildIndexes();
 }
 
@@ -2105,30 +2109,109 @@ function renderHadisPage() {
   if (iframe.getAttribute("src") !== cleanHadis) iframe.src = cleanHadis;
 }
 
-// --- NAMAZ YOKLAMASI (EVENT DELEGATED & INSTANT) ---
+// --- NAMAZ YOKLAMASI (TAHFIDZ + HAZIRLIK + GRUPSUZ/EK TALEBELER) ---
+function getAllNamazStudents() {
+  const out = [];
+  const seen = new Set();
+
+  for (let i = 0; i < students.length; i++) {
+    const st = students[i];
+    if (!st.id || seen.has(st.id)) continue;
+    seen.add(st.id);
+    out.push({ id: st.id, name: st.name, group: st.group, source: "TAHFIDZ" });
+  }
+
+  for (let i = 0; i < hazirlikStudents.length; i++) {
+    const hs = hazirlikStudents[i];
+    if (!hs.id || !hs.name || seen.has(hs.id)) continue;
+    seen.add(hs.id);
+    out.push({ id: hs.id, name: hs.name, group: "🌱 Hazırlık", source: "HAZIRLIK" });
+  }
+
+  for (let i = 0; i < namazExtraStudents.length; i++) {
+    const ne = namazExtraStudents[i];
+    if (!ne.id || !ne.name || seen.has(ne.id)) continue;
+    seen.add(ne.id);
+    out.push({ id: ne.id, name: ne.name, group: ne.label || "Grupsuz", source: "EXTRA" });
+  }
+
+  return out;
+}
+
+function getFilteredNamazStudents(filterG) {
+  const all = getAllNamazStudents();
+  if (!filterG || filterG === "ALL") return all;
+  if (filterG === "HAZIRLIK") return all.filter(s => s.source === "HAZIRLIK");
+  if (filterG === "EXTRA") return all.filter(s => s.source === "EXTRA");
+  return all.filter(s => s.source === "TAHFIDZ" && s.group === filterG);
+}
+
 async function loadNamazFromServer(nDate, force = false) {
-  if (!force && loadedNamazDates.has(nDate)) return;
   if (!isSupabaseConfigured()) return;
   try {
-    const rows = await sbFetch(`/prayer_logs?log_date=eq.${nDate}&select=student_id,sabah,ogle,ikindi,aksam,yatsi`);
-    if (!namazEntries[nDate]) namazEntries[nDate] = {};
-    (rows || []).forEach(r => {
-      namazEntries[nDate][String(r.student_id)] = { Sabah: !!r.sabah, "Öğle": !!r.ogle, "İkindi": !!r.ikindi, "Akşam": !!r.aksam, "Yatsı": !!r.yatsi };
-    });
-    loadedNamazDates.add(nDate);
-    
+    const [prayerRows, hzRows, extraRows] = await Promise.all([
+      (force || !loadedNamazDates.has(nDate))
+        ? sbFetch(`/prayer_logs?log_date=eq.${nDate}&select=student_id,sabah,ogle,ikindi,aksam,yatsi`)
+        : Promise.resolve(null),
+      sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note&order=id.asc").catch(() => null),
+      sbFetch("/namaz_extra_students?select=id,name,label,sort_order&order=sort_order.asc,id.asc").catch(() => null)
+    ]);
+
+    if (Array.isArray(prayerRows)) {
+      if (!namazEntries[nDate]) namazEntries[nDate] = {};
+      prayerRows.forEach(r => {
+        namazEntries[nDate][String(r.student_id)] = { Sabah: !!r.sabah, "Öğle": !!r.ogle, "İkindi": !!r.ikindi, "Akşam": !!r.aksam, "Yatsı": !!r.yatsi };
+      });
+      loadedNamazDates.add(nDate);
+    }
+
+    if (Array.isArray(hzRows)) {
+      hazirlikStudents = hzRows.map(hs => ({
+        id: String(hs.id).trim(),
+        name: String(hs.name || "").trim(),
+        waPhone: String(hs.wa_phone || "").trim(),
+        level: String(hs.level || "Elif-Ba").trim(),
+        pageNote: String(hs.page_note || "Ders 1").trim()
+      }));
+    }
+
+    if (Array.isArray(extraRows)) {
+      namazExtraStudents = extraRows.map(ne => ({
+        id: String(ne.id).trim(),
+        name: String(ne.name || "").trim(),
+        label: String(ne.label || "Grupsuz").trim() || "Grupsuz",
+        sortOrder: Number(ne.sort_order) || 0
+      }));
+    }
   } catch (_) {}
+}
+
+function renderNamazExtraManageList() {
+  const box = $("namazExtraManageList");
+  if (!box) return;
+  if (!namazExtraStudents.length) {
+    box.innerHTML = `<div class="field-lbl" style="margin:0;">Henüz grupsuz / ek talebe eklenmedi.</div>`;
+    return;
+  }
+  box.innerHTML = namazExtraStudents.map((ne, idx) =>
+    `<div class="rank-item" style="margin-bottom:5px; padding:7px 10px;">
+      <span>${idx + 1}. <strong>${escHtml(ne.name)}</strong> <small style="opacity:0.75;">(${escHtml(ne.label)})</small></span>
+      <button type="button" class="btn-del" style="min-height:30px; padding:4px 8px; font-size:0.72rem;" data-del-namaz-extra="${escHtml(ne.id)}">🗑️ Sil</button>
+    </div>`
+  ).join("");
 }
 
 function renderNamazPage() {
   const nDate = namazDateInput.value || getTodayISO();
   const filterG = namazGroupFilter.value || "ALL";
   if (!namazEntries[nDate]) namazEntries[nDate] = {};
+  renderNamazExtraManageList();
+
   const box = $("namazStudentList");
-  const list = filterG === "ALL" ? students : getStudentsByGroup(filterG);
+  const list = getFilteredNamazStudents(filterG);
 
   if (!list.length) {
-    box.innerHTML = `<div class="student-card">Talebe listesi boş.</div>`;
+    box.innerHTML = `<div class="student-card">Bu filtrede talebe bulunmuyor.</div>`;
     return;
   }
 
@@ -2178,12 +2261,114 @@ $("namazStudentList").addEventListener("click", (e) => {
   }
 });
 
+if ($("addNamazExtraBulkBtn")) {
+  $("addNamazExtraBulkBtn").addEventListener("click", async () => {
+    if (!isSupabaseConfigured()) { showToast("Supabase ayarlanmamış."); return; }
+    const rawText = $("namazBulkNamesInput").value || "";
+    const names = rawText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    if (!names.length) {
+      showToast("⚠️ Lütfen en az bir isim yapıştırın!");
+      return;
+    }
+    const label = ($("namazExtraLabelInput").value || "").trim() || "Grupsuz";
+    const btn = $("addNamazExtraBulkBtn");
+    btn.disabled = true;
+    const origText = btn.textContent;
+    btn.textContent = "⏳ Sunucuya ekleniyor...";
+    inFlightWrites++;
+
+    try {
+      let res = null;
+      try {
+        res = await sbRpc("add_namaz_extra_bulk", { p_names: names, p_label: label });
+        if (!res || !res.ok) throw new Error((res && res.error) || "RPC hatası");
+      } catch (_) {
+        const existingLower = new Set(namazExtraStudents.map(x => x.name.toLowerCase()));
+        let sortMax = namazExtraStudents.reduce((m, x) => Math.max(m, x.sortOrder || 0), 0);
+        const rowsToInsert = [];
+        names.forEach((nm, idx) => {
+          if (existingLower.has(nm.toLowerCase())) return;
+          existingLower.add(nm.toLowerCase());
+          sortMax++;
+          rowsToInsert.push({ id: `NMZ_${Date.now()}_${idx + 1}`, name: nm, label, sort_order: sortMax });
+        });
+        if (rowsToInsert.length) {
+          await sbFetch("/namaz_extra_students", { method: "POST", body: JSON.stringify(rowsToInsert) });
+        }
+        const freshRows = await sbFetch("/namaz_extra_students?select=id,name,label,sort_order&order=sort_order.asc,id.asc");
+        res = {
+          ok: true,
+          added: rowsToInsert.length,
+          extraStudents: (freshRows || []).map(ne => ({
+            id: String(ne.id).trim(), name: String(ne.name || "").trim(), label: String(ne.label || "Grupsuz").trim(), sortOrder: Number(ne.sort_order) || 0
+          }))
+        };
+      }
+
+      if (Array.isArray(res.extraStudents)) {
+        namazExtraStudents = res.extraStudents.map(ne => ({
+          id: String(ne.id).trim(), name: String(ne.name || "").trim(), label: String(ne.label || "Grupsuz").trim(), sortOrder: Number(ne.sortOrder ?? ne.sort_order ?? 0)
+        }));
+      }
+      $("namazBulkNamesInput").value = "";
+      renderNamazPage();
+      showToast(`✅ ${res.added ?? names.length} isim sunucuya eklendi`);
+    } catch (err) {
+      showToast("⚠️ Eklenemedi (SQL çalıştırıldı mı?): " + err.message);
+    } finally {
+      inFlightWrites--;
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  });
+}
+
+if ($("namazExtraManageList")) {
+  $("namazExtraManageList").addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-del-namaz-extra]");
+    if (!btn) return;
+    const delId = btn.getAttribute("data-del-namaz-extra");
+    const item = namazExtraStudents.find(x => x.id === delId);
+    if (!confirm(`"${item ? item.name : delId}" namaz listesinden silinsin mi?`)) return;
+
+    btn.disabled = true;
+    inFlightWrites++;
+    try {
+      let res = null;
+      try {
+        res = await sbRpc("delete_namaz_extra_student", { p_id: delId });
+        if (!res || !res.ok) throw new Error((res && res.error) || "RPC hatası");
+      } catch (_) {
+        await sbFetch(`/prayer_logs?student_id=eq.${encodeURIComponent(delId)}`, { method: "DELETE" }).catch(() => {});
+        await sbFetch(`/namaz_extra_students?id=eq.${encodeURIComponent(delId)}`, { method: "DELETE" });
+        res = { ok: true, extraStudents: namazExtraStudents.filter(x => x.id !== delId) };
+      }
+
+      if (Array.isArray(res.extraStudents)) {
+        namazExtraStudents = res.extraStudents.map(ne => ({
+          id: String(ne.id).trim(), name: String(ne.name || "").trim(), label: String(ne.label || "Grupsuz").trim(), sortOrder: Number(ne.sortOrder ?? ne.sort_order ?? 0)
+        }));
+      } else {
+        namazExtraStudents = namazExtraStudents.filter(x => x.id !== delId);
+      }
+      renderNamazPage();
+      showToast("🗑️ Talebe namaz listesinden silindi");
+    } catch (err) {
+      showToast("Hata: " + err.message);
+      btn.disabled = false;
+    } finally {
+      inFlightWrites--;
+    }
+  });
+}
+
 function buildNamazWhatsAppMessage() {
   const nDate = namazDateInput.value || getTodayISO();
   const filterG = namazGroupFilter.value || "ALL";
-  const list = filterG === "ALL" ? students : getStudentsByGroup(filterG);
+  const list = getFilteredNamazStudents(filterG);
+  const filterTitle = filterG === "ALL" ? "Tüm Gruplar" : (filterG === "HAZIRLIK" ? "Hazırlık" : (filterG === "EXTRA" ? "Grupsuz / Diğer" : filterG));
   const dayData = namazEntries[nDate] || {};
-  const lines = [`🕌 *5 Vakit Namaz Yoklaması*`, `📅 ${formatTurkishDate(nDate)} (${filterG === "ALL" ? "Tüm Gruplar" : filterG})`, ``];
+  const lines = [`🕌 *5 Vakit Namaz Yoklaması*`, `📅 ${formatTurkishDate(nDate)} (${filterTitle})`, ``];
   list.forEach((st, idx) => {
     const p = dayData[st.id] || {};
     const count = VAKIT_LIST.filter(v => !!p[v]).length;
@@ -2195,7 +2380,7 @@ function buildNamazWhatsAppMessage() {
 
 function buildNamazBatchPayload(nDate) {
   const dayData = namazEntries[nDate] || {};
-  return students.map(st => {
+  return getAllNamazStudents().map(st => {
     const p = dayData[st.id] || {};
     return { studentId: st.id, sabah: !!p.Sabah, ogle: !!p["Öğle"], ikindi: !!p["İkindi"], aksam: !!p["Akşam"], yatsi: !!p["Yatsı"] };
   });

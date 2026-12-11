@@ -75,6 +75,7 @@
 
   <div id="appScreen" class="container hidden">
     <header class="istanbul-banner">
+      <div class="banner-kicker">☪ HAFIZLIK &amp; DERS TAKİP</div>
       <div class="brand-title">Jhenaidah Farukiye</div>
       <div id="turkishDateDisplay" class="brand-date">...</div>
       <!-- İstanbul Silüeti: Sultanahmet Camii, Kız Kulesi, Galata Kulesi, Martılar & Boğaz -->
@@ -104,7 +105,7 @@
       <button id="menuGunlukBtn" class="huge-action-btn" type="button">
         <div class="huge-btn-text">
           <span class="huge-btn-title">Günlük Ders</span>
-          <span class="huge-btn-sub">Hafızlık Grubu</span>
+          <span class="huge-btn-sub">Hafızlık Grubları</span>
         </div>
         <div class="huge-btn-icon">📖</div>
       </button>
@@ -120,7 +121,7 @@
       <button id="menuNamazBtn" class="huge-action-btn btn-namaz-variant" type="button">
         <div class="huge-btn-text">
           <span class="huge-btn-title" style="font-size: 1.4rem;">Namaz Yoklama</span>
-          <span class="huge-btn-sub">5 Vakit Namaz Takibi</span>
+          <span class="huge-btn-sub">5 vakit namaz takibi (Bulut kayıtlı)</span>
         </div>
         <div class="huge-btn-icon" style="font-size: 1.8rem;">🕌</div>
       </button>
@@ -130,7 +131,7 @@
           <div class="menu-banner-left">
             <span class="menu-banner-icon icon-gold">📚</span>
             <div class="menu-banner-text">
-              <span class="menu-banner-title">Hafızlık</span>
+              <span class="menu-banner-title">Hafızlık İşlemleri</span>
               <span class="menu-banner-sub">Talebe Verileri • Aylık Rapor • Grafik</span>
             </div>
           </div>
@@ -411,6 +412,21 @@
           <option value="ALL">Tüm Gruplar</option>
         </select>
       </div>
+      <details class="subtle-slip" id="namazExtraSlip">
+        <summary>
+          <span>➕ Grupsuz / Ek Talebe Yönetimi (Excel'den Yapıştır)</span>
+          <span style="font-size:0.7rem; opacity:0.8;">Aç / Kapat</span>
+        </summary>
+        <div style="margin-top:8px; display:flex; flex-direction:column; gap:7px;">
+          <div style="display:grid; grid-template-columns:1fr auto; gap:7px; align-items:center;">
+            <input type="text" id="namazExtraLabelInput" value="Grupsuz" placeholder="Etiket (Örn: Grupsuz, Daimi...)" />
+            <span class="juz-tur-pill">Sadece Namaz Listesi</span>
+          </div>
+          <textarea id="namazBulkNamesInput" rows="3" style="width:100%;" placeholder="Excel'den isimleri buraya yapıştırın (her satıra 1 isim)..."></textarea>
+          <button id="addNamazExtraBulkBtn" class="btn btn-primary btn-sm" type="button">➕ İsimleri Sunucuya Ekle</button>
+          <div id="namazExtraManageList" style="margin-top:4px;"></div>
+        </div>
+      </details>
       <div id="namazStudentList" class="student-list"></div>
       <div class="action-bar" style="margin-bottom:0;">
         <button id="saveNamazBtn" class="btn btn-primary" type="button">💾 Namaz Yoklamasını Kaydet</button>
@@ -545,6 +561,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist5" defer></script>
+  <script src="app.js?v=ist6" defer></script>
 </body>
 </html>

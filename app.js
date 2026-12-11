@@ -5,13 +5,10 @@ const SUPABASE_ANON_KEY = "sb_publishable_IJEy3EKn5SSkVz73Qp3z2w_jP1-R1O4";
 const HADIS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzpkA4-ttXX_oVacZzaTNewWuYdjFpcV0IlZnDrjT1C2T_wJawKdOwWzMTEPO4dsBG_/exec?kurs=Jhenaidah%20Farukiye";
 
 let APP_PIN = "1234";
-let YONETICI_PIN = "1888";
+let YONETICI_PIN = "9999";
 
 const STORAGE_KEYS = {
-  design: "farukiye_design_v1",
-  namaz: "farukiye_namaz_v1",
-  sinavNotes: "farukiye_sinav_notes_v1",
-  bootSnapshot: "farukiye_sb_boot_snap_v8"
+  bootSnapshot: "farukiye_sb_boot_snap_v9"
 };
 
 const EMOJI = {
@@ -42,12 +39,13 @@ const STATUS_OPTIONS = [
 ];
 
 const VAKIT_LIST = ["Sabah", "Öğle", "İkindi", "Akşam", "Yatsı"];
-const SYNC_COOLDOWN_MS = 25000;
+const SYNC_COOLDOWN_MS = 5000;
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 
 let currentPin = "";
 let currentDate = getTodayISO();
 let currentHadithText = "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ";
+let currentDesign = { theme: "iznik", corner: "standart", anim: "acik" };
 let groups = DEFAULT_GROUPS.map(g => ({ ...g }));
 let students = [];
 let holidays = [];
@@ -333,28 +331,46 @@ async function ensureMonthLogsLoaded(ym, force = false) {
   if (!force && loadedMonthsSet.has(ym)) return;
   if (!isSupabaseConfigured()) return;
   const range = getMonthRange(ym);
-  const logRows = await sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`);
+  const [logRows, noteRows] = await Promise.all([
+    sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`),
+    sbFetch(`/exam_notes?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,note_text`).catch(() => [])
+  ]);
   mergeLogsForMonth(ym, logRows || []);
+  Object.keys(sinavNotes).forEach(k => { if (k.includes(`__${ym}-`)) delete sinavNotes[k]; });
+  (noteRows || []).forEach(n => {
+    const dt = String(n.log_date || "").slice(0, 10);
+    const gid = String(n.group_id || "").trim();
+    if (dt && gid && n.note_text) sinavNotes[`${gid}__${dt}`] = String(n.note_text).trim();
+  });
 }
 
-// Core boot fetch: slim 5-query parallel multiplex (Hazırlık/Namaz/History lazy-loaded only when opened)
+// Full server sync (6 lightweight parallel HTTP/2 requests: settings+design, groups, students, holidays, logs, exam_notes)
 async function fetchCoreBootData(dateStr) {
   if (!isSupabaseConfigured()) throw new Error("Supabase URL veya Anon Key ayarlanmamış.");
   const ym = dateStr.slice(0, 7);
   const range = getMonthRange(ym);
 
-  const [settingsRows, groupRows, studentRows, holidayRows, logRows] = await Promise.all([
-    sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin").catch(() => []),
+  const [settingsRows, groupRows, studentRows, holidayRows, logRows, examNoteRows] = await Promise.all([
+    sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin,ui_theme,ui_corner,ui_anim")
+      .catch(() => sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin").catch(() => [])),
     sbFetch("/groups?select=id,title,leader,flower&order=sort_order.asc,id.asc"),
     sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,ders_mode,awaiting_tur_choice&order=id.asc"),
     sbFetch("/holidays?select=id,group_id,type,start_date,end_date,note&order=start_date.asc").catch(() => []),
-    sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`)
+    sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`),
+    sbFetch(`/exam_notes?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,note_text`).catch(() => [])
   ]);
 
-  if (settingsRows && settingsRows[0]) {
-    if (settingsRows[0].app_pin) APP_PIN = String(settingsRows[0].app_pin).trim();
-    if (settingsRows[0].yonetici_pin) YONETICI_PIN = String(settingsRows[0].yonetici_pin).trim();
+  const setRow = (settingsRows && settingsRows[0]) || null;
+  if (setRow) {
+    if (setRow.app_pin) APP_PIN = String(setRow.app_pin).trim();
+    if (setRow.yonetici_pin) YONETICI_PIN = String(setRow.yonetici_pin).trim();
   }
+
+  const mappedDesign = setRow ? {
+    theme: String(setRow.ui_theme || currentDesign.theme || "iznik").trim(),
+    corner: String(setRow.ui_corner || currentDesign.corner || "standart").trim(),
+    anim: String(setRow.ui_anim || currentDesign.anim || "acik").trim()
+  } : null;
 
   const mappedGroups = (groupRows || []).map((g, idx) => ({
     id: String(g.id).trim(),
@@ -375,6 +391,13 @@ async function fetchCoreBootData(dateStr) {
     note: String(h.note || "").trim()
   }));
 
+  const mappedExamNotes = {};
+  (examNoteRows || []).forEach(n => {
+    const dt = String(n.log_date || "").slice(0, 10);
+    const gid = String(n.group_id || "").trim();
+    if (dt && gid && n.note_text) mappedExamNotes[`${gid}__${dt}`] = String(n.note_text).trim();
+  });
+
   lastSyncTimeStr = getNowTimeHHMM();
   lastSyncEpoch = Date.now();
 
@@ -385,24 +408,11 @@ async function fetchCoreBootData(dateStr) {
     students: mappedStudents,
     holidays: mappedHolidays,
     logs: (logRows || []).map(normalizeLogRow),
-    hadithText: (settingsRows && settingsRows[0] && settingsRows[0].hadith_text) || currentHadithText
-  };
-}
-
-// Ultra-lightweight delta sync: only 2 small requests (students + current month logs)
-async function fetchLightDeltaData(ym) {
-  const range = getMonthRange(ym);
-  const [studentRows, logRows] = await Promise.all([
-    sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,ders_mode,awaiting_tur_choice&order=id.asc"),
-    sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`)
-  ]);
-  const defGrp = (groups[0] && groups[0].id) || "Agus He";
-  lastSyncTimeStr = getNowTimeHHMM();
-  lastSyncEpoch = Date.now();
-  return {
-    ym,
-    students: sortStudentsList((studentRows || []).map(s => normalizeStudentRow(s, defGrp))),
-    logs: (logRows || []).map(normalizeLogRow)
+    examNotes: mappedExamNotes,
+    hadithText: (setRow && setRow.hadith_text) || currentHadithText,
+    appPin: (setRow && setRow.app_pin) ? String(setRow.app_pin).trim() : APP_PIN,
+    yoneticiPin: (setRow && setRow.yonetici_pin) ? String(setRow.yonetici_pin).trim() : YONETICI_PIN,
+    design: mappedDesign
   };
 }
 
@@ -464,9 +474,11 @@ function scheduleSaveBootSnapshot() {
         students,
         holidays,
         logs: allLogs.filter(l => l.date.slice(0, 7) === todayYm),
+        examNotes: sinavNotes,
         hadithText: currentHadithText,
         appPin: APP_PIN,
-        yoneticiPin: YONETICI_PIN
+        yoneticiPin: YONETICI_PIN,
+        design: currentDesign
       };
       localStorage.setItem(STORAGE_KEYS.bootSnapshot, JSON.stringify(snap));
     } catch (_) {}
@@ -494,18 +506,21 @@ async function syncLatestLogsFromServer(forceFull = false) {
   const syncBtn = $("syncHomeBtn");
   if (forceFull && syncBtn) syncBtn.textContent = "⏳...";
   try {
-    const todayISO = getTodayISO();
-    const data = forceFull
-      ? await fetchCoreBootData(todayISO)
-      : await fetchLightDeltaData(todayISO.slice(0, 7));
+    const targetDate = !pageGunlukDetail.classList.contains("hidden") ? currentDate : getTodayISO();
+    const data = await fetchCoreBootData(targetDate);
 
     hasFetchedInitialData = true;
-    const editingDetail = !pageGunlukDetail.classList.contains("hidden") || !pageTalebeDetail.classList.contains("hidden");
+    const editingDetail = !pageGunlukDetail.classList.contains("hidden")
+      || !pageTalebeDetail.classList.contains("hidden")
+      || !pageYoneticiPanel.classList.contains("hidden");
     applyServerPayload(data, currentDate, { skipDailyRebuild: editingDetail });
 
     if (!pageHome.classList.contains("hidden")) renderMissingStudentsHome();
-    if (!pageGunlukGroups.classList.contains("hidden") || !pageTalebeGroups.classList.contains("hidden")) {
+    if (!pageGunlukGroups.classList.contains("hidden") || !pageTalebeGroups.classList.contains("hidden") || !pageRaporGroups.classList.contains("hidden")) {
       renderGroupSelectionPages();
+    }
+    if (forceFull && !pageYoneticiPanel.classList.contains("hidden")) {
+      populateYoneticiPanelFields();
     }
     if (forceFull) showToast(`✅ Senkronize edildi (${lastSyncTimeStr})`);
   } catch (err) {
@@ -554,45 +569,71 @@ const THEME_BAR_COLORS = {
   bogaz: "#162436"
 };
 
-function loadLocalPreferences() {
-  let cfg = { theme: "iznik", corner: "standart", anim: "acik" };
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.design);
-    if (raw) cfg = { ...cfg, ...JSON.parse(raw) };
-  } catch (_) {}
-  if ($("setThemeSelect")) $("setThemeSelect").value = cfg.theme || "iznik";
-  $("setCornerSelect").value = cfg.corner || "standart";
-  $("setAnimSelect").value = cfg.anim || "acik";
-  applyDesign(cfg);
-
-  try {
-    const rawNamaz = localStorage.getItem(STORAGE_KEYS.namaz);
-    if (rawNamaz) namazEntries = JSON.parse(rawNamaz);
-  } catch (_) {}
-
-  try {
-    const rawSinav = localStorage.getItem(STORAGE_KEYS.sinavNotes);
-    if (rawSinav) sinavNotes = JSON.parse(rawSinav);
-  } catch (_) {}
+function loadInitialDesignPreview() {
+  // Hanya pratinjau cepat sebelum data server masuk; sumber kebenaran 100% dari Supabase
+  const snap = loadBootSnapshot("");
+  if (snap && snap.design) applyDesign(snap.design);
+  else applyDesign(currentDesign);
 }
 
 function applyDesign(cfg) {
-  const th = cfg.theme || "iznik";
-  document.body.setAttribute("data-theme", th);
-  document.body.setAttribute("data-corner", cfg.corner || "standart");
-  document.body.classList.toggle("no-anim", cfg.anim === "kapali");
+  if (!cfg) return;
+  const nextCfg = {
+    theme: String(cfg.theme || "iznik").trim(),
+    corner: String(cfg.corner || "standart").trim(),
+    anim: String(cfg.anim || "acik").trim()
+  };
+  currentDesign = nextCfg;
+  document.body.setAttribute("data-theme", nextCfg.theme);
+  document.body.setAttribute("data-corner", nextCfg.corner);
+  document.body.classList.toggle("no-anim", nextCfg.anim === "kapali");
+  if ($("setThemeSelect")) $("setThemeSelect").value = nextCfg.theme;
+  if ($("setCornerSelect")) $("setCornerSelect").value = nextCfg.corner;
+  if ($("setAnimSelect")) $("setAnimSelect").value = nextCfg.anim;
   const metaTh = $("metaThemeColor");
-  if (metaTh) metaTh.setAttribute("content", THEME_BAR_COLORS[th] || "#0a2640");
-  try { localStorage.setItem(STORAGE_KEYS.design, JSON.stringify(cfg)); } catch (_) {}
+  if (metaTh) metaTh.setAttribute("content", THEME_BAR_COLORS[nextCfg.theme] || "#0a2640");
 }
 
-function saveCurrentDesignChoice() {
-  applyDesign({
+async function saveCurrentDesignChoice() {
+  const nextCfg = {
     theme: $("setThemeSelect") ? $("setThemeSelect").value : "iznik",
     corner: $("setCornerSelect").value,
     anim: $("setAnimSelect").value
-  });
-  showToast("Ayarlar kaydedildi");
+  };
+  applyDesign(nextCfg);
+  if (!isSupabaseConfigured()) {
+    showToast("⚠️ Supabase ayarlanmamış.");
+    return;
+  }
+  inFlightWrites++;
+  try {
+    try {
+      const res = await sbRpc("save_ui_settings", {
+        p_theme: nextCfg.theme,
+        p_corner: nextCfg.corner,
+        p_anim: nextCfg.anim
+      });
+      if (!res || !res.ok) throw new Error((res && res.error) || "RPC hatası");
+    } catch (_) {
+      await sbFetch("/app_settings?on_conflict=id", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify([{
+          id: "main",
+          ui_theme: nextCfg.theme,
+          ui_corner: nextCfg.corner,
+          ui_anim: nextCfg.anim,
+          updated_at: new Date().toISOString()
+        }])
+      });
+    }
+    scheduleSaveBootSnapshot();
+    showToast("✅ Ayarlar sunucuya kaydedildi (tüm cihazlara uygulandı)");
+  } catch (err) {
+    showToast("⚠️ Ayar sunucuya kaydedilemedi: " + err.message);
+  } finally {
+    inFlightWrites--;
+  }
 }
 
 if ($("setThemeSelect")) $("setThemeSelect").addEventListener("change", saveCurrentDesignChoice);
@@ -681,6 +722,14 @@ function applyServerPayload(data, targetDate, opts = {}) {
   if (Array.isArray(data.holidays)) holidays = data.holidays;
   if (Array.isArray(data.logs)) mergeLogsForMonth(data.ym || targetDate.slice(0, 7), data.logs);
   if (Array.isArray(data.monthlyHistory)) monthlyHistory = data.monthlyHistory;
+  if (data.examNotes && typeof data.examNotes === "object") {
+    const ymKey = data.ym || targetDate.slice(0, 7);
+    Object.keys(sinavNotes).forEach(k => {
+      if (k.endsWith(`__${ymKey}`) || k.includes(`__${ymKey}-`)) delete sinavNotes[k];
+    });
+    Object.assign(sinavNotes, data.examNotes);
+  }
+  if (data.design) applyDesign(data.design);
 
   if (data.hadithText) {
     currentHadithText = data.hadithText;
@@ -1815,7 +1864,7 @@ async function loadNamazFromServer(nDate, force = false) {
       namazEntries[nDate][String(r.student_id)] = { Sabah: !!r.sabah, "Öğle": !!r.ogle, "İkindi": !!r.ikindi, "Akşam": !!r.aksam, "Yatsı": !!r.yatsi };
     });
     loadedNamazDates.add(nDate);
-    try { localStorage.setItem(STORAGE_KEYS.namaz, JSON.stringify(namazEntries)); } catch (_) {}
+    
   } catch (_) {}
 }
 
@@ -1951,10 +2000,12 @@ $("holidayListBox").addEventListener("click", (e) => {
 $("menuGunlukBtn").addEventListener("click", () => {
   renderGroupSelectionPages();
   navigateTo(pageGunlukGroups);
+  syncLatestLogsFromServer(false);
 });
 $("menuTalebeBtn").addEventListener("click", () => {
   renderGroupSelectionPages();
   navigateTo(pageTalebeGroups);
+  syncLatestLogsFromServer(false);
 });
 $("menuRaporBtn").addEventListener("click", async () => {
   renderGroupSelectionPages();
@@ -1976,16 +2027,49 @@ $("menuHadisBtn").addEventListener("click", () => { renderHadisPage(); navigateT
 $("menuNamazBtn").addEventListener("click", async () => {
   renderNamazPage();
   navigateTo(pageNamaz);
-  await loadNamazFromServer(namazDateInput.value || getTodayISO(), false);
+  await loadNamazFromServer(namazDateInput.value || getTodayISO(), true);
   if (!pageNamaz.classList.contains("hidden")) renderNamazPage();
 });
 
-$("applySinavNoteBtn").addEventListener("click", () => {
+$("applySinavNoteBtn").addEventListener("click", async () => {
   if (!selectedGunlukGroupId) return;
-  sinavNotes[`${selectedGunlukGroupId}__${currentDate}`] = $("sinavNoteInput").value.trim();
-  try { localStorage.setItem(STORAGE_KEYS.sinavNotes, JSON.stringify(sinavNotes)); } catch (_) {}
+  const noteVal = $("sinavNoteInput").value.trim();
+  const key = `${selectedGunlukGroupId}__${currentDate}`;
+  if (noteVal) sinavNotes[key] = noteVal;
+  else delete sinavNotes[key];
   $("waPreview").textContent = buildWhatsAppMessage();
-  showToast("Sınav notu kaydedildi");
+
+  if (!isSupabaseConfigured()) { showToast("Supabase ayarlanmamış."); return; }
+  const btn = $("applySinavNoteBtn");
+  btn.disabled = true;
+  inFlightWrites++;
+  try {
+    try {
+      const res = await sbRpc("save_exam_note", {
+        p_date: currentDate,
+        p_group_id: selectedGunlukGroupId,
+        p_note: noteVal
+      });
+      if (!res || !res.ok) throw new Error((res && res.error) || "RPC hatası");
+    } catch (_) {
+      if (!noteVal) {
+        await sbFetch(`/exam_notes?log_date=eq.${encodeURIComponent(currentDate)}&group_id=eq.${encodeURIComponent(selectedGunlukGroupId)}`, { method: "DELETE" });
+      } else {
+        await sbFetch("/exam_notes?on_conflict=log_date,group_id", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates" },
+          body: JSON.stringify([{ log_date: currentDate, group_id: selectedGunlukGroupId, note_text: noteVal, updated_at: new Date().toISOString() }])
+        });
+      }
+    }
+    scheduleSaveBootSnapshot();
+    showToast("✅ Sınav notu sunucuya kaydedildi");
+  } catch (err) {
+    showToast("⚠️ Sınav notu kaydedilemedi: " + err.message);
+  } finally {
+    inFlightWrites--;
+    btn.disabled = false;
+  }
 });
 
 $("reloadHadisFrameBtn").addEventListener("click", () => {
@@ -1998,16 +2082,38 @@ $("reloadHadisFrameBtn").addEventListener("click", () => {
   }
 });
 
-$("openYoneticiBtn").addEventListener("click", () => {
+function populateYoneticiPanelFields() {
   syncGroups();
   renderYoneticiGroupsList();
   renderHolidayList();
   $("hadithEditInput").value = currentHadithText;
   $("editAppPinInput").value = APP_PIN;
   $("editYoneticiPinInput").value = YONETICI_PIN;
+}
+
+$("openYoneticiBtn").addEventListener("click", async () => {
+  populateYoneticiPanelFields();
   navigateTo(yoneticiUnlocked ? pageYoneticiPanel : pageYoneticiAuth);
+  if (isSupabaseConfigured()) {
+    try {
+      const fresh = await fetchCoreBootData(getTodayISO());
+      hasFetchedInitialData = true;
+      applyServerPayload(fresh, currentDate, { skipDailyRebuild: true });
+      if (!pageYoneticiPanel.classList.contains("hidden")) populateYoneticiPanelFields();
+    } catch (_) {}
+  }
 });
-$("openSettingsBtn").addEventListener("click", () => navigateTo(pageSettings));
+
+$("openSettingsBtn").addEventListener("click", async () => {
+  applyDesign(currentDesign);
+  navigateTo(pageSettings);
+  if (isSupabaseConfigured()) {
+    try {
+      const fresh = await fetchCoreBootData(getTodayISO());
+      applyServerPayload(fresh, currentDate, { skipDailyRebuild: true });
+    } catch (_) {}
+  }
+});
 
 $("backFromGunlukGroupsBtn").addEventListener("click", () => navigateTo(pageHome));
 $("backFromGunlukDetailBtn").addEventListener("click", () => { renderGroupSelectionPages(); navigateTo(pageGunlukGroups); });
@@ -2032,7 +2138,16 @@ raporMonthInput.addEventListener("change", async () => {
 
 $("raporWaPhoneInput").addEventListener("input", (e) => {
   const st = students.find(s => s.id === String(selectedRaporStudentId));
-  if (st) st.waPhone = e.target.value.trim();
+  if (!st) return;
+  st.waPhone = e.target.value.trim();
+  clearTimeout($("raporWaPhoneInput")._syncT);
+  $("raporWaPhoneInput")._syncT = setTimeout(() => {
+    if (!isSupabaseConfigured()) return;
+    sbFetch(`/students?id=eq.${encodeURIComponent(st.id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ wa_phone: st.waPhone, updated_at: new Date().toISOString() })
+    }).then(() => scheduleSaveBootSnapshot()).catch(() => {});
+  }, 500);
 });
 
 dashMonthInput.addEventListener("change", renderDashboardPage);
@@ -2048,7 +2163,7 @@ namazGroupFilter.addEventListener("change", renderNamazPage);
 // --- OPTIMISTIC INSTANT SAVES ---
 $("saveNamazBtn").addEventListener("click", async () => {
   const nDate = namazDateInput.value || getTodayISO();
-  try { localStorage.setItem(STORAGE_KEYS.namaz, JSON.stringify(namazEntries)); } catch (_) {}
+  
   playAllahRaziOlsun();
 
   if (!isSupabaseConfigured()) return;
@@ -2066,7 +2181,7 @@ $("saveNamazBtn").addEventListener("click", async () => {
 
 $("waNamazBtn").addEventListener("click", () => {
   const nDate = namazDateInput.value || getTodayISO();
-  try { localStorage.setItem(STORAGE_KEYS.namaz, JSON.stringify(namazEntries)); } catch (_) {}
+  
   if (isSupabaseConfigured()) {
     sbFetch("/rpc/save_prayer_batch", { method: "POST", keepalive: true, body: JSON.stringify({ p_date: nDate, p_records: buildNamazBatchPayload(nDate) }) }).catch(() => {});
   }
@@ -2077,24 +2192,33 @@ $("waBengaliBtn").addEventListener("click", () => {
   openWhatsAppWithMessage($("bengaliReportPreview").textContent || "", $("raporWaPhoneInput").value.trim());
 });
 
-$("yoneticiUnlockBtn").addEventListener("click", () => {
+$("yoneticiUnlockBtn").addEventListener("click", async () => {
   const yPin = $("yoneticiPinInput");
-  if (yPin.value.trim() === YONETICI_PIN) {
-    yoneticiUnlocked = true;
-    yPin.value = "";
-    syncGroups();
-    renderYoneticiGroupsList();
-    renderHolidayList();
-    $("hadithEditInput").value = currentHadithText;
-    $("editAppPinInput").value = APP_PIN;
-    $("editYoneticiPinInput").value = YONETICI_PIN;
-    navigateTo(pageYoneticiPanel);
-    showToast("Yönetici paneli açıldı");
-  } else {
-    showToast("Hatalı Yönetici PIN kodu!");
-    pageYoneticiAuth.classList.remove("anim-shake");
-    void pageYoneticiAuth.offsetWidth;
-    pageYoneticiAuth.classList.add("anim-shake");
+  const enteredY = yPin.value.trim();
+  const btn = $("yoneticiUnlockBtn");
+  btn.disabled = true;
+  try {
+    if (isSupabaseConfigured()) {
+      const fresh = await fetchCoreBootData(getTodayISO()).catch(() => null);
+      if (fresh) {
+        hasFetchedInitialData = true;
+        applyServerPayload(fresh, currentDate, { skipDailyRebuild: true });
+      }
+    }
+    if (enteredY === YONETICI_PIN) {
+      yoneticiUnlocked = true;
+      yPin.value = "";
+      populateYoneticiPanelFields();
+      navigateTo(pageYoneticiPanel);
+      showToast("Yönetici paneli açıldı");
+    } else {
+      showToast("Hatalı Yönetici PIN kodu!");
+      pageYoneticiAuth.classList.remove("anim-shake");
+      void pageYoneticiAuth.offsetWidth;
+      pageYoneticiAuth.classList.add("anim-shake");
+    }
+  } finally {
+    btn.disabled = false;
   }
 });
 
@@ -2188,7 +2312,8 @@ $("saveTalebeBtn").addEventListener("click", async () => {
       p_app_pin: null,
       p_yonetici_pin: null,
       p_deleted_student_ids: delSids,
-      p_deleted_group_ids: []
+      p_deleted_group_ids: [],
+      p_today: getTodayISO()
     });
     if (!data || !data.ok) throw new Error((data && data.error) || "Kaydedilemedi.");
     applyServerPayload({
@@ -2205,7 +2330,55 @@ $("saveTalebeBtn").addEventListener("click", async () => {
   }
 });
 
-// Fast Save for Yönetici Paneli (sends p_students: [] so 35 students are never unnecessarily rewritten!)
+// Direct REST fallback for Yönetici Paneli so settings NEVER fail silently to save on server
+async function saveYoneticiDirectRestFallback(cleanGroups, delGids, nextHadith, nextAppPin, nextYoneticiPin) {
+  await sbFetch("/app_settings?on_conflict=id", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates" },
+    body: JSON.stringify([{
+      id: "main",
+      hadith_text: nextHadith,
+      app_pin: nextAppPin,
+      yonetici_pin: nextYoneticiPin,
+      updated_at: new Date().toISOString()
+    }])
+  });
+
+  if (cleanGroups.length > 0) {
+    await sbFetch("/groups?on_conflict=id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify(cleanGroups.map((g, i) => ({
+        id: g.id, title: g.title, leader: g.leader, flower: g.flower, sort_order: i + 1
+      })))
+    });
+  }
+
+  for (const delGid of delGids) {
+    if (!delGid) continue;
+    await sbFetch(`/groups?id=eq.${encodeURIComponent(delGid)}`, { method: "DELETE" }).catch(() => {});
+  }
+
+  await sbFetch("/holidays?id=neq.__none__", { method: "DELETE" }).catch(() => {});
+  const validHolidays = holidays.filter(h => h && h.start);
+  if (validHolidays.length > 0) {
+    await sbFetch("/holidays", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify(validHolidays.map((h, i) => ({
+        id: String(h.id || `H_${Date.now()}_${i}`),
+        group_id: h.groupId || "ALL",
+        type: h.type || "TATIL",
+        start_date: h.start,
+        end_date: h.end || h.start,
+        note: h.note || ""
+      })))
+    });
+  }
+  return { ok: true, groups: cleanGroups, holidays: validHolidays };
+}
+
+// Guaranteed Server-Synced Save for Yönetici Paneli (confirms server write + automatic REST fallback)
 $("saveYoneticiBtn").addEventListener("click", async () => {
   if (!isSupabaseConfigured()) { showToast("Supabase ayarlanmamış."); return; }
   commitPendingGroupInput(true);
@@ -2224,40 +2397,57 @@ $("saveYoneticiBtn").addEventListener("click", async () => {
     flower: String(g.flower || EMOJI.flowers[i % EMOJI.flowers.length]).trim()
   }));
   const delGids = deletedGroupIds.slice();
-  deletedGroupIds = [];
 
-  APP_PIN = nextAppPin;
-  YONETICI_PIN = nextYoneticiPin;
-  currentHadithText = nextHadith;
-  $("hadithDisplay").textContent = nextHadith;
-  renderYoneticiGroupsList();
-  renderHolidayList();
-  playAllahRaziOlsun();
-
+  const btn = $("saveYoneticiBtn");
+  btn.disabled = true;
+  const origLabel = btn.textContent;
+  btn.textContent = "⏳ Sunucuya kaydediliyor...";
   inFlightWrites++;
+
   try {
-    const data = await sbRpc("save_config_and_students", {
-      p_groups: cleanGroups,
-      p_students: [],
-      p_holidays: holidays,
-      p_hadith_text: nextHadith,
-      p_app_pin: nextAppPin,
-      p_yonetici_pin: nextYoneticiPin,
-      p_deleted_student_ids: [],
-      p_deleted_group_ids: delGids
-    });
-    if (!data || !data.ok) throw new Error((data && data.error) || "Kaydedilemedi.");
+    let data = null;
+    try {
+      data = await sbRpc("save_config_and_students", {
+        p_groups: cleanGroups,
+        p_students: [],
+        p_holidays: holidays,
+        p_hadith_text: nextHadith,
+        p_app_pin: nextAppPin,
+        p_yonetici_pin: nextYoneticiPin,
+        p_deleted_student_ids: [],
+        p_deleted_group_ids: delGids,
+        p_today: getTodayISO()
+      });
+      if (!data || !data.ok) throw new Error((data && data.error) || "RPC hatası");
+    } catch (rpcErr) {
+      console.warn("save_config_and_students fallback:", rpcErr);
+      data = await saveYoneticiDirectRestFallback(cleanGroups, delGids, nextHadith, nextAppPin, nextYoneticiPin);
+    }
+
+    deletedGroupIds = [];
+    APP_PIN = nextAppPin;
+    YONETICI_PIN = nextYoneticiPin;
+    currentHadithText = nextHadith;
+    $("hadithDisplay").textContent = nextHadith;
+
     applyServerPayload({
       groups: data.groups || cleanGroups,
       holidays: data.holidays || holidays,
       hadithText: nextHadith,
       appPin: APP_PIN,
       yoneticiPin: YONETICI_PIN
-    }, currentDate, { skipDailyRebuild: true });
+    }, currentDate, { skipDailyRebuild: false });
+
+    populateYoneticiPanelFields();
+    renderMissingStudentsHome();
+    playAllahRaziOlsun();
+    showToast("✅ Yönetici ayarları sunucuya kaydedildi (tüm cihazlara uygulandı)");
   } catch (err) {
-    showToast("Hata: " + err.message);
+    showToast("⚠️ Sunucuya kaydedilemedi: " + err.message);
   } finally {
     inFlightWrites--;
+    btn.disabled = false;
+    btn.textContent = origLabel;
   }
 });
 
@@ -2370,7 +2560,7 @@ setInterval(() => {
   if (document.visibilityState === "visible" && currentPin && !pageHome.classList.contains("hidden")) {
     syncLatestLogsFromServer(false);
   }
-}, 60000);
+}, 20000);
 
 // --- INSTANT PRE-WARMED LOGIN, TACTILE KEYPAD & SNAPSHOT BOOT ---
 const pinDotsEl = $("pinDots");
@@ -2471,37 +2661,7 @@ pinSubmitBtn.addEventListener("click", async () => {
     return;
   }
 
-  // Instant Snapshot Login (0ms) if device already has cached snapshot
-  const snap = loadBootSnapshot("");
-  if (snap && snap.appPin) APP_PIN = String(snap.appPin);
-  if (snap && snap.yoneticiPin) YONETICI_PIN = String(snap.yoneticiPin);
-
-  if (snap && (entered === APP_PIN || entered === YONETICI_PIN)) {
-    currentPin = entered;
-    currentDate = getTodayISO();
-    datePicker.value = currentDate;
-    turkishDateDisplay.textContent = formatTurkishDate(currentDate);
-    try {
-      sessionStorage.setItem("farukiye_sb_pin", currentPin);
-      sessionStorage.setItem("farukiye_sb_pin_ts", String(Date.now()));
-    } catch (_) {}
-
-    hasFetchedInitialData = true;
-    applyServerPayload(snap, currentDate, { skipSnapshot: true });
-    pinScreen.classList.add("hidden");
-    appScreen.classList.remove("hidden");
-    resetPinEntry(true);
-    navigateTo(pageHome);
-
-    // Reconcile fresh data silently in background
-    (prewarmBootPromise || fetchCoreBootData(currentDate)).then(fresh => {
-      prewarmBootPromise = null;
-      applyServerPayload(fresh, currentDate);
-      if (!pageHome.classList.contains("hidden")) renderMissingStudentsHome();
-    }).catch(() => {});
-    return;
-  }
-
+  // Selalu verifikasi PIN terhadap data server terbaru (sudah di-prewarm saat mengetik PIN -> tetap sangat cepat!)
   pinEntryBusy = true;
   if (pinDotsEl) pinDotsEl.classList.add("is-loading");
   if (pinStatusLine) pinStatusLine.innerHTML = `<span class="spinner"></span> Kontrol ediliyor...`;
@@ -2563,7 +2723,7 @@ $("logoutBtn").addEventListener("click", () => {
 
 // Boot Sequence
 window.addEventListener("DOMContentLoaded", async () => {
-  loadLocalPreferences();
+  loadInitialDesignPreview();
   if (!isSupabaseConfigured()) return;
 
   let savedPin = null, savedTs = 0;
@@ -2580,8 +2740,11 @@ window.addEventListener("DOMContentLoaded", async () => {
       sessionStorage.removeItem("farukiye_sb_pin");
       sessionStorage.removeItem("farukiye_sb_pin_ts");
     } catch (_) {}
-    // Pre-warm boot data in background while user enters PIN -> 0ms login!
-    prewarmBootPromise = fetchCoreBootData(todayISO).catch(() => null);
+    // Pre-warm fresh server data & apply latest global theme on Lock Screen while user enters PIN
+    prewarmBootPromise = fetchCoreBootData(todayISO).then(fresh => {
+      if (fresh && fresh.design) applyDesign(fresh.design);
+      return fresh;
+    }).catch(() => null);
     return;
   }
 

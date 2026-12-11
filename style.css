@@ -979,6 +979,69 @@ details.subtle-slip > summary { cursor: pointer; font-weight: 800; color: var(--
 .mode-toggle-btn { min-height: 36px; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 0.78rem; font-weight: 800; cursor: pointer; }
 .mode-toggle-btn.active-mode-yeni { background: #e0f2fe; color: var(--emerald-deep); border-color: var(--emerald-light); }
 .mode-toggle-btn.active-mode-haslama { background: linear-gradient(135deg, var(--tulip-red), #7c2d12); color: #fff7ed; border-color: #7c2d12; }
+.mode-toggle-btn.active-mode-hafiz { background: linear-gradient(135deg, #d4a024, #92600a); color: #fffdf5; border-color: #92600a; box-shadow: 0 2px 6px rgba(146, 96, 10, 0.25); }
+
+/* Özel Altın "Hafız" Kart Stilleri */
+.student-card.card-hafiz {
+  background: linear-gradient(145deg, #fffdf7 0%, #fef3c7 100%);
+  border: 1.5px solid var(--gold);
+  border-left: 6px solid #b47b16;
+  box-shadow: 0 4px 14px rgba(180, 123, 22, 0.14);
+}
+.hafiz-badge {
+  background: linear-gradient(135deg, #d4a024, #8c5a08);
+  color: #fffdf5;
+  font-size: 0.7rem; font-weight: 800;
+  padding: 3px 9px; border-radius: 99px;
+  display: inline-flex; align-items: center; gap: 4px;
+  letter-spacing: 0.35px;
+  box-shadow: 0 2px 5px rgba(140, 90, 8, 0.22);
+}
+.juz-tur-pill.pill-hafiz {
+  background: #fef3c7;
+  border-color: #d4a024;
+  color: #784805;
+}
+.talebe-edit-row.talebe-edit-row-hafiz {
+  grid-template-columns: 1.4fr 1.1fr 0.75fr auto;
+}
+.hafiz-config-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px dashed #d4a024;
+  border-radius: 9px;
+  padding: 9px 11px;
+}
+.hafiz-config-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hafiz-chip-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.hafiz-chip-btn {
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid #d7c38a;
+  background: var(--card);
+  color: #6b4e16;
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.hafiz-chip-btn.active {
+  background: linear-gradient(135deg, #d4a024, #92600a);
+  color: #fffdf5;
+  border-color: #92600a;
+}
 
 /* ==========================================================================
    Mobil (HP) Özel Düzenlemeleri — Tek Elle Rahat Kullanım
@@ -999,6 +1062,7 @@ details.subtle-slip > summary { cursor: pointer; font-weight: 800; color: var(--
   .st-btn { min-height: 43px; font-size: 0.81rem; }
   .prayer-group { grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .talebe-edit-row, .hazirlik-edit-row { grid-template-columns: 1fr 1fr; gap: 7px; }
+  .talebe-edit-row.talebe-edit-row-hafiz { grid-template-columns: 1fr auto; gap: 7px; }
   .talebe-edit-row > div:first-child, .talebe-edit-row > div:nth-child(2),
   .hazirlik-edit-row > div:first-child, .hazirlik-edit-row > div:nth-child(2) { grid-column: 1 / -1; }
   .tur-postpone-grid { grid-template-columns: 1fr; }

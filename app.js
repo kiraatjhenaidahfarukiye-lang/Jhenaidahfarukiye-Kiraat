@@ -8,7 +8,7 @@ let APP_PIN = "1234";
 let YONETICI_PIN = "9999";
 
 const STORAGE_KEYS = {
-  bootSnapshot: "farukiye_sb_boot_snap_v9"
+  bootSnapshot: "farukiye_sb_boot_snap_v10"
 };
 
 const EMOJI = {
@@ -285,7 +285,73 @@ function getMonthRange(ym) {
   return { start: `${ym}-01`, end: `${ym}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}` };
 }
 
+function normalizeDersMode(raw) {
+  const m = String(raw || "YENI_SAYFA").trim().toUpperCase();
+  if (m === "HAFIZ") return "HAFIZ";
+  if (m === "HASLAMA") return "HASLAMA";
+  return "YENI_SAYFA";
+}
+
+function normalizeHafizPages(val, fallback = 20) {
+  const n = Number(val);
+  if (n === 5 || n === 10 || n === 20) return n;
+  return fallback;
+}
+
+function snapSayfaForTarget(sayfa, targetPages) {
+  const p = normalizeHafizPages(targetPages, 20);
+  if (p >= 20) return 1;
+  const s = Math.min(20, Math.max(1, Number(sayfa) || 1));
+  return Math.floor((s - 1) / p) * p + 1;
+}
+
+function advanceHafizPosition(juz, sayfa, stepPages) {
+  const step = normalizeHafizPages(stepPages, 20);
+  const j = Math.min(30, Math.max(1, Number(juz) || 1));
+  const s = Math.min(20, Math.max(1, Number(sayfa) || 1));
+  const pos = ((j - 1) * 20 + (s - 1) + step) % 600;
+  return { juz: Math.floor(pos / 20) + 1, sayfa: (pos % 20) + 1 };
+}
+
+function rewindHafizPosition(juz, sayfa, stepPages) {
+  const step = normalizeHafizPages(stepPages, 20);
+  const j = Math.min(30, Math.max(1, Number(juz) || 1));
+  const s = Math.min(20, Math.max(1, Number(sayfa) || 1));
+  const pos = (((j - 1) * 20 + (s - 1) - step) % 600 + 600) % 600;
+  return { juz: Math.floor(pos / 20) + 1, sayfa: (pos % 20) + 1 };
+}
+
+function formatHafizRange(sayfa, stepPages) {
+  const step = normalizeHafizPages(stepPages, 20);
+  if (step >= 20) return "1 Cüz";
+  const start = Math.min(20, Math.max(1, Number(sayfa) || 1));
+  const end = Math.min(20, start + step - 1);
+  return `Syf ${start}–${end}`;
+}
+
+function formatHafizPillBase(juz, sayfa, stepPages) {
+  return `Cüz ${juz} • ${formatHafizRange(sayfa, stepPages)}`;
+}
+
+function formatHafizNextTag(juz, sayfa, stepPages, statusKey) {
+  const step = normalizeHafizPages(stepPages, 20);
+  if (statusKey === "Setor") {
+    const nxt = advanceHafizPosition(juz, sayfa, step);
+    if (step >= 20) return ` • Yarın: Cüz ${nxt.juz}`;
+    if (nxt.juz === juz) return ` • Yarın: ${formatHafizRange(nxt.sayfa, step)}`;
+    return ` • Yarın: Cüz ${nxt.juz} (${formatHafizRange(nxt.sayfa, step)})`;
+  }
+  if (statusKey) {
+    if (step >= 20) return ` • Yarın: Cüz ${juz}`;
+    return ` • Yarın: ${formatHafizRange(sayfa, step)}`;
+  }
+  return "";
+}
+
 function normalizeStudentRow(s, fallbackGroup = "Agus He") {
+  const mode = normalizeDersMode(s.ders_mode || s.dersMode);
+  const hPages = mode === "HAFIZ" ? normalizeHafizPages(s.hafiz_pages ?? s.hafizPages, 5) : 20;
+  const syf = mode === "HAFIZ" ? snapSayfaForTarget(s.sayfa ?? 1, hPages) : 1;
   return {
     id: String(s.id).trim(),
     name: String(s.name || "").trim(),
@@ -293,8 +359,10 @@ function normalizeStudentRow(s, fallbackGroup = "Agus He") {
     waPhone: String(s.wa_phone ?? s.waPhone ?? "").trim(),
     juz: Math.min(30, Math.max(1, Number(s.juz) || 1)),
     tur: Math.max(1, Number(s.tur) || 1),
-    dersMode: String(s.ders_mode || s.dersMode || "YENI_SAYFA").trim().toUpperCase() === "HASLAMA" ? "HASLAMA" : "YENI_SAYFA",
-    awaitingTurChoice: Boolean(s.awaiting_tur_choice ?? s.awaitingTurChoice ?? false)
+    sayfa: syf,
+    hafizPages: hPages,
+    dersMode: mode,
+    awaitingTurChoice: mode === "HAFIZ" ? false : Boolean(s.awaiting_tur_choice ?? s.awaitingTurChoice ?? false)
   };
 }
 
@@ -307,6 +375,9 @@ function sortStudentsList(arr) {
 }
 
 function normalizeLogRow(l) {
+  const mode = normalizeDersMode(l.ders_mode || l.dersMode);
+  const hPages = mode === "HAFIZ" ? normalizeHafizPages(l.hafiz_pages ?? l.hafizPages, 5) : 20;
+  const syf = mode === "HAFIZ" ? Math.min(20, Math.max(1, Number(l.sayfa) || 1)) : 1;
   return {
     date: String(l.log_date || l.date || "").trim().slice(0, 10),
     group: String(l.group_id || l.group || "").trim(),
@@ -315,8 +386,10 @@ function normalizeLogRow(l) {
     status: String(l.status || "").trim(),
     juz: Math.min(30, Math.max(1, Number(l.juz) || 1)),
     tur: Math.max(1, Number(l.tur) || 1),
-    dersMode: String(l.ders_mode || l.dersMode || "").trim().toUpperCase() === "HASLAMA" ? "HASLAMA" : "YENI_SAYFA",
-    turChoiceAction: String(l.tur_choice_action ?? l.turChoiceAction ?? "").trim()
+    sayfa: syf,
+    hafizPages: hPages,
+    dersMode: mode,
+    turChoiceAction: mode === "HAFIZ" ? "" : String(l.tur_choice_action ?? l.turChoiceAction ?? "").trim()
   };
 }
 
@@ -332,7 +405,8 @@ async function ensureMonthLogsLoaded(ym, force = false) {
   if (!isSupabaseConfigured()) return;
   const range = getMonthRange(ym);
   const [logRows, noteRows] = await Promise.all([
-    sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`),
+    sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,sayfa,hafiz_pages,ders_mode,tur_choice_action&order=id.asc&limit=5000`)
+      .catch(() => sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`)),
     sbFetch(`/exam_notes?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,note_text`).catch(() => [])
   ]);
   mergeLogsForMonth(ym, logRows || []);
@@ -354,9 +428,11 @@ async function fetchCoreBootData(dateStr) {
     sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin,ui_theme,ui_corner,ui_anim")
       .catch(() => sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin").catch(() => [])),
     sbFetch("/groups?select=id,title,leader,flower&order=sort_order.asc,id.asc"),
-    sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,ders_mode,awaiting_tur_choice&order=id.asc"),
+    sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,sayfa,hafiz_pages,ders_mode,awaiting_tur_choice&order=id.asc")
+      .catch(() => sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,ders_mode,awaiting_tur_choice&order=id.asc")),
     sbFetch("/holidays?select=id,group_id,type,start_date,end_date,note&order=start_date.asc").catch(() => []),
-    sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`),
+    sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,sayfa,hafiz_pages,ders_mode,tur_choice_action&order=id.asc&limit=5000`)
+      .catch(() => sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`)),
     sbFetch(`/exam_notes?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,note_text`).catch(() => [])
   ]);
 
@@ -752,6 +828,7 @@ function applySavePayload(data, dateStr, records, groupId) {
     const updatedMap = new Map();
     records.forEach(r => {
       const sid = String(r.id).trim();
+      const mode = normalizeDersMode(r.dersMode);
       updatedMap.set(`${dateStr}__${sid}`, {
         date: dateStr,
         group: groupId,
@@ -760,8 +837,10 @@ function applySavePayload(data, dateStr, records, groupId) {
         status: r.status,
         juz: Math.min(30, Math.max(1, Number(r.juz) || 1)),
         tur: Math.max(1, Number(r.tur) || 1),
-        dersMode: r.dersMode === "HASLAMA" ? "HASLAMA" : "YENI_SAYFA",
-        turChoiceAction: r.turChoice || ""
+        sayfa: mode === "HAFIZ" ? Math.min(20, Math.max(1, Number(r.sayfa) || 1)) : 1,
+        hafizPages: mode === "HAFIZ" ? normalizeHafizPages(r.hafizPages, 5) : 20,
+        dersMode: mode,
+        turChoiceAction: mode === "HAFIZ" ? "" : (r.turChoice || "")
       });
     });
     const nextLogs = allLogs.filter(l => !updatedMap.has(`${l.date}__${l.studentId}`));
@@ -781,6 +860,10 @@ function applyOptimisticAttendance(dateStr, records, groupId) {
   const updatedMap = new Map();
   records.forEach(r => {
     const sid = String(r.id).trim();
+    const mode = normalizeDersMode(r.dersMode);
+    const hPages = mode === "HAFIZ" ? normalizeHafizPages(r.hafizPages, 5) : 20;
+    const syf = mode === "HAFIZ" ? Math.min(20, Math.max(1, Number(r.sayfa) || 1)) : 1;
+
     updatedMap.set(`${dateStr}__${sid}`, {
       date: dateStr,
       group: groupId,
@@ -789,24 +872,36 @@ function applyOptimisticAttendance(dateStr, records, groupId) {
       status: r.status,
       juz: r.juz,
       tur: r.tur,
-      dersMode: r.dersMode,
-      turChoiceAction: r.turChoice || ""
+      sayfa: syf,
+      hafizPages: hPages,
+      dersMode: mode,
+      turChoiceAction: mode === "HAFIZ" ? "" : (r.turChoice || "")
     });
 
     const maxDt = _maxLogDateByStudent.get(sid) || "";
     if (!maxDt || dateStr >= maxDt) {
       const st = students.find(s => s.id === sid);
       if (st) {
-        if ((r.turChoice || "").startsWith("POSTPONE")) {
-          st.juz = 30; st.tur = r.tur; st.dersMode = r.dersMode; st.awaitingTurChoice = true;
+        if (mode === "HAFIZ") {
+          if (r.status === "Setor") {
+            const nxt = advanceHafizPosition(r.juz, syf, hPages);
+            st.juz = nxt.juz; st.sayfa = nxt.sayfa;
+          } else {
+            st.juz = r.juz; st.sayfa = syf;
+          }
+          st.hafizPages = hPages;
+          st.dersMode = "HAFIZ";
+          st.awaitingTurChoice = false;
+        } else if ((r.turChoice || "").startsWith("POSTPONE")) {
+          st.juz = 30; st.tur = r.tur; st.sayfa = 1; st.dersMode = mode; st.awaitingTurChoice = true;
         } else if (r.status === "Setor") {
           if (r.juz < 30) {
-            st.juz = r.juz + 1; st.tur = r.tur; st.dersMode = r.dersMode; st.awaitingTurChoice = false;
+            st.juz = r.juz + 1; st.tur = r.tur; st.sayfa = 1; st.dersMode = mode; st.awaitingTurChoice = false;
           } else {
-            st.juz = 30; st.tur = r.tur; st.dersMode = r.dersMode; st.awaitingTurChoice = true;
+            st.juz = 30; st.tur = r.tur; st.sayfa = 1; st.dersMode = mode; st.awaitingTurChoice = true;
           }
         } else {
-          st.juz = r.juz; st.tur = r.tur; st.dersMode = r.dersMode; st.awaitingTurChoice = false;
+          st.juz = r.juz; st.tur = r.tur; st.sayfa = 1; st.dersMode = mode; st.awaitingTurChoice = false;
         }
       }
     }
@@ -829,20 +924,39 @@ function applyOptimisticStudentRealign(editedStudents) {
       .sort((a, b) => b.date.localeCompare(a.date));
     let afterJ = st.juz;
     let afterT = st.tur;
-    const modeVal = st.dersMode === "HASLAMA" ? "HASLAMA" : "YENI_SAYFA";
+    const modeVal = normalizeDersMode(st.dersMode);
+    let afterS = modeVal === "HAFIZ" ? snapSayfaForTarget(st.sayfa, st.hafizPages) : 1;
+    const hPages = modeVal === "HAFIZ" ? normalizeHafizPages(st.hafizPages, 5) : 20;
+
     for (let i = 0; i < stLogs.length; i++) {
       const lg = stLogs[i];
-      if (lg.status === "Setor") {
-        if (afterJ > 1) { lg.juz = afterJ - 1; lg.tur = afterT; }
-        else if (modeVal === "HASLAMA") { lg.juz = 30; lg.tur = afterT; }
-        else if (afterT > 1) { lg.juz = 30; lg.tur = afterT - 1; }
-        else { lg.juz = 1; lg.tur = 1; }
+      if (modeVal === "HAFIZ") {
+        if (lg.status === "Setor") {
+          const prev = rewindHafizPosition(afterJ, afterS, hPages);
+          lg.juz = prev.juz; lg.sayfa = prev.sayfa;
+        } else {
+          lg.juz = afterJ; lg.sayfa = afterS;
+        }
+        lg.hafizPages = hPages;
+        lg.dersMode = "HAFIZ";
+        lg.turChoiceAction = "";
+        afterJ = lg.juz;
+        afterS = lg.sayfa;
       } else {
-        lg.juz = afterJ; lg.tur = afterT;
+        if (lg.status === "Setor") {
+          if (afterJ > 1) { lg.juz = afterJ - 1; lg.tur = afterT; }
+          else if (modeVal === "HASLAMA") { lg.juz = 30; lg.tur = afterT; }
+          else if (afterT > 1) { lg.juz = 30; lg.tur = afterT - 1; }
+          else { lg.juz = 1; lg.tur = 1; }
+        } else {
+          lg.juz = afterJ; lg.tur = afterT;
+        }
+        lg.sayfa = 1;
+        lg.hafizPages = 20;
+        lg.dersMode = modeVal;
+        afterJ = lg.juz;
+        afterT = lg.tur;
       }
-      lg.dersMode = modeVal;
-      afterJ = lg.juz;
-      afterT = lg.tur;
     }
   });
   rebuildIndexes();
@@ -860,14 +974,23 @@ function parseTurChoiceTag(tag, fallbackTur) {
 function computeBackfillJuzTur(anchor, statusKey) {
   const aJuz = Math.min(30, Math.max(1, Number(anchor.juz) || 1));
   const aTur = Math.max(1, Number(anchor.tur) || 1);
-  const aMode = anchor.dersMode === "HASLAMA" ? "HASLAMA" : "YENI_SAYFA";
-  if (statusKey === "Setor") {
-    if (aJuz > 1) return { juz: aJuz - 1, tur: aTur, dersMode: aMode };
-    if (aMode === "HASLAMA") return { juz: 30, tur: aTur, dersMode: aMode };
-    if (aTur > 1) return { juz: 30, tur: aTur - 1, dersMode: aMode };
-    return { juz: 1, tur: 1, dersMode: aMode };
+  const aMode = normalizeDersMode(anchor.dersMode);
+  if (aMode === "HAFIZ") {
+    const aPages = normalizeHafizPages(anchor.hafizPages, 5);
+    const aSayfa = Math.min(20, Math.max(1, Number(anchor.sayfa) || 1));
+    if (statusKey === "Setor") {
+      const prev = rewindHafizPosition(aJuz, aSayfa, aPages);
+      return { juz: prev.juz, tur: aTur, sayfa: prev.sayfa, hafizPages: aPages, dersMode: "HAFIZ" };
+    }
+    return { juz: aJuz, tur: aTur, sayfa: aSayfa, hafizPages: aPages, dersMode: "HAFIZ" };
   }
-  return { juz: aJuz, tur: aTur, dersMode: aMode };
+  if (statusKey === "Setor") {
+    if (aJuz > 1) return { juz: aJuz - 1, tur: aTur, sayfa: 1, hafizPages: 20, dersMode: aMode };
+    if (aMode === "HASLAMA") return { juz: 30, tur: aTur, sayfa: 1, hafizPages: 20, dersMode: aMode };
+    if (aTur > 1) return { juz: 30, tur: aTur - 1, sayfa: 1, hafizPages: 20, dersMode: aMode };
+    return { juz: 1, tur: 1, sayfa: 1, hafizPages: 20, dersMode: aMode };
+  }
+  return { juz: aJuz, tur: aTur, sayfa: 1, hafizPages: 20, dersMode: aMode };
 }
 
 function buildDailyEntriesForDate(dateStr) {
@@ -875,22 +998,29 @@ function buildDailyEntriesForDate(dateStr) {
   for (let s = 0; s < students.length; s++) {
     const st = students[s];
     const sid = st.id;
-    const stMode = st.dersMode === "HASLAMA" ? "HASLAMA" : "YENI_SAYFA";
+    const stMode = normalizeDersMode(st.dersMode);
     const stJuz = st.juz;
     const stTur = st.tur;
+    const stPages = stMode === "HAFIZ" ? normalizeHafizPages(st.hafizPages, 5) : 20;
+    const stSayfa = stMode === "HAFIZ" ? snapSayfaForTarget(st.sayfa, stPages) : 1;
     const existingLog = _logByDateSid.get(`${dateStr}__${sid}`);
 
     if (existingLog) {
+      const logMode = normalizeDersMode(existingLog.dersMode || stMode);
       const logTur = existingLog.tur || stTur;
-      const parsed = parseTurChoiceTag(existingLog.turChoiceAction, logTur);
+      const logPages = logMode === "HAFIZ" ? normalizeHafizPages(existingLog.hafizPages || stPages, stPages) : 20;
+      const logSayfa = logMode === "HAFIZ" ? Math.min(20, Math.max(1, Number(existingLog.sayfa) || stSayfa)) : 1;
+      const parsed = logMode === "HAFIZ" ? { kind: "", baseTur: logTur } : parseTurChoiceTag(existingLog.turChoiceAction, logTur);
       next[sid] = {
         status: existingLog.status || "",
         juz: existingLog.juz || stJuz,
         tur: logTur,
-        dersMode: existingLog.dersMode || stMode,
+        sayfa: logSayfa,
+        hafizPages: logPages,
+        dersMode: logMode,
         needsTurChoice: Boolean(parsed.kind),
         baseTur: parsed.baseTur,
-        turChoice: existingLog.turChoiceAction || "",
+        turChoice: logMode === "HAFIZ" ? "" : (existingLog.turChoiceAction || ""),
         showYeniSubmenu: false,
         backfillAnchor: null
       };
@@ -906,18 +1036,31 @@ function buildDailyEntriesForDate(dateStr) {
     }
 
     if (!prevLog && nextLog) {
-      const anchor = { juz: nextLog.juz || stJuz, tur: nextLog.tur || stTur, dersMode: nextLog.dersMode || stMode };
-      next[sid] = { status: "", juz: anchor.juz, tur: anchor.tur, dersMode: anchor.dersMode, needsTurChoice: false, baseTur: anchor.tur, turChoice: "", showYeniSubmenu: false, backfillAnchor: anchor };
+      const nMode = normalizeDersMode(nextLog.dersMode || stMode);
+      const nPages = nMode === "HAFIZ" ? normalizeHafizPages(nextLog.hafizPages || stPages, stPages) : 20;
+      const nSayfa = nMode === "HAFIZ" ? Math.min(20, Math.max(1, Number(nextLog.sayfa) || stSayfa)) : 1;
+      const anchor = { juz: nextLog.juz || stJuz, tur: nextLog.tur || stTur, sayfa: nSayfa, hafizPages: nPages, dersMode: nMode };
+      next[sid] = { status: "", juz: anchor.juz, tur: anchor.tur, sayfa: anchor.sayfa, hafizPages: anchor.hafizPages, dersMode: anchor.dersMode, needsTurChoice: false, baseTur: anchor.tur, turChoice: "", showYeniSubmenu: false, backfillAnchor: anchor };
     } else if (prevLog && nextLog) {
-      const pJuz = prevLog.juz || 1;
-      const pTur = prevLog.tur || 1;
-      const promptMidChoice = (prevLog.status === "Setor" && pJuz >= 30) || String(prevLog.turChoiceAction || "").startsWith("POSTPONE");
-      const midJuz = (prevLog.status === "Setor" && pJuz < 30) ? (pJuz + 1) : pJuz;
-      next[sid] = { status: "", juz: promptMidChoice ? 30 : midJuz, tur: pTur, dersMode: prevLog.dersMode || stMode, needsTurChoice: promptMidChoice, baseTur: pTur, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
+      const pMode = normalizeDersMode(prevLog.dersMode || stMode);
+      if (pMode === "HAFIZ") {
+        const pPages = normalizeHafizPages(prevLog.hafizPages || stPages, stPages);
+        const pSayfa = Math.min(20, Math.max(1, Number(prevLog.sayfa) || 1));
+        const pos = prevLog.status === "Setor"
+          ? advanceHafizPosition(prevLog.juz || 1, pSayfa, pPages)
+          : { juz: prevLog.juz || 1, sayfa: pSayfa };
+        next[sid] = { status: "", juz: pos.juz, tur: stTur, sayfa: pos.sayfa, hafizPages: pPages, dersMode: "HAFIZ", needsTurChoice: false, baseTur: stTur, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
+      } else {
+        const pJuz = prevLog.juz || 1;
+        const pTur = prevLog.tur || 1;
+        const promptMidChoice = (prevLog.status === "Setor" && pJuz >= 30) || String(prevLog.turChoiceAction || "").startsWith("POSTPONE");
+        const midJuz = (prevLog.status === "Setor" && pJuz < 30) ? (pJuz + 1) : pJuz;
+        next[sid] = { status: "", juz: promptMidChoice ? 30 : midJuz, tur: pTur, sayfa: 1, hafizPages: 20, dersMode: pMode, needsTurChoice: promptMidChoice, baseTur: pTur, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
+      }
     } else {
       const maxLogDt = _maxLogDateByStudent.get(sid) || "";
-      const shouldPromptChoice = Boolean(st.awaitingTurChoice) && (!maxLogDt || dateStr > maxLogDt);
-      next[sid] = { status: "", juz: shouldPromptChoice ? 30 : stJuz, tur: stTur, dersMode: stMode, needsTurChoice: shouldPromptChoice, baseTur: stTur, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
+      const shouldPromptChoice = stMode !== "HAFIZ" && Boolean(st.awaitingTurChoice) && (!maxLogDt || dateStr > maxLogDt);
+      next[sid] = { status: "", juz: shouldPromptChoice ? 30 : stJuz, tur: stTur, sayfa: stSayfa, hafizPages: stPages, dersMode: stMode, needsTurChoice: shouldPromptChoice, baseTur: stTur, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
     }
   }
   dailyEntries = next;
@@ -1176,7 +1319,8 @@ function renderGunlukDetailPage() {
   list.forEach((st, idx) => {
     const sid = st.id;
     if (!dailyEntries[sid]) {
-      dailyEntries[sid] = { status: "", juz: st.juz || 1, tur: st.tur || 1, dersMode: st.dersMode || "YENI_SAYFA", needsTurChoice: false, baseTur: st.tur || 1, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
+      const m = normalizeDersMode(st.dersMode);
+      dailyEntries[sid] = { status: "", juz: st.juz || 1, tur: st.tur || 1, sayfa: st.sayfa || 1, hafizPages: st.hafizPages || 20, dersMode: m, needsTurChoice: false, baseTur: st.tur || 1, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
     }
     const entry = dailyEntries[sid];
     const sched = getScheduleMatchForStudentOnDate(st, currentDate);
@@ -1187,11 +1331,12 @@ function renderGunlukDetailPage() {
       if (entry.needsTurChoice && !entry.turChoice) entry.turChoice = `POSTPONE:${entry.baseTur || entry.tur || 1}`;
     }
 
-    const isAwaitingSelectionScreen = entry.needsTurChoice && (!entry.turChoice || entry.turChoice.startsWith("POSTPONE"));
-    const isHaslamaCard = !isAwaitingSelectionScreen && entry.dersMode === "HASLAMA";
+    const isHafizCard = entry.dersMode === "HAFIZ";
+    const isAwaitingSelectionScreen = !isHafizCard && entry.needsTurChoice && (!entry.turChoice || entry.turChoice.startsWith("POSTPONE"));
+    const isHaslamaCard = !isAwaitingSelectionScreen && !isHafizCard && entry.dersMode === "HASLAMA";
 
     const card = document.createElement("div");
-    card.className = "student-card" + (isAwaitingSelectionScreen ? " card-tur-choice" : (isHaslamaCard ? " card-haslama" : ""));
+    card.className = "student-card" + (isHafizCard ? " card-hafiz" : (isAwaitingSelectionScreen ? " card-tur-choice" : (isHaslamaCard ? " card-haslama" : "")));
 
     if (isAwaitingSelectionScreen) {
       const baseTurVal = Math.max(1, Number(entry.baseTur) || Number(st.tur) || 1);
@@ -1254,26 +1399,38 @@ function renderGunlukDetailPage() {
     const hasSavedLogToday = _logByDateSid.has(`${currentDate}__${sid}`);
     let nextInfoTag = "";
     if (hasSavedLogToday) {
-      if (activeStatus === "Setor") nextInfoTag = entry.juz >= 30 ? " • 🎉 Tur Bitti" : ` • Yarın: Cüz ${entry.juz + 1}`;
-      else if (activeStatus) nextInfoTag = ` • Yarın: Cüz ${entry.juz}`;
+      if (isHafizCard) {
+        nextInfoTag = formatHafizNextTag(entry.juz, entry.sayfa, entry.hafizPages, activeStatus);
+      } else if (activeStatus === "Setor") {
+        nextInfoTag = entry.juz >= 30 ? " • 🎉 Tur Bitti" : ` • Yarın: Cüz ${entry.juz + 1}`;
+      } else if (activeStatus) {
+        nextInfoTag = ` • Yarın: Cüz ${entry.juz}`;
+      }
     }
     const tagExtra = isControl ? " • 3 Aylık Kontrolü (İzin)" : (sched ? ` • ${sched.note || "Tatil"}` : "");
     let choiceModeLabel = "";
-    if (entry.turChoice && entry.turChoice.startsWith("YENI_1")) choiceModeLabel = "1 Yeni Sayfa • ";
-    else if (entry.turChoice && entry.turChoice.startsWith("YENI_2")) choiceModeLabel = "2 Yeni Sayfa • ";
+    if (!isHafizCard) {
+      if (entry.turChoice && entry.turChoice.startsWith("YENI_1")) choiceModeLabel = "1 Yeni Sayfa • ";
+      else if (entry.turChoice && entry.turChoice.startsWith("YENI_2")) choiceModeLabel = "2 Yeni Sayfa • ";
+    }
 
     const top = document.createElement("div");
     top.className = "student-top";
 
     const leftNameWrap = document.createElement("div");
     leftNameWrap.style.cssText = "display:flex; align-items:center; gap:8px; flex-wrap:wrap;";
-    leftNameWrap.innerHTML = `<span class="student-name">${idx + 1}. ${escHtml(st.name)}</span>` + (isHaslamaCard ? `<span class="haslama-badge">♨️ HAŞLAMA</span>` : "");
+    const modeBadgeHtml = isHafizCard
+      ? `<span class="hafiz-badge">👑 HAFIZ</span>`
+      : (isHaslamaCard ? `<span class="haslama-badge">♨️ HAŞLAMA</span>` : "");
+    leftNameWrap.innerHTML = `<span class="student-name">${idx + 1}. ${escHtml(st.name)}</span>` + modeBadgeHtml;
 
     const rightPillWrap = document.createElement("div");
     rightPillWrap.style.cssText = "display:flex; align-items:center; gap:6px; flex-wrap:wrap;";
     const pillSpan = document.createElement("span");
-    pillSpan.className = "juz-tur-pill" + (isHaslamaCard ? " pill-haslama" : "");
-    pillSpan.textContent = `${choiceModeLabel}Cüz ${entry.juz} • Tur ${entry.tur}${nextInfoTag}${tagExtra}`;
+    pillSpan.className = "juz-tur-pill" + (isHafizCard ? " pill-hafiz" : (isHaslamaCard ? " pill-haslama" : ""));
+    pillSpan.textContent = isHafizCard
+      ? `${formatHafizPillBase(entry.juz, entry.sayfa, entry.hafizPages)}${nextInfoTag}${tagExtra}`
+      : `${choiceModeLabel}Cüz ${entry.juz} • Tur ${entry.tur}${nextInfoTag}${tagExtra}`;
     rightPillWrap.appendChild(pillSpan);
 
     if (entry.needsTurChoice) {
@@ -1307,8 +1464,15 @@ function renderGunlukDetailPage() {
         entry.status = opt.key;
         if (entry.backfillAnchor) {
           const bf = computeBackfillJuzTur(entry.backfillAnchor, opt.key);
-          entry.juz = bf.juz; entry.tur = bf.tur; entry.dersMode = bf.dersMode;
-          pillSpan.textContent = `${choiceModeLabel}Cüz ${entry.juz} • Tur ${entry.tur} • Sonraki: Cüz ${entry.backfillAnchor.juz}${tagExtra}`;
+          entry.juz = bf.juz; entry.tur = bf.tur; entry.sayfa = bf.sayfa; entry.hafizPages = bf.hafizPages; entry.dersMode = bf.dersMode;
+          if (entry.dersMode === "HAFIZ") {
+            const nxtLbl = entry.backfillAnchor.hafizPages >= 20
+              ? `Cüz ${entry.backfillAnchor.juz}`
+              : `Cüz ${entry.backfillAnchor.juz} (${formatHafizRange(entry.backfillAnchor.sayfa, entry.backfillAnchor.hafizPages)})`;
+            pillSpan.textContent = `${formatHafizPillBase(entry.juz, entry.sayfa, entry.hafizPages)} • Sonraki: ${nxtLbl}${tagExtra}`;
+          } else {
+            pillSpan.textContent = `${choiceModeLabel}Cüz ${entry.juz} • Tur ${entry.tur} • Sonraki: Cüz ${entry.backfillAnchor.juz}${tagExtra}`;
+          }
         }
         if (!holidayToday) {
           btnRefs.forEach(b => {
@@ -1371,20 +1535,26 @@ function collectSelectedGunlukRecords() {
   const records = [];
   list.forEach(st => {
     const sid = st.id;
-    const entry = dailyEntries[sid] || { status: "", juz: st.juz || 1, tur: st.tur || 1, dersMode: st.dersMode || "YENI_SAYFA", needsTurChoice: false, baseTur: st.tur || 1, turChoice: "" };
+    const fallbackMode = normalizeDersMode(st.dersMode);
+    const entry = dailyEntries[sid] || { status: "", juz: st.juz || 1, tur: st.tur || 1, sayfa: st.sayfa || 1, hafizPages: st.hafizPages || 20, dersMode: fallbackMode, needsTurChoice: false, baseTur: st.tur || 1, turChoice: "" };
     const sched = getScheduleMatchForStudentOnDate(st, currentDate);
     const isControl = sched && sched.type === "KONTROL_3AY";
     const finalStatus = isControl ? "Izin" : (entry.status || "");
     if (finalStatus) {
-      let turChoiceVal = entry.turChoice || "";
-      if (isControl && entry.needsTurChoice && !turChoiceVal) turChoiceVal = `POSTPONE:${entry.baseTur || st.tur || 1}`;
+      const mode = normalizeDersMode(entry.dersMode);
+      let turChoiceVal = mode === "HAFIZ" ? "" : (entry.turChoice || "");
+      if (mode !== "HAFIZ" && isControl && entry.needsTurChoice && !turChoiceVal) {
+        turChoiceVal = `POSTPONE:${entry.baseTur || st.tur || 1}`;
+      }
       records.push({
         id: sid,
         name: st.name,
         status: finalStatus,
         juz: Math.min(30, Math.max(1, Number(entry.juz) || 1)),
         tur: Math.max(1, Number(entry.tur) || 1),
-        dersMode: entry.dersMode === "HASLAMA" ? "HASLAMA" : "YENI_SAYFA",
+        sayfa: mode === "HAFIZ" ? Math.min(20, Math.max(1, Number(entry.sayfa) || 1)) : 1,
+        hafizPages: mode === "HAFIZ" ? normalizeHafizPages(entry.hafizPages, 5) : 20,
+        dersMode: mode,
         turChoice: turChoiceVal
       });
     }
@@ -1416,6 +1586,32 @@ function renderTalebeDetailPage() {
   function describeHint(st) {
     const tLog = _logByDateSid.get(`${todayStr}__${st.id}`);
     const curJ = Math.min(30, Math.max(1, Number(st.juz) || 1));
+    const mode = normalizeDersMode(st.dersMode);
+
+    if (mode === "HAFIZ") {
+      const hPages = normalizeHafizPages(st.hafizPages, 5);
+      const curS = snapSayfaForTarget(st.sayfa, hPages);
+      const targetLbl = formatHafizPillBase(curJ, curS, hPages);
+      if (tLog) {
+        if (st._realignLogs) {
+          if (tLog.status === "Setor") {
+            const prev = rewindHafizPosition(curJ, curS, hPages);
+            return `🔄 Kaydedince ➔ Bugün (Verdi): ${formatHafizPillBase(prev.juz, prev.sayfa, hPages)} • Yarın: ${targetLbl}`;
+          }
+          const stLbl = tLog.status === "Tidak Setor" ? "Vermedi" : (tLog.status === "Izin" ? "İzinli" : "Hasta");
+          return `🔄 Kaydedince ➔ Bugün (${stLbl}): ${targetLbl} • Yarın: ${targetLbl}`;
+        }
+        const actualJ = Math.min(30, Math.max(1, Number(tLog.juz) || curJ));
+        const actualP = normalizeHafizPages(tLog.hafizPages || hPages, hPages);
+        const actualS = Math.min(20, Math.max(1, Number(tLog.sayfa) || curS));
+        const actualLbl = formatHafizPillBase(actualJ, actualS, actualP);
+        if (tLog.status === "Setor") return `✅ Bugün verildi: ${actualLbl} ➔ Yarınki Hedef: ${targetLbl}`;
+        const stLbl = tLog.status === "Tidak Setor" ? "Vermedi" : (tLog.status === "Izin" ? "İzinli" : "Hasta");
+        return `📌 Bugün (${stLbl}): ${actualLbl} ➔ Sıradaki Hedef: ${targetLbl}`;
+      }
+      return `👑 Bugün okunacak hedef: ${targetLbl}`;
+    }
+
     const curT = Math.max(1, Number(st.tur) || 1);
     if (st.awaitingTurChoice) return `🎉 Tur ${curT} (Cüz 30) tamamlandı • Sıradaki derste Haşlama / Yeni Sayfa seçilecek`;
     if (tLog) {
@@ -1434,27 +1630,59 @@ function renderTalebeDetailPage() {
 
   const frag = document.createDocumentFragment();
   list.forEach(st => {
-    if (!st.dersMode) st.dersMode = "YENI_SAYFA";
+    st.dersMode = normalizeDersMode(st.dersMode);
+    const isHafiz = st.dersMode === "HAFIZ";
     const isHaslama = st.dersMode === "HASLAMA";
+    const hPages = isHafiz ? normalizeHafizPages(st.hafizPages, 5) : 20;
+    const curSayfa = isHafiz ? snapSayfaForTarget(st.sayfa, hPages) : 1;
+
+    let sayfaSlotsHtml = "";
+    if (isHafiz) {
+      if (hPages === 5) {
+        sayfaSlotsHtml = [1, 6, 11, 16].map(s => `<button type="button" class="hafiz-chip-btn btn-h-sayfa ${curSayfa === s ? "active" : ""}" data-sayfa="${s}">${s}–${s + 4}</button>`).join("");
+      } else if (hPages === 10) {
+        sayfaSlotsHtml = [1, 11].map(s => `<button type="button" class="hafiz-chip-btn btn-h-sayfa ${curSayfa === s ? "active" : ""}" data-sayfa="${s}">${s}–${s + 9}</button>`).join("");
+      } else {
+        sayfaSlotsHtml = `<span class="juz-tur-pill pill-hafiz">Tam Cüz (20 Sayfa)</span>`;
+      }
+    }
+
     const card = document.createElement("div");
-    card.className = "student-card" + (isHaslama ? " card-haslama" : "");
+    card.className = "student-card" + (isHafiz ? " card-hafiz" : (isHaslama ? " card-haslama" : ""));
     card.innerHTML = `
-      <div class="talebe-edit-row">
+      <div class="talebe-edit-row ${isHafiz ? "talebe-edit-row-hafiz" : ""}">
         <div><span class="field-lbl">Ad Soyad</span><input type="text" class="t-name" style="width:100%;" value="${escHtml(st.name)}" placeholder="Ad Soyad" /></div>
         <div><span class="field-lbl">Veli WA No</span><input type="tel" class="t-wa" style="width:100%;" value="${escHtml(st.waPhone || "")}" placeholder="88017..." /></div>
         <div><span class="field-lbl">Sıradaki Cüz</span><input type="number" min="1" max="30" class="t-juz" style="width:100%;" value="${st.juz || 1}" /></div>
-        <div><span class="field-lbl">Tur</span><input type="number" min="1" max="99" class="t-tur" style="width:100%;" value="${st.tur || 1}" /></div>
+        ${isHafiz ? "" : `<div><span class="field-lbl">Tur</span><input type="number" min="1" max="99" class="t-tur" style="width:100%;" value="${st.tur || 1}" /></div>`}
         <div><button type="button" class="btn-del" title="Talebe Sil">🗑️</button></div>
       </div>
-      <div class="t-hint-line" style="font-size:0.76rem; font-weight:700; color:var(--emerald); padding-top:2px;">${describeHint(st)}</div>
+      <div class="t-hint-line" style="font-size:0.76rem; font-weight:700; color:${isHafiz ? "#8c5a08" : "var(--emerald)"}; padding-top:2px;">${describeHint(st)}</div>
+      ${isHafiz ? `
+        <div class="hafiz-config-row">
+          <div class="hafiz-config-group">
+            <span class="field-lbl" style="margin:0;">Günlük Hedef:</span>
+            <div class="hafiz-chip-group">
+              <button type="button" class="hafiz-chip-btn btn-h-pages ${hPages === 5 ? "active" : ""}" data-pages="5">5 Sayfa</button>
+              <button type="button" class="hafiz-chip-btn btn-h-pages ${hPages === 10 ? "active" : ""}" data-pages="10">10 Sayfa</button>
+              <button type="button" class="hafiz-chip-btn btn-h-pages ${hPages === 20 ? "active" : ""}" data-pages="20">1 Cüz</button>
+            </div>
+          </div>
+          <div class="hafiz-config-group">
+            <span class="field-lbl" style="margin:0;">Sıradaki Sayfa:</span>
+            <div class="hafiz-chip-group">${sayfaSlotsHtml}</div>
+          </div>
+        </div>
+      ` : ""}
       <div class="talebe-mode-row">
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <span class="field-lbl" style="margin:0;">Program Durumu:</span>
-          ${st.awaitingTurChoice ? `<span class="juz-tur-pill" style="background:#dcfce7; border-color:#4ade80; color:#14532d;">🎉 Tur Seçimi Bekliyor</span>` : ""}
+          ${!isHafiz && st.awaitingTurChoice ? `<span class="juz-tur-pill" style="background:#dcfce7; border-color:#4ade80; color:#14532d;">🎉 Tur Seçimi Bekliyor</span>` : ""}
         </div>
         <div class="talebe-mode-btns">
-          <button type="button" class="mode-toggle-btn btn-mode-yeni ${!isHaslama ? "active-mode-yeni" : ""}">📖 Yeni Sayfa</button>
+          <button type="button" class="mode-toggle-btn btn-mode-yeni ${!isHaslama && !isHafiz ? "active-mode-yeni" : ""}">📖 Yeni Sayfa</button>
           <button type="button" class="mode-toggle-btn btn-mode-haslama ${isHaslama ? "active-mode-haslama" : ""}">♨️ Haşlama</button>
+          <button type="button" class="mode-toggle-btn btn-mode-hafiz ${isHafiz ? "active-mode-hafiz" : ""}">👑 Hafız</button>
         </div>
       </div>
     `;
@@ -1466,17 +1694,41 @@ function renderTalebeDetailPage() {
       st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
       hintEl.textContent = describeHint(st);
     });
-    card.querySelector(".t-tur").addEventListener("input", e => {
-      st.tur = Math.max(1, Number(e.target.value) || 1);
-      st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
-      hintEl.textContent = describeHint(st);
+    const turInp = card.querySelector(".t-tur");
+    if (turInp) {
+      turInp.addEventListener("input", e => {
+        st.tur = Math.max(1, Number(e.target.value) || 1);
+        st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
+        hintEl.textContent = describeHint(st);
+      });
+    }
+    card.querySelectorAll(".btn-h-pages").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const nextP = normalizeHafizPages(btn.getAttribute("data-pages"), 5);
+        st.hafizPages = nextP;
+        st.sayfa = snapSayfaForTarget(st.sayfa, nextP);
+        st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
+        renderTalebeDetailPage();
+      });
+    });
+    card.querySelectorAll(".btn-h-sayfa").forEach(btn => {
+      btn.addEventListener("click", () => {
+        st.sayfa = snapSayfaForTarget(btn.getAttribute("data-sayfa"), st.hafizPages);
+        st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
+        renderTalebeDetailPage();
+      });
     });
     card.querySelector(".btn-mode-yeni").addEventListener("click", () => {
-      st.dersMode = "YENI_SAYFA"; st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
+      st.dersMode = "YENI_SAYFA"; st.sayfa = 1; st.hafizPages = 20; st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
       renderTalebeDetailPage();
     });
     card.querySelector(".btn-mode-haslama").addEventListener("click", () => {
-      st.dersMode = "HASLAMA"; st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
+      st.dersMode = "HASLAMA"; st.sayfa = 1; st.hafizPages = 20; st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
+      renderTalebeDetailPage();
+    });
+    card.querySelector(".btn-mode-hafiz").addEventListener("click", () => {
+      const nextP = (st.dersMode === "HAFIZ") ? normalizeHafizPages(st.hafizPages, 5) : 5;
+      st.dersMode = "HAFIZ"; st.hafizPages = nextP; st.sayfa = snapSayfaForTarget(st.sayfa, nextP); st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
       renderTalebeDetailPage();
     });
     card.querySelector(".btn-del").addEventListener("click", () => {
@@ -2282,17 +2534,24 @@ $("saveTalebeBtn").addEventListener("click", async () => {
   }
 
   const payloadGroups = grp._dirty ? [{ id: grp.id, title: grp.title, leader: grp.leader.trim(), flower: grp.flower }] : [];
-  const payloadStudents = dirtyStudents.map(s => ({
-    id: s.id,
-    name: s.name.trim(),
-    group: s.group,
-    waPhone: (s.waPhone || "").trim(),
-    juz: Math.min(30, Math.max(1, Number(s.juz) || 1)),
-    tur: Math.max(1, Number(s.tur) || 1),
-    dersMode: s.dersMode === "HASLAMA" ? "HASLAMA" : "YENI_SAYFA",
-    awaitingTurChoice: Boolean(s.awaitingTurChoice),
-    realignLogs: Boolean(s._realignLogs)
-  }));
+  const payloadStudents = dirtyStudents.map(s => {
+    const mode = normalizeDersMode(s.dersMode);
+    const hPages = mode === "HAFIZ" ? normalizeHafizPages(s.hafizPages, 5) : 20;
+    const syf = mode === "HAFIZ" ? snapSayfaForTarget(s.sayfa, hPages) : 1;
+    return {
+      id: s.id,
+      name: s.name.trim(),
+      group: s.group,
+      waPhone: (s.waPhone || "").trim(),
+      juz: Math.min(30, Math.max(1, Number(s.juz) || 1)),
+      tur: Math.max(1, Number(s.tur) || 1),
+      sayfa: syf,
+      hafizPages: hPages,
+      dersMode: mode,
+      awaitingTurChoice: mode === "HAFIZ" ? false : Boolean(s.awaitingTurChoice),
+      realignLogs: Boolean(s._realignLogs)
+    };
+  });
 
   // Instant optimistic UI update
   applyOptimisticStudentRealign(dirtyStudents);
@@ -2454,8 +2713,8 @@ $("saveYoneticiBtn").addEventListener("click", async () => {
 $("addTalebeBtn").addEventListener("click", () => {
   if (!selectedTalebeGroupId) return;
   const newId = String(Date.now());
-  students.push({ id: newId, name: "", waPhone: "", group: selectedTalebeGroupId, juz: 1, tur: 1, dersMode: "YENI_SAYFA", awaitingTurChoice: false, _dirty: true });
-  dailyEntries[newId] = { status: "", juz: 1, tur: 1, dersMode: "YENI_SAYFA", needsTurChoice: false, baseTur: 1, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
+  students.push({ id: newId, name: "", waPhone: "", group: selectedTalebeGroupId, juz: 1, tur: 1, sayfa: 1, hafizPages: 20, dersMode: "YENI_SAYFA", awaitingTurChoice: false, _dirty: true });
+  dailyEntries[newId] = { status: "", juz: 1, tur: 1, sayfa: 1, hafizPages: 20, dersMode: "YENI_SAYFA", needsTurChoice: false, baseTur: 1, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
   rebuildIndexes();
   renderTalebeDetailPage();
 });

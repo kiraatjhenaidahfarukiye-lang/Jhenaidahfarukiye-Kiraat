@@ -1331,123 +1331,360 @@ function loadLogoDataUrl() {
   });
 }
 
-function buildWeeklyPosterPageHtml(pageRows, startIndex, pageNum, totalPages, meta) {
-  const isFirst = pageNum === 1;
-  const isLast = pageNum === totalPages;
-  const compactRow = totalPages === 1 && meta.totalStudents > 13;
-  const cellPad = compactRow ? "6px 10px" : "9px 12px";
-  const nameSize = compactRow ? "14px" : "15.5px";
-  const badgeFont = compactRow ? "13px" : "14.5px";
+const WEEKLY_ZONES_META = [
+  { level: 4, title: "KRİTİK SEVİYE • 4x ve Üzeri", accent: "#ff0000", border: "#fca5a5", headBg: "#fff5f5", titleColor: "#cc0000", pillBg: "#ff0000" },
+  { level: 3, title: "DİKKAT • 3x Vermeyenler", accent: "#b91c1c", border: "#fecaca", headBg: "#fef2f2", titleColor: "#991b1b", pillBg: "#b91c1c" },
+  { level: 2, title: "UYARI • 2x Vermeyenler", accent: "#ea580c", border: "#fed7aa", headBg: "#fff7ed", titleColor: "#c2410c", pillBg: "#ea580c" },
+  { level: 1, title: "TAKİP • 1x Vermeyenler", accent: "#f59e0b", border: "#fde68a", headBg: "#fffbeb", titleColor: "#b45309", pillBg: "#f59e0b" }
+];
 
+const PDF_DENSITY_PRESETS = {
+  normal: {
+    name: "normal",
+    padTop: 18, padSide: 24, padBottom: 14,
+    headerPad: "12px 18px 28px", headerMb: 8,
+    kpiPad: "6px 8px", kpiValSize: "19px", kpiMb: 8,
+    zoneMb: 7, zoneHeadPad: "4px 10px", zoneHeadFont: "11px", zoneBodyPad: 6,
+    rowGap: 5, cardPad: "5.5px 9px", nameSize: "13.5px", subSize: "10.5px",
+    badgeFont: "12px", badgePad: "2.5px 8px",
+    hadithPad: "7px 12px", hadithSize: "20px", hadithSubSize: "11px",
+    getCols: (lvl, total) => (total > 24 && lvl <= 2) ? 3 : 2
+  },
+  compact: {
+    name: "compact",
+    padTop: 14, padSide: 20, padBottom: 12,
+    headerPad: "10px 16px 22px", headerMb: 6,
+    kpiPad: "5px 7px", kpiValSize: "17.5px", kpiMb: 6,
+    zoneMb: 5, zoneHeadPad: "3px 9px", zoneHeadFont: "10.5px", zoneBodyPad: 5,
+    rowGap: 4, cardPad: "4.5px 8px", nameSize: "12.8px", subSize: "10px",
+    badgeFont: "11.5px", badgePad: "2px 7px",
+    hadithPad: "6px 12px", hadithSize: "18.5px", hadithSubSize: "10.5px",
+    getCols: (lvl, total) => (total > 24 && lvl <= 2) ? 3 : 2
+  },
+  tight: {
+    name: "tight",
+    padTop: 12, padSide: 18, padBottom: 10,
+    headerPad: "9px 14px 18px", headerMb: 5,
+    kpiPad: "4px 6px", kpiValSize: "16.5px", kpiMb: 5,
+    zoneMb: 4, zoneHeadPad: "2.5px 8px", zoneHeadFont: "10px", zoneBodyPad: 4,
+    rowGap: 3.5, cardPad: "3.5px 7px", nameSize: "11.8px", subSize: "9.5px",
+    badgeFont: "11px", badgePad: "1.5px 6px",
+    hadithPad: "5px 10px", hadithSize: "17px", hadithSubSize: "10px",
+    getCols: (lvl) => (lvl <= 2) ? 3 : 2
+  }
+};
+
+function groupStudentsIntoZones(list) {
+  const buckets = { 4: [], 3: [], 2: [], 1: [] };
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i];
+    const lvl = item.count >= 4 ? 4 : (item.count === 3 ? 3 : (item.count === 2 ? 2 : 1));
+    buckets[lvl].push({ ...item, rank: i + 1 });
+  }
+  const activeZones = [];
+  for (let i = 0; i < WEEKLY_ZONES_META.length; i++) {
+    const zm = WEEKLY_ZONES_META[i];
+    if (buckets[zm.level].length > 0) {
+      activeZones.push({ ...zm, items: buckets[zm.level], totalInZone: buckets[zm.level].length });
+    }
+  }
+  return activeZones;
+}
+
+function splitIntoRows(items, cols) {
+  const rows = [];
+  for (let i = 0; i < items.length; i += cols) {
+    rows.push(items.slice(i, i + cols));
+  }
+  return rows;
+}
+
+function renderPdfHeaderHtml(isFirst, pageNum, totalPages, meta, d) {
+  const logoSize = d.name === "tight" ? 44 : (d.name === "compact" ? 48 : 52);
+  const titleSize = d.name === "tight" ? "22px" : (d.name === "compact" ? "24px" : "26px");
   const logoBlock = meta.logoDataUrl
-    ? `<img src="${meta.logoDataUrl}" alt="Logo" style="width:62px;height:62px;object-fit:contain;border-radius:50%;background:#fffdf7;padding:5px;border:2.5px solid #c7993b;box-shadow:0 4px 12px rgba(0,0,0,0.28);" />`
-    : `<div style="width:62px;height:62px;border-radius:50%;background:#fffdf7;border:2.5px solid #c7993b;display:flex;align-items:center;justify-content:center;font-size:30px;color:#0a2640;font-weight:700;">☪</div>`;
+    ? `<img src="${meta.logoDataUrl}" alt="Logo" style="width:${logoSize}px;height:${logoSize}px;object-fit:contain;border-radius:50%;background:#fffdf7;padding:4px;border:2px solid #c7993b;box-shadow:0 3px 10px rgba(0,0,0,0.24);" />`
+    : `<div style="width:${logoSize}px;height:${logoSize}px;border-radius:50%;background:#fffdf7;border:2px solid #c7993b;display:flex;align-items:center;justify-content:center;font-size:24px;color:#0a2640;font-weight:700;">☪</div>`;
 
   const skylineSvg = `
-    <svg viewBox="0 0 1200 110" width="734" height="48" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:-1px;width:100%;height:48px;pointer-events:none;">
+    <svg viewBox="0 0 1200 110" width="746" height="28" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:-1px;width:100%;height:28px;pointer-events:none;">
       <path fill="#fffdf7" opacity="0.22" d="M0,110 L0,86 L38,86 Q54,68 70,86 L96,86 L98,26 L101,10 L104,26 L106,86 L132,86 Q152,60 176,60 Q196,34 240,32 L240,20 L243,20 L243,32 Q287,34 307,60 Q331,60 351,86 L374,86 L376,22 L379,8 L382,22 L384,86 L425,86 L427,36 L430,22 L433,36 L435,86 L490,90 L630,90 L638,82 L644,82 L646,60 L651,52 L656,60 L658,82 L666,82 L674,90 L835,88 Q865,70 898,82 L938,82 L938,44 L935,44 L954,18 L973,44 L970,44 L970,82 L1018,82 Q1048,60 1082,82 L1132,82 L1134,32 L1137,16 L1140,32 L1142,82 L1200,86 L1200,110 Z" />
       <path fill="#fffdf7" opacity="0.28" d="M0,100 Q150,92 300,100 T600,100 T900,100 T1200,100 L1200,110 L0,110 Z" />
     </svg>`;
 
-  const headerHtml = isFirst ? `
-    <div style="position:relative;overflow:hidden;background:linear-gradient(155deg,#0a2640 0%,#12436b 58%,#167284 100%);color:#fffdf7;border:2px solid #c7993b;border-radius:16px;padding:18px 24px 50px;margin-bottom:14px;box-shadow:0 8px 20px rgba(10,38,64,0.18);">
-      <div style="position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#c7993b,#fff4d2,#c7993b,#b83b2b,#c7993b);"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
-        <div style="display:flex;align-items:center;gap:14px;">
+  if (!isFirst) {
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#0a2640,#12436b);color:#fffdf7;border:2px solid #c7993b;border-radius:11px;padding:9px 15px;margin-bottom:${d.headerMb}px;">
+        <div style="font-family:'Playfair Display',Georgia,serif;font-size:18px;font-weight:700;">Jhenaidah Farukiye • Haftalık Pano (Devam)</div>
+        <div style="font-size:11.5px;font-weight:700;color:#e5ce9a;">${escHtml(meta.rangeText)} • Sayfa ${pageNum}/${totalPages}</div>
+      </div>`;
+  }
+
+  return `
+    <div style="position:relative;overflow:hidden;background:linear-gradient(155deg,#0a2640 0%,#12436b 58%,#167284 100%);color:#fffdf7;border:2px solid #c7993b;border-radius:13px;padding:${d.headerPad};margin-bottom:${d.headerMb}px;">
+      <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#c7993b,#fff4d2,#c7993b,#b83b2b,#c7993b);"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="display:flex;align-items:center;gap:11px;">
           ${logoBlock}
           <div>
-            <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#e5ce9a;margin-bottom:3px;">HAFIZLIK BÖLÜMÜ • HAFTALIK PANO</div>
-            <div style="font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:700;line-height:1.1;color:#ffffff;">Jhenaidah Farukiye</div>
-            <div style="font-size:14px;font-weight:600;color:#e5ce9a;margin-top:4px;">Haftalık Ders Vermeyen Talebeler Listesi</div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#e5ce9a;margin-bottom:2px;">HAFIZLIK BÖLÜMÜ • HAFTALIK PANO</div>
+            <div style="font-family:'Playfair Display',Georgia,serif;font-size:${titleSize};font-weight:700;line-height:1.06;color:#ffffff;">Jhenaidah Farukiye</div>
+            <div style="font-size:12.5px;font-weight:600;color:#e5ce9a;margin-top:2px;">Haftalık Ders Vermeyen Talebeler Listesi</div>
           </div>
         </div>
-        <div style="text-align:right;background:rgba(255,255,255,0.1);border:1px solid rgba(229,206,154,0.45);border-radius:10px;padding:8px 13px;">
-          <div style="font-size:10.5px;font-weight:700;letter-spacing:1px;color:#e5ce9a;text-transform:uppercase;">Hafta Aralığı</div>
-          <div style="font-size:13.5px;font-weight:700;color:#ffffff;margin-top:2px;">${escHtml(meta.rangeText)}</div>
-          <div style="font-size:11px;color:#e5ce9a;margin-top:2px;">Pazartesi – Cumartesi</div>
+        <div style="text-align:right;background:rgba(255,255,255,0.1);border:1px solid rgba(229,206,154,0.45);border-radius:8px;padding:6px 11px;">
+          <div style="font-size:9.5px;font-weight:700;letter-spacing:0.8px;color:#e5ce9a;text-transform:uppercase;">Hafta Aralığı</div>
+          <div style="font-size:12.5px;font-weight:700;color:#ffffff;margin-top:1px;">${escHtml(meta.rangeText)}</div>
+          <div style="font-size:10px;color:#e5ce9a;margin-top:1px;">Pazartesi – Cumartesi</div>
         </div>
       </div>
       ${skylineSvg}
     </div>
-    <div style="display:flex;gap:12px;margin-bottom:14px;">
-      <div style="flex:1;background:#ffffff;border:1.5px solid #d7d2c4;border-top:4px solid #12436b;border-radius:11px;padding:10px 12px;text-align:center;">
-        <div style="font-size:11px;font-weight:700;color:#5f6c78;text-transform:uppercase;letter-spacing:0.6px;">Ders Vermeyen Talebe</div>
-        <div style="font-size:24px;font-weight:800;color:#0a2640;margin-top:2px;">${meta.totalStudents} <span style="font-size:13px;font-weight:600;color:#5f6c78;">Kişi</span></div>
+    <div style="display:flex;gap:8px;margin-bottom:${d.kpiMb}px;">
+      <div style="flex:1;background:#ffffff;border:1px solid #d7d2c4;border-top:3px solid #12436b;border-radius:9px;padding:${d.kpiPad};text-align:center;">
+        <div style="font-size:10px;font-weight:700;color:#5f6c78;text-transform:uppercase;letter-spacing:0.4px;">Ders Vermeyen Talebe</div>
+        <div style="font-size:${d.kpiValSize};font-weight:800;color:#0a2640;margin-top:1px;">${meta.totalStudents} <span style="font-size:11.5px;font-weight:600;color:#5f6c78;">Kişi</span></div>
       </div>
-      <div style="flex:1;background:#ffffff;border:1.5px solid #d7d2c4;border-top:4px solid #ea580c;border-radius:11px;padding:10px 12px;text-align:center;">
-        <div style="font-size:11px;font-weight:700;color:#5f6c78;text-transform:uppercase;letter-spacing:0.6px;">Toplam Eksik Ders</div>
-        <div style="font-size:24px;font-weight:800;color:#c2410c;margin-top:2px;">${meta.totalMisses} <span style="font-size:13px;font-weight:600;color:#5f6c78;">Kez</span></div>
+      <div style="flex:1;background:#ffffff;border:1px solid #d7d2c4;border-top:3px solid #ea580c;border-radius:9px;padding:${d.kpiPad};text-align:center;">
+        <div style="font-size:10px;font-weight:700;color:#5f6c78;text-transform:uppercase;letter-spacing:0.4px;">Toplam Eksik Ders</div>
+        <div style="font-size:${d.kpiValSize};font-weight:800;color:#c2410c;margin-top:1px;">${meta.totalMisses} <span style="font-size:11.5px;font-weight:600;color:#5f6c78;">Kez</span></div>
       </div>
-      <div style="flex:1;background:#fff5f5;border:1.5px solid #fecaca;border-top:4px solid #ff0000;border-radius:11px;padding:10px 12px;text-align:center;">
-        <div style="font-size:11px;font-weight:700;color:#991b1b;text-transform:uppercase;letter-spacing:0.6px;">Kritik (3x ve Üzeri)</div>
-        <div style="font-size:24px;font-weight:800;color:#dc2626;margin-top:2px;">${meta.criticalCount} <span style="font-size:13px;font-weight:600;color:#991b1b;">Kişi</span></div>
+      <div style="flex:1;background:#ffffff;border:1px solid #fca5a5;border-top:3px solid #ff0000;border-radius:9px;padding:${d.kpiPad};text-align:center;">
+        <div style="font-size:10px;font-weight:700;color:#991b1b;text-transform:uppercase;letter-spacing:0.4px;">Kritik (3x ve Üzeri)</div>
+        <div style="font-size:${d.kpiValSize};font-weight:800;color:#cc0000;margin-top:1px;">${meta.criticalCount} <span style="font-size:11.5px;font-weight:600;color:#991b1b;">Kişi</span></div>
       </div>
-    </div>` : `
-    <div style="display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#0a2640,#12436b);color:#fffdf7;border:2px solid #c7993b;border-radius:12px;padding:12px 18px;margin-bottom:14px;">
-      <div style="font-family:'Playfair Display',Georgia,serif;font-size:20px;font-weight:700;">Jhenaidah Farukiye • Haftalık Takip (Devam)</div>
-      <div style="font-size:12.5px;font-weight:700;color:#e5ce9a;">${escHtml(meta.rangeText)} • Sayfa ${pageNum}/${totalPages}</div>
     </div>`;
+}
 
-  const rowsHtml = pageRows.map((item, idx) => {
-    const rank = startIndex + idx + 1;
+function renderPdfCardRowHtml(rowItems, cols, d, isLastRowInSection) {
+  const cards = [];
+  for (let c = 0; c < cols; c++) {
+    const item = rowItems[c];
+    if (!item) {
+      cards.push(`<div style="flex:1 1 0;min-width:0;"></div>`);
+      continue;
+    }
     const isCritical4 = item.count >= 4;
-    const rowBg = isCritical4 ? "#fff1f2" : (idx % 2 === 1 ? "#faf7ef" : "#ffffff");
-    const leftBorder = isCritical4 ? "border-left:5px solid #ff0000;" : (item.count === 3 ? "border-left:4px solid #b91c1c;" : "");
     const badgeStyle = getPdfBadgeStyle(item.count);
     const daysText = item.missedDays.join(", ");
-
-    return `
-      <tr style="background:${rowBg};">
-        <td style="padding:${cellPad};border-bottom:1px solid #e5dfd0;text-align:center;font-weight:800;color:#0a2640;font-size:13.5px;width:48px;${leftBorder}">${rank}</td>
-        <td style="padding:${cellPad};border-bottom:1px solid #e5dfd0;font-weight:700;color:${isCritical4 ? "#7f1d1d" : "#18232e"};font-size:${nameSize};">${escHtml(item.student.name)}</td>
-        <td style="padding:${cellPad};border-bottom:1px solid #e5dfd0;font-weight:600;color:#475569;font-size:13px;width:140px;">${escHtml(item.student.group)}</td>
-        <td style="padding:${cellPad};border-bottom:1px solid #e5dfd0;font-weight:600;color:#5f6c78;font-size:12.5px;width:165px;">${escHtml(daysText)}</td>
-        <td style="padding:${cellPad};border-bottom:1px solid #e5dfd0;text-align:center;width:96px;">
-          <span style="display:inline-block;min-width:56px;padding:4px 12px;border-radius:999px;font-weight:800;font-size:${badgeFont};letter-spacing:0.3px;${badgeStyle}">${item.count}x</span>
-        </td>
-      </tr>`;
-  }).join("");
-
-  const footerHtml = isLast ? `
-    <div style="margin-top:auto;padding-top:12px;">
-      <div style="background:linear-gradient(180deg,#ffffff 0%,#faf5e8 100%);border:2px solid #c7993b;border-radius:13px;padding:12px 16px;text-align:center;margin-bottom:10px;">
-        <div style="display:inline-block;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#12436b;background:#faf5e8;border:1px solid #e5ce9a;padding:2px 12px;border-radius:99px;margin-bottom:6px;">۞ Haftalık Hadis-i Şerif ۞</div>
-        <div style="font-family:'Amiri',serif;font-size:23px;line-height:1.55;color:#0a2640;direction:rtl;letter-spacing:0;word-spacing:normal;">${escHtml(meta.hadithText)}</div>
-        <div style="font-size:12px;font-weight:600;color:#475569;margin-top:5px;">İstikrarlı olalım; günlük dersimizi vaktinde ve eksiksiz verelim.</div>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;background:#ffffff;border:1px solid #d7d2c4;border-radius:10px;font-size:11px;font-weight:700;color:#475569;">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#f59e0b;vertical-align:middle;margin-right:4px;"></span>1x Turuncu</span>
-          <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#ea580c;vertical-align:middle;margin-right:4px;"></span>2x Kırmızı-Turuncu</span>
-          <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#b91c1c;vertical-align:middle;margin-right:4px;"></span>3x Kırmızı</span>
-          <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#ff0000;box-shadow:0 0 6px #ff0000;vertical-align:middle;margin-right:4px;"></span>4x+ Parlak Kırmızı</span>
+    cards.push(`
+      <div style="flex:1 1 0;min-width:0;box-sizing:border-box;background:#ffffff;border:1px solid ${isCritical4 ? "#fca5a5" : "#e2dfd5"};${isCritical4 ? "border-left:3px solid #ff0000;" : ""}border-radius:7px;padding:${d.cardPad};display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:700;font-size:${d.nameSize};line-height:1.18;color:${isCritical4 ? "#7f1d1d" : "#18232e"};word-break:break-word;">
+            <span style="color:#64748b;font-weight:800;margin-right:3px;">${item.rank}.</span>${escHtml(item.student.name)}
+          </div>
+          <div style="font-size:${d.subSize};font-weight:600;color:#5f6c78;margin-top:1.5px;line-height:1.15;word-break:break-word;">
+            ${escHtml(item.student.group)} <span style="color:#c7993b;">•</span> ${escHtml(daysText)}
+          </div>
         </div>
-        <div style="color:#64748b;">Tarih: ${escHtml(meta.printDateTr)} ${totalPages > 1 ? `• Sayfa ${pageNum}/${totalPages}` : ""}</div>
-      </div>
-    </div>` : `
-    <div style="margin-top:auto;padding-top:10px;text-align:right;font-size:11.5px;font-weight:700;color:#64748b;">
-      Devamı sonraki sayfada • Sayfa ${pageNum}/${totalPages}
-    </div>`;
+        <span style="flex-shrink:0;display:inline-block;min-width:38px;text-align:center;padding:${d.badgePad};border-radius:999px;font-weight:800;font-size:${d.badgeFont};letter-spacing:0.2px;${badgeStyle}">${item.count}x</span>
+      </div>`);
+  }
+  return `<div class="pdf-card-row" style="display:flex;align-items:stretch;gap:${d.rowGap}px;margin-bottom:${isLastRowInSection ? 0 : d.rowGap}px;">${cards.join("")}</div>`;
+}
+
+function renderPdfZoneSectionHtml(section, d) {
+  const z = section.zone;
+  const rowsHtml = section.rows.map((r, idx) =>
+    renderPdfCardRowHtml(r, section.cols, d, idx === section.rows.length - 1)
+  ).join("");
 
   return `
-    <div style="width:794px;height:1123px;box-sizing:border-box;padding:28px 30px 24px;background-color:#f3f1ea;color:#18232e;font-family:'Outfit',-apple-system,BlinkMacSystemFont,sans-serif;display:flex;flex-direction:column;position:relative;overflow:hidden;">
-      ${headerHtml}
-      <div style="background:#ffffff;border:1.5px solid #d7d2c4;border-radius:13px;overflow:hidden;box-shadow:0 4px 14px rgba(10,38,64,0.06);">
-        <table style="width:100%;border-collapse:collapse;">
-          <thead>
-            <tr style="background:linear-gradient(135deg,#0a2640 0%,#12436b 100%);color:#fffdf7;">
-              <th style="padding:10px 8px;text-align:center;font-size:12px;font-weight:700;letter-spacing:0.5px;width:48px;">#</th>
-              <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;letter-spacing:0.5px;">TALEBE ADI</th>
-              <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;letter-spacing:0.5px;width:140px;">GRUP</th>
-              <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:700;letter-spacing:0.5px;width:165px;">VERMEDİĞİ GÜNLER</th>
-              <th style="padding:10px 10px;text-align:center;font-size:12px;font-weight:700;letter-spacing:0.5px;width:96px;">EKSİK</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
+    <div style="background:#ffffff;border:1px solid ${z.border};border-left:5px solid ${z.accent};border-radius:9px;margin-bottom:${d.zoneMb}px;overflow:hidden;">
+      <div style="background:${z.headBg};border-bottom:1px solid ${z.border};padding:${d.zoneHeadPad};display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:${d.zoneHeadFont};font-weight:800;letter-spacing:0.4px;color:${z.titleColor};">
+          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${z.accent};${z.level === 4 ? "box-shadow:0 0 6px #ff0000;" : ""}"></span>
+          <span>${escHtml(z.title)}${section.isCont ? " (Devam)" : ""}</span>
+        </div>
+        <span style="background:${z.pillBg};color:#ffffff;font-size:10px;font-weight:800;padding:1.5px 7px;border-radius:999px;">${z.totalInZone} Kişi</span>
       </div>
-      ${footerHtml}
+      <div style="padding:${d.zoneBodyPad}px;background:#ffffff;">
+        ${rowsHtml}
+      </div>
     </div>`;
+}
+
+function renderPdfFooterHtml(isLast, pageNum, totalPages, meta, d) {
+  if (!isLast) {
+    return `
+      <div style="margin-top:auto;padding-top:6px;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;color:#64748b;border-top:1px dashed #d7d2c4;">
+        <span>Jhenaidah Farukiye • Haftalık Takip</span>
+        <span>Devamı sonraki sayfada • Sayfa ${pageNum}/${totalPages}</span>
+      </div>`;
+  }
+  return `
+    <div style="margin-top:auto;padding-top:6px;">
+      <div style="background:#ffffff;border:2px solid #c7993b;border-radius:10px;padding:${d.hadithPad};text-align:center;margin-bottom:6px;box-shadow:inset 0 0 0 2.5px #ffffff,inset 0 0 0 3.5px #e5ce9a;">
+        <div style="display:inline-block;font-size:10px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;color:#12436b;background:#faf5e8;border:1px solid #e5ce9a;padding:1px 10px;border-radius:99px;margin-bottom:3px;">۞ Haftalık Hadis-i Şerif ۞</div>
+        <div style="font-family:'Amiri',serif;font-size:${d.hadithSize};line-height:1.45;color:#0a2640;direction:rtl;letter-spacing:0;word-spacing:normal;">${escHtml(meta.hadithText)}</div>
+        <div style="font-size:${d.hadithSubSize};font-weight:600;color:#475569;margin-top:3px;">İstikrarlı olalım; günlük dersimizi vaktinde ve eksiksiz verelim.</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:5px 10px;background:#ffffff;border:1px solid #d7d2c4;border-radius:8px;font-size:10px;font-weight:700;color:#475569;">
+        <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
+          <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#f59e0b;vertical-align:middle;margin-right:3px;"></span>1x Turuncu</span>
+          <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ea580c;vertical-align:middle;margin-right:3px;"></span>2x Kırmızı-Turuncu</span>
+          <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#b91c1c;vertical-align:middle;margin-right:3px;"></span>3x Kırmızı</span>
+          <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff0000;box-shadow:0 0 5px #ff0000;vertical-align:middle;margin-right:3px;"></span>4x+ Parlak Kırmızı</span>
+        </div>
+        <div style="color:#64748b;">Tarih: ${escHtml(meta.printDateTr)}${totalPages > 1 ? ` • Sayfa ${pageNum}/${totalPages}` : ""}</div>
+      </div>
+    </div>`;
+}
+
+function buildWeeklyPosterPageHtml(sections, pageNum, totalPages, meta, d, forMeasure = false) {
+  const isFirst = pageNum === 1;
+  const isLast = pageNum === totalPages;
+  const heightRule = forMeasure ? "min-height:1123px;height:auto;" : "height:1123px;overflow:hidden;";
+  const sectionsHtml = sections.map(sec => renderPdfZoneSectionHtml(sec, d)).join("");
+
+  return `
+    <div style="width:794px;${heightRule}box-sizing:border-box;padding:${d.padTop}px ${d.padSide}px ${d.padBottom}px;background-color:#ffffff;color:#18232e;font-family:'Outfit',-apple-system,BlinkMacSystemFont,sans-serif;display:flex;flex-direction:column;position:relative;">
+      ${renderPdfHeaderHtml(isFirst, pageNum, totalPages, meta, d)}
+      <div style="display:flex;flex-direction:column;">
+        ${sectionsHtml}
+      </div>
+      ${renderPdfFooterHtml(isLast, pageNum, totalPages, meta, d)}
+    </div>`;
+}
+
+function countRowsInSections(sections) {
+  let n = 0;
+  for (let i = 0; i < sections.length; i++) n += sections[i].rows.length;
+  return n;
+}
+
+function planWeeklyPdfPages(host, activeZones, meta) {
+  const PAGE_H = 1123;
+  const totalStudents = meta.totalStudents;
+  const candidates = totalStudents > 24
+    ? [PDF_DENSITY_PRESETS.normal, PDF_DENSITY_PRESETS.compact, PDF_DENSITY_PRESETS.tight]
+    : [PDF_DENSITY_PRESETS.normal, PDF_DENSITY_PRESETS.compact];
+
+  // 1) Tek A4 sayfaya sığıyor mu gerçek DOM yüksekliğiyle ölç
+  for (let i = 0; i < candidates.length; i++) {
+    const d = candidates[i];
+    const sections = activeZones.map(z => {
+      const cols = d.getCols(z.level, totalStudents);
+      return { zone: z, cols, rows: splitIntoRows(z.items, cols), isCont: false };
+    });
+    host.innerHTML = buildWeeklyPosterPageHtml(sections, 1, 1, meta, d, true);
+    const measuredH = Math.ceil(host.firstElementChild.scrollHeight);
+    if (measuredH <= PAGE_H) {
+      return { density: d, pages: [sections] };
+    }
+  }
+
+  // 2) Tek sayfaya sığmıyorsa (ör. 35+ talebe), gerçek satır yüksekliğini ölçerek sıfır taşmalı çoklu sayfa oluştur
+  const d = PDF_DENSITY_PRESETS.compact;
+  const innerW = 794 - d.padSide * 2;
+  const SAFETY = 14;
+
+  const measureBox = (innerHtml) => {
+    host.innerHTML = `<div style="width:${innerW}px;box-sizing:border-box;font-family:'Outfit',-apple-system,BlinkMacSystemFont,sans-serif;">${innerHtml}</div>`;
+    return Math.ceil(host.firstElementChild.getBoundingClientRect().height);
+  };
+
+  const hFirst = measureBox(renderPdfHeaderHtml(true, 1, 2, meta, d));
+  const hCont = measureBox(renderPdfHeaderHtml(false, 2, 2, meta, d));
+  const fLast = measureBox(renderPdfFooterHtml(true, 2, 2, meta, d));
+  const fCont = measureBox(renderPdfFooterHtml(false, 1, 2, meta, d));
+  const padV = d.padTop + d.padBottom;
+
+  const measuredZones = activeZones.map(z => {
+    const cols = d.getCols(z.level, totalStudents);
+    const rows = splitIntoRows(z.items, cols);
+    const sampleSec = { zone: z, cols, rows, isCont: false };
+    host.innerHTML = `<div style="width:${innerW}px;box-sizing:border-box;font-family:'Outfit',-apple-system,BlinkMacSystemFont,sans-serif;">${renderPdfZoneSectionHtml(sampleSec, d)}</div>`;
+    const secEl = host.firstElementChild.firstElementChild;
+    const headEl = secEl.firstElementChild;
+    const rowEls = Array.from(secEl.querySelectorAll(".pdf-card-row"));
+    const zoneChromeH = Math.ceil(headEl.getBoundingClientRect().height) + d.zoneBodyPad * 2 + 4 + d.zoneMb;
+    const rowHeights = rowEls.map(el => Math.ceil(el.getBoundingClientRect().height) + d.rowGap);
+    return { zone: z, cols, rows, zoneChromeH, rowHeights };
+  });
+
+  const pages = [];
+  let curSections = [];
+  let curUsedH = 0;
+
+  const getPageCap = (pageIdx, reserveLastFooter) => {
+    const hdr = pageIdx === 0 ? hFirst : hCont;
+    const ftr = reserveLastFooter ? fLast : fCont;
+    return PAGE_H - padV - hdr - ftr - SAFETY;
+  };
+
+  const pushPage = () => {
+    if (curSections.length) pages.push(curSections);
+    curSections = [];
+    curUsedH = 0;
+  };
+
+  for (let zi = 0; zi < measuredZones.length; zi++) {
+    const mz = measuredZones[zi];
+    let activeSec = null;
+    let isCont = false;
+
+    for (let ri = 0; ri < mz.rows.length; ri++) {
+      const rH = mz.rowHeights[ri];
+      const cap = getPageCap(pages.length, false);
+      const needed = activeSec ? rH : (mz.zoneChromeH + rH);
+
+      if (curUsedH + needed > cap && curSections.length > 0) {
+        pushPage();
+        activeSec = null;
+      }
+
+      if (!activeSec) {
+        activeSec = { zone: mz.zone, cols: mz.cols, rows: [], isCont };
+        curSections.push(activeSec);
+        curUsedH += mz.zoneChromeH;
+        isCont = true;
+      }
+      activeSec.rows.push(mz.rows[ri]);
+      curUsedH += rH;
+    }
+  }
+  if (curSections.length) pages.push(curSections);
+
+  // Son sayfada hadis kutusu + renk açıklaması taşma yapıyorsa son satırları güvenli yeni son sayfaya aktar
+  const lastIdx = pages.length - 1;
+  host.innerHTML = buildWeeklyPosterPageHtml(pages[lastIdx], pages.length, pages.length, meta, d, true);
+  if (Math.ceil(host.firstElementChild.scrollHeight) > PAGE_H) {
+    const overflowSections = [];
+    const lastPage = pages[lastIdx];
+
+    const moveTailRowToOverflow = () => {
+      if (!lastPage.length) return false;
+      const tailSec = lastPage[lastPage.length - 1];
+      const poppedRow = tailSec.rows.pop();
+      let targetOv = overflowSections.find(s => s.zone.level === tailSec.zone.level);
+      if (!targetOv) {
+        targetOv = { zone: tailSec.zone, cols: tailSec.cols, rows: [], isCont: tailSec.rows.length > 0 };
+        overflowSections.unshift(targetOv);
+      } else {
+        targetOv.isCont = tailSec.rows.length > 0;
+      }
+      targetOv.rows.unshift(poppedRow);
+      if (tailSec.rows.length === 0) lastPage.pop();
+      return true;
+    };
+
+    // En az 1 satır aktar (böylece yeni son sayfada hadis tek başına kalmaz), ardından önceki sayfa ara-sayfa olarak sığana kadar devam et
+    if (countRowsInSections(lastPage) > 1) {
+      moveTailRowToOverflow();
+    }
+    while (countRowsInSections(lastPage) > 1) {
+      host.innerHTML = buildWeeklyPosterPageHtml(lastPage, pages.length, pages.length + 1, meta, d, true);
+      if (Math.ceil(host.firstElementChild.scrollHeight) <= PAGE_H) break;
+      moveTailRowToOverflow();
+    }
+
+    if (overflowSections.length > 0) {
+      pages.push(overflowSections);
+    }
+  }
+
+  return { density: d, pages };
 }
 
 async function openWeeklyVermediPdfModal(triggerBtn) {
@@ -1481,20 +1718,7 @@ async function openWeeklyVermediPdfModal(triggerBtn) {
       criticalCount: list.filter(x => x.count >= 3).length
     };
 
-    const chunks = [];
-    if (list.length <= 18) {
-      chunks.push({ rows: list, startIndex: 0 });
-    } else {
-      let pos = 0;
-      chunks.push({ rows: list.slice(0, 19), startIndex: 0 });
-      pos = 19;
-      while (pos < list.length) {
-        const remaining = list.length - pos;
-        const take = remaining <= 18 ? remaining : 21;
-        chunks.push({ rows: list.slice(pos, pos + take), startIndex: pos });
-        pos += take;
-      }
-    }
+    const activeZones = groupStudentsIntoZones(list);
 
     const host = document.createElement("div");
     host.style.cssText = "position:fixed;left:-10000px;top:0;z-index:-1;pointer-events:none;";
@@ -1505,13 +1729,16 @@ async function openWeeklyVermediPdfModal(triggerBtn) {
     const previewImgs = [];
 
     try {
-      for (let i = 0; i < chunks.length; i++) {
-        host.innerHTML = buildWeeklyPosterPageHtml(chunks[i].rows, chunks[i].startIndex, i + 1, chunks.length, meta);
+      const plan = planWeeklyPdfPages(host, activeZones, meta);
+      const totalPages = plan.pages.length;
+
+      for (let i = 0; i < totalPages; i++) {
+        host.innerHTML = buildWeeklyPosterPageHtml(plan.pages[i], i + 1, totalPages, meta, plan.density, false);
         const pageEl = host.firstElementChild;
         const canvas = await window.html2canvas(pageEl, {
           scale: 2.2,
           useCORS: true,
-          backgroundColor: "#f3f1ea",
+          backgroundColor: "#ffffff",
           width: 794,
           height: 1123
         });

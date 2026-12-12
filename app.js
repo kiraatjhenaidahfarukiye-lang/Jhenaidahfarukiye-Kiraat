@@ -1337,6 +1337,8 @@ const DAYS_TR_SHORT = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
 let _pdfLibsPromise = null;
 let _lastGeneratedPdfBlob = null;
 let _lastGeneratedPdfName = "";
+let _lastGeneratedImageBlobs = [];
+let _lastGeneratedImageBaseName = "";
 
 function getCurrentWeekContext() {
   const today = new Date();
@@ -1463,7 +1465,7 @@ function renderMissingStudentsHome() {
           <span>⚠️ Bu Hafta dersini vermeyenler (${list.length}):</span>
           <div class="missing-title-right">
             ${syncTag}
-            <button type="button" id="openWeeklyPdfBtn" class="btn-pdf-mading">📄 PDF Gönder</button>
+            <button type="button" id="openWeeklyPdfBtn" class="btn-pdf-mading">🖼️ Pano / PDF</button>
           </div>
         </div>
         <div class="missing-list">${chipsHtml}</div>
@@ -1875,6 +1877,20 @@ function planWeeklyPdfPages(host, activeZones, meta) {
   return { density: d, pages };
 }
 
+function canvasToPngBlob(canvas) {
+  return new Promise((resolve) => {
+    if (canvas.toBlob) {
+      canvas.toBlob((blob) => resolve(blob), "image/png");
+    } else {
+      const dataUrl = canvas.toDataURL("image/png");
+      const bin = atob(dataUrl.split(",")[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      resolve(new Blob([arr], { type: "image/png" }));
+    }
+  });
+}
+
 async function openWeeklyVermediPdfModal(triggerBtn) {
   if (triggerBtn) {
     triggerBtn.disabled = true;
@@ -1915,6 +1931,7 @@ async function openWeeklyVermediPdfModal(triggerBtn) {
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
     const previewImgs = [];
+    const pngBlobs = [];
 
     try {
       const plan = planWeeklyPdfPages(host, activeZones, meta);
@@ -1932,6 +1949,8 @@ async function openWeeklyVermediPdfModal(triggerBtn) {
         });
         const imgData = canvas.toDataURL("image/jpeg", 0.94);
         previewImgs.push(imgData);
+        const pngBlob = await canvasToPngBlob(canvas);
+        if (pngBlob) pngBlobs.push(pngBlob);
         if (i > 0) pdf.addPage("a4", "portrait");
         pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
       }
@@ -1941,19 +1960,21 @@ async function openWeeklyVermediPdfModal(triggerBtn) {
 
     _lastGeneratedPdfBlob = pdf.output("blob");
     _lastGeneratedPdfName = `Jhenaidah_Farukiye_Haftalik_${week.todayISO}.pdf`;
+    _lastGeneratedImageBlobs = pngBlobs;
+    _lastGeneratedImageBaseName = `Jhenaidah_Farukiye_Haftalik_${week.todayISO}`;
 
     const wrap = $("weeklyPdfPreviewWrap");
     wrap.innerHTML = previewImgs.map((src, i) =>
-      `<img src="${src}" alt="PDF Sayfa ${i + 1}" class="pdf-preview-img" />`
+      `<img src="${src}" alt="Pano Sayfa ${i + 1}" class="pdf-preview-img" />`
     ).join("");
 
     $("weeklyPdfModal").classList.remove("hidden");
   } catch (err) {
-    showToast("PDF oluşturma hatası: " + (err.message || err));
+    showToast("Pano oluşturma hatası: " + (err.message || err));
   } finally {
     if (triggerBtn) {
       triggerBtn.disabled = false;
-      triggerBtn.textContent = "📄 PDF Gönder";
+      triggerBtn.textContent = "🖼️ Pano / PDF";
     }
   }
 }
@@ -1971,6 +1992,22 @@ function triggerWeeklyPdfDownload() {
   showToast("⬇️ PDF indirildi");
 }
 
+function triggerWeeklyImageDownload() {
+  if (!_lastGeneratedImageBlobs || !_lastGeneratedImageBlobs.length) return;
+  const total = _lastGeneratedImageBlobs.length;
+  const base = _lastGeneratedImageBaseName || "Jhenaidah_Farukiye_Haftalik";
+  _lastGeneratedImageBlobs.forEach((blob, idx) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = total > 1 ? `${base}_Sayfa${idx + 1}.png` : `${base}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  });
+}
+
 $("closeWeeklyPdfBtn").addEventListener("click", () => {
   $("weeklyPdfModal").classList.add("hidden");
 });
@@ -1979,22 +2016,34 @@ $("weeklyPdfModal").addEventListener("click", (e) => {
 });
 $("downloadWeeklyPdfBtn").addEventListener("click", triggerWeeklyPdfDownload);
 $("shareWeeklyPdfBtn").addEventListener("click", async () => {
-  if (!_lastGeneratedPdfBlob) return;
-  const file = new File([_lastGeneratedPdfBlob], _lastGeneratedPdfName, { type: "application/pdf" });
+  if (!_lastGeneratedImageBlobs || !_lastGeneratedImageBlobs.length) return;
+  const total = _lastGeneratedImageBlobs.length;
+  const base = _lastGeneratedImageBaseName || "Jhenaidah_Farukiye_Haftalik";
+  const files = _lastGeneratedImageBlobs.map((blob, idx) =>
+    new File([blob], total > 1 ? `${base}_Sayfa${idx + 1}.png` : `${base}.png`, { type: "image/png" })
+  );
+
   try {
-    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({
-        title: "Jhenaidah Farukiye • Haftalık Takip",
-        text: "Haftalık ders vermeyen talebeler listesi (Pano PDF)",
-        files: [file]
-      });
-      return;
+    if (navigator.share && navigator.canShare && navigator.canShare({ files })) {
+      try {
+        await navigator.share({
+          title: "Jhenaidah Farukiye • Haftalık Takip",
+          text: "Haftalık ders vermeyen talebeler listesi",
+          files
+        });
+        return;
+      } catch (innerErr) {
+        if (innerErr && innerErr.name === "AbortError") return;
+        await navigator.share({ files });
+        return;
+      }
     }
   } catch (err) {
     if (err && err.name === "AbortError") return;
   }
-  triggerWeeklyPdfDownload();
-  showToast("Tarayıcı direkt dosya paylaşımını desteklemiyor, PDF indirildi.");
+
+  triggerWeeklyImageDownload();
+  showToast("🖼️ Fotoğraf indirildi — WhatsApp'tan galeri/fotoğraf olarak gönderebilirsiniz.");
 });
 
 $("missingStudentsBox").addEventListener("click", async (e) => {

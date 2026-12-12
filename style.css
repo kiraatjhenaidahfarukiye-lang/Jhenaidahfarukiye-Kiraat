@@ -516,6 +516,16 @@ body[data-theme="bogaz"] .pin-screen {
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
+.huge-action-btn.btn-hazirlik-variant {
+  background: linear-gradient(135deg, #0b4f4a 0%, #0f766e 60%, #15803d 100%);
+  padding: 16px 18px;
+}
+body[data-theme="suleymaniye"] .huge-action-btn.btn-hazirlik-variant {
+  background: linear-gradient(135deg, #0a463f 0%, #126b5c 60%, #1b8168 100%);
+}
+body[data-theme="bogaz"] .huge-action-btn.btn-hazirlik-variant {
+  background: linear-gradient(135deg, #1a4b5c 0%, #246a73 60%, #2e7d7b 100%);
+}
 .huge-action-btn.btn-namaz-variant {
   background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-light) 100%);
   padding: 15px 18px;
@@ -541,6 +551,12 @@ body[data-theme="bogaz"] .pin-screen {
   color: #fffdf7;
   border-color: var(--emerald);
   box-shadow: 0 2px 8px rgba(18, 67, 107, 0.22);
+}
+.filter-tab.hz-tab.active {
+  background: #0f766e;
+  color: #fffdf7;
+  border-color: #0f766e;
+  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.24);
 }
 
 /* Dersini Vermeyenler Kutusu */

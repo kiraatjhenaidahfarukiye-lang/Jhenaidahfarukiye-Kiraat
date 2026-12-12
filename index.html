@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist13">
+  <link rel="stylesheet" href="style.css?v=ist14">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -153,10 +153,25 @@
 
       <div id="missingStudentsBox"></div>
 
+      <button id="menuHazirlikEzberBtn" class="huge-action-btn btn-hazirlik-variant" type="button">
+        <div class="huge-btn-text">
+          <span class="huge-btn-title">Hazırlık Ezber</span>
+          <span class="huge-btn-sub">Hazırlık Grubu • Günlük Ezber Takibi</span>
+        </div>
+        <div class="huge-btn-icon">📗</div>
+      </button>
+
+      <div class="filter-tabs">
+        <button class="filter-tab hz-tab active" id="hzFilterBtnBugun" data-hz-filter="bugun" type="button">Bugün</button>
+        <button class="filter-tab hz-tab" id="hzFilterBtnBuHafta" data-hz-filter="buhafta" type="button">Bu Hafta</button>
+      </div>
+
+      <div id="missingHazirlikEzberBox"></div>
+
       <button id="menuNamazBtn" class="huge-action-btn btn-namaz-variant" type="button">
         <div class="huge-btn-text">
           <span class="huge-btn-title" style="font-size: 1.4rem;">Namaz Yoklama</span>
-          <span class="huge-btn-sub">5 vakit namaz takibi</span>
+          <span class="huge-btn-sub">5 vakit namaz takibi (Bulut kayıtlı)</span>
         </div>
         <div class="huge-btn-icon" style="font-size: 1.8rem;">🕌</div>
       </button>
@@ -166,7 +181,7 @@
           <div class="menu-banner-left">
             <span class="menu-banner-icon icon-gold">📚</span>
             <div class="menu-banner-text">
-              <span class="menu-banner-title">Hafızlık</span>
+              <span class="menu-banner-title">Hafızlık İşlemleri</span>
               <span class="menu-banner-sub">Talebe Verileri • Aylık Rapor • Grafik</span>
             </div>
           </div>
@@ -193,7 +208,7 @@
           <div class="menu-banner-left">
             <span class="menu-banner-icon icon-teal">🌱</span>
             <div class="menu-banner-text">
-              <span class="menu-banner-title">Hazırlık</span>
+              <span class="menu-banner-title">Hazırlık İşlemleri</span>
               <span class="menu-banner-sub">Ders Takibi • Takibat Ders • Talebeler</span>
             </div>
           </div>
@@ -219,7 +234,7 @@
           <div class="menu-banner-left">
             <span class="menu-banner-icon icon-navy">📜</span>
             <div class="menu-banner-text">
-              <span class="menu-banner-title">Daimi</span>
+              <span class="menu-banner-title">Daimi İşlemleri</span>
               <span class="menu-banner-sub">Müfredat Takibi • Müfredat Listesi • Haftalık Hadis</span>
             </div>
           </div>
@@ -467,14 +482,18 @@
         </div>
       </div>
 
-      <!-- VIEW 2B: TAKİBAT DERS DETAYI (EZBER TALEBE LİSTESİ VEYA PZT–CUM ÇİZELGE) -->
+      <!-- VIEW 2B: TAKİBAT DERS DETAYI (EZBER GÜNLÜK YOKLAMA VEYA PZT–CUM ÇİZELGE) -->
       <div id="hazirlikTakibatDetailView" class="hidden">
         <div id="hzTakibatDetailHeadCard" class="hz-detail-head-card"></div>
         <div id="hzEzberGroupBar" class="hz-group-pills hidden"></div>
         <div id="hzTakibatDetailBody"></div>
-        <div class="action-bar" style="margin-bottom:0;">
+        <div class="action-bar" style="margin-bottom:12px;">
           <button id="saveHzTakibatBtn" class="btn btn-primary" type="button">💾 Kaydet</button>
           <button id="waHzTakibatDetailBtn" class="btn btn-wa" type="button">📲 WhatsApp'a Gönder</button>
+        </div>
+        <div id="hzEzberWaPreviewCard" class="student-card hidden" style="margin-bottom:0;">
+          <div id="hzEzberWaPreviewTitle" class="chart-title" style="margin-bottom:4px;">📜 Hazırlık Ezber WhatsApp Önizlemesi</div>
+          <pre id="hzEzberWaPreview" style="white-space:pre-wrap; font-size:0.84rem; line-height:1.5;"></pre>
         </div>
       </div>
 
@@ -767,6 +786,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist18" defer></script>
+  <script src="app.js?v=ist19" defer></script>
 </body>
 </html>

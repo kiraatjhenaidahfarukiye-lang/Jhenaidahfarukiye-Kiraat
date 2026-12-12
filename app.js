@@ -299,11 +299,83 @@ function normalizeHafizPages(val, fallback = 20) {
   return fallback;
 }
 
+function normalizeHaslamaPages(val, fallback = 20) {
+  const n = Number(val);
+  if (n === 10 || n === 20) return n;
+  return fallback;
+}
+
+function isHaslamaHalf(mode, hPages) {
+  return normalizeDersMode(mode) === "HASLAMA" && Number(hPages) === 10;
+}
+
 function snapSayfaForTarget(sayfa, targetPages) {
   const p = normalizeHafizPages(targetPages, 20);
   if (p >= 20) return 1;
   const s = Math.min(20, Math.max(1, Number(sayfa) || 1));
   return Math.floor((s - 1) / p) * p + 1;
+}
+
+function snapHaslamaSayfa(sayfa, targetPages) {
+  const p = normalizeHaslamaPages(targetPages, 20);
+  if (p >= 20) return 1;
+  return Number(sayfa) >= 11 ? 11 : 1;
+}
+
+function formatHaslamaYari(sayfa) {
+  return Number(sayfa) >= 11 ? "2. Yarı" : "1. Yarı";
+}
+
+function advanceHaslamaPosition(juz, sayfa, stepPages) {
+  const step = normalizeHaslamaPages(stepPages, 20);
+  const j = Math.min(30, Math.max(1, Number(juz) || 1));
+  const s = snapHaslamaSayfa(sayfa, step);
+  if (step === 10) {
+    if (s < 11) return { juz: j, sayfa: 11, finishedTur: false };
+    if (j < 30) return { juz: j + 1, sayfa: 1, finishedTur: false };
+    return { juz: 30, sayfa: 11, finishedTur: true };
+  }
+  if (j < 30) return { juz: j + 1, sayfa: 1, finishedTur: false };
+  return { juz: 30, sayfa: 1, finishedTur: true };
+}
+
+function rewindHaslamaPosition(juz, sayfa, stepPages) {
+  const step = normalizeHaslamaPages(stepPages, 20);
+  const j = Math.min(30, Math.max(1, Number(juz) || 1));
+  const s = snapHaslamaSayfa(sayfa, step);
+  if (step === 10) {
+    if (s >= 11) return { juz: j, sayfa: 1 };
+    if (j > 1) return { juz: j - 1, sayfa: 11 };
+    return { juz: 30, sayfa: 11 };
+  }
+  if (j > 1) return { juz: j - 1, sayfa: 1 };
+  return { juz: 30, sayfa: 1 };
+}
+
+function formatHaslamaPillBase(juz, sayfa, stepPages, tur) {
+  if (Number(stepPages) === 10) {
+    return `Cüz ${juz} (${formatHaslamaYari(sayfa)}) • Tur ${tur}`;
+  }
+  return `Cüz ${juz} • Tur ${tur}`;
+}
+
+function formatHaslamaNextTag(juz, sayfa, stepPages, statusKey) {
+  const step = normalizeHaslamaPages(stepPages, 20);
+  if (step === 10) {
+    const s = snapHaslamaSayfa(sayfa, 10);
+    if (statusKey === "Setor") {
+      const nxt = advanceHaslamaPosition(juz, s, 10);
+      if (nxt.finishedTur) return " • 🎉 Tur Bitti";
+      return ` • Yarın: Cüz ${nxt.juz} (${formatHaslamaYari(nxt.sayfa)})`;
+    }
+    if (statusKey) return ` • Yarın: Cüz ${juz} (${formatHaslamaYari(s)})`;
+    return "";
+  }
+  if (statusKey === "Setor") {
+    return juz >= 30 ? " • 🎉 Tur Bitti" : ` • Yarın: Cüz ${juz + 1}`;
+  }
+  if (statusKey) return ` • Yarın: Cüz ${juz}`;
+  return "";
 }
 
 function advanceHafizPosition(juz, sayfa, stepPages) {
@@ -351,8 +423,12 @@ function formatHafizNextTag(juz, sayfa, stepPages, statusKey) {
 
 function normalizeStudentRow(s, fallbackGroup = "Agus He") {
   const mode = normalizeDersMode(s.ders_mode || s.dersMode);
-  const hPages = mode === "HAFIZ" ? normalizeHafizPages(s.hafiz_pages ?? s.hafizPages, 5) : 20;
-  const syf = mode === "HAFIZ" ? snapSayfaForTarget(s.sayfa ?? 1, hPages) : 1;
+  const hPages = mode === "HAFIZ"
+    ? normalizeHafizPages(s.hafiz_pages ?? s.hafizPages, 5)
+    : (mode === "HASLAMA" ? normalizeHaslamaPages(s.hafiz_pages ?? s.hafizPages, 20) : 20);
+  const syf = mode === "HAFIZ"
+    ? snapSayfaForTarget(s.sayfa ?? 1, hPages)
+    : (mode === "HASLAMA" ? snapHaslamaSayfa(s.sayfa ?? 1, hPages) : 1);
   return {
     id: String(s.id).trim(),
     name: String(s.name || "").trim(),
@@ -377,8 +453,12 @@ function sortStudentsList(arr) {
 
 function normalizeLogRow(l) {
   const mode = normalizeDersMode(l.ders_mode || l.dersMode);
-  const hPages = mode === "HAFIZ" ? normalizeHafizPages(l.hafiz_pages ?? l.hafizPages, 5) : 20;
-  const syf = mode === "HAFIZ" ? Math.min(20, Math.max(1, Number(l.sayfa) || 1)) : 1;
+  const hPages = mode === "HAFIZ"
+    ? normalizeHafizPages(l.hafiz_pages ?? l.hafizPages, 5)
+    : (mode === "HASLAMA" ? normalizeHaslamaPages(l.hafiz_pages ?? l.hafizPages, 20) : 20);
+  const syf = mode === "HAFIZ"
+    ? Math.min(20, Math.max(1, Number(l.sayfa) || 1))
+    : (mode === "HASLAMA" ? snapHaslamaSayfa(l.sayfa ?? 1, hPages) : 1);
   return {
     date: String(l.log_date || l.date || "").trim().slice(0, 10),
     group: String(l.group_id || l.group || "").trim(),
@@ -833,6 +913,12 @@ function applySavePayload(data, dateStr, records, groupId) {
     records.forEach(r => {
       const sid = String(r.id).trim();
       const mode = normalizeDersMode(r.dersMode);
+      const hPages = mode === "HAFIZ"
+        ? normalizeHafizPages(r.hafizPages, 5)
+        : (mode === "HASLAMA" ? normalizeHaslamaPages(r.hafizPages, 20) : 20);
+      const syf = mode === "HAFIZ"
+        ? Math.min(20, Math.max(1, Number(r.sayfa) || 1))
+        : (mode === "HASLAMA" ? snapHaslamaSayfa(r.sayfa, hPages) : 1);
       updatedMap.set(`${dateStr}__${sid}`, {
         date: dateStr,
         group: groupId,
@@ -841,8 +927,8 @@ function applySavePayload(data, dateStr, records, groupId) {
         status: r.status,
         juz: Math.min(30, Math.max(1, Number(r.juz) || 1)),
         tur: Math.max(1, Number(r.tur) || 1),
-        sayfa: mode === "HAFIZ" ? Math.min(20, Math.max(1, Number(r.sayfa) || 1)) : 1,
-        hafizPages: mode === "HAFIZ" ? normalizeHafizPages(r.hafizPages, 5) : 20,
+        sayfa: syf,
+        hafizPages: hPages,
         dersMode: mode,
         turChoiceAction: mode === "HAFIZ" ? "" : (r.turChoice || "")
       });
@@ -865,8 +951,12 @@ function applyOptimisticAttendance(dateStr, records, groupId) {
   records.forEach(r => {
     const sid = String(r.id).trim();
     const mode = normalizeDersMode(r.dersMode);
-    const hPages = mode === "HAFIZ" ? normalizeHafizPages(r.hafizPages, 5) : 20;
-    const syf = mode === "HAFIZ" ? Math.min(20, Math.max(1, Number(r.sayfa) || 1)) : 1;
+    const hPages = mode === "HAFIZ"
+      ? normalizeHafizPages(r.hafizPages, 5)
+      : (mode === "HASLAMA" ? normalizeHaslamaPages(r.hafizPages, 20) : 20);
+    const syf = mode === "HAFIZ"
+      ? Math.min(20, Math.max(1, Number(r.sayfa) || 1))
+      : (mode === "HASLAMA" ? snapHaslamaSayfa(r.sayfa, hPages) : 1);
 
     updatedMap.set(`${dateStr}__${sid}`, {
       date: dateStr,
@@ -897,15 +987,23 @@ function applyOptimisticAttendance(dateStr, records, groupId) {
           st.dersMode = "HAFIZ";
           st.awaitingTurChoice = false;
         } else if ((r.turChoice || "").startsWith("POSTPONE")) {
-          st.juz = 30; st.tur = r.tur; st.sayfa = 1; st.dersMode = mode; st.awaitingTurChoice = true;
+          st.juz = 30; st.tur = r.tur; st.sayfa = isHaslamaHalf(mode, hPages) ? 11 : 1; st.hafizPages = hPages; st.dersMode = mode; st.awaitingTurChoice = true;
+        } else if (mode === "HASLAMA" && hPages === 10) {
+          if (r.status === "Setor") {
+            const nxt = advanceHaslamaPosition(r.juz, syf, 10);
+            st.juz = nxt.juz; st.sayfa = nxt.sayfa; st.tur = r.tur; st.hafizPages = 10; st.dersMode = "HASLAMA";
+            st.awaitingTurChoice = Boolean(nxt.finishedTur);
+          } else {
+            st.juz = r.juz; st.sayfa = syf; st.tur = r.tur; st.hafizPages = 10; st.dersMode = "HASLAMA"; st.awaitingTurChoice = false;
+          }
         } else if (r.status === "Setor") {
           if (r.juz < 30) {
-            st.juz = r.juz + 1; st.tur = r.tur; st.sayfa = 1; st.dersMode = mode; st.awaitingTurChoice = false;
+            st.juz = r.juz + 1; st.tur = r.tur; st.sayfa = 1; st.hafizPages = 20; st.dersMode = mode; st.awaitingTurChoice = false;
           } else {
-            st.juz = 30; st.tur = r.tur; st.sayfa = 1; st.dersMode = mode; st.awaitingTurChoice = true;
+            st.juz = 30; st.tur = r.tur; st.sayfa = 1; st.hafizPages = 20; st.dersMode = mode; st.awaitingTurChoice = true;
           }
         } else {
-          st.juz = r.juz; st.tur = r.tur; st.sayfa = 1; st.dersMode = mode; st.awaitingTurChoice = false;
+          st.juz = r.juz; st.tur = r.tur; st.sayfa = 1; st.hafizPages = 20; st.dersMode = mode; st.awaitingTurChoice = false;
         }
       }
     }
@@ -929,8 +1027,12 @@ function applyOptimisticStudentRealign(editedStudents) {
     let afterJ = st.juz;
     let afterT = st.tur;
     const modeVal = normalizeDersMode(st.dersMode);
-    let afterS = modeVal === "HAFIZ" ? snapSayfaForTarget(st.sayfa, st.hafizPages) : 1;
-    const hPages = modeVal === "HAFIZ" ? normalizeHafizPages(st.hafizPages, 5) : 20;
+    const hPages = modeVal === "HAFIZ"
+      ? normalizeHafizPages(st.hafizPages, 5)
+      : (modeVal === "HASLAMA" ? normalizeHaslamaPages(st.hafizPages, 20) : 20);
+    let afterS = modeVal === "HAFIZ"
+      ? snapSayfaForTarget(st.sayfa, hPages)
+      : (modeVal === "HASLAMA" ? snapHaslamaSayfa(st.sayfa, hPages) : 1);
 
     for (let i = 0; i < stLogs.length; i++) {
       const lg = stLogs[i];
@@ -946,6 +1048,18 @@ function applyOptimisticStudentRealign(editedStudents) {
         lg.turChoiceAction = "";
         afterJ = lg.juz;
         afterS = lg.sayfa;
+      } else if (modeVal === "HASLAMA" && hPages === 10) {
+        if (lg.status === "Setor") {
+          const prev = rewindHaslamaPosition(afterJ, afterS, 10);
+          lg.juz = prev.juz; lg.sayfa = prev.sayfa; lg.tur = afterT;
+        } else {
+          lg.juz = afterJ; lg.sayfa = afterS; lg.tur = afterT;
+        }
+        lg.hafizPages = 10;
+        lg.dersMode = "HASLAMA";
+        afterJ = lg.juz;
+        afterS = lg.sayfa;
+        afterT = lg.tur;
       } else {
         if (lg.status === "Setor") {
           if (afterJ > 1) { lg.juz = afterJ - 1; lg.tur = afterT; }
@@ -988,6 +1102,14 @@ function computeBackfillJuzTur(anchor, statusKey) {
     }
     return { juz: aJuz, tur: aTur, sayfa: aSayfa, hafizPages: aPages, dersMode: "HAFIZ" };
   }
+  if (aMode === "HASLAMA" && Number(anchor.hafizPages) === 10) {
+    const aSayfa = snapHaslamaSayfa(anchor.sayfa, 10);
+    if (statusKey === "Setor") {
+      const prev = rewindHaslamaPosition(aJuz, aSayfa, 10);
+      return { juz: prev.juz, tur: aTur, sayfa: prev.sayfa, hafizPages: 10, dersMode: "HASLAMA" };
+    }
+    return { juz: aJuz, tur: aTur, sayfa: aSayfa, hafizPages: 10, dersMode: "HASLAMA" };
+  }
   if (statusKey === "Setor") {
     if (aJuz > 1) return { juz: aJuz - 1, tur: aTur, sayfa: 1, hafizPages: 20, dersMode: aMode };
     if (aMode === "HASLAMA") return { juz: 30, tur: aTur, sayfa: 1, hafizPages: 20, dersMode: aMode };
@@ -1005,15 +1127,23 @@ function buildDailyEntriesForDate(dateStr) {
     const stMode = normalizeDersMode(st.dersMode);
     const stJuz = st.juz;
     const stTur = st.tur;
-    const stPages = stMode === "HAFIZ" ? normalizeHafizPages(st.hafizPages, 5) : 20;
-    const stSayfa = stMode === "HAFIZ" ? snapSayfaForTarget(st.sayfa, stPages) : 1;
+    const stPages = stMode === "HAFIZ"
+      ? normalizeHafizPages(st.hafizPages, 5)
+      : (stMode === "HASLAMA" ? normalizeHaslamaPages(st.hafizPages, 20) : 20);
+    const stSayfa = stMode === "HAFIZ"
+      ? snapSayfaForTarget(st.sayfa, stPages)
+      : (stMode === "HASLAMA" ? snapHaslamaSayfa(st.sayfa, stPages) : 1);
     const existingLog = _logByDateSid.get(`${dateStr}__${sid}`);
 
     if (existingLog) {
       const logMode = normalizeDersMode(existingLog.dersMode || stMode);
       const logTur = existingLog.tur || stTur;
-      const logPages = logMode === "HAFIZ" ? normalizeHafizPages(existingLog.hafizPages || stPages, stPages) : 20;
-      const logSayfa = logMode === "HAFIZ" ? Math.min(20, Math.max(1, Number(existingLog.sayfa) || stSayfa)) : 1;
+      const logPages = logMode === "HAFIZ"
+        ? normalizeHafizPages(existingLog.hafizPages || stPages, stPages)
+        : (logMode === "HASLAMA" ? normalizeHaslamaPages(existingLog.hafizPages ?? stPages, 20) : 20);
+      const logSayfa = logMode === "HAFIZ"
+        ? Math.min(20, Math.max(1, Number(existingLog.sayfa) || stSayfa))
+        : (logMode === "HASLAMA" ? snapHaslamaSayfa(existingLog.sayfa ?? stSayfa, logPages) : 1);
       const parsed = logMode === "HAFIZ" ? { kind: "", baseTur: logTur } : parseTurChoiceTag(existingLog.turChoiceAction, logTur);
       next[sid] = {
         status: existingLog.status || "",
@@ -1026,6 +1156,7 @@ function buildDailyEntriesForDate(dateStr) {
         baseTur: parsed.baseTur,
         turChoice: logMode === "HAFIZ" ? "" : (existingLog.turChoiceAction || ""),
         showYeniSubmenu: false,
+        showHaslamaSubmenu: false,
         backfillAnchor: null
       };
       continue;
@@ -1041,10 +1172,14 @@ function buildDailyEntriesForDate(dateStr) {
 
     if (!prevLog && nextLog) {
       const nMode = normalizeDersMode(nextLog.dersMode || stMode);
-      const nPages = nMode === "HAFIZ" ? normalizeHafizPages(nextLog.hafizPages || stPages, stPages) : 20;
-      const nSayfa = nMode === "HAFIZ" ? Math.min(20, Math.max(1, Number(nextLog.sayfa) || stSayfa)) : 1;
+      const nPages = nMode === "HAFIZ"
+        ? normalizeHafizPages(nextLog.hafizPages || stPages, stPages)
+        : (nMode === "HASLAMA" ? normalizeHaslamaPages(nextLog.hafizPages ?? stPages, 20) : 20);
+      const nSayfa = nMode === "HAFIZ"
+        ? Math.min(20, Math.max(1, Number(nextLog.sayfa) || stSayfa))
+        : (nMode === "HASLAMA" ? snapHaslamaSayfa(nextLog.sayfa ?? stSayfa, nPages) : 1);
       const anchor = { juz: nextLog.juz || stJuz, tur: nextLog.tur || stTur, sayfa: nSayfa, hafizPages: nPages, dersMode: nMode };
-      next[sid] = { status: "", juz: anchor.juz, tur: anchor.tur, sayfa: anchor.sayfa, hafizPages: anchor.hafizPages, dersMode: anchor.dersMode, needsTurChoice: false, baseTur: anchor.tur, turChoice: "", showYeniSubmenu: false, backfillAnchor: anchor };
+      next[sid] = { status: "", juz: anchor.juz, tur: anchor.tur, sayfa: anchor.sayfa, hafizPages: anchor.hafizPages, dersMode: anchor.dersMode, needsTurChoice: false, baseTur: anchor.tur, turChoice: "", showYeniSubmenu: false, showHaslamaSubmenu: false, backfillAnchor: anchor };
     } else if (prevLog && nextLog) {
       const pMode = normalizeDersMode(prevLog.dersMode || stMode);
       if (pMode === "HAFIZ") {
@@ -1053,18 +1188,31 @@ function buildDailyEntriesForDate(dateStr) {
         const pos = prevLog.status === "Setor"
           ? advanceHafizPosition(prevLog.juz || 1, pSayfa, pPages)
           : { juz: prevLog.juz || 1, sayfa: pSayfa };
-        next[sid] = { status: "", juz: pos.juz, tur: stTur, sayfa: pos.sayfa, hafizPages: pPages, dersMode: "HAFIZ", needsTurChoice: false, baseTur: stTur, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
+        next[sid] = { status: "", juz: pos.juz, tur: stTur, sayfa: pos.sayfa, hafizPages: pPages, dersMode: "HAFIZ", needsTurChoice: false, baseTur: stTur, turChoice: "", showYeniSubmenu: false, showHaslamaSubmenu: false, backfillAnchor: null };
+      } else if (pMode === "HASLAMA" && Number(prevLog.hafizPages) === 10) {
+        const pJuz = prevLog.juz || 1;
+        const pTur = prevLog.tur || 1;
+        const pSayfa = snapHaslamaSayfa(prevLog.sayfa, 10);
+        const wasPostpone = String(prevLog.turChoiceAction || "").startsWith("POSTPONE");
+        if (wasPostpone) {
+          next[sid] = { status: "", juz: 30, tur: pTur, sayfa: 11, hafizPages: 10, dersMode: "HASLAMA", needsTurChoice: true, baseTur: pTur, turChoice: "", showYeniSubmenu: false, showHaslamaSubmenu: false, backfillAnchor: null };
+        } else if (prevLog.status === "Setor") {
+          const nxt = advanceHaslamaPosition(pJuz, pSayfa, 10);
+          next[sid] = { status: "", juz: nxt.juz, tur: pTur, sayfa: nxt.sayfa, hafizPages: 10, dersMode: "HASLAMA", needsTurChoice: Boolean(nxt.finishedTur), baseTur: pTur, turChoice: "", showYeniSubmenu: false, showHaslamaSubmenu: false, backfillAnchor: null };
+        } else {
+          next[sid] = { status: "", juz: pJuz, tur: pTur, sayfa: pSayfa, hafizPages: 10, dersMode: "HASLAMA", needsTurChoice: false, baseTur: pTur, turChoice: "", showYeniSubmenu: false, showHaslamaSubmenu: false, backfillAnchor: null };
+        }
       } else {
         const pJuz = prevLog.juz || 1;
         const pTur = prevLog.tur || 1;
         const promptMidChoice = (prevLog.status === "Setor" && pJuz >= 30) || String(prevLog.turChoiceAction || "").startsWith("POSTPONE");
         const midJuz = (prevLog.status === "Setor" && pJuz < 30) ? (pJuz + 1) : pJuz;
-        next[sid] = { status: "", juz: promptMidChoice ? 30 : midJuz, tur: pTur, sayfa: 1, hafizPages: 20, dersMode: pMode, needsTurChoice: promptMidChoice, baseTur: pTur, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
+        next[sid] = { status: "", juz: promptMidChoice ? 30 : midJuz, tur: pTur, sayfa: 1, hafizPages: 20, dersMode: pMode, needsTurChoice: promptMidChoice, baseTur: pTur, turChoice: "", showYeniSubmenu: false, showHaslamaSubmenu: false, backfillAnchor: null };
       }
     } else {
       const maxLogDt = _maxLogDateByStudent.get(sid) || "";
       const shouldPromptChoice = stMode !== "HAFIZ" && Boolean(st.awaitingTurChoice) && (!maxLogDt || dateStr > maxLogDt);
-      next[sid] = { status: "", juz: shouldPromptChoice ? 30 : stJuz, tur: stTur, sayfa: stSayfa, hafizPages: stPages, dersMode: stMode, needsTurChoice: shouldPromptChoice, baseTur: stTur, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
+      next[sid] = { status: "", juz: shouldPromptChoice ? 30 : stJuz, tur: stTur, sayfa: stSayfa, hafizPages: stPages, dersMode: stMode, needsTurChoice: shouldPromptChoice, baseTur: stTur, turChoice: "", showYeniSubmenu: false, showHaslamaSubmenu: false, backfillAnchor: null };
     }
   }
   dailyEntries = next;
@@ -1940,7 +2088,7 @@ function renderGunlukDetailPage() {
     const sid = st.id;
     if (!dailyEntries[sid]) {
       const m = normalizeDersMode(st.dersMode);
-      dailyEntries[sid] = { status: "", juz: st.juz || 1, tur: st.tur || 1, sayfa: st.sayfa || 1, hafizPages: st.hafizPages || 20, dersMode: m, needsTurChoice: false, baseTur: st.tur || 1, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
+      dailyEntries[sid] = { status: "", juz: st.juz || 1, tur: st.tur || 1, sayfa: st.sayfa || 1, hafizPages: st.hafizPages || 20, dersMode: m, needsTurChoice: false, baseTur: st.tur || 1, turChoice: "", showYeniSubmenu: false, showHaslamaSubmenu: false, backfillAnchor: null };
     }
     const entry = dailyEntries[sid];
     const sched = getScheduleMatchForStudentOnDate(st, currentDate);
@@ -1954,6 +2102,7 @@ function renderGunlukDetailPage() {
     const isHafizCard = entry.dersMode === "HAFIZ";
     const isAwaitingSelectionScreen = !isHafizCard && entry.needsTurChoice && (!entry.turChoice || entry.turChoice.startsWith("POSTPONE"));
     const isHaslamaCard = !isAwaitingSelectionScreen && !isHafizCard && entry.dersMode === "HASLAMA";
+    const isHalfHaslama = isHaslamaCard && Number(entry.hafizPages) === 10;
 
     const card = document.createElement("div");
     card.className = "student-card" + (isHafizCard ? " card-hafiz" : (isAwaitingSelectionScreen ? " card-tur-choice" : (isHaslamaCard ? " card-haslama" : "")));
@@ -1968,25 +2117,37 @@ function renderGunlukDetailPage() {
       const choiceBox = document.createElement("div");
       choiceBox.className = "tur-choice-box";
 
-      if (!entry.showYeniSubmenu) {
-        choiceBox.innerHTML = `<div class="tur-choice-title">📌 Yeni tur için program seçin:</div><div class="tur-choice-grid"><button type="button" class="tur-choice-btn btn-pick-haslama" data-act="haslama"><span>♨️ Haşlama</span><small>Cüz 1 • Tur ${baseTurVal}</small></button><button type="button" class="tur-choice-btn btn-pick-yeni" data-act="open-yeni"><span>📖 Yeni Sayfa</span><small>1 veya 2 Yeni Sayfa</small></button></div>`;
-        choiceBox.querySelector('[data-act="haslama"]').addEventListener("click", () => {
-          entry.turChoice = `HASLAMA:${baseTurVal}`; entry.dersMode = "HASLAMA"; entry.juz = 1; entry.tur = baseTurVal; entry.status = isControl ? "Izin" : ""; entry.showYeniSubmenu = false;
+      if (entry.showHaslamaSubmenu) {
+        choiceBox.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><span class="tur-choice-title">♨️ Haşlama setoran hızı seçin:</span><button type="button" class="tur-change-mini-btn" data-act="back-choice">← Geri</button></div><div class="tur-choice-grid"><button type="button" class="tur-choice-btn btn-pick-haslama" data-act="haslama-yarim"><span>Yarım (1. Yarı / 2. Yarı)</span><small>2 Gün / 1 Cüz • Tur ${baseTurVal}</small></button><button type="button" class="tur-choice-btn btn-pick-haslama" data-act="haslama-tam"><span>Tam (Full)</span><small>1 Gün / 1 Cüz • Tur ${baseTurVal}</small></button></div>`;
+        choiceBox.querySelector('[data-act="back-choice"]').addEventListener("click", () => {
+          entry.showHaslamaSubmenu = false; renderGunlukDetailPage();
+        });
+        choiceBox.querySelector('[data-act="haslama-yarim"]').addEventListener("click", () => {
+          entry.turChoice = `HASLAMA_YARIM:${baseTurVal}`; entry.dersMode = "HASLAMA"; entry.juz = 1; entry.sayfa = 1; entry.hafizPages = 10; entry.tur = baseTurVal; entry.status = isControl ? "Izin" : ""; entry.showHaslamaSubmenu = false; entry.showYeniSubmenu = false;
           renderGunlukDetailPage();
         });
-        choiceBox.querySelector('[data-act="open-yeni"]').addEventListener("click", () => {
-          entry.showYeniSubmenu = true; renderGunlukDetailPage();
+        choiceBox.querySelector('[data-act="haslama-tam"]').addEventListener("click", () => {
+          entry.turChoice = `HASLAMA_TAM:${baseTurVal}`; entry.dersMode = "HASLAMA"; entry.juz = 1; entry.sayfa = 1; entry.hafizPages = 20; entry.tur = baseTurVal; entry.status = isControl ? "Izin" : ""; entry.showHaslamaSubmenu = false; entry.showYeniSubmenu = false;
+          renderGunlukDetailPage();
         });
-      } else {
+      } else if (entry.showYeniSubmenu) {
         choiceBox.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><span class="tur-choice-title">📖 Kaç yeni sayfa eklenecek?</span><button type="button" class="tur-change-mini-btn" data-act="back-choice">← Geri</button></div><div class="tur-choice-grid"><button type="button" class="tur-choice-btn btn-pick-yeni" data-act="yeni-1"><span>1 Yeni Sayfa</span><small>Cüz 1 • Tur ${baseTurVal + 1}</small></button><button type="button" class="tur-choice-btn btn-pick-yeni" data-act="yeni-2"><span>2 Yeni Sayfa</span><small>Cüz 1 • Tur ${baseTurVal + 2}</small></button></div>`;
         choiceBox.querySelector('[data-act="back-choice"]').addEventListener("click", () => { entry.showYeniSubmenu = false; renderGunlukDetailPage(); });
         choiceBox.querySelector('[data-act="yeni-1"]').addEventListener("click", () => {
-          entry.turChoice = `YENI_1:${baseTurVal}`; entry.dersMode = "YENI_SAYFA"; entry.juz = 1; entry.tur = baseTurVal + 1; entry.status = isControl ? "Izin" : ""; entry.showYeniSubmenu = false;
+          entry.turChoice = `YENI_1:${baseTurVal}`; entry.dersMode = "YENI_SAYFA"; entry.juz = 1; entry.sayfa = 1; entry.hafizPages = 20; entry.tur = baseTurVal + 1; entry.status = isControl ? "Izin" : ""; entry.showYeniSubmenu = false;
           renderGunlukDetailPage();
         });
         choiceBox.querySelector('[data-act="yeni-2"]').addEventListener("click", () => {
-          entry.turChoice = `YENI_2:${baseTurVal}`; entry.dersMode = "YENI_SAYFA"; entry.juz = 1; entry.tur = baseTurVal + 2; entry.status = isControl ? "Izin" : ""; entry.showYeniSubmenu = false;
+          entry.turChoice = `YENI_2:${baseTurVal}`; entry.dersMode = "YENI_SAYFA"; entry.juz = 1; entry.sayfa = 1; entry.hafizPages = 20; entry.tur = baseTurVal + 2; entry.status = isControl ? "Izin" : ""; entry.showYeniSubmenu = false;
           renderGunlukDetailPage();
+        });
+      } else {
+        choiceBox.innerHTML = `<div class="tur-choice-title">📌 Yeni tur için program seçin:</div><div class="tur-choice-grid"><button type="button" class="tur-choice-btn btn-pick-haslama" data-act="open-haslama"><span>♨️ Haşlama</span><small>Yarım (2 Gün) veya Tam</small></button><button type="button" class="tur-choice-btn btn-pick-yeni" data-act="open-yeni"><span>📖 Yeni Sayfa</span><small>1 veya 2 Yeni Sayfa</small></button></div>`;
+        choiceBox.querySelector('[data-act="open-haslama"]').addEventListener("click", () => {
+          entry.showHaslamaSubmenu = true; entry.showYeniSubmenu = false; renderGunlukDetailPage();
+        });
+        choiceBox.querySelector('[data-act="open-yeni"]').addEventListener("click", () => {
+          entry.showYeniSubmenu = true; entry.showHaslamaSubmenu = false; renderGunlukDetailPage();
         });
       }
 
@@ -2021,6 +2182,8 @@ function renderGunlukDetailPage() {
     if (hasSavedLogToday) {
       if (isHafizCard) {
         nextInfoTag = formatHafizNextTag(entry.juz, entry.sayfa, entry.hafizPages, activeStatus);
+      } else if (isHaslamaCard) {
+        nextInfoTag = formatHaslamaNextTag(entry.juz, entry.sayfa, entry.hafizPages, activeStatus);
       } else if (activeStatus === "Setor") {
         nextInfoTag = entry.juz >= 30 ? " • 🎉 Tur Bitti" : ` • Yarın: Cüz ${entry.juz + 1}`;
       } else if (activeStatus) {
@@ -2041,7 +2204,7 @@ function renderGunlukDetailPage() {
     leftNameWrap.style.cssText = "display:flex; align-items:center; gap:8px; flex-wrap:wrap;";
     const modeBadgeHtml = isHafizCard
       ? `<span class="hafiz-badge">👑 HAFIZ</span>`
-      : (isHaslamaCard ? `<span class="haslama-badge">♨️ HAŞLAMA</span>` : "");
+      : (isHaslamaCard ? `<span class="haslama-badge">${isHalfHaslama ? "♨️ HAŞLAMA • YARIM" : "♨️ HAŞLAMA"}</span>` : "");
     leftNameWrap.innerHTML = `<span class="student-name">${idx + 1}. ${escHtml(st.name)}</span>` + modeBadgeHtml;
 
     const rightPillWrap = document.createElement("div");
@@ -2050,7 +2213,9 @@ function renderGunlukDetailPage() {
     pillSpan.className = "juz-tur-pill" + (isHafizCard ? " pill-hafiz" : (isHaslamaCard ? " pill-haslama" : ""));
     pillSpan.textContent = isHafizCard
       ? `${formatHafizPillBase(entry.juz, entry.sayfa, entry.hafizPages)}${nextInfoTag}${tagExtra}`
-      : `${choiceModeLabel}Cüz ${entry.juz} • Tur ${entry.tur}${nextInfoTag}${tagExtra}`;
+      : (isHaslamaCard
+        ? `${formatHaslamaPillBase(entry.juz, entry.sayfa, entry.hafizPages, entry.tur)}${nextInfoTag}${tagExtra}`
+        : `${choiceModeLabel}Cüz ${entry.juz} • Tur ${entry.tur}${nextInfoTag}${tagExtra}`);
     rightPillWrap.appendChild(pillSpan);
 
     if (entry.needsTurChoice) {
@@ -2062,6 +2227,7 @@ function renderGunlukDetailPage() {
         entry.turChoice = ""; entry.status = ""; entry.juz = 30;
         entry.tur = Math.max(1, Number(entry.baseTur) || Number(st.tur) || 1);
         entry.showYeniSubmenu = false;
+        entry.showHaslamaSubmenu = false;
         renderGunlukDetailPage();
       });
       rightPillWrap.appendChild(changeBtn);
@@ -2090,6 +2256,9 @@ function renderGunlukDetailPage() {
               ? `Cüz ${entry.backfillAnchor.juz}`
               : `Cüz ${entry.backfillAnchor.juz} (${formatHafizRange(entry.backfillAnchor.sayfa, entry.backfillAnchor.hafizPages)})`;
             pillSpan.textContent = `${formatHafizPillBase(entry.juz, entry.sayfa, entry.hafizPages)} • Sonraki: ${nxtLbl}${tagExtra}`;
+          } else if (entry.dersMode === "HASLAMA" && entry.hafizPages === 10) {
+            const nxtLbl = `Cüz ${entry.backfillAnchor.juz} (${formatHaslamaYari(entry.backfillAnchor.sayfa)})`;
+            pillSpan.textContent = `${formatHaslamaPillBase(entry.juz, entry.sayfa, 10, entry.tur)} • Sonraki: ${nxtLbl}${tagExtra}`;
           } else {
             pillSpan.textContent = `${choiceModeLabel}Cüz ${entry.juz} • Tur ${entry.tur} • Sonraki: Cüz ${entry.backfillAnchor.juz}${tagExtra}`;
           }
@@ -2162,6 +2331,12 @@ function collectSelectedGunlukRecords() {
     const finalStatus = isControl ? "Izin" : (entry.status || "");
     if (finalStatus) {
       const mode = normalizeDersMode(entry.dersMode);
+      const hPages = mode === "HAFIZ"
+        ? normalizeHafizPages(entry.hafizPages, 5)
+        : (mode === "HASLAMA" ? normalizeHaslamaPages(entry.hafizPages, 20) : 20);
+      const syf = mode === "HAFIZ"
+        ? Math.min(20, Math.max(1, Number(entry.sayfa) || 1))
+        : (mode === "HASLAMA" ? snapHaslamaSayfa(entry.sayfa, hPages) : 1);
       let turChoiceVal = mode === "HAFIZ" ? "" : (entry.turChoice || "");
       if (mode !== "HAFIZ" && isControl && entry.needsTurChoice && !turChoiceVal) {
         turChoiceVal = `POSTPONE:${entry.baseTur || st.tur || 1}`;
@@ -2172,8 +2347,8 @@ function collectSelectedGunlukRecords() {
         status: finalStatus,
         juz: Math.min(30, Math.max(1, Number(entry.juz) || 1)),
         tur: Math.max(1, Number(entry.tur) || 1),
-        sayfa: mode === "HAFIZ" ? Math.min(20, Math.max(1, Number(entry.sayfa) || 1)) : 1,
-        hafizPages: mode === "HAFIZ" ? normalizeHafizPages(entry.hafizPages, 5) : 20,
+        sayfa: syf,
+        hafizPages: hPages,
         dersMode: mode,
         turChoice: turChoiceVal
       });
@@ -2234,6 +2409,30 @@ function renderTalebeDetailPage() {
 
     const curT = Math.max(1, Number(st.tur) || 1);
     if (st.awaitingTurChoice) return `🎉 Tur ${curT} (Cüz 30) tamamlandı • Sıradaki derste Haşlama / Yeni Sayfa seçilecek`;
+
+    if (mode === "HASLAMA" && Number(st.hafizPages) === 10) {
+      const curS = snapHaslamaSayfa(st.sayfa, 10);
+      const targetLbl = formatHaslamaPillBase(curJ, curS, 10, curT);
+      if (tLog) {
+        if (st._realignLogs) {
+          if (tLog.status === "Setor") {
+            const prev = rewindHaslamaPosition(curJ, curS, 10);
+            return `🔄 Kaydedince ➔ Bugün (Verdi): Cüz ${prev.juz} (${formatHaslamaYari(prev.sayfa)}) • Yarın: ${targetLbl}`;
+          }
+          const stLbl = tLog.status === "Tidak Setor" ? "Vermedi" : (tLog.status === "Izin" ? "İzinli" : "Hasta");
+          return `🔄 Kaydedince ➔ Bugün (${stLbl}): ${targetLbl} • Yarın: ${targetLbl}`;
+        }
+        const actualJ = Math.min(30, Math.max(1, Number(tLog.juz) || curJ));
+        const actualP = normalizeHaslamaPages(tLog.hafizPages ?? 10, 10);
+        const actualS = snapHaslamaSayfa(tLog.sayfa ?? curS, actualP);
+        const actualLbl = actualP === 10 ? `Cüz ${actualJ} (${formatHaslamaYari(actualS)})` : `Cüz ${actualJ}`;
+        if (tLog.status === "Setor") return `✅ Bugün verildi: ${actualLbl} ➔ Yarınki Hedef: ${targetLbl}`;
+        const stLbl = tLog.status === "Tidak Setor" ? "Vermedi" : (tLog.status === "Izin" ? "İzinli" : "Hasta");
+        return `📌 Bugün (${stLbl}): ${actualLbl} ➔ Sıradaki Hedef: ${targetLbl}`;
+      }
+      return `♨️ Bugün okunacak hedef (Yarım): ${targetLbl}`;
+    }
+
     if (tLog) {
       if (st._realignLogs) {
         if (tLog.status === "Setor") return `🔄 Kaydedince ➔ Bugün (Verdi): Cüz ${curJ > 1 ? curJ - 1 : 30} • Yarın: Cüz ${curJ} • Tur ${curT}`;
@@ -2245,7 +2444,7 @@ function renderTalebeDetailPage() {
       const stLbl = tLog.status === "Tidak Setor" ? "Vermedi" : (tLog.status === "Izin" ? "İzinli" : "Hasta");
       return `📌 Bugün (${stLbl}): Cüz ${actualJ} ➔ Sıradaki Hedef: Cüz ${curJ} • Tur ${curT}`;
     }
-    return `📖 Bugün okunacak hedef: Cüz ${curJ} • Tur ${curT}`;
+    return `${mode === "HASLAMA" ? "♨️" : "📖"} Bugün okunacak hedef: Cüz ${curJ} • Tur ${curT}`;
   }
 
   const frag = document.createDocumentFragment();
@@ -2253,8 +2452,12 @@ function renderTalebeDetailPage() {
     st.dersMode = normalizeDersMode(st.dersMode);
     const isHafiz = st.dersMode === "HAFIZ";
     const isHaslama = st.dersMode === "HASLAMA";
-    const hPages = isHafiz ? normalizeHafizPages(st.hafizPages, 5) : 20;
-    const curSayfa = isHafiz ? snapSayfaForTarget(st.sayfa, hPages) : 1;
+    const hPages = isHafiz
+      ? normalizeHafizPages(st.hafizPages, 5)
+      : (isHaslama ? normalizeHaslamaPages(st.hafizPages, 20) : 20);
+    const curSayfa = isHafiz
+      ? snapSayfaForTarget(st.sayfa, hPages)
+      : (isHaslama ? snapHaslamaSayfa(st.sayfa, hPages) : 1);
 
     let sayfaSlotsHtml = "";
     if (isHafiz) {
@@ -2277,7 +2480,7 @@ function renderTalebeDetailPage() {
         ${isHafiz ? "" : `<div><span class="field-lbl">Tur</span><input type="number" min="1" max="99" class="t-tur" style="width:100%;" value="${st.tur || 1}" /></div>`}
         <div><button type="button" class="btn-del" title="Talebe Sil">🗑️</button></div>
       </div>
-      <div class="t-hint-line" style="font-size:0.76rem; font-weight:700; color:${isHafiz ? "#8c5a08" : "var(--emerald)"}; padding-top:2px;">${describeHint(st)}</div>
+      <div class="t-hint-line" style="font-size:0.76rem; font-weight:700; color:${isHafiz ? "#8c5a08" : (isHaslama ? "#9a3412" : "var(--emerald)")}; padding-top:2px;">${describeHint(st)}</div>
       ${isHafiz ? `
         <div class="hafiz-config-row">
           <div class="hafiz-config-group">
@@ -2292,6 +2495,25 @@ function renderTalebeDetailPage() {
             <span class="field-lbl" style="margin:0;">Sıradaki Sayfa:</span>
             <div class="hafiz-chip-group">${sayfaSlotsHtml}</div>
           </div>
+        </div>
+      ` : ""}
+      ${isHaslama ? `
+        <div class="haslama-config-row">
+          <div class="hafiz-config-group">
+            <span class="field-lbl" style="margin:0; color:#9a3412;">Haşlama Hızı:</span>
+            <div class="hafiz-chip-group">
+              <button type="button" class="haslama-chip-btn btn-hs-pages ${hPages === 10 ? "active" : ""}" data-hs-pages="10">Yarım (2 Gün / Cüz)</button>
+              <button type="button" class="haslama-chip-btn btn-hs-pages ${hPages === 20 ? "active" : ""}" data-hs-pages="20">Tam (Full)</button>
+            </div>
+          </div>
+          ${hPages === 10 ? `
+          <div class="hafiz-config-group">
+            <span class="field-lbl" style="margin:0; color:#9a3412;">Sıradaki Yarı:</span>
+            <div class="hafiz-chip-group">
+              <button type="button" class="haslama-chip-btn btn-hs-sayfa ${curSayfa === 1 ? "active" : ""}" data-hs-sayfa="1">1. Yarı</button>
+              <button type="button" class="haslama-chip-btn btn-hs-sayfa ${curSayfa === 11 ? "active" : ""}" data-hs-sayfa="11">2. Yarı</button>
+            </div>
+          </div>` : ""}
         </div>
       ` : ""}
       <div class="talebe-mode-row">
@@ -2338,12 +2560,29 @@ function renderTalebeDetailPage() {
         renderTalebeDetailPage();
       });
     });
+    card.querySelectorAll(".btn-hs-pages").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const nextP = normalizeHaslamaPages(btn.getAttribute("data-hs-pages"), 20);
+        st.hafizPages = nextP;
+        st.sayfa = snapHaslamaSayfa(st.sayfa, nextP);
+        st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
+        renderTalebeDetailPage();
+      });
+    });
+    card.querySelectorAll(".btn-hs-sayfa").forEach(btn => {
+      btn.addEventListener("click", () => {
+        st.sayfa = snapHaslamaSayfa(btn.getAttribute("data-hs-sayfa"), 10);
+        st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
+        renderTalebeDetailPage();
+      });
+    });
     card.querySelector(".btn-mode-yeni").addEventListener("click", () => {
       st.dersMode = "YENI_SAYFA"; st.sayfa = 1; st.hafizPages = 20; st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
       renderTalebeDetailPage();
     });
     card.querySelector(".btn-mode-haslama").addEventListener("click", () => {
-      st.dersMode = "HASLAMA"; st.sayfa = 1; st.hafizPages = 20; st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
+      const nextP = (st.dersMode === "HASLAMA") ? normalizeHaslamaPages(st.hafizPages, 20) : 20;
+      st.dersMode = "HASLAMA"; st.hafizPages = nextP; st.sayfa = snapHaslamaSayfa(st.sayfa, nextP); st.awaitingTurChoice = false; st._realignLogs = true; st._dirty = true;
       renderTalebeDetailPage();
     });
     card.querySelector(".btn-mode-hafiz").addEventListener("click", () => {
@@ -2711,8 +2950,482 @@ $("waHazirlikBtn").addEventListener("click", () => {
   openWhatsAppWithMessage(buildHazirlikWhatsAppMessage(), "");
 });
 
-// --- HADİS IFRAME ---
-function renderHadisPage() {
+// --- DAİMİ: MÜFREDAT TAKİBİ, MÜFREDAT LİSTESİ & HAFTALIK HADİS ---
+const MUFREDAT_GROUPS = ["Yeni Hazırlık", "Hafızlık", "Hafızlık B"];
+const MUFREDAT_LOCAL_PLANS_KEY = "farukiye_mufredat_plans_v1";
+const MUFREDAT_LOCAL_REPORTS_KEY = "farukiye_mufredat_reports_v1";
+
+const DEFAULT_MUFREDAT_PLANS = [
+  // 1. Yeni Hazırlık (Aralık 2026)
+  { id: "yh_2026-12-12", groupName: "Yeni Hazırlık", saturdayDate: "2026-12-12", weekLabel: "1. Hafta", kirat: "Talim: Kafirun - Fil Sureleri Arası (Tahkik-Hadr 231-240)", ilmihal: "İlmihal 127 - 159. Sayfalar", rika: "Yavrumun Elifbası 21 - 30. Sayfalar", isHoliday: false, holidayNote: "" },
+  { id: "yh_2026-12-19", groupName: "Yeni Hazırlık", saturdayDate: "2026-12-19", weekLabel: "2. Hafta", kirat: "Talim: Hümeze - Karia Sureleri Arası (Tahkik-Hadr 241-250)", ilmihal: "İlmihal 127 - 159. Sayfalar", rika: "Yavrumun Elifbası 21 - 30. Sayfalar", isHoliday: false, holidayNote: "" },
+  { id: "yh_2026-12-26", groupName: "Yeni Hazırlık", saturdayDate: "2026-12-26", weekLabel: "3. Hafta", kirat: "Talim: Adiyat - Kadir Sureleri Arası (Tahkik-Hadr 251-260)", ilmihal: "İlmihal 159 - 176. Sayfalar", rika: "Yavrumun Elifbası 31 - 40. Sayfalar", isHoliday: false, holidayNote: "" },
+  { id: "yh_2027-01-02", groupName: "Yeni Hazırlık", saturdayDate: "2027-01-02", weekLabel: "4. Hafta", kirat: "Talim: Alak - Duha Sureleri Arası (Tahkik-Hadr 261-270)", ilmihal: "İlmihal 159 - 176. Sayfalar", rika: "Yavrumun Elifbası 31 - 40. Sayfalar", isHoliday: false, holidayNote: "" },
+
+  // 2. Hafızlık (Aralık 2026)
+  { id: "hf_2026-12-12", groupName: "Hafızlık", saturdayDate: "2026-12-12", weekLabel: "1. Hafta", kirat: "Talim: Sübhaneke Duası", ilmihal: "Cuma Namazı", rika: "Karabaş Tecvidi 7. Sayfa", isHoliday: false, holidayNote: "" },
+  { id: "hf_2026-12-19", groupName: "Hafızlık", saturdayDate: "2026-12-19", weekLabel: "2. Hafta", kirat: "Talim: Sübhaneke Duası", ilmihal: "Bayram Namazları", rika: "Karabaş Tecvidi 5. Sayfa", isHoliday: false, holidayNote: "" },
+  { id: "hf_2026-12-26", groupName: "Hafızlık", saturdayDate: "2026-12-26", weekLabel: "3. Hafta", kirat: "", ilmihal: "", rika: "", isHoliday: true, holidayNote: "21 Aralık Pazar - 28 Aralık Pazar Arası Ara İzin" },
+  { id: "hf_2027-01-02", groupName: "Hafızlık", saturdayDate: "2027-01-02", weekLabel: "4. Hafta", kirat: "Talim: Tahiyyat Duası", ilmihal: "Cem ve Kasr Namazları", rika: "Karabaş Tecvidi 6. Sayfa", isHoliday: false, holidayNote: "" },
+
+  // 3. Hafızlık B (Bangladeş 2. Yıl Ortaokul Hafızlık B Müfredatı - Aralık 2026)
+  { id: "hfb_2026-12-05", groupName: "Hafızlık B", saturdayDate: "2026-12-05", weekLabel: "1. Hafta", kirat: "Tahkik - Tedvir - Hadr S. 481 - 540", ilmihal: "Sargı, Mestler üzerine mesh ve Kadınlara mahsus kanlar", rika: "Rık'a Yazı Defteri S. 5", isHoliday: false, holidayNote: "" },
+  { id: "hfb_2026-12-12", groupName: "Hafızlık B", saturdayDate: "2026-12-12", weekLabel: "2. Hafta", kirat: "Tahkik - Tedvir - Hadr S. 541 - 600", ilmihal: "Suyun çeşitleri ve Farz Namazının vakitleri", rika: "Rık'a Yazı Defteri S. 6", isHoliday: false, holidayNote: "" },
+  { id: "hfb_2026-12-19", groupName: "Hafızlık B", saturdayDate: "2026-12-19", weekLabel: "3. Hafta", kirat: "Tahkik - Tedvir - Hadr S. 1 - 60", ilmihal: "Ezan ve İkamet", rika: "Rık'a Yazı Defteri S. 6", isHoliday: false, holidayNote: "" },
+  { id: "hfb_2026-12-26", groupName: "Hafızlık B", saturdayDate: "2026-12-26", weekLabel: "4. Hafta", kirat: "Tahkik - Tedvir - Hadr S. 61 - 120", ilmihal: "Sehiv secdesi ve Tilavet secdesi", rika: "Rık'a Yazı Defteri S. 7", isHoliday: false, holidayNote: "" },
+  { id: "hfb_2027-01-02", groupName: "Hafızlık B", saturdayDate: "2027-01-02", weekLabel: "5. Hafta", kirat: "Tahkik - Tedvir - Hadr S. 121 - 180", ilmihal: "Şükür secdesi ve Hasta namazı", rika: "Rık'a Yazı Defteri S. 7", isHoliday: false, holidayNote: "" }
+];
+
+const MUFREDAT_SUBJECTS = [
+  { key: "kirat", title: "Kırat", icon: "📖", placeholder: "Kırat / Talim mevzu ve sayfa..." },
+  { key: "ilmihal", title: "İlmihal", icon: "📘", placeholder: "Gelinen Mevzu – Sayfa..." },
+  { key: "rika", title: "Rika", icon: "✍️", placeholder: "Karabaş Tecvid / Rık'a / Elif-Ba sayfa..." }
+];
+
+let mufredatPlans = [];
+let mufredatReports = {};
+let deletedMufredatPlanIds = [];
+let selectedMufredatGroup = "Hafızlık";
+let selectedMufredatPlanGroup = "Hafızlık";
+let selectedMufredatSaturday = "";
+let currentMufredatDraft = null;
+let mufredatLoadedOnce = false;
+
+function snapToSaturdayISO(isoStr) {
+  const dt = parseISO(isoStr || getTodayISO());
+  const dow = dt.getDay(); // 0=Pazar, 1=Pzt..6=Cmt
+  const diff = dow === 0 ? -1 : (6 - dow);
+  dt.setDate(dt.getDate() + diff);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+}
+
+function shiftISOByDays(isoStr, days) {
+  const dt = parseISO(isoStr || getTodayISO());
+  dt.setDate(dt.getDate() + days);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+}
+
+function formatDDMMYYYY(isoStr) {
+  const parts = String(isoStr || "").slice(0, 10).split("-");
+  if (parts.length !== 3) return isoStr || "";
+  return `${parts[2]}-${parts[1]}-${parts[0]}`;
+}
+
+function formatDDMM(isoStr) {
+  const parts = String(isoStr || "").slice(0, 10).split("-");
+  if (parts.length !== 3) return isoStr || "";
+  return `${parts[2]}.${parts[1]}`;
+}
+
+function normalizeMufredatPlanRow(p) {
+  const grp = MUFREDAT_GROUPS.includes(p.group_name || p.groupName) ? (p.group_name || p.groupName) : "Hafızlık";
+  const sat = snapToSaturdayISO(String(p.saturday_date || p.saturdayDate || getTodayISO()).slice(0, 10));
+  return {
+    id: String(p.id || `mp_${grp.replace(/\s+/g, "_")}_${sat}`).trim(),
+    groupName: grp,
+    saturdayDate: sat,
+    weekLabel: String(p.week_label ?? p.weekLabel ?? "").trim(),
+    kirat: String(p.kirat || "").trim(),
+    ilmihal: String(p.ilmihal || "").trim(),
+    rika: String(p.rika || "").trim(),
+    isHoliday: Boolean(p.is_holiday ?? p.isHoliday ?? false),
+    holidayNote: String(p.holiday_note ?? p.holidayNote ?? "").trim()
+  };
+}
+
+function saveMufredatLocalCache() {
+  try {
+    localStorage.setItem(MUFREDAT_LOCAL_PLANS_KEY, JSON.stringify(mufredatPlans));
+    localStorage.setItem(MUFREDAT_LOCAL_REPORTS_KEY, JSON.stringify(mufredatReports));
+  } catch (_) {}
+}
+
+function loadMufredatLocalCache() {
+  try {
+    const rawP = localStorage.getItem(MUFREDAT_LOCAL_PLANS_KEY);
+    if (rawP) {
+      const parsed = JSON.parse(rawP);
+      if (Array.isArray(parsed) && parsed.length) mufredatPlans = parsed.map(normalizeMufredatPlanRow);
+    }
+    const rawR = localStorage.getItem(MUFREDAT_LOCAL_REPORTS_KEY);
+    if (rawR) {
+      const parsedR = JSON.parse(rawR);
+      if (parsedR && typeof parsedR === "object") mufredatReports = parsedR;
+    }
+  } catch (_) {}
+  if (!mufredatPlans.length) {
+    mufredatPlans = DEFAULT_MUFREDAT_PLANS.map(normalizeMufredatPlanRow);
+  }
+}
+
+async function loadMufredatDataFromServer(force = false) {
+  if (!mufredatPlans.length) loadMufredatLocalCache();
+  if (!isSupabaseConfigured()) return;
+  if (mufredatLoadedOnce && !force) return;
+  try {
+    const [planRows, repRows] = await Promise.all([
+      sbFetch("/mufredat_plans?select=id,group_name,saturday_date,week_label,kirat,ilmihal,rika,is_holiday,holiday_note&order=saturday_date.asc").catch(() => null),
+      sbFetch("/mufredat_reports?select=id,group_name,saturday_date,kirat_text,kirat_mutabik,ilmihal_text,ilmihal_mutabik,rika_text,rika_mutabik&order=saturday_date.desc&limit=500").catch(() => null)
+    ]);
+    if (Array.isArray(planRows) && planRows.length > 0) {
+      mufredatPlans = planRows.map(normalizeMufredatPlanRow);
+    }
+    if (Array.isArray(repRows)) {
+      repRows.forEach(r => {
+        const grp = String(r.group_name || "").trim();
+        const sat = String(r.saturday_date || "").slice(0, 10);
+        if (!grp || !sat) return;
+        mufredatReports[`${grp}__${sat}`] = {
+          kiratText: String(r.kirat_text || ""),
+          kiratMutabik: r.kirat_mutabik !== false,
+          ilmihalText: String(r.ilmihal_text || ""),
+          ilmihalMutabik: r.ilmihal_mutabik !== false,
+          rikaText: String(r.rika_text || ""),
+          rikaMutabik: r.rika_mutabik !== false
+        };
+      });
+    }
+    mufredatLoadedOnce = true;
+    saveMufredatLocalCache();
+  } catch (_) {}
+}
+
+function getPlansForMufredatGroup(groupName) {
+  return mufredatPlans
+    .filter(p => p.groupName === groupName)
+    .sort((a, b) => a.saturdayDate.localeCompare(b.saturdayDate));
+}
+
+function getPlanForGroupOnSaturday(groupName, satISO) {
+  return mufredatPlans.find(p => p.groupName === groupName && p.saturdayDate === satISO) || null;
+}
+
+function getPreviousNonHolidayPlans(groupName, satISO, limit = 4) {
+  return mufredatPlans
+    .filter(p => p.groupName === groupName && p.saturdayDate < satISO && !p.isHoliday)
+    .sort((a, b) => b.saturdayDate.localeCompare(a.saturdayDate))
+    .slice(0, limit);
+}
+
+function buildMufredatDraftForSelection() {
+  if (!selectedMufredatSaturday) selectedMufredatSaturday = snapToSaturdayISO(getTodayISO());
+  const key = `${selectedMufredatGroup}__${selectedMufredatSaturday}`;
+  const saved = mufredatReports[key];
+  const plan = getPlanForGroupOnSaturday(selectedMufredatGroup, selectedMufredatSaturday);
+
+  if (saved) {
+    currentMufredatDraft = {
+      kiratText: saved.kiratText,
+      kiratMutabik: saved.kiratMutabik !== false,
+      ilmihalText: saved.ilmihalText,
+      ilmihalMutabik: saved.ilmihalMutabik !== false,
+      rikaText: saved.rikaText,
+      rikaMutabik: saved.rikaMutabik !== false
+    };
+    return;
+  }
+
+  currentMufredatDraft = {
+    kiratText: (plan && !plan.isHoliday && plan.kirat) ? plan.kirat : "",
+    kiratMutabik: true,
+    ilmihalText: (plan && !plan.isHoliday && plan.ilmihal) ? plan.ilmihal : "",
+    ilmihalMutabik: true,
+    rikaText: (plan && !plan.isHoliday && plan.rika) ? plan.rika : "",
+    rikaMutabik: true
+  };
+}
+
+function buildMufredatWhatsAppMessage() {
+  if (!currentMufredatDraft) buildMufredatDraftForSelection();
+  const d = currentMufredatDraft;
+  const satStr = formatDDMMYYYY(selectedMufredatSaturday || snapToSaturdayISO(getTodayISO()));
+  const fmtLine = (txt) => (String(txt || "").trim() || "-");
+  const fmtMut = (ok) => ok ? "Mutabık" : "Mutabık Değil";
+
+  return [
+    `*${satStr}*`,
+    `*Jhenaidah Farukiye*`,
+    `*${selectedMufredatGroup}*`,
+    ``,
+    `*Kırat:*`,
+    `- ${fmtLine(d.kiratText)}`,
+    `Mutabakat Durumu: ${fmtMut(d.kiratMutabik)}`,
+    ``,
+    `*İlmihal:*`,
+    `- ${fmtLine(d.ilmihalText)}`,
+    `Mutabakat Durumu: ${fmtMut(d.ilmihalMutabik)}`,
+    ``,
+    `*Rika:*`,
+    `- ${fmtLine(d.rikaText)}`,
+    `Mutabakat Durumu: ${fmtMut(d.rikaMutabik)}`
+  ].join("\n");
+}
+
+function renderMufredatReportTab() {
+  if (!selectedMufredatSaturday) selectedMufredatSaturday = snapToSaturdayISO(getTodayISO());
+  const dateInp = $("mufredatDateInput");
+  if (dateInp) dateInp.value = selectedMufredatSaturday;
+
+  // Highlight selected group tab
+  document.querySelectorAll("#mufredatGroupTabs [data-muf-grp]").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-muf-grp") === selectedMufredatGroup);
+  });
+
+  const plan = getPlanForGroupOnSaturday(selectedMufredatGroup, selectedMufredatSaturday);
+  const weekBadge = $("mufredatWeekBadge");
+  if (weekBadge) {
+    weekBadge.textContent = plan && plan.weekLabel
+      ? `${plan.weekLabel} (${formatDDMMYYYY(selectedMufredatSaturday)})`
+      : `${formatDDMMYYYY(selectedMufredatSaturday)}`;
+  }
+
+  const holBanner = $("mufredatHolidayBanner");
+  if (holBanner) {
+    if (plan && plan.isHoliday) {
+      holBanner.classList.remove("hidden");
+      holBanner.textContent = `🏖️ Bu hafta müfredatta izin / tatil olarak işaretlenmiş: ${plan.holidayNote || "Ara İzin"}`;
+    } else if (!plan) {
+      holBanner.classList.remove("hidden");
+      holBanner.textContent = `ℹ️ ${formatDDMMYYYY(selectedMufredatSaturday)} tarihi için ${selectedMufredatGroup} müfredat planı henüz eklenmemiş. 'Müfredat Listesi' sekmesinden ekleyebilir veya aşağıya manuel yazabilirsiniz.`;
+    } else {
+      holBanner.classList.add("hidden");
+    }
+  }
+
+  if (!currentMufredatDraft) buildMufredatDraftForSelection();
+  const prevPlans = getPreviousNonHolidayPlans(selectedMufredatGroup, selectedMufredatSaturday, 4);
+  const box = $("mufredatSubjectsBox");
+  box.innerHTML = "";
+
+  const frag = document.createDocumentFragment();
+  MUFREDAT_SUBJECTS.forEach(subj => {
+    const textKey = `${subj.key}Text`;
+    const mutKey = `${subj.key}Mutabik`;
+    const targetVal = (plan && !plan.isHoliday && plan[subj.key]) ? plan[subj.key] : "";
+    const curText = currentMufredatDraft[textKey] || "";
+    const isMut = currentMufredatDraft[mutKey] !== false;
+
+    const card = document.createElement("div");
+    card.className = "mufredat-subject-card" + (isMut ? "" : " is-degil");
+
+    let prevHtml = "";
+    if (!isMut) {
+      const validPrevs = prevPlans.filter(pp => (pp[subj.key] || "").trim() !== "");
+      if (validPrevs.length > 0) {
+        const chips = validPrevs.map((pp, idx) => {
+          const val = pp[subj.key];
+          const isPicked = curText.trim() === val.trim();
+          const agoLbl = idx === 0 ? "Geçen Hafta" : `${idx + 1} Hafta Önce`;
+          const wLbl = pp.weekLabel ? ` • ${pp.weekLabel}` : "";
+          return `<button type="button" class="prev-week-chip${isPicked ? " active-pick" : ""}" data-prev-val="${escHtml(val)}">⏪ ${agoLbl} (${formatDDMM(pp.saturdayDate)}${escHtml(wLbl)}): ${escHtml(val)}</button>`;
+        }).join("");
+        prevHtml = `<div class="prev-week-box"><div class="prev-week-title">⏪ Hangi haftanın mevzusunda kalındı? (Seçin veya aşağıya yazın):</div><div class="prev-week-chips">${chips}</div></div>`;
+      } else {
+        prevHtml = `<div class="prev-week-box"><div class="prev-week-title">ℹ️ Daha önceki hafta müfredatı bulunamadı. Gelinen yeri aşağıya manuel yazabilirsiniz.</div></div>`;
+      }
+    }
+
+    card.innerHTML = `
+      <div class="student-top">
+        <span class="student-name">${subj.icon} ${subj.title}</span>
+        <span class="juz-tur-pill">${isMut ? "✅ Mutabık" : "❌ Mutabık Değil"}</span>
+      </div>
+      ${targetVal ? `<div class="mufredat-target-box">🎯 Bu Hafta Müfredatı: ${escHtml(targetVal)}</div>` : ""}
+      <div class="mutabik-group">
+        <button type="button" class="mutabik-btn btn-set-mutabik${isMut ? " active-mutabik" : ""}">✅ Mutabık</button>
+        <button type="button" class="mutabik-btn btn-set-degil${!isMut ? " active-degil" : ""}">❌ Mutabık Değil</button>
+      </div>
+      ${prevHtml}
+      <div>
+        <span class="field-lbl">Raporda Görünecek Metin:</span>
+        <input type="text" class="muf-subj-input" style="width:100%;" value="${escHtml(curText)}" placeholder="${escHtml(subj.placeholder)}" />
+      </div>
+    `;
+
+    card.querySelector(".btn-set-mutabik").addEventListener("click", () => {
+      currentMufredatDraft[mutKey] = true;
+      if (targetVal) currentMufredatDraft[textKey] = targetVal;
+      renderMufredatReportTab();
+    });
+
+    card.querySelector(".btn-set-degil").addEventListener("click", () => {
+      currentMufredatDraft[mutKey] = false;
+      // Eğer henüz değiştirilmediyse ve geçen haftanın verisi varsa otomatik öneri olarak doldur
+      const firstPrev = prevPlans.find(pp => (pp[subj.key] || "").trim() !== "");
+      if (firstPrev && (!currentMufredatDraft[textKey] || currentMufredatDraft[textKey].trim() === targetVal.trim())) {
+        currentMufredatDraft[textKey] = firstPrev[subj.key];
+      }
+      renderMufredatReportTab();
+    });
+
+    card.querySelectorAll(".prev-week-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        currentMufredatDraft[textKey] = chip.getAttribute("data-prev-val") || "";
+        renderMufredatReportTab();
+      });
+    });
+
+    card.querySelector(".muf-subj-input").addEventListener("input", (e) => {
+      currentMufredatDraft[textKey] = e.target.value;
+      $("mufredatWaPreview").textContent = buildMufredatWhatsAppMessage();
+    });
+
+    frag.appendChild(card);
+  });
+
+  box.appendChild(frag);
+  $("mufredatWaPreview").textContent = buildMufredatWhatsAppMessage();
+}
+
+function renderMufredatPlanTab() {
+  document.querySelectorAll("#mufredatPlanGroupTabs [data-plan-grp]").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-plan-grp") === selectedMufredatPlanGroup);
+  });
+  const titleEl = $("mufredatPlanTitle");
+  if (titleEl) titleEl.textContent = `📅 ${selectedMufredatPlanGroup} Müfredat Haftaları`;
+
+  const list = getPlansForMufredatGroup(selectedMufredatPlanGroup);
+  const box = $("mufredatPlanList");
+  box.innerHTML = "";
+
+  if (!list.length) {
+    box.innerHTML = `<div class="student-card">Bu grup için henüz müfredat haftası yok. '+ Yeni Hafta Ekle' butonuna basın.</div>`;
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  list.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "student-card" + (p.isHoliday ? " card-haslama" : "");
+    card.innerHTML = `
+      <div class="mufredat-plan-grid">
+        <div>
+          <span class="field-lbl">Cumartesi Tarihi</span>
+          <input type="date" class="mp-date" style="width:100%;" value="${escHtml(p.saturdayDate)}" />
+        </div>
+        <div>
+          <span class="field-lbl">Hafta Adı</span>
+          <input type="text" class="mp-label" style="width:100%;" value="${escHtml(p.weekLabel)}" placeholder="Örn: 1. Hafta" />
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="st-btn mp-toggle-hol" style="min-height:38px; padding:6px 9px; font-size:0.75rem; ${p.isHoliday ? "background:var(--warn-bg); color:var(--warn-tx); border-color:#f59e0b;" : ""}">${p.isHoliday ? "🏖️ İzinli" : "📖 Ders"}</button>
+          <button type="button" class="btn-del mp-del" title="Haftayı Sil">🗑️</button>
+        </div>
+      </div>
+      ${p.isHoliday ? `
+        <div>
+          <span class="field-lbl">İzin / Tatil Notu</span>
+          <input type="text" class="mp-hol-note" style="width:100%;" value="${escHtml(p.holidayNote)}" placeholder="Örn: Ara İzin" />
+        </div>
+      ` : `
+        <div>
+          <span class="field-lbl">📖 Kırat</span>
+          <input type="text" class="mp-kirat" style="width:100%;" value="${escHtml(p.kirat)}" placeholder="Kırat / Talim hedefi..." />
+        </div>
+        <div>
+          <span class="field-lbl">📘 İlmihal</span>
+          <input type="text" class="mp-ilmihal" style="width:100%;" value="${escHtml(p.ilmihal)}" placeholder="İlmihal hedefi..." />
+        </div>
+        <div>
+          <span class="field-lbl">✍️ Rika</span>
+          <input type="text" class="mp-rika" style="width:100%;" value="${escHtml(p.rika)}" placeholder="Rika / Kitabet hedefi..." />
+        </div>
+      `}
+    `;
+
+    card.querySelector(".mp-date").addEventListener("change", (e) => {
+      if (!e.target.value) return;
+      p.saturdayDate = snapToSaturdayISO(e.target.value);
+      e.target.value = p.saturdayDate;
+    });
+    card.querySelector(".mp-label").addEventListener("input", (e) => { p.weekLabel = e.target.value; });
+    card.querySelector(".mp-toggle-hol").addEventListener("click", () => {
+      p.isHoliday = !p.isHoliday;
+      if (p.isHoliday && !p.holidayNote) p.holidayNote = "Ara İzin";
+      renderMufredatPlanTab();
+    });
+    const holInp = card.querySelector(".mp-hol-note");
+    if (holInp) holInp.addEventListener("input", (e) => { p.holidayNote = e.target.value; });
+    const kInp = card.querySelector(".mp-kirat");
+    if (kInp) kInp.addEventListener("input", (e) => { p.kirat = e.target.value; });
+    const iInp = card.querySelector(".mp-ilmihal");
+    if (iInp) iInp.addEventListener("input", (e) => { p.ilmihal = e.target.value; });
+    const rInp = card.querySelector(".mp-rika");
+    if (rInp) rInp.addEventListener("input", (e) => { p.rika = e.target.value; });
+
+    card.querySelector(".mp-del").addEventListener("click", () => {
+      deletedMufredatPlanIds.push(p.id);
+      mufredatPlans = mufredatPlans.filter(x => x.id !== p.id);
+      renderMufredatPlanTab();
+      showToast("Hafta listeden çıkarıldı (Kaydet'e basın)");
+    });
+    frag.appendChild(card);
+  });
+
+  box.appendChild(frag);
+}
+
+async function saveCurrentMufredatReport(showBlessing = true) {
+  if (!currentMufredatDraft) buildMufredatDraftForSelection();
+  const sat = selectedMufredatSaturday || snapToSaturdayISO(getTodayISO());
+  const grp = selectedMufredatGroup;
+  const key = `${grp}__${sat}`;
+  const d = currentMufredatDraft;
+
+  mufredatReports[key] = { ...d };
+  saveMufredatLocalCache();
+  if (showBlessing) playAllahRaziOlsun();
+
+  if (!isSupabaseConfigured()) return;
+  inFlightWrites++;
+  try {
+    await sbFetch("/mufredat_reports?on_conflict=group_name,saturday_date", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify([{
+        id: `mr_${grp.replace(/\s+/g, "_")}_${sat}`,
+        group_name: grp,
+        saturday_date: sat,
+        kirat_text: d.kiratText || "",
+        kirat_mutabik: d.kiratMutabik !== false,
+        ilmihal_text: d.ilmihalText || "",
+        ilmihal_mutabik: d.ilmihalMutabik !== false,
+        rika_text: d.rikaText || "",
+        rika_mutabik: d.rikaMutabik !== false,
+        updated_at: new Date().toISOString()
+      }])
+    });
+  } catch (err) {
+    if (showBlessing) showToast("⚠️ Sunucu tablosu yok (yerel kaydedildi): " + err.message);
+  } finally {
+    inFlightWrites--;
+  }
+}
+
+function switchDaimiTab(tabName) {
+  const tabs = [
+    { id: "daimiTabMufredat", view: "daimiMufredatView", name: "mufredat" },
+    { id: "daimiTabPlan", view: "daimiPlanView", name: "plan" },
+    { id: "daimiTabHadis", view: "daimiHadisView", name: "hadis" }
+  ];
+  tabs.forEach(t => {
+    const btn = $(t.id);
+    const vw = $(t.view);
+    const active = t.name === tabName;
+    if (btn) btn.classList.toggle("active", active);
+    if (vw) vw.classList.toggle("hidden", !active);
+  });
+  if (tabName === "mufredat") {
+    buildMufredatDraftForSelection();
+    renderMufredatReportTab();
+  } else if (tabName === "plan") {
+    renderMufredatPlanTab();
+  } else if (tabName === "hadis") {
+    renderHadisIframeOnly();
+  }
+}
+
+function renderHadisIframeOnly() {
   const iframe = $("hadisIframe");
   const warn = $("hadisUrlWarning");
   const tabLink = $("openHadisTabLink");
@@ -2724,6 +3437,137 @@ function renderHadisPage() {
   tabLink.href = cleanHadis;
   if (iframe.getAttribute("src") !== cleanHadis) iframe.src = cleanHadis;
 }
+
+async function renderHadisPage() {
+  if (!selectedMufredatSaturday) selectedMufredatSaturday = snapToSaturdayISO(getTodayISO());
+  if (!mufredatPlans.length) loadMufredatLocalCache();
+  switchDaimiTab("mufredat");
+  await loadMufredatDataFromServer(false);
+  if (!$("daimiMufredatView").classList.contains("hidden")) {
+    buildMufredatDraftForSelection();
+    renderMufredatReportTab();
+  } else if (!$("daimiPlanView").classList.contains("hidden")) {
+    renderMufredatPlanTab();
+  }
+}
+
+$("daimiTabMufredat").addEventListener("click", () => switchDaimiTab("mufredat"));
+$("daimiTabPlan").addEventListener("click", () => switchDaimiTab("plan"));
+$("daimiTabHadis").addEventListener("click", () => switchDaimiTab("hadis"));
+
+$("mufredatGroupTabs").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-muf-grp]");
+  if (!btn) return;
+  selectedMufredatGroup = btn.getAttribute("data-muf-grp");
+  buildMufredatDraftForSelection();
+  renderMufredatReportTab();
+});
+
+$("mufredatPlanGroupTabs").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-plan-grp]");
+  if (!btn) return;
+  selectedMufredatPlanGroup = btn.getAttribute("data-plan-grp");
+  renderMufredatPlanTab();
+});
+
+$("mufredatDateInput").addEventListener("change", (e) => {
+  if (!e.target.value) return;
+  const snapped = snapToSaturdayISO(e.target.value);
+  selectedMufredatSaturday = snapped;
+  e.target.value = snapped;
+  buildMufredatDraftForSelection();
+  renderMufredatReportTab();
+});
+
+$("mufredatPrevSatBtn").addEventListener("click", () => {
+  selectedMufredatSaturday = shiftISOByDays(selectedMufredatSaturday || snapToSaturdayISO(getTodayISO()), -7);
+  buildMufredatDraftForSelection();
+  renderMufredatReportTab();
+});
+
+$("mufredatNextSatBtn").addEventListener("click", () => {
+  selectedMufredatSaturday = shiftISOByDays(selectedMufredatSaturday || snapToSaturdayISO(getTodayISO()), 7);
+  buildMufredatDraftForSelection();
+  renderMufredatReportTab();
+});
+
+$("saveMufredatReportBtn").addEventListener("click", () => saveCurrentMufredatReport(true));
+
+$("waMufredatReportBtn").addEventListener("click", () => {
+  const msg = buildMufredatWhatsAppMessage();
+  saveCurrentMufredatReport(false);
+  openWhatsAppWithMessage(msg, "");
+});
+
+$("addMufredatPlanBtn").addEventListener("click", () => {
+  const existing = getPlansForMufredatGroup(selectedMufredatPlanGroup);
+  const lastSat = existing.length ? existing[existing.length - 1].saturdayDate : snapToSaturdayISO(getTodayISO());
+  const nextSat = existing.length ? shiftISOByDays(lastSat, 7) : lastSat;
+  const nextNum = existing.length + 1;
+  mufredatPlans.push({
+    id: `mp_${selectedMufredatPlanGroup.replace(/\s+/g, "_")}_${nextSat}_${Date.now()}`,
+    groupName: selectedMufredatPlanGroup,
+    saturdayDate: nextSat,
+    weekLabel: `${nextNum}. Hafta`,
+    kirat: "",
+    ilmihal: "",
+    rika: "",
+    isHoliday: false,
+    holidayNote: ""
+  });
+  renderMufredatPlanTab();
+});
+
+$("saveMufredatPlanBtn").addEventListener("click", async () => {
+  const grpPlans = getPlansForMufredatGroup(selectedMufredatPlanGroup);
+  // Aynı grupta aynı Cumartesi varsa tekilleştir (en güncel satır kalsın)
+  const dedupMap = new Map();
+  grpPlans.forEach(p => {
+    p.saturdayDate = snapToSaturdayISO(p.saturdayDate);
+    dedupMap.set(p.saturdayDate, p);
+  });
+  const otherPlans = mufredatPlans.filter(p => p.groupName !== selectedMufredatPlanGroup);
+  const cleanGrpPlans = Array.from(dedupMap.values()).sort((a, b) => a.saturdayDate.localeCompare(b.saturdayDate));
+  mufredatPlans = otherPlans.concat(cleanGrpPlans);
+  saveMufredatLocalCache();
+
+  const delIds = deletedMufredatPlanIds.slice();
+  deletedMufredatPlanIds = [];
+  renderMufredatPlanTab();
+  playAllahRaziOlsun();
+
+  if (!isSupabaseConfigured()) return;
+  inFlightWrites++;
+  try {
+    for (const did of delIds) {
+      if (!did) continue;
+      await sbFetch(`/mufredat_plans?id=eq.${encodeURIComponent(did)}`, { method: "DELETE" }).catch(() => {});
+    }
+    if (cleanGrpPlans.length > 0) {
+      await sbFetch("/mufredat_plans?on_conflict=group_name,saturday_date", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify(cleanGrpPlans.map(p => ({
+          id: p.id,
+          group_name: p.groupName,
+          saturday_date: p.saturdayDate,
+          week_label: p.weekLabel || "",
+          kirat: p.kirat || "",
+          ilmihal: p.ilmihal || "",
+          rika: p.rika || "",
+          is_holiday: Boolean(p.isHoliday),
+          holiday_note: p.holidayNote || "",
+          updated_at: new Date().toISOString()
+        })))
+      });
+    }
+    showToast(`✅ ${selectedMufredatPlanGroup} müfredatı sunucuya kaydedildi`);
+  } catch (err) {
+    showToast("⚠️ Sunucuya kaydedilemedi (SQL çalıştırıldı mı?): " + err.message);
+  } finally {
+    inFlightWrites--;
+  }
+});
 
 // --- NAMAZ YOKLAMASI (TAHFIDZ + HAZIRLIK + GRUPSUZ/EK TALEBELER) ---
 function getAllNamazStudents() {
@@ -3337,8 +4181,12 @@ $("saveTalebeBtn").addEventListener("click", async () => {
   const payloadGroups = grp._dirty ? [{ id: grp.id, title: grp.title, leader: grp.leader.trim(), flower: grp.flower }] : [];
   const payloadStudents = dirtyStudents.map(s => {
     const mode = normalizeDersMode(s.dersMode);
-    const hPages = mode === "HAFIZ" ? normalizeHafizPages(s.hafizPages, 5) : 20;
-    const syf = mode === "HAFIZ" ? snapSayfaForTarget(s.sayfa, hPages) : 1;
+    const hPages = mode === "HAFIZ"
+      ? normalizeHafizPages(s.hafizPages, 5)
+      : (mode === "HASLAMA" ? normalizeHaslamaPages(s.hafizPages, 20) : 20);
+    const syf = mode === "HAFIZ"
+      ? snapSayfaForTarget(s.sayfa, hPages)
+      : (mode === "HASLAMA" ? snapHaslamaSayfa(s.sayfa, hPages) : 1);
     return {
       id: s.id,
       name: s.name.trim(),

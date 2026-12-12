@@ -1188,3 +1188,152 @@ details.subtle-slip > summary { cursor: pointer; font-weight: 800; color: var(--
 @media (max-width: 480px) {
   .pdf-modal-actions { grid-template-columns: 1fr; }
 }
+
+/* ==========================================================================
+   Haşlama Yarım / Tam Ayar Kutusu (Talebe Verileri)
+   ========================================================================== */
+.haslama-config-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px dashed #ea580c;
+  border-radius: 9px;
+  padding: 9px 11px;
+}
+.haslama-chip-btn {
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid #fdba74;
+  background: var(--card);
+  color: #9a3412;
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.haslama-chip-btn.active {
+  background: linear-gradient(135deg, var(--tulip-red), #7c2d12);
+  color: #fff7ed;
+  border-color: #7c2d12;
+}
+
+/* ==========================================================================
+   Daimi • Müfredat Takibi & Müfredat Listesi Stilleri
+   ========================================================================== */
+.mufredat-date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mufredat-holiday-banner {
+  background: var(--warn-bg);
+  color: var(--warn-tx);
+  border: 1.5px solid #f59e0b;
+  border-left: 5px solid #d97706;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.mufredat-subject-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--emerald);
+  border-radius: 11px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.mufredat-subject-card.is-degil {
+  border-left-color: var(--tulip-red);
+  background: #fffafa;
+}
+.mufredat-target-box {
+  background: var(--gold-soft);
+  border: 1px dashed var(--gold);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--emerald-deep);
+  line-height: 1.35;
+}
+.mutabik-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.mutabik-btn {
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--gold-soft);
+  color: var(--text);
+  font-size: 0.81rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mutabik-btn.active-mutabik {
+  background: var(--success-bg);
+  color: var(--success-tx);
+  border-color: #22c55e;
+  box-shadow: inset 0 0 0 1px #22c55e;
+}
+.mutabik-btn.active-degil {
+  background: var(--danger-bg);
+  color: var(--danger-tx);
+  border-color: #ef4444;
+  box-shadow: inset 0 0 0 1px #ef4444;
+}
+.prev-week-box {
+  background: #fff7ed;
+  border: 1px dashed #fb923c;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.prev-week-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #9a3412;
+}
+.prev-week-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.prev-week-chip {
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid #fdba74;
+  color: #7c2d12;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.3;
+}
+.prev-week-chip:active,
+.prev-week-chip.active-pick {
+  background: #ffedd5;
+  border-color: #ea580c;
+  box-shadow: inset 0 0 0 1px #ea580c;
+}
+.mufredat-plan-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 7px;
+  align-items: end;
+}
+@media (max-width: 640px) {
+  .mufredat-plan-grid { grid-template-columns: 1fr 1fr; }
+}

@@ -1885,3 +1885,55 @@ details.subtle-slip > summary { cursor: pointer; font-weight: 800; color: var(--
   .hz-chk-day { font-size: 0.68rem; }
   .hz-chk-sub { font-size: 0.63rem; }
 }
+
+/* ==========================================================================
+   Hazırlık Nevi Grubu Seçici (Kapsül Bar) & İpucu Şeridi
+   ========================================================================== */
+.hz-group-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 4px;
+  background: var(--gold-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 11px;
+}
+.hz-grp-btn {
+  flex: 1 1 auto;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  text-align: center;
+  transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+.hz-grp-btn.active {
+  background: var(--card);
+  color: var(--emerald-deep);
+  border-color: var(--gold-light);
+  box-shadow: 0 2px 7px rgba(10, 38, 64, 0.1);
+}
+.hz-hint-banner {
+  background: var(--info-bg);
+  color: var(--info-tx);
+  border: 1px solid #7dd3fc;
+  border-left: 4px solid var(--emerald-light);
+  border-radius: 9px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.group-nevi-pill.nevi-hazirlik {
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  color: #f0fdfa;
+}

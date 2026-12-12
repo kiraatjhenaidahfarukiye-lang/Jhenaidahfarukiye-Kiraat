@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="style.css?v=ist9">
+  <link rel="stylesheet" href="style.css?v=ist10">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -269,6 +269,16 @@
         <span id="talebeGroupLabel" class="date-box">Talebe Listesi</span>
         <button id="addTalebeBtn" class="st-btn" type="button">+ Talebe Ekle</button>
       </div>
+      <details class="subtle-slip" id="talebeBulkSlip">
+        <summary>
+          <span>📋 Toplu Talebe Ekle (Excel / Liste Yapıştır)</span>
+          <span style="font-size:0.7rem; opacity:0.8;">Aç / Kapat</span>
+        </summary>
+        <div style="margin-top:8px; display:flex; flex-direction:column; gap:7px;">
+          <textarea id="talebeBulkNamesInput" rows="3" style="width:100%;" placeholder="Her satıra 1 talebe ismi yazın veya Excel'den yapıştırın..."></textarea>
+          <button id="addTalebeBulkBtn" class="st-btn" type="button">➕ İsimleri Listeye Ekle</button>
+        </div>
+      </details>
       <div id="talebeList" class="student-list"></div>
       <div class="action-bar" style="grid-template-columns:1fr; margin-bottom:0;">
         <button id="saveTalebeBtn" class="btn btn-primary" type="button">💾 Kaydet</button>
@@ -372,12 +382,13 @@
 
       <!-- TAB 1: GÜNLÜK YOKLAMA -->
       <div id="hazirlikYoklamaView">
+        <div id="hazirlikYoklamaGroupBar" class="hz-group-pills hidden"></div>
         <div class="controls-bar">
           <div class="date-box">
             <label for="hazirlikDateInput">📅 Tarih:</label>
             <input type="date" id="hazirlikDateInput" />
           </div>
-          <span class="juz-tur-pill">Elif-Ba • Yüzüne • Kısa Sureler</span>
+          <span id="hazirlikYoklamaHocaPill" class="juz-tur-pill">Elif-Ba • Yüzüne • Kısa Sureler</span>
         </div>
         <div id="hazirlikYoklamaList" class="student-list"></div>
         <div class="action-bar">
@@ -410,10 +421,28 @@
 
       <!-- TAB 3: HAZIRLIK TALEBELERİ -->
       <div id="hazirlikTalebelerView" class="hidden">
+        <div id="hazirlikManageGroupBar" class="hz-group-pills hidden"></div>
+        <div id="hazirlikManageHocaBox" class="student-card hidden" style="margin-bottom:10px;">
+          <span id="hazirlikManageHocaLabel" class="field-lbl">Grup Hocası</span>
+          <input type="text" id="hazirlikManageHocaInput" placeholder="Hoca adı" />
+        </div>
+        <div id="hazirlikNoGroupHint" class="hz-hint-banner hidden">
+          ℹ️ İpucu: Hazırlık grubu ve hoca eklemek için <strong>🛡️ Yönetici Paneli → Yeni Grup Ekle → Nevi: Hazırlık</strong> seçebilirsiniz.
+        </div>
         <div class="controls-bar">
-          <span class="date-box">🌱 Hazırlık Talebe Listesi</span>
+          <span id="hazirlikManageTitle" class="date-box">🌱 Hazırlık Talebe Listesi</span>
           <button id="addHazirlikStudentBtn" class="st-btn" type="button">+ Talebe Ekle</button>
         </div>
+        <details class="subtle-slip" id="hazirlikBulkSlip">
+          <summary>
+            <span>📋 Toplu Talebe Ekle (Excel / Liste Yapıştır)</span>
+            <span style="font-size:0.7rem; opacity:0.8;">Aç / Kapat</span>
+          </summary>
+          <div style="margin-top:8px; display:flex; flex-direction:column; gap:7px;">
+            <textarea id="hazirlikBulkNamesInput" rows="3" style="width:100%;" placeholder="Her satıra 1 talebe ismi yazın veya Excel'den yapıştırın..."></textarea>
+            <button id="addHazirlikBulkBtn" class="st-btn" type="button">➕ İsimleri Listeye Ekle</button>
+          </div>
+        </details>
         <div id="hazirlikStudentsManageList" class="student-list"></div>
         <div class="action-bar" style="grid-template-columns:1fr; margin-bottom:0;">
           <button id="saveHazirlikStudentsBtn" class="btn btn-primary" type="button">💾 Talebeleri Kaydet</button>
@@ -610,6 +639,7 @@
             <select id="newGroupNeviSelect" style="width:100%;">
               <option value="HAFIZLIK">Hafızlık</option>
               <option value="HAFIZLIK_B">Hafızlık B</option>
+              <option value="HAZIRLIK">Hazırlık</option>
             </select>
           </div>
           <div>
@@ -692,6 +722,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist13" defer></script>
+  <script src="app.js?v=ist14" defer></script>
 </body>
 </html>

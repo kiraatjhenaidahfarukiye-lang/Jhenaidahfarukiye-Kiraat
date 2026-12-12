@@ -28,13 +28,27 @@ const DEFAULT_GROUPS = [
 ];
 
 function normalizeGroupNevi(raw) {
-  const v = String(raw || "HAFIZLIK").trim().toUpperCase().replace(/\s+/g, "_");
+  const v = String(raw || "HAFIZLIK").trim().toUpperCase()
+    .replace(/İ/g, "I").replace(/İ/g, "I").replace(/ı/g, "I")
+    .replace(/\s+/g, "_");
   if (v === "HAFIZLIK_B" || v === "HAFIZLIKB") return "HAFIZLIK_B";
+  if (v === "HAZIRLIK" || v === "YENI_HAZIRLIK") return "HAZIRLIK";
   return "HAFIZLIK";
 }
 
 function getGroupNeviLabel(nevi) {
-  return normalizeGroupNevi(nevi) === "HAFIZLIK_B" ? "Hafızlık B" : "Hafızlık";
+  const nv = normalizeGroupNevi(nevi);
+  if (nv === "HAFIZLIK_B") return "Hafızlık B";
+  if (nv === "HAZIRLIK") return "Hazırlık";
+  return "Hafızlık";
+}
+
+function getHafizlikGroups() {
+  return groups.filter(g => normalizeGroupNevi(g.nevi) !== "HAZIRLIK");
+}
+
+function getHazirlikGroups() {
+  return groups.filter(g => normalizeGroupNevi(g.nevi) === "HAZIRLIK");
 }
 
 const DAYS_TR = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
@@ -849,9 +863,12 @@ function syncGroups() {
   for (let i = 0; i < groups.length; i++) {
     const g = groups[i];
     const eid = escHtml(g.id);
-    dashHtml += `<option value="${eid}">${escHtml(g.flower || "🌸")} ${escHtml(g.title)} (${escHtml(g.leader || "-")})</option>`;
-    namazHtml += `<option value="${eid}">${escHtml(g.flower || "🌸")} ${escHtml(g.title)}</option>`;
-    holHtml += `<option value="${eid}">${escHtml(g.title)} • ${escHtml(g.leader || "-")}</option>`;
+    const isHz = normalizeGroupNevi(g.nevi) === "HAZIRLIK";
+    if (!isHz) {
+      dashHtml += `<option value="${eid}">${escHtml(g.flower || "🌸")} ${escHtml(g.title)} (${escHtml(g.leader || "-")})</option>`;
+      namazHtml += `<option value="${eid}">${escHtml(g.flower || "🌸")} ${escHtml(g.title)}</option>`;
+    }
+    holHtml += `<option value="${eid}">${escHtml(g.title)}${isHz ? " [Hazırlık]" : ""} • ${escHtml(g.leader || "-")}</option>`;
   }
 
   namazHtml += `<option value="HAZIRLIK">🌱 Hazırlık</option>`;
@@ -2147,7 +2164,7 @@ function renderGroupSelectionPages() {
   const todayStr = getTodayISO();
   let gHtml = "", tHtml = "", rHtml = "";
 
-  groups.forEach(grp => {
+  getHafizlikGroups().forEach(grp => {
     const flower = getGroupFlower(grp.id);
     const gStudents = getStudentsByGroup(grp.id);
     const count = gStudents.length;
@@ -2999,7 +3016,8 @@ async function renderDashboardPage() {
   }
 
   const filterG = dashGroupFilter.value || "ALL";
-  const targetGroups = filterG === "ALL" ? groups : groups.filter(g => g.id === filterG);
+  const hafGroups = getHafizlikGroups();
+  const targetGroups = filterG === "ALL" ? hafGroups : hafGroups.filter(g => g.id === filterG);
 
   let sumVerdi = 0, sumVermedi = 0, barsHtml = "";
   targetGroups.forEach(grp => {
@@ -3047,21 +3065,75 @@ async function renderDashboardPage() {
     : `<div class="rank-item">Veri bulunamadı.</div>`;
 }
 
-// --- HAZIRLIK (LAZY-LOADED) ---
+// --- HAZIRLIK (LAZY-LOADED • GRUP & HOCA DESTEKLİ) ---
+let selectedHazirlikGroupId = "";
+
+function normalizeHazirlikStudentRow(hs) {
+  return {
+    id: String(hs.id).trim(),
+    name: String(hs.name || "").trim(),
+    waPhone: String(hs.wa_phone ?? hs.waPhone ?? "").trim(),
+    level: String(hs.level || "Elif-Ba").trim() || "Elif-Ba",
+    pageNote: String(hs.page_note ?? hs.pageNote ?? "Ders 1").trim() || "Ders 1",
+    groupId: String(hs.group_id ?? hs.groupId ?? "").trim()
+  };
+}
+
+function getEffectiveHazirlikGroupId() {
+  const hzGroups = getHazirlikGroups();
+  if (!hzGroups.length) {
+    selectedHazirlikGroupId = "";
+    return "";
+  }
+  if (selectedHazirlikGroupId === "ALL") return "ALL";
+  if (selectedHazirlikGroupId && hzGroups.some(g => g.id === selectedHazirlikGroupId)) {
+    return selectedHazirlikGroupId;
+  }
+  selectedHazirlikGroupId = hzGroups[0].id;
+  return selectedHazirlikGroupId;
+}
+
+function getFilteredHazirlikStudents() {
+  const hzGroups = getHazirlikGroups();
+  const activeGid = getEffectiveHazirlikGroupId();
+  if (!hzGroups.length || !activeGid || activeGid === "ALL") return hazirlikStudents;
+  const firstGid = hzGroups[0].id;
+  return hazirlikStudents.filter(hs => {
+    const gid = (hs.groupId || "").trim();
+    if (!gid) return activeGid === firstGid;
+    return gid === activeGid;
+  });
+}
+
+function renderHazirlikGroupSwitcher(barEl) {
+  if (!barEl) return;
+  const hzGroups = getHazirlikGroups();
+  if (!hzGroups.length) {
+    barEl.classList.add("hidden");
+    barEl.innerHTML = "";
+    return;
+  }
+  const activeGid = getEffectiveHazirlikGroupId();
+  barEl.classList.remove("hidden");
+  let htmlStr = hzGroups.map(g => {
+    const cnt = hazirlikStudents.filter(hs => ((hs.groupId || "").trim() || hzGroups[0].id) === g.id).length;
+    return `<button type="button" class="hz-grp-btn${activeGid === g.id ? " active" : ""}" data-hz-grp="${escHtml(g.id)}">${escHtml(g.flower || "🌱")} ${escHtml(g.title)} <small style="opacity:0.75;">(${cnt})</small></button>`;
+  }).join("");
+  if (hzGroups.length > 1) {
+    htmlStr += `<button type="button" class="hz-grp-btn${activeGid === "ALL" ? " active" : ""}" data-hz-grp="ALL">Tümü (${hazirlikStudents.length})</button>`;
+  }
+  barEl.innerHTML = htmlStr;
+}
+
 async function loadHazirlikForDate(hDate) {
   if (!isSupabaseConfigured()) return;
   try {
     const [stRows, logRows] = await Promise.all([
-      sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note&order=id.asc"),
+      sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note,group_id&order=id.asc")
+        .catch(() => sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note&order=id.asc")),
       sbFetch(`/hazirlik_logs?log_date=eq.${hDate}&select=student_id,status,lesson_note`)
     ]);
-    hazirlikStudents = (stRows || []).map(hs => ({
-      id: String(hs.id),
-      name: String(hs.name || "").trim(),
-      waPhone: String(hs.wa_phone || "").trim(),
-      level: String(hs.level || "Elif-Ba").trim(),
-      pageNote: String(hs.page_note || "Ders 1").trim()
-    }));
+    hazirlikStudents = (stRows || []).map(normalizeHazirlikStudentRow);
     const logMap = new Map();
     (logRows || []).forEach(l => logMap.set(String(l.student_id), l));
     hazirlikEntries = {};
@@ -3073,18 +3145,39 @@ async function loadHazirlikForDate(hDate) {
 }
 
 function renderHazirlikPage() {
+  const hzGroups = getHazirlikGroups();
+  const activeGid = getEffectiveHazirlikGroupId();
+  const activeGrpObj = (activeGid && activeGid !== "ALL") ? hzGroups.find(g => g.id === activeGid) : null;
+  const visibleList = getFilteredHazirlikStudents();
+
+  renderHazirlikGroupSwitcher($("hazirlikYoklamaGroupBar"));
+  renderHazirlikGroupSwitcher($("hazirlikManageGroupBar"));
+
+  const hocaPill = $("hazirlikYoklamaHocaPill");
+  if (hocaPill) {
+    if (activeGrpObj) {
+      hocaPill.textContent = `${EMOJI.teacher} Hoca: ${activeGrpObj.leader || "-"}`;
+    } else if (hzGroups.length > 0 && activeGid === "ALL") {
+      hocaPill.textContent = `Tüm Hazırlık Grupları (${hzGroups.length})`;
+    } else {
+      hocaPill.textContent = "Elif-Ba • Yüzüne • Kısa Sureler";
+    }
+  }
+
+  // Tab 1: Günlük Yoklama
   const yList = $("hazirlikYoklamaList");
   yList.innerHTML = "";
-  if (!hazirlikStudents.length) {
-    yList.innerHTML = `<div class="student-card">Henüz hazırlık talebesi eklenmemiş. 'Hazırlık Talebeleri' sekmesinden talebe ekleyin.</div>`;
+  if (!visibleList.length) {
+    yList.innerHTML = `<div class="student-card">Bu grupta henüz hazırlık talebesi eklenmemiş. 'Talebeler' sekmesinden talebe ekleyin.</div>`;
   } else {
     const frag = document.createDocumentFragment();
-    hazirlikStudents.forEach((hs, idx) => {
+    visibleList.forEach((hs, idx) => {
       if (!hazirlikEntries[hs.id]) hazirlikEntries[hs.id] = { status: "", lessonNote: hs.pageNote || "Ders 1" };
       const entry = hazirlikEntries[hs.id];
+      const grpTag = (activeGid === "ALL" && hs.groupId) ? ` • ${hs.groupId}` : "";
       const card = document.createElement("div");
       card.className = "student-card";
-      card.innerHTML = `<div class="student-top"><span class="student-name">${idx + 1}. ${escHtml(hs.name)}</span><span class="juz-tur-pill">${escHtml(hs.level)}</span></div><div><input type="text" style="width:100%;" value="${escHtml(entry.lessonNote || "")}" placeholder="Ders / Sayfa (Örn: Elif-Ba Sayfa 12)" /></div>`;
+      card.innerHTML = `<div class="student-top"><span class="student-name">${idx + 1}. ${escHtml(hs.name)}</span><span class="juz-tur-pill">${escHtml(hs.level)}${escHtml(grpTag)}</span></div><div><input type="text" style="width:100%;" value="${escHtml(entry.lessonNote || "")}" placeholder="Ders / Sayfa (Örn: Elif-Ba Sayfa 12)" /></div>`;
       card.querySelector("input").addEventListener("input", e => { entry.lessonNote = e.target.value; });
 
       const grpRow = document.createElement("div");
@@ -3112,21 +3205,48 @@ function renderHazirlikPage() {
     yList.appendChild(frag);
   }
 
+  // Tab 3: Talebeler Yönetimi
+  const hocaBox = $("hazirlikManageHocaBox");
+  const noGrpHint = $("hazirlikNoGroupHint");
+  const manageTitle = $("hazirlikManageTitle");
+  if (activeGrpObj) {
+    if (hocaBox) hocaBox.classList.remove("hidden");
+    if (noGrpHint) noGrpHint.classList.add("hidden");
+    if ($("hazirlikManageHocaLabel")) $("hazirlikManageHocaLabel").textContent = `${activeGrpObj.flower || "🌱"} ${activeGrpObj.title} • Grup Hocası`;
+    const hInp = $("hazirlikManageHocaInput");
+    if (hInp) {
+      hInp.value = activeGrpObj.leader || "";
+      hInp.oninput = () => { activeGrpObj.leader = hInp.value; activeGrpObj._dirty = true; };
+    }
+    if (manageTitle) manageTitle.textContent = `${activeGrpObj.flower || "🌱"} ${activeGrpObj.title} Talebeleri`;
+  } else {
+    if (hocaBox) hocaBox.classList.add("hidden");
+    if (noGrpHint) noGrpHint.classList.toggle("hidden", hzGroups.length > 0);
+    if (manageTitle) manageTitle.textContent = "🌱 Hazırlık Talebe Listesi";
+  }
+
   const mList = $("hazirlikStudentsManageList");
   mList.innerHTML = "";
-  if (!hazirlikStudents.length) {
-    mList.innerHTML = `<div class="student-card">Liste boş. '+ Talebe Ekle' butonuna basın.</div>`;
+  if (!visibleList.length) {
+    mList.innerHTML = `<div class="student-card">Liste boş. '+ Talebe Ekle' veya 'Toplu Talebe Ekle' ile isim ekleyin.</div>`;
     return;
   }
+
   const mFrag = document.createDocumentFragment();
-  hazirlikStudents.forEach(hs => {
+  visibleList.forEach(hs => {
+    const grpSelectHtml = hzGroups.length > 1
+      ? `<div style="margin-top:6px;"><span class="field-lbl">Hazırlık Grubu</span><select class="hz-grp-sel" style="width:100%;">${hzGroups.map(g => `<option value="${escHtml(g.id)}" ${((hs.groupId || hzGroups[0].id) === g.id) ? "selected" : ""}>${escHtml(g.flower || "🌱")} ${escHtml(g.title)} (${escHtml(g.leader || "-")})</option>`).join("")}</select></div>`
+      : "";
+
     const card = document.createElement("div");
     card.className = "student-card";
-    card.innerHTML = `<div class="hazirlik-edit-row"><div><span class="field-lbl">Ad Soyad</span><input type="text" class="hz-name" style="width:100%;" value="${escHtml(hs.name)}" placeholder="Ad Soyad" /></div><div><span class="field-lbl">Veli WA No</span><input type="tel" class="hz-wa" style="width:100%;" value="${escHtml(hs.waPhone || "")}" placeholder="88017..." /></div><div><span class="field-lbl">Seviye</span><select class="hz-level" style="width:100%;"><option value="Elif-Ba" ${hs.level === "Elif-Ba" ? "selected" : ""}>Elif-Ba</option><option value="Yüzüne" ${hs.level === "Yüzüne" ? "selected" : ""}>Yüzüne</option><option value="Kısa Sureler" ${hs.level === "Kısa Sureler" ? "selected" : ""}>Kısa Sureler</option></select></div><div><span class="field-lbl">Mevcut Ders</span><input type="text" class="hz-page" style="width:100%;" value="${escHtml(hs.pageNote || "")}" placeholder="Ders 1" /></div><div><button type="button" class="btn-del" title="Sil">🗑️</button></div></div>`;
+    card.innerHTML = `<div class="hazirlik-edit-row"><div><span class="field-lbl">Ad Soyad</span><input type="text" class="hz-name" style="width:100%;" value="${escHtml(hs.name)}" placeholder="Ad Soyad" /></div><div><span class="field-lbl">Veli WA No</span><input type="tel" class="hz-wa" style="width:100%;" value="${escHtml(hs.waPhone || "")}" placeholder="88017..." /></div><div><span class="field-lbl">Seviye</span><select class="hz-level" style="width:100%;"><option value="Elif-Ba" ${hs.level === "Elif-Ba" ? "selected" : ""}>Elif-Ba</option><option value="Yüzüne" ${hs.level === "Yüzüne" ? "selected" : ""}>Yüzüne</option><option value="Kısa Sureler" ${hs.level === "Kısa Sureler" ? "selected" : ""}>Kısa Sureler</option></select></div><div><span class="field-lbl">Mevcut Ders</span><input type="text" class="hz-page" style="width:100%;" value="${escHtml(hs.pageNote || "")}" placeholder="Ders 1" /></div><div><button type="button" class="btn-del" title="Sil">🗑️</button></div></div>${grpSelectHtml}`;
     card.querySelector(".hz-name").addEventListener("input", e => { hs.name = e.target.value; });
     card.querySelector(".hz-wa").addEventListener("input", e => { hs.waPhone = e.target.value; });
     card.querySelector(".hz-level").addEventListener("change", e => { hs.level = e.target.value; });
     card.querySelector(".hz-page").addEventListener("input", e => { hs.pageNote = e.target.value; });
+    const gSel = card.querySelector(".hz-grp-sel");
+    if (gSel) gSel.addEventListener("change", e => { hs.groupId = e.target.value; });
     card.querySelector(".btn-del").addEventListener("click", () => {
       deletedHazirlikStudentIds.push(hs.id);
       hazirlikStudents = hazirlikStudents.filter(x => x.id !== hs.id);
@@ -3140,8 +3260,19 @@ function renderHazirlikPage() {
 
 function buildHazirlikWhatsAppMessage() {
   const hDate = hazirlikDateInput.value || getTodayISO();
-  const lines = [`🌱 *Hazırlık (Pra-Tahfidz) Yoklaması*`, `📅 ${formatTurkishDate(hDate)}`, ``];
-  hazirlikStudents.forEach((hs, idx) => {
+  const hzGroups = getHazirlikGroups();
+  const activeGid = getEffectiveHazirlikGroupId();
+  const activeGrpObj = (activeGid && activeGid !== "ALL") ? hzGroups.find(g => g.id === activeGid) : null;
+  const list = getFilteredHazirlikStudents();
+
+  const headerLine = activeGrpObj
+    ? `${activeGrpObj.flower || "🌱"} *${activeGrpObj.title} (Hazırlık)*`
+    : `🌱 *Hazırlık Yoklaması*`;
+  const lines = [headerLine, `📅 ${formatTurkishDate(hDate)}`];
+  if (activeGrpObj && activeGrpObj.leader) lines.push(`${EMOJI.teacher}: ${activeGrpObj.leader}`);
+  lines.push(``);
+
+  list.forEach((hs, idx) => {
     const entry = hazirlikEntries[hs.id] || { status: "", lessonNote: hs.pageNote };
     let stEmoji = "⏳";
     if (entry.status === "Setor") stEmoji = EMOJI.setor;
@@ -3152,6 +3283,18 @@ function buildHazirlikWhatsAppMessage() {
   });
   return lines.join("\n");
 }
+
+function bindHazirlikGroupBarClick(barEl) {
+  if (!barEl) return;
+  barEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-hz-grp]");
+    if (!btn) return;
+    selectedHazirlikGroupId = btn.getAttribute("data-hz-grp") || "";
+    renderHazirlikPage();
+  });
+}
+bindHazirlikGroupBarClick($("hazirlikYoklamaGroupBar"));
+bindHazirlikGroupBarClick($("hazirlikManageGroupBar"));
 
 async function switchHazirlikTab(tabName) {
   const map = [
@@ -3183,26 +3326,92 @@ hazirlikDateInput.addEventListener("change", async () => {
   await loadHazirlikForDate(hazirlikDateInput.value || getTodayISO());
   renderHazirlikPage();
 });
+
 $("addHazirlikStudentBtn").addEventListener("click", () => {
-  hazirlikStudents.push({ id: "HZ_" + Date.now(), name: "", waPhone: "", level: "Elif-Ba", pageNote: "Ders 1" });
+  const hzGroups = getHazirlikGroups();
+  const activeGid = getEffectiveHazirlikGroupId();
+  const assignGid = (activeGid && activeGid !== "ALL") ? activeGid : ((hzGroups[0] && hzGroups[0].id) || "");
+  hazirlikStudents.push({ id: "HZ_" + Date.now(), name: "", waPhone: "", level: "Elif-Ba", pageNote: "Ders 1", groupId: assignGid });
   renderHazirlikPage();
 });
 
+if ($("addHazirlikBulkBtn")) {
+  $("addHazirlikBulkBtn").addEventListener("click", () => {
+    const raw = ($("hazirlikBulkNamesInput").value || "");
+    const names = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    if (!names.length) { showToast("⚠️ Lütfen en az bir isim yazın!"); return; }
+    const hzGroups = getHazirlikGroups();
+    const activeGid = getEffectiveHazirlikGroupId();
+    const assignGid = (activeGid && activeGid !== "ALL") ? activeGid : ((hzGroups[0] && hzGroups[0].id) || "");
+    const baseTs = Date.now();
+    names.forEach((nm, idx) => {
+      hazirlikStudents.push({ id: `HZ_${baseTs}_${idx + 1}`, name: nm, waPhone: "", level: "Elif-Ba", pageNote: "Ders 1", groupId: assignGid });
+    });
+    $("hazirlikBulkNamesInput").value = "";
+    renderHazirlikPage();
+    showToast(`✅ ${names.length} talebe eklendi (Kaydet'e basın)`);
+  });
+}
+
 $("saveHazirlikStudentsBtn").addEventListener("click", async () => {
+  const hzGroups = getHazirlikGroups();
+  const defaultHzGid = (hzGroups[0] && hzGroups[0].id) || "";
   const clean = hazirlikStudents.filter(s => s.name.trim() !== "").map(s => ({
-    id: s.id, name: s.name.trim(), waPhone: (s.waPhone || "").trim(), level: s.level || "Elif-Ba", pageNote: (s.pageNote || "Ders 1").trim()
+    id: s.id,
+    name: s.name.trim(),
+    waPhone: (s.waPhone || "").trim(),
+    level: s.level || "Elif-Ba",
+    pageNote: (s.pageNote || "Ders 1").trim(),
+    groupId: (s.groupId || defaultHzGid || "").trim()
   }));
   const delIds = deletedHazirlikStudentIds.slice();
   deletedHazirlikStudentIds = [];
   hazirlikStudents = clean;
+
+  const dirtyHzGroups = hzGroups.filter(g => g._dirty).map(g => ({
+    id: g.id, title: g.title, leader: (g.leader || "").trim(), flower: g.flower || "🌱", nevi: "HAZIRLIK"
+  }));
+  hzGroups.forEach(g => { delete g._dirty; });
+
   renderHazirlikPage();
   playAllahRaziOlsun();
 
+  if (!isSupabaseConfigured()) return;
   inFlightWrites++;
   try {
-    const res = await sbRpc("save_hazirlik_students", { p_students: clean, p_deleted_ids: delIds });
-    if (!res || !res.ok) throw new Error((res && res.error) || "Kaydedilemedi.");
-    if (res.students) hazirlikStudents = res.students;
+    if (dirtyHzGroups.length > 0) {
+      await sbRpc("save_config_and_students", {
+        p_groups: dirtyHzGroups, p_students: [], p_holidays: null, p_hadith_text: null,
+        p_app_pin: null, p_yonetici_pin: null, p_deleted_student_ids: [], p_deleted_group_ids: [], p_today: getTodayISO()
+      }).catch(() => {});
+    }
+
+    try {
+      const res = await sbRpc("save_hazirlik_students", { p_students: clean, p_deleted_ids: delIds });
+      if (!res || !res.ok) throw new Error((res && res.error) || "Kaydedilemedi.");
+      if (Array.isArray(res.students)) hazirlikStudents = res.students.map(normalizeHazirlikStudentRow);
+    } catch (_) {
+      for (const did of delIds) {
+        if (!did) continue;
+        await sbFetch(`/hazirlik_students?id=eq.${encodeURIComponent(did)}`, { method: "DELETE" }).catch(() => {});
+      }
+      if (clean.length > 0) {
+        const rowsWithGrp = clean.map(s => ({
+          id: s.id, name: s.name, wa_phone: s.waPhone, level: s.level, page_note: s.pageNote, group_id: s.groupId
+        }));
+        try {
+          await sbFetch("/hazirlik_students?on_conflict=id", {
+            method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify(rowsWithGrp)
+          });
+        } catch (__) {
+          await sbFetch("/hazirlik_students?on_conflict=id", {
+            method: "POST", headers: { Prefer: "resolution=merge-duplicates" },
+            body: JSON.stringify(rowsWithGrp.map(({ group_id, ...rest }) => rest))
+          });
+        }
+      }
+    }
+    if (!pageHazirlik.classList.contains("hidden")) renderHazirlikPage();
   } catch (err) {
     showToast("Hata: " + err.message);
   } finally {
@@ -3211,8 +3420,9 @@ $("saveHazirlikStudentsBtn").addEventListener("click", async () => {
 });
 
 $("saveHazirlikYoklamaBtn").addEventListener("click", async () => {
-  if (!hazirlikStudents.length) return;
-  const filled = hazirlikStudents.filter(hs => hazirlikEntries[hs.id] && hazirlikEntries[hs.id].status);
+  const visible = getFilteredHazirlikStudents();
+  if (!visible.length) return;
+  const filled = visible.filter(hs => hazirlikEntries[hs.id] && hazirlikEntries[hs.id].status);
   if (!filled.length) { showToast("⚠️ Lütfen en az bir hazırlık talebesi için durum seçin!"); return; }
 
   const hDate = hazirlikDateInput.value || getTodayISO();
@@ -3225,7 +3435,7 @@ $("saveHazirlikYoklamaBtn").addEventListener("click", async () => {
   try {
     const res = await sbRpc("save_hazirlik_attendance", { p_date: hDate, p_records: records });
     if (!res || !res.ok) throw new Error((res && res.error) || "Kaydedilemedi.");
-    if (res.students) hazirlikStudents = res.students;
+    if (Array.isArray(res.students)) hazirlikStudents = res.students.map(normalizeHazirlikStudentRow);
   } catch (err) {
     showToast("Hata: " + err.message);
   } finally {
@@ -3234,7 +3444,8 @@ $("saveHazirlikYoklamaBtn").addEventListener("click", async () => {
 });
 
 $("waHazirlikBtn").addEventListener("click", () => {
-  const filled = hazirlikStudents.filter(hs => hazirlikEntries[hs.id] && hazirlikEntries[hs.id].status);
+  const visible = getFilteredHazirlikStudents();
+  const filled = visible.filter(hs => hazirlikEntries[hs.id] && hazirlikEntries[hs.id].status);
   if (filled.length > 0 && isSupabaseConfigured()) {
     const hDate = hazirlikDateInput.value || getTodayISO();
     const records = filled.map(hs => ({ id: hs.id, name: hs.name, status: hazirlikEntries[hs.id].status, lessonNote: (hazirlikEntries[hs.id].lessonNote || hs.pageNote || "").trim() }));
@@ -4286,7 +4497,7 @@ function getAllNamazStudents() {
     const hs = hazirlikStudents[i];
     if (!hs.id || !hs.name || seen.has(hs.id)) continue;
     seen.add(hs.id);
-    out.push({ id: hs.id, name: hs.name, group: "🌱 Hazırlık", source: "HAZIRLIK" });
+    out.push({ id: hs.id, name: hs.name, group: hs.groupId ? `🌱 ${hs.groupId}` : "🌱 Hazırlık", source: "HAZIRLIK" });
   }
 
   for (let i = 0; i < namazExtraStudents.length; i++) {
@@ -4314,7 +4525,8 @@ async function loadNamazFromServer(nDate, force = false) {
       (force || !loadedNamazDates.has(nDate))
         ? sbFetch(`/prayer_logs?log_date=eq.${nDate}&select=student_id,sabah,ogle,ikindi,aksam,yatsi`)
         : Promise.resolve(null),
-      sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note&order=id.asc").catch(() => null),
+      sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note,group_id&order=id.asc")
+        .catch(() => sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note&order=id.asc").catch(() => null)),
       sbFetch("/namaz_extra_students?select=id,name,label,sort_order&order=sort_order.asc,id.asc").catch(() => null)
     ]);
 
@@ -4327,13 +4539,7 @@ async function loadNamazFromServer(nDate, force = false) {
     }
 
     if (Array.isArray(hzRows)) {
-      hazirlikStudents = hzRows.map(hs => ({
-        id: String(hs.id).trim(),
-        name: String(hs.name || "").trim(),
-        waPhone: String(hs.wa_phone || "").trim(),
-        level: String(hs.level || "Elif-Ba").trim(),
-        pageNote: String(hs.page_note || "Ders 1").trim()
-      }));
+      hazirlikStudents = hzRows.map(normalizeHazirlikStudentRow);
     }
 
     if (Array.isArray(extraRows)) {
@@ -4548,17 +4754,29 @@ function buildNamazBatchPayload(nDate) {
 }
 
 // --- YÖNETİCİ PANELİ ---
+function getGroupStudentCountForYonetici(g) {
+  const nv = normalizeGroupNevi(g.nevi);
+  if (nv === "HAZIRLIK") {
+    const hzGroups = getHazirlikGroups();
+    const firstId = hzGroups[0] ? hzGroups[0].id : "";
+    return hazirlikStudents.filter(hs => ((hs.groupId || "").trim() || firstId) === g.id).length;
+  }
+  return getStudentsByGroup(g.id).length;
+}
+
 function renderYoneticiGroupsList() {
   const box = $("yoneticiGroupsListBox");
   box.innerHTML = groups.map((g, idx) => {
-    const count = getStudentsByGroup(g.id).length;
+    const count = getGroupStudentCountForYonetici(g);
     const nv = normalizeGroupNevi(g.nevi);
+    const neviTag = nv === "HAZIRLIK" ? ` <span class="group-nevi-pill nevi-hazirlik">Hazırlık</span>` : (nv === "HAFIZLIK_B" ? ` <span class="group-nevi-pill">Hafızlık B</span>` : "");
     return `<div class="rank-item">
-      <span>${escHtml(g.flower || "🌸")} <strong>${escHtml(g.title)}</strong> • Hoca: ${escHtml(g.leader || "-")} <small>(${count} Talebe)</small></span>
+      <span>${escHtml(g.flower || "🌸")} <strong>${escHtml(g.title)}</strong>${neviTag} • Hoca: ${escHtml(g.leader || "-")} <small>(${count} Talebe)</small></span>
       <div class="yonetici-grp-controls">
         <select class="yonetici-nevi-select" data-nevi-grp="${idx}" title="Grup Nevi">
           <option value="HAFIZLIK" ${nv === "HAFIZLIK" ? "selected" : ""}>Hafızlık</option>
           <option value="HAFIZLIK_B" ${nv === "HAFIZLIK_B" ? "selected" : ""}>Hafızlık B</option>
+          <option value="HAZIRLIK" ${nv === "HAZIRLIK" ? "selected" : ""}>Hazırlık</option>
         </select>
         <button type="button" class="btn-del" data-del-grp="${idx}" ${groups.length <= 1 ? "disabled" : ""}>Sil</button>
       </div>
@@ -4583,7 +4801,7 @@ $("yoneticiGroupsListBox").addEventListener("click", (e) => {
   const idx = Number(btn.getAttribute("data-del-grp"));
   const g = groups[idx];
   if (!g) return;
-  if (getStudentsByGroup(g.id).length > 0) {
+  if (getGroupStudentCountForYonetici(g) > 0) {
     showToast("⚠️ Önce bu gruptaki talebeleri silin veya taşıyın!");
     return;
   }
@@ -4719,7 +4937,10 @@ $("openYoneticiBtn").addEventListener("click", async () => {
   navigateTo(yoneticiUnlocked ? pageYoneticiPanel : pageYoneticiAuth);
   if (isSupabaseConfigured()) {
     try {
-      const fresh = await fetchCoreBootData(getTodayISO());
+      const [fresh] = await Promise.all([
+        fetchCoreBootData(getTodayISO()),
+        loadHazirlikForDate(getTodayISO()).catch(() => {})
+      ]);
       hasFetchedInitialData = true;
       applyServerPayload(fresh, currentDate, { skipDailyRebuild: true });
       if (!pageYoneticiPanel.classList.contains("hidden")) populateYoneticiPanelFields();
@@ -5107,6 +5328,25 @@ $("addTalebeBtn").addEventListener("click", () => {
   rebuildIndexes();
   renderTalebeDetailPage();
 });
+
+if ($("addTalebeBulkBtn")) {
+  $("addTalebeBulkBtn").addEventListener("click", () => {
+    if (!selectedTalebeGroupId) return;
+    const raw = ($("talebeBulkNamesInput").value || "");
+    const names = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    if (!names.length) { showToast("⚠️ Lütfen en az bir isim yazın!"); return; }
+    const baseTs = Date.now();
+    names.forEach((nm, idx) => {
+      const newId = String(baseTs + idx + 1);
+      students.push({ id: newId, name: nm, waPhone: "", group: selectedTalebeGroupId, juz: 1, tur: 1, sayfa: 1, hafizPages: 20, dersMode: "YENI_SAYFA", awaitingTurChoice: false, _dirty: true });
+      dailyEntries[newId] = { status: "", juz: 1, tur: 1, sayfa: 1, hafizPages: 20, dersMode: "YENI_SAYFA", needsTurChoice: false, baseTur: 1, turChoice: "", showYeniSubmenu: false, backfillAnchor: null };
+    });
+    $("talebeBulkNamesInput").value = "";
+    rebuildIndexes();
+    renderTalebeDetailPage();
+    showToast(`✅ ${names.length} talebe eklendi (Kaydet'e basın)`);
+  });
+}
 
 $("deleteGunlukDateBtn").addEventListener("click", async () => {
   if (!selectedGunlukGroupId || !currentDate) return;

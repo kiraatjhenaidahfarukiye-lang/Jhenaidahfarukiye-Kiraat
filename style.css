@@ -1704,3 +1704,184 @@ details.subtle-slip > summary { cursor: pointer; font-weight: 800; color: var(--
   flex-wrap: wrap;
   gap: 6px;
 }
+
+/* ==========================================================================
+   Hazırlık • Ringkas Günlük Takibat Ders (Pzt - Cum Centang Çizelgesi)
+   ========================================================================== */
+.hz-progress-card {
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-light);
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+}
+.hz-progress-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--emerald-deep);
+  margin-bottom: 6px;
+}
+.hz-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #e5dfd0;
+  overflow: hidden;
+}
+.hz-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--emerald-light) 0%, #16a34a 100%);
+  transition: width 0.2s ease;
+}
+
+.hz-chk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.hz-chk-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--emerald-light);
+  border-radius: 10px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hz-chk-card.is-done {
+  border-left-color: #16a34a;
+  background: linear-gradient(180deg, #ffffff 0%, #f5fdf7 100%);
+}
+.hz-chk-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.hz-chk-title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+.hz-chk-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--emerald-deep);
+  line-height: 1.2;
+}
+.hz-chk-target {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1.25;
+}
+.hz-chk-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.hz-chk-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2.5px 7px;
+  border-radius: 99px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-light);
+  color: var(--emerald-deep);
+}
+.hz-chk-badge.is-done {
+  background: var(--success-bg);
+  border-color: #86efac;
+  color: var(--success-tx);
+}
+.hz-chk-all-btn {
+  min-height: 28px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--emerald-deep);
+  font-size: 0.71rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.hz-chk-all-btn:active {
+  background: var(--emerald);
+  color: #fffdf7;
+}
+
+.hz-chk-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+.hz-chk-btn {
+  min-height: 44px;
+  padding: 5px 3px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--gold-soft);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+}
+.hz-chk-btn:active { transform: scale(0.96); }
+.hz-chk-btn.checked {
+  background: var(--success-bg);
+  border-color: #22c55e;
+  color: var(--success-tx);
+  box-shadow: inset 0 0 0 1px #22c55e;
+}
+.hz-chk-day {
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.hz-chk-sub {
+  font-size: 0.67rem;
+  font-weight: 700;
+  opacity: 0.88;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hz-chk-single {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--gold-soft);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+}
+.hz-chk-single.checked {
+  background: var(--success-bg);
+  border-color: #22c55e;
+  color: var(--success-tx);
+  box-shadow: inset 0 0 0 1px #22c55e;
+}
+
+@media (max-width: 420px) {
+  .hz-chk-grid { gap: 4px; }
+  .hz-chk-btn { min-height: 42px; padding: 4px 2px; }
+  .hz-chk-day { font-size: 0.68rem; }
+  .hz-chk-sub { font-size: 0.63rem; }
+}

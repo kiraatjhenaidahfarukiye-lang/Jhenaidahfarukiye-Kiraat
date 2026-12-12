@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="style.css?v=ist8">
+  <link rel="stylesheet" href="style.css?v=ist9">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -386,29 +386,25 @@
         </div>
       </div>
 
-      <!-- TAB 2: YENİ HAZIRLIK TAKİBAT DERS (DAİMİ İLE SENKRON) -->
+      <!-- TAB 2: YENİ HAZIRLIK GÜNLÜK TAKİBAT ÇİZELGESİ (PZT–CUM CENTANG • DAİMİ İLE SENKRON) -->
       <div id="hazirlikTakibatView" class="hidden">
         <div class="controls-bar mufredat-date-nav">
           <button id="hzTakibatPrevSatBtn" class="st-btn" type="button" style="min-height:36px; padding:5px 10px;">◀ Önceki</button>
           <div class="date-box" style="justify-content:center;">
-            <label for="hzTakibatDateInput">📅 Cumartesi:</label>
+            <label for="hzTakibatDateInput">📅 Hafta:</label>
             <input type="date" id="hzTakibatDateInput" />
             <span id="hzTakibatWeekBadge" class="juz-tur-pill">-</span>
           </div>
           <button id="hzTakibatNextSatBtn" class="st-btn" type="button" style="min-height:36px; padding:5px 10px;">Sonraki ▶</button>
         </div>
 
+        <div id="hzTakibatProgressBox" class="hz-progress-card hidden"></div>
         <div id="hzTakibatHolidayBanner" class="mufredat-holiday-banner hidden"></div>
-        <div id="hzTakibatSubjectsBox" class="student-list"></div>
+        <div id="hzTakibatSubjectsBox" class="hz-chk-list"></div>
 
-        <div class="action-bar">
+        <div class="action-bar" style="margin-bottom:0;">
           <button id="saveHzTakibatBtn" class="btn btn-primary" type="button">💾 Kaydet</button>
-          <button id="waHzTakibatBtn" class="btn btn-wa" type="button">📲 WhatsApp'a Gönder</button>
-        </div>
-
-        <div class="student-card" style="margin-bottom:0;">
-          <div class="chart-title" style="margin-bottom:4px;">📜 WhatsApp Mesaj Önizlemesi (Yeni Hazırlık)</div>
-          <pre id="hzTakibatWaPreview" style="white-space:pre-wrap; font-size:0.84rem; line-height:1.55;"></pre>
+          <button id="openDaimiFromHzTakibatBtn" class="btn btn-wa" type="button">📜 Daimi Raporu &amp; WA</button>
         </div>
       </div>
 
@@ -696,6 +692,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist11" defer></script>
+  <script src="app.js?v=ist13" defer></script>
 </body>
 </html>

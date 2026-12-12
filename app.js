@@ -2016,7 +2016,7 @@ $("filterBtnBuHafta").addEventListener("click", async () => {
 $("syncHomeBtn").addEventListener("click", () => syncLatestLogsFromServer(true));
 
 // 0ms Group Card Rendering & Instant Navigation (No Blocking Fetch!)
-const fridayTakrirOverrides = {};
+const takrirDayOverrides = {};
 
 function getWeekBoundsForDate(isoStr) {
   const dt = parseISO(isoStr || getTodayISO());
@@ -2057,22 +2057,34 @@ function hasSavedTopluTakrirOnDate(groupId, dateISO) {
   return false;
 }
 
+function getSavedTakrirDateInWeek(groupId, dateStr, excludeDateISO = "") {
+  const wb = getWeekBoundsForDate(dateStr);
+  const monDt = parseISO(wb.monISO);
+  const satDt = parseISO(wb.satISO);
+  for (let d = new Date(monDt); d <= satDt; d.setDate(d.getDate() + 1)) {
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    if (iso === excludeDateISO) continue;
+    if (hasSavedTopluTakrirOnDate(groupId, iso)) return iso;
+  }
+  return "";
+}
+
 function isTopluTakrirActiveFor(groupId, dateStr) {
   if (!isGroupHafizlikB(groupId)) return false;
-  const wb = getWeekBoundsForDate(dateStr);
   const ovKey = `${groupId}__${dateStr}`;
+  if (takrirDayOverrides[ovKey] !== undefined) return Boolean(takrirDayOverrides[ovKey]);
+  if (hasSavedTopluTakrirOnDate(groupId, dateStr)) return true;
 
+  const wb = getWeekBoundsForDate(dateStr);
   if (wb.dow === 5) {
-    if (fridayTakrirOverrides[ovKey] !== undefined) return Boolean(fridayTakrirOverrides[ovKey]);
-    if (hasSavedTopluTakrirOnDate(groupId, dateStr)) return true;
     return isSaturdayBlockedForGroup(groupId, wb.satISO);
   }
   if (wb.dow === 6) {
-    if (hasSavedTopluTakrirOnDate(groupId, dateStr)) return true;
-    if (hasSavedTopluTakrirOnDate(groupId, wb.friISO)) return false;
+    const earlierTakrir = getSavedTakrirDateInWeek(groupId, dateStr, dateStr);
+    if (earlierTakrir) return false;
     return true;
   }
-  return hasSavedTopluTakrirOnDate(groupId, dateStr);
+  return false;
 }
 
 function formatJuzRangeList(juzArr) {
@@ -2211,41 +2223,49 @@ function renderGunlukDetailPage() {
 
   const takrirBanner = $("takrirDayBanner");
   if (takrirBanner) {
-    if (!isHafB) {
+    if (!isHafB || wb.dow === 0) {
       takrirBanner.classList.add("hidden");
       takrirBanner.innerHTML = "";
-    } else if (wb.dow === 5) {
-      const satBlocked = isSaturdayBlockedForGroup(selectedGunlukGroupId, wb.satISO);
+    } else {
+      const dayName = DAYS_TR[wb.dow] || "";
+      const satBlocked = wb.dow === 5 && isSaturdayBlockedForGroup(selectedGunlukGroupId, wb.satISO);
+      const otherTakrirISO = getSavedTakrirDateInWeek(selectedGunlukGroupId, currentDate, currentDate);
+      const otherTakrirDay = otherTakrirISO ? DAYS_TR[parseISO(otherTakrirISO).getDay()] : "";
+
       takrirBanner.classList.remove("hidden");
       takrirBanner.classList.toggle("is-info", !isTakrirToday);
+
       if (isTakrirToday) {
+        let desc = "Bu hafta verilen cüzlerin toplu tekrarı yapılır (Sıradaki cüz ilerlemez).";
+        if (wb.dow === 6) {
+          desc = "Pazartesi–Cuma verilen cüzlerin tekrarı yapılır (Sıradaki cüz ilerlemez).";
+        } else if (wb.dow === 5 && satBlocked) {
+          desc = "Cumartesi tatil/sınav olduğu için bugüne alındı (Sıradaki cüz ilerlemez).";
+        }
         takrirBanner.innerHTML = `
-          <span>🔁 <strong>Toplu Takrir (Cuma):</strong> ${satBlocked ? "Cumartesi tatil/sınav olduğu için bugüne alındı." : "Pazartesi–Perşembe verilen cüzlerin tekrarı (Cüz ilerlemez)."}</span>
-          <button type="button" class="takrir-toggle-btn is-secondary" data-act="toggle-fri-takrir">↩️ Normal Derse Dön</button>`;
+          <span>🔁 <strong>Toplu Takrir (${escHtml(dayName)}):</strong> ${escHtml(desc)}</span>
+          <button type="button" class="takrir-toggle-btn is-secondary" data-act="toggle-day-takrir">↩️ Normal Derse Dön</button>`;
       } else {
+        let infoMsg = "İsteğe bağlı olarak bugünü Toplu Takrir yapabilirsiniz.";
+        if (wb.dow === 5) {
+          infoMsg = "Cumartesi sınav/tatil varsa Toplu Takrir'i bugüne (Cuma) alabilirsiniz.";
+        } else if (wb.dow === 6 && otherTakrirDay) {
+          infoMsg = `Bu haftanın Toplu Takrir'i ${otherTakrirDay} günü yapıldığı için normal ders açık.`;
+        } else if (wb.dow === 6) {
+          infoMsg = "Bugün normal ders moduna geçildi. İsterseniz tekrar Toplu Takrir'e dönebilirsiniz.";
+        }
         takrirBanner.innerHTML = `
-          <span>📅 Cumartesi sınav veya tatil varsa Toplu Takrir'i bugüne (Cuma) alabilirsiniz.</span>
-          <button type="button" class="takrir-toggle-btn" data-act="toggle-fri-takrir">🔁 Bugün Toplu Takrir Yap</button>`;
+          <span>📅 <strong>Hafızlık B:</strong> ${escHtml(infoMsg)}</span>
+          <button type="button" class="takrir-toggle-btn" data-act="toggle-day-takrir">🔁 Bugün Toplu Takrir Yap</button>`;
       }
-      const tBtn = takrirBanner.querySelector('[data-act="toggle-fri-takrir"]');
+
+      const tBtn = takrirBanner.querySelector('[data-act="toggle-day-takrir"]');
       if (tBtn) {
         tBtn.addEventListener("click", () => {
-          fridayTakrirOverrides[`${selectedGunlukGroupId}__${currentDate}`] = !isTakrirToday;
+          takrirDayOverrides[`${selectedGunlukGroupId}__${currentDate}`] = !isTakrirToday;
           renderGunlukDetailPage();
         });
       }
-    } else if (wb.dow === 6) {
-      takrirBanner.classList.remove("hidden");
-      if (isTakrirToday) {
-        takrirBanner.classList.remove("is-info");
-        takrirBanner.innerHTML = `<span>🔁 <strong>Cumartesi Toplu Takrir Günü (Hafızlık B):</strong> Pazartesi–Cuma verilen cüzlerin tekrarı yapılır. Talebenin sıradaki cüzü ilerlemez.</span>`;
-      } else {
-        takrirBanner.classList.add("is-info");
-        takrirBanner.innerHTML = `<span>ℹ️ Bu haftanın Toplu Takrir'i Cuma günü yapıldığı için bugün normal ders görünümü açıktır.</span>`;
-      }
-    } else {
-      takrirBanner.classList.add("hidden");
-      takrirBanner.innerHTML = "";
     }
   }
 
@@ -3225,8 +3245,9 @@ $("waHazirlikBtn").addEventListener("click", () => {
 
 // --- DAİMİ & HAZIRLIK: MÜFREDAT TAKİBİ (7 DERS YENİ HAZIRLIK SENKRON), MÜFREDAT LİSTESİ & HAFTALIK HADİS ---
 const MUFREDAT_GROUPS = ["Yeni Hazırlık", "Hafızlık", "Hafızlık B"];
-const MUFREDAT_LOCAL_PLANS_KEY = "farukiye_mufredat_plans_v2";
-const MUFREDAT_LOCAL_REPORTS_KEY = "farukiye_mufredat_reports_v2";
+const MUFREDAT_MIN_DATE = "2026-11-01";
+const MUFREDAT_LOCAL_PLANS_KEY = "farukiye_mufredat_plans_v3";
+const MUFREDAT_LOCAL_REPORTS_KEY = "farukiye_mufredat_reports_v3";
 
 const YENI_HAZIRLIK_SUBJECTS = [
   { key: "topluOkuma", title: "Toplu Okuma", waHeader: "*Toplu Okuma*", icon: "📖", placeholder: "Örn: Sayfa - 220" },
@@ -3245,6 +3266,11 @@ const STANDARD_MUFREDAT_SUBJECTS = [
 ];
 
 const DEFAULT_MUFREDAT_PLANS = [
+  { id: "yh_2026-11-07", groupName: "Yeni Hazırlık", saturdayDate: "2026-11-07", weekLabel: "Kasım 2026 • 1. Hafta", kirat: "Talim: Sübhaneke, Tahiyyat", ilmihal: "Sayfa 101 - 115", rika: "Yavrumun Elifbası S. 1 - 10", isHoliday: false, holidayNote: "", extraSubjects: {"topluOkuma": "Hadr S. 161 - 175", "talim": "Talim: Sübhaneke, Tahiyyat", "ezber": "Naziat ve İnfitar Sureleri Arası Tekrarı", "turkce": "Resimli Türkçe Sözlük: Ulaşım - Hayvanlar", "ilmihal": "Sayfa 101 - 115", "siyerNebi": "Uhud Gazası", "rika": "Yavrumun Elifbası S. 1 - 10"} },
+  { id: "yh_2026-11-14", groupName: "Yeni Hazırlık", saturdayDate: "2026-11-14", weekLabel: "Kasım 2026 • 2. Hafta", kirat: "Talim: Salli - Barik ve Rabbena Duaları", ilmihal: "Sayfa 115 - 127", rika: "Yavrumun Elifbası S. 1 - 10", isHoliday: false, holidayNote: "", extraSubjects: {"topluOkuma": "Hadr S. 176 - 190", "talim": "Talim: Salli - Barik ve Rabbena Duaları", "ezber": "Naziat ve Tarık Sureleri Arası Tekrarı", "turkce": "Resimli Türkçe Sözlük: Sebze - Yiyecek", "ilmihal": "Sayfa 115 - 127", "siyerNebi": "Hicretin 3., 4. ve 5. Yılı Hadiseleri", "rika": "Yavrumun Elifbası S. 1 - 10"} },
+  { id: "yh_2026-11-21", groupName: "Yeni Hazırlık", saturdayDate: "2026-11-21", weekLabel: "Kasım 2026 • 3. Hafta", kirat: "Talim: Kunut ve Amentü Duaları", ilmihal: "Sayfa 115 - 127", rika: "Yavrumun Elifbası S. 11 - 20", isHoliday: false, holidayNote: "", extraSubjects: {"topluOkuma": "Hadr S. 191 - 205", "talim": "Talim: Kunut ve Amentü Duaları", "ezber": "Seyyidül İstiğfar, Salavat-ı Şerife, Salat-ı Münciye, Salat-ı Nariye", "turkce": "Resimli Türkçe Sözlük: Saatler", "ilmihal": "Sayfa 115 - 127", "siyerNebi": "Hicretin 3., 4. ve 5. Yılı Hadiseleri", "rika": "Yavrumun Elifbası S. 11 - 20"} },
+  { id: "yh_2026-11-28", groupName: "Yeni Hazırlık", saturdayDate: "2026-11-28", weekLabel: "Kasım 2026 • 4. Hafta", kirat: "Talim: Fatiha-i Şerife Suresi", ilmihal: "Sayfa 115 - 127", rika: "Yavrumun Elifbası S. 11 - 20", isHoliday: false, holidayNote: "", extraSubjects: {"topluOkuma": "Hadr S. 206 - 220", "talim": "Talim: Fatiha-i Şerife Suresi", "ezber": "Hz. Sıddık'ın Salatı, Salat-ı Fethiye, Kudretten Taş Üzerine Yazılan Salavat", "turkce": "Resimli Türkçe Sözlük: Mevsimler - Meslekler", "ilmihal": "Sayfa 115 - 127", "siyerNebi": "Hicretin 3., 4. ve 5. Yılı Hadiseleri", "rika": "Yavrumun Elifbası S. 11 - 20"} },
+  { id: "yh_2026-12-05", groupName: "Yeni Hazırlık", saturdayDate: "2026-12-05", weekLabel: "Kasım 2026 • 5. Hafta", kirat: "Talim: Nas - Nasr Sureleri Arası", ilmihal: "Sayfa 127 - 159", rika: "Yavrumun Elifbası S. 11 - 20", isHoliday: false, holidayNote: "", extraSubjects: {"topluOkuma": "Tahkik - Hadr S. 221 - 230", "talim": "Talim: Nas - Nasr Sureleri Arası", "ezber": "Ezber Tekrarı", "turkce": "Resimli Türkçe Sözlük: Mekanlar - Baharatlar", "ilmihal": "Sayfa 127 - 159", "siyerNebi": "Hendek Muharebesi", "rika": "Yavrumun Elifbası S. 11 - 20"} },
   { id: "yh_2026-12-12", groupName: "Yeni Hazırlık", saturdayDate: "2026-12-12", weekLabel: "Aralık 2026 • 1. Hafta", kirat: "Talim: Kafirun - Fil Sureleri Arası", ilmihal: "Sayfa 127 - 159", rika: "Yavrumun Elifbası S. 21 - 30", isHoliday: false, holidayNote: "", extraSubjects: {"topluOkuma": "Tahkik - Hadr S. 231 - 240", "talim": "Talim: Kafirun - Fil Sureleri Arası", "ezber": "Ezber Tekrarı", "turkce": "Resimli Türkçe Sözlük: Hastalıklar - Duygular", "ilmihal": "Sayfa 127 - 159", "siyerNebi": "Hendek Muharebesi", "rika": "Yavrumun Elifbası S. 21 - 30"} },
   { id: "yh_2026-12-19", groupName: "Yeni Hazırlık", saturdayDate: "2026-12-19", weekLabel: "Aralık 2026 • 2. Hafta", kirat: "Talim: Hümeze - Karia Sureleri Arası", ilmihal: "Sayfa 127 - 159", rika: "Yavrumun Elifbası S. 21 - 30", isHoliday: false, holidayNote: "", extraSubjects: {"topluOkuma": "Tahkik - Hadr S. 241 - 250", "talim": "Talim: Hümeze - Karia Sureleri Arası", "ezber": "Fil - Nas Sureleri, Ayetel Kürsi, Amenerrasulü, Hüvallahüllezi Tekrarı", "turkce": "Resimli Türkçe Sözlük: Genel Testler", "ilmihal": "Sayfa 127 - 159", "siyerNebi": "Hendek Muharebesi", "rika": "Yavrumun Elifbası S. 21 - 30"} },
   { id: "yh_2026-12-26", groupName: "Yeni Hazırlık", saturdayDate: "2026-12-26", weekLabel: "Aralık 2026 • 3. Hafta", kirat: "Talim: Adiyat - Kadir Sureleri Arası", ilmihal: "Sayfa 159 - 176", rika: "Yavrumun Elifbası S. 21 - 30", isHoliday: false, holidayNote: "", extraSubjects: {"topluOkuma": "Tahkik - Hadr S. 251 - 260", "talim": "Talim: Adiyat - Kadir Sureleri Arası", "ezber": "Yasin-i Şerif Tekrarı", "turkce": "Resimli Türkçe Sözlük: Türkçe İmtihanı", "ilmihal": "Sayfa 159 - 176", "siyerNebi": "Hayber'in Fethi", "rika": "Yavrumun Elifbası S. 21 - 30"} },
@@ -3363,17 +3389,25 @@ function normalizeMufredatReportObj(groupName, raw) {
   if (groupName === "Yeni Hazırlık") {
     subjects.forEach(s => {
       if (ex && ex[s.key]) {
-        out[s.key] = { text: String(ex[s.key].text || ""), mutabik: ex[s.key].mutabik !== false };
+        out[s.key] = {
+          text: String(ex[s.key].text || ""),
+          mutabik: ex[s.key].mutabik !== false,
+          checks: Array.isArray(ex[s.key].checks) ? ex[s.key].checks.map(Boolean) : null
+        };
       } else if (raw && raw[s.key] && typeof raw[s.key] === "object") {
-        out[s.key] = { text: String(raw[s.key].text || ""), mutabik: raw[s.key].mutabik !== false };
+        out[s.key] = {
+          text: String(raw[s.key].text || ""),
+          mutabik: raw[s.key].mutabik !== false,
+          checks: Array.isArray(raw[s.key].checks) ? raw[s.key].checks.map(Boolean) : null
+        };
       } else if (s.key === "talim" && raw) {
-        out[s.key] = { text: String(raw.kirat_text ?? raw.kiratText ?? ""), mutabik: (raw.kirat_mutabik ?? raw.kiratMutabik) !== false };
+        out[s.key] = { text: String(raw.kirat_text ?? raw.kiratText ?? ""), mutabik: (raw.kirat_mutabik ?? raw.kiratMutabik) !== false, checks: null };
       } else if (s.key === "ilmihal" && raw) {
-        out[s.key] = { text: String(raw.ilmihal_text ?? raw.ilmihalText ?? ""), mutabik: (raw.ilmihal_mutabik ?? raw.ilmihalMutabik) !== false };
+        out[s.key] = { text: String(raw.ilmihal_text ?? raw.ilmihalText ?? ""), mutabik: (raw.ilmihal_mutabik ?? raw.ilmihalMutabik) !== false, checks: null };
       } else if (s.key === "rika" && raw) {
-        out[s.key] = { text: String(raw.rika_text ?? raw.rikaText ?? ""), mutabik: (raw.rika_mutabik ?? raw.rikaMutabik) !== false };
+        out[s.key] = { text: String(raw.rika_text ?? raw.rikaText ?? ""), mutabik: (raw.rika_mutabik ?? raw.rikaMutabik) !== false, checks: null };
       } else {
-        out[s.key] = { text: "", mutabik: true };
+        out[s.key] = { text: "", mutabik: true, checks: null };
       }
     });
     return out;
@@ -3449,7 +3483,7 @@ async function loadMufredatDataFromServer(force = false) {
 
 function getPlansForMufredatGroup(groupName) {
   return mufredatPlans
-    .filter(p => p.groupName === groupName && (groupName !== "Yeni Hazırlık" || p.saturdayDate >= "2026-12-01"))
+    .filter(p => p.groupName === groupName && p.saturdayDate >= MUFREDAT_MIN_DATE)
     .sort((a, b) => a.saturdayDate.localeCompare(b.saturdayDate));
 }
 
@@ -3459,7 +3493,7 @@ function getPlanForGroupOnSaturday(groupName, satISO) {
 
 function getPreviousNonHolidayPlans(groupName, satISO, limit = 4) {
   return mufredatPlans
-    .filter(p => p.groupName === groupName && p.saturdayDate < satISO && !p.isHoliday && (groupName !== "Yeni Hazırlık" || p.saturdayDate >= "2026-12-01"))
+    .filter(p => p.groupName === groupName && p.saturdayDate < satISO && p.saturdayDate >= MUFREDAT_MIN_DATE && !p.isHoliday)
     .sort((a, b) => b.saturdayDate.localeCompare(a.saturdayDate))
     .slice(0, limit);
 }
@@ -3609,11 +3643,18 @@ function renderMufredatEditor(groupName, ids) {
     card.querySelector(".btn-set-mutabik").addEventListener("click", () => {
       draft[subj.key].mutabik = true;
       if (targetVal) draft[subj.key].text = targetVal;
+      if (groupName === "Yeni Hazırlık") {
+        const slots = buildTakibatDailySlots(subj.key, targetVal);
+        draft[subj.key].checks = slots.map(() => true);
+      }
       reRender();
     });
 
     card.querySelector(".btn-set-degil").addEventListener("click", () => {
       draft[subj.key].mutabik = false;
+      if (groupName === "Yeni Hazırlık" && Array.isArray(draft[subj.key].checks) && draft[subj.key].checks.every(Boolean)) {
+        draft[subj.key].checks[draft[subj.key].checks.length - 1] = false;
+      }
       const firstPrev = prevPlans.map(pp => getPlanSubjectValue(pp, subj.key)).find(Boolean);
       if (firstPrev && (!draft[subj.key].text || draft[subj.key].text.trim() === targetVal.trim())) {
         draft[subj.key].text = firstPrev;
@@ -3653,14 +3694,223 @@ function renderMufredatReportTab() {
   });
 }
 
+const TAKIBAT_WEEKDAYS = ["Pzt", "Sal", "Çar", "Per", "Cum"];
+const TAKIBAT_PAGE_RANGE_RE = /(\d+)\s*[-–]\s*(\d+)(?!\s*(?:Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık))/;
+
+function buildTakibatDailySlots(subjKey, targetVal) {
+  const txt = String(targetVal || "").trim();
+  if (subjKey === "siyerNebi") {
+    return [{ day: "Haftalık", sub: "1 Gün / Hafta", isRange: false, startPage: null, endPage: null }];
+  }
+
+  const m = txt.match(TAKIBAT_PAGE_RANGE_RE);
+  if (m) {
+    const start = Number(m[1]);
+    const end = Number(m[2]);
+    if (end > start && (end - start) <= 200) {
+      const total = end - start + 1;
+      const slots = [];
+      if (total >= 5) {
+        const base = Math.floor(total / 5);
+        const rem = total % 5;
+        let cur = start;
+        for (let i = 0; i < 5; i++) {
+          const cnt = base + (i < rem ? 1 : 0);
+          const sp = cur;
+          const ep = cur + cnt - 1;
+          cur = ep + 1;
+          slots.push({
+            day: TAKIBAT_WEEKDAYS[i],
+            sub: sp === ep ? `S. ${sp}` : `${sp}–${ep}`,
+            isRange: true,
+            startPage: sp,
+            endPage: ep,
+            origStart: start,
+            origEnd: end
+          });
+        }
+      } else {
+        for (let i = 0; i < 5; i++) {
+          if (i < total) {
+            const p = start + i;
+            slots.push({ day: TAKIBAT_WEEKDAYS[i], sub: `S. ${p}`, isRange: true, startPage: p, endPage: p, origStart: start, origEnd: end });
+          } else {
+            slots.push({ day: TAKIBAT_WEEKDAYS[i], sub: "Tekrar", isRange: true, startPage: end, endPage: end, origStart: start, origEnd: end });
+          }
+        }
+      }
+      return slots;
+    }
+  }
+
+  return TAKIBAT_WEEKDAYS.map(d => ({ day: d, sub: "", isRange: false, startPage: null, endPage: null }));
+}
+
+function ensureChecksForSubject(entry, slots, hasSavedReport) {
+  if (Array.isArray(entry.checks) && entry.checks.length === slots.length) {
+    return entry.checks;
+  }
+  // Eğer Daimi'de önceden kaydedilmiş ve Mutabık ise tüm günleri işaretli başlat; yoksa boş başlat
+  const initVal = Boolean(hasSavedReport && entry.mutabik !== false);
+  entry.checks = slots.map(() => initVal);
+  return entry.checks;
+}
+
+function syncYeniHazirlikSubjectFromChecks(subjKey, entry, slots, targetVal) {
+  const checks = Array.isArray(entry.checks) ? entry.checks : [];
+  const total = slots.length;
+  const doneCount = checks.filter(Boolean).length;
+  const cleanTarget = String(targetVal || "").trim();
+
+  if (doneCount === total && total > 0) {
+    entry.mutabik = true;
+    entry.text = cleanTarget || entry.text || "";
+    return;
+  }
+
+  entry.mutabik = false;
+  if (doneCount === 0) {
+    entry.text = cleanTarget ? `${cleanTarget} (Başlanmadı)` : "";
+    return;
+  }
+
+  // Kısmi ilerleme -> hangi sayfaya / güne kadar gelindiğini otomatik hesapla
+  const checkedSlots = slots.filter((_, idx) => checks[idx]);
+  if (slots[0] && slots[0].isRange && checkedSlots.length > 0) {
+    const firstPage = slots[0].origStart;
+    const maxReached = Math.max(...checkedSlots.map(s => s.endPage || firstPage));
+    const replaced = cleanTarget.replace(TAKIBAT_PAGE_RANGE_RE, `${firstPage} - ${maxReached}`);
+    entry.text = `${replaced} (${doneCount}/${total})`;
+  } else {
+    entry.text = cleanTarget ? `${cleanTarget} (${doneCount}/${total} gün)` : `${doneCount}/${total} gün`;
+  }
+}
+
 function renderHazirlikTakibatTab() {
-  renderMufredatEditor("Yeni Hazırlık", {
-    dateInput: "hzTakibatDateInput",
-    weekBadge: "hzTakibatWeekBadge",
-    holidayBanner: "hzTakibatHolidayBanner",
-    subjectsBox: "hzTakibatSubjectsBox",
-    waPreview: "hzTakibatWaPreview"
+  if (!selectedMufredatSaturday) selectedMufredatSaturday = snapToSaturdayISO(getTodayISO());
+  const satISO = selectedMufredatSaturday;
+
+  const dateInp = $("hzTakibatDateInput");
+  if (dateInp) dateInp.value = satISO;
+
+  const plan = getPlanForGroupOnSaturday("Yeni Hazırlık", satISO);
+  const weekBadge = $("hzTakibatWeekBadge");
+  if (weekBadge) {
+    weekBadge.textContent = plan && plan.weekLabel
+      ? `${plan.weekLabel} (${formatDDMMYYYY(satISO)})`
+      : formatDDMMYYYY(satISO);
+  }
+
+  const holBanner = $("hzTakibatHolidayBanner");
+  const progBox = $("hzTakibatProgressBox");
+  const box = $("hzTakibatSubjectsBox");
+  if (!box) return;
+  box.innerHTML = "";
+
+  if (plan && plan.isHoliday) {
+    if (holBanner) {
+      holBanner.classList.remove("hidden");
+      holBanner.textContent = `🏖️ Bu hafta müfredatta izin / tatil olarak işaretlenmiş: ${plan.holidayNote || "Ara İzin"}`;
+    }
+    if (progBox) progBox.classList.add("hidden");
+    box.innerHTML = `<div class="student-card" style="text-align:center; color:var(--muted);">İzin haftasında günlük takibat çizelgesi bulunmuyor.</div>`;
+    return;
+  }
+
+  if (holBanner) {
+    if (!plan) {
+      holBanner.classList.remove("hidden");
+      holBanner.textContent = `ℹ️ ${formatDDMMYYYY(satISO)} tarihi için Yeni Hazırlık müfredat planı bulunamadı. 'Daimi → Müfredat Listesi' sekmesinden ekleyebilirsiniz.`;
+    } else {
+      holBanner.classList.add("hidden");
+    }
+  }
+
+  const repKey = `Yeni Hazırlık__${satISO}`;
+  const hasSavedReport = Boolean(mufredatReports[repKey]);
+  const draft = getOrCreateMufredatDraft("Yeni Hazırlık", satISO);
+
+  let totalAllSlots = 0;
+  let doneAllSlots = 0;
+
+  const frag = document.createDocumentFragment();
+  YENI_HAZIRLIK_SUBJECTS.forEach(subj => {
+    const targetVal = getPlanSubjectValue(plan, subj.key);
+    if (!draft[subj.key]) draft[subj.key] = { text: targetVal, mutabik: true, checks: null };
+    const entry = draft[subj.key];
+    const slots = buildTakibatDailySlots(subj.key, targetVal);
+    const checks = ensureChecksForSubject(entry, slots, hasSavedReport);
+    const doneCnt = checks.filter(Boolean).length;
+    const isAllDone = doneCnt === slots.length && slots.length > 0;
+
+    totalAllSlots += slots.length;
+    doneAllSlots += doneCnt;
+
+    const card = document.createElement("div");
+    card.className = "hz-chk-card" + (isAllDone ? " is-done" : "");
+
+    const isSingle = slots.length === 1;
+    let bodyHtml = "";
+    if (isSingle) {
+      const ck = Boolean(checks[0]);
+      bodyHtml = `<button type="button" class="hz-chk-single${ck ? " checked" : ""}" data-slot-idx="0">${ck ? "✅ Haftalık Siyer Dersi İşlendi" : "○ Haftalık Siyer Dersi (İşaretleyin)"}</button>`;
+    } else {
+      const btns = slots.map((sl, i) => {
+        const ck = Boolean(checks[i]);
+        return `<button type="button" class="hz-chk-btn${ck ? " checked" : ""}" data-slot-idx="${i}"><span class="hz-chk-day">${ck ? "✓" : "○"} ${escHtml(sl.day)}</span>${sl.sub ? `<span class="hz-chk-sub">${escHtml(sl.sub)}</span>` : ""}</button>`;
+      }).join("");
+      bodyHtml = `<div class="hz-chk-grid">${btns}</div>`;
+    }
+
+    card.innerHTML = `
+      <div class="hz-chk-head">
+        <div class="hz-chk-title-wrap">
+          <div class="hz-chk-title">${subj.icon} ${subj.title}</div>
+          <div class="hz-chk-target">${escHtml(targetVal || "Müfredat hedefi girilmemiş")}</div>
+        </div>
+        <div class="hz-chk-right">
+          <span class="hz-chk-badge${isAllDone ? " is-done" : ""}">${isAllDone ? "✅ " : ""}${doneCnt}/${slots.length}</span>
+          ${isSingle ? "" : `<button type="button" class="hz-chk-all-btn" title="Tüm haftayı işaretle / kaldır">⚡ Tümü</button>`}
+        </div>
+      </div>
+      ${bodyHtml}
+    `;
+
+    card.querySelectorAll("[data-slot-idx]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-slot-idx"));
+        checks[idx] = !checks[idx];
+        syncYeniHazirlikSubjectFromChecks(subj.key, entry, slots, targetVal);
+        renderHazirlikTakibatTab();
+      });
+    });
+
+    const allBtn = card.querySelector(".hz-chk-all-btn");
+    if (allBtn) {
+      allBtn.addEventListener("click", () => {
+        const targetState = !checks.every(Boolean);
+        for (let i = 0; i < checks.length; i++) checks[i] = targetState;
+        syncYeniHazirlikSubjectFromChecks(subj.key, entry, slots, targetVal);
+        renderHazirlikTakibatTab();
+      });
+    }
+
+    frag.appendChild(card);
   });
+
+  box.appendChild(frag);
+
+  if (progBox) {
+    const pct = totalAllSlots > 0 ? Math.round((doneAllSlots / totalAllSlots) * 100) : 0;
+    progBox.classList.remove("hidden");
+    progBox.innerHTML = `
+      <div class="hz-progress-top">
+        <span>📊 Haftalık Takibat (Pzt – Cum)</span>
+        <span>${doneAllSlots}/${totalAllSlots} Tamamlandı (%${pct})</span>
+      </div>
+      <div class="hz-progress-track"><div class="hz-progress-fill" style="width:${pct}%;"></div></div>
+    `;
+  }
 }
 
 function renderMufredatPlanTab() {
@@ -3930,11 +4180,12 @@ $("hzTakibatNextSatBtn").addEventListener("click", () => {
   renderHazirlikTakibatTab();
 });
 $("saveHzTakibatBtn").addEventListener("click", () => saveMufredatReportFor("Yeni Hazırlık", true));
-$("waHzTakibatBtn").addEventListener("click", () => {
-  const sat = selectedMufredatSaturday || snapToSaturdayISO(getTodayISO());
-  const msg = buildMufredatWhatsAppMessageFor("Yeni Hazırlık", sat);
+$("openDaimiFromHzTakibatBtn").addEventListener("click", async () => {
   saveMufredatReportFor("Yeni Hazırlık", false);
-  openWhatsAppWithMessage(msg, "");
+  selectedMufredatGroup = "Yeni Hazırlık";
+  navigateTo(pageHadis);
+  switchDaimiTab("mufredat");
+  showToast("📜 Yeni Hazırlık haftalık raporu Daimi ile senkronlandı");
 });
 
 $("addMufredatPlanBtn").addEventListener("click", () => {

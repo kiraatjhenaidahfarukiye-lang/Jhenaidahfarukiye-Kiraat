@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="style.css?v=ist10">
+  <link rel="stylesheet" href="style.css?v=ist11">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -166,18 +166,32 @@
         </div>
       </details>
 
-      <div class="section-box">
-        <button id="menuHazirlikBtn" class="section-btn" type="button">
+      <details class="hafizlik-accordion hazirlik-accordion">
+        <summary class="hafizlik-summary">
           <div class="menu-banner-left">
             <span class="menu-banner-icon icon-teal">🌱</span>
             <div class="menu-banner-text">
-              <span class="menu-banner-title">Hazırlık</span>
-              <span class="menu-banner-sub">Yoklama • Takibat Ders • Talebeler</span>
+              <span class="menu-banner-title">Hazırlık İşlemleri</span>
+              <span class="menu-banner-sub">Ders Takibi • Takibat Ders • Talebeler</span>
             </div>
           </div>
-          <span class="menu-banner-arrow" aria-hidden="true">→</span>
-        </button>
-      </div>
+          <span class="menu-banner-arrow acc-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="accordion-content">
+          <button id="menuHazirlikDersBtn" class="acc-btn" type="button">
+            <span class="acc-btn-icon">📖</span>
+            <span class="acc-btn-lbl">Ders Takibi</span>
+          </button>
+          <button id="menuHazirlikTakibatBtn" class="acc-btn" type="button">
+            <span class="acc-btn-icon">📋</span>
+            <span class="acc-btn-lbl">Takibat Ders</span>
+          </button>
+          <button id="menuHazirlikTalebelerBtn" class="acc-btn" type="button">
+            <span class="acc-btn-icon">👥</span>
+            <span class="acc-btn-lbl">Talebeler</span>
+          </button>
+        </div>
+      </details>
       <div class="section-box">
         <button id="menuHadisBtn" class="section-btn" type="button">
           <div class="menu-banner-left">
@@ -367,38 +381,37 @@
       </div>
     </section>
 
-    <!-- HAZIRLIK (PRA-TAHFIDZ) -->
+    <!-- HAZIRLIK (DERS TAKİBİ • TAKİBAT DERS MENÜSÜ & EZBER • TALEBELER) -->
     <section id="pageHazirlik" class="subpage-shell card hidden">
       <div class="subpage-head">
-        <span class="subpage-title">🌱 Hazırlık</span>
+        <span id="hazirlikPageTitle" class="subpage-title">🌱 Hazırlık</span>
         <button id="backFromHazirlikBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
 
-      <nav class="daimi-main-tabs" aria-label="Hazırlık Sekmeleri">
-        <button class="daimi-tab-btn active" id="hazirlikTabYoklama" type="button">Günlük Yoklama</button>
-        <button class="daimi-tab-btn" id="hazirlikTabTakibat" type="button">Takibat Ders</button>
-        <button class="daimi-tab-btn" id="hazirlikTabTalebeler" type="button">Talebeler</button>
-      </nav>
+      <!-- VIEW 0: HAZIRLIK GRUP SEÇİMİ (Birden fazla Hazırlık grubu varsa) -->
+      <div id="hazirlikGroupsPickView" class="hidden">
+        <div id="hazirlikGroupsPickGrid" class="group-pick-grid"></div>
+      </div>
 
-      <!-- TAB 1: GÜNLÜK YOKLAMA -->
-      <div id="hazirlikYoklamaView">
+      <!-- VIEW 1: DERS TAKİBİ (GÜNLÜK TALEBE KONTROLÜ) -->
+      <div id="hazirlikYoklamaView" class="hidden">
         <div id="hazirlikYoklamaGroupBar" class="hz-group-pills hidden"></div>
         <div class="controls-bar">
           <div class="date-box">
             <label for="hazirlikDateInput">📅 Tarih:</label>
             <input type="date" id="hazirlikDateInput" />
           </div>
-          <span id="hazirlikYoklamaHocaPill" class="juz-tur-pill">Elif-Ba • Yüzüne • Kısa Sureler</span>
+          <span id="hazirlikYoklamaHocaPill" class="juz-tur-pill">🌱 Hazırlık</span>
         </div>
         <div id="hazirlikYoklamaList" class="student-list"></div>
-        <div class="action-bar">
+        <div class="action-bar" style="margin-bottom:0;">
           <button id="saveHazirlikYoklamaBtn" class="btn btn-primary" type="button">💾 Kaydet</button>
           <button id="waHazirlikBtn" class="btn btn-wa" type="button">📲 WhatsApp'a Gönder</button>
         </div>
       </div>
 
-      <!-- TAB 2: YENİ HAZIRLIK GÜNLÜK TAKİBAT ÇİZELGESİ (PZT–CUM CENTANG • DAİMİ İLE SENKRON) -->
-      <div id="hazirlikTakibatView" class="hidden">
+      <!-- VIEW 2A: TAKİBAT DERS MENÜSÜ (7 DERS SEÇİMİ) -->
+      <div id="hazirlikTakibatMenuView" class="hidden">
         <div class="controls-bar mufredat-date-nav">
           <button id="hzTakibatPrevSatBtn" class="st-btn" type="button" style="min-height:36px; padding:5px 10px;">◀ Önceki</button>
           <div class="date-box" style="justify-content:center;">
@@ -411,15 +424,25 @@
 
         <div id="hzTakibatProgressBox" class="hz-progress-card hidden"></div>
         <div id="hzTakibatHolidayBanner" class="mufredat-holiday-banner hidden"></div>
-        <div id="hzTakibatSubjectsBox" class="hz-chk-list"></div>
+        <div id="hzTakibatMenuGrid" class="hz-subject-menu-grid"></div>
 
-        <div class="action-bar" style="margin-bottom:0;">
-          <button id="saveHzTakibatBtn" class="btn btn-primary" type="button">💾 Kaydet</button>
-          <button id="openDaimiFromHzTakibatBtn" class="btn btn-wa" type="button">📜 Daimi Raporu &amp; WA</button>
+        <div class="action-bar" style="grid-template-columns:1fr; margin-bottom:0;">
+          <button id="openDaimiFromHzTakibatBtn" class="btn btn-wa" type="button">📜 Daimi Raporu &amp; WhatsApp</button>
         </div>
       </div>
 
-      <!-- TAB 3: HAZIRLIK TALEBELERİ -->
+      <!-- VIEW 2B: TAKİBAT DERS DETAYI (EZBER TALEBE LİSTESİ VEYA PZT–CUM ÇİZELGE) -->
+      <div id="hazirlikTakibatDetailView" class="hidden">
+        <div id="hzTakibatDetailHeadCard" class="hz-detail-head-card"></div>
+        <div id="hzEzberGroupBar" class="hz-group-pills hidden"></div>
+        <div id="hzTakibatDetailBody"></div>
+        <div class="action-bar" style="margin-bottom:0;">
+          <button id="saveHzTakibatBtn" class="btn btn-primary" type="button">💾 Kaydet</button>
+          <button id="waHzTakibatDetailBtn" class="btn btn-wa" type="button">📲 WhatsApp'a Gönder</button>
+        </div>
+      </div>
+
+      <!-- VIEW 3: HAZIRLIK TALEBELERİ (SADECE AD SOYAD + VELİ WA NO) -->
       <div id="hazirlikTalebelerView" class="hidden">
         <div id="hazirlikManageGroupBar" class="hz-group-pills hidden"></div>
         <div id="hazirlikManageHocaBox" class="student-card hidden" style="margin-bottom:10px;">
@@ -722,6 +745,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist14" defer></script>
+  <script src="app.js?v=ist15" defer></script>
 </body>
 </html>

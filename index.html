@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="style.css?v=ist12">
+  <link rel="preload" as="image" href="medrese.jpg">
+  <link rel="stylesheet" href="style.css?v=ist13">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -39,6 +40,27 @@
         <button id="shareWeeklyPdfBtn" class="btn btn-wa" type="button">🖼️ Fotoğraf Gönder (WA)</button>
         <button id="downloadWeeklyPdfBtn" class="btn btn-primary" type="button">⬇️ PDF İndir</button>
       </div>
+    </div>
+  </div>
+
+  <div id="theaterGateOverlay" class="theater-gate-overlay hidden" aria-hidden="true">
+    <div class="gate-panel gate-left">
+      <div class="gate-ornament"></div>
+      <div class="gate-inner-frame"></div>
+      <div class="gate-gold-trim"></div>
+    </div>
+    <div class="gate-panel gate-right">
+      <div class="gate-ornament"></div>
+      <div class="gate-inner-frame"></div>
+      <div class="gate-gold-trim"></div>
+    </div>
+    <div class="gate-center-emblem">
+      <div class="gate-logo-ring">
+        <img src="logo.png" alt="Logo" class="gate-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="gate-logo-fallback" style="display:none;">☪</div>
+      </div>
+      <div class="gate-emblem-title">Jhenaidah Farukiye</div>
+      <div class="gate-emblem-sub">Hoş Geldiniz</div>
     </div>
   </div>
 
@@ -745,6 +767,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist17" defer></script>
+  <script src="app.js?v=ist18" defer></script>
 </body>
 </html>

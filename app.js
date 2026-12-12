@@ -5973,6 +5973,41 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+function playTheaterGateReveal() {
+  const gate = $("theaterGateOverlay");
+  const animOff = document.body.classList.contains("no-anim");
+
+  if (!gate || animOff) {
+    pinScreen.classList.add("hidden");
+    appScreen.classList.remove("hidden");
+    resetPinEntry(true);
+    navigateTo(pageHome);
+    return;
+  }
+
+  clearTimeout(playTheaterGateReveal._t1);
+  clearTimeout(playTheaterGateReveal._t2);
+
+  gate.classList.remove("is-opening", "hidden");
+  appScreen.classList.remove("hidden", "app-gate-reveal");
+  navigateTo(pageHome);
+  pinScreen.classList.add("hidden");
+  resetPinEntry(true);
+
+  void gate.offsetWidth;
+
+  playTheaterGateReveal._t1 = setTimeout(() => {
+    gate.classList.add("is-opening");
+    appScreen.classList.add("app-gate-reveal");
+  }, 140);
+
+  playTheaterGateReveal._t2 = setTimeout(() => {
+    gate.classList.add("hidden");
+    gate.classList.remove("is-opening");
+    appScreen.classList.remove("app-gate-reveal");
+  }, 1000);
+}
+
 pinSubmitBtn.addEventListener("click", async () => {
   if (pinEntryBusy) return;
   const entered = pinInput.value.trim();
@@ -6016,10 +6051,7 @@ pinSubmitBtn.addEventListener("click", async () => {
 
     hasFetchedInitialData = true;
     applyServerPayload(data, currentDate);
-    pinScreen.classList.add("hidden");
-    appScreen.classList.remove("hidden");
-    resetPinEntry(true);
-    navigateTo(pageHome);
+    playTheaterGateReveal();
   } catch (err) {
     pinEntryBusy = false;
     triggerPinShake(err.message || "Bağlantı hatası!");

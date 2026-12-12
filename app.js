@@ -3974,9 +3974,6 @@ function renderMufredatEditor(groupName, ids) {
 }
 
 function renderMufredatReportTab() {
-  document.querySelectorAll("#mufredatGroupTabs [data-muf-grp]").forEach(btn => {
-    btn.classList.toggle("active", btn.getAttribute("data-muf-grp") === selectedMufredatGroup);
-  });
   renderMufredatEditor(selectedMufredatGroup, {
     dateInput: "mufredatDateInput",
     weekBadge: "mufredatWeekBadge",
@@ -4385,9 +4382,6 @@ function renderHazirlikTakibatDetail() {
 }
 
 function renderMufredatPlanTab() {
-  document.querySelectorAll("#mufredatPlanGroupTabs [data-plan-grp]").forEach(btn => {
-    btn.classList.toggle("active", btn.getAttribute("data-plan-grp") === selectedMufredatPlanGroup);
-  });
   const titleEl = $("mufredatPlanTitle");
   if (titleEl) titleEl.textContent = `📅 ${selectedMufredatPlanGroup} Müfredat Haftaları`;
 
@@ -4512,26 +4506,100 @@ async function saveMufredatReportFor(groupName, showBlessing = true) {
   }
 }
 
-function switchDaimiTab(tabName) {
-  const tabs = [
-    { id: "daimiTabMufredat", view: "daimiMufredatView", name: "mufredat" },
-    { id: "daimiTabPlan", view: "daimiPlanView", name: "plan" },
-    { id: "daimiTabHadis", view: "daimiHadisView", name: "hadis" }
-  ];
-  tabs.forEach(t => {
-    const btn = $(t.id);
-    const vw = $(t.view);
-    const active = t.name === tabName;
-    if (btn) btn.classList.toggle("active", active);
-    if (vw) vw.classList.toggle("hidden", !active);
+let daimiActiveView = "groups-mufredat"; // "groups-mufredat" | "groups-plan" | "mufredat" | "plan" | "hadis"
+
+const DAIMI_GROUP_CARDS_META = [
+  { name: "Yeni Hazırlık", icon: "🌱", sub: "7 Ders • Takibat & Cumartesi Raporu", neviCls: "nevi-hazirlik", badge: "Yeni Hazırlık" },
+  { name: "Hafızlık", icon: "📖", sub: "Kırat • İlmihal • Rika", neviCls: "", badge: "" },
+  { name: "Hafızlık B", icon: "🔁", sub: "Kırat • İlmihal • Rika", neviCls: "", badge: "Hafızlık B" }
+];
+
+function renderDaimiGroupsPickGrid(targetMode) {
+  const grid = $("daimiGroupsPickGrid");
+  if (!grid) return;
+  if (!selectedMufredatSaturday) selectedMufredatSaturday = snapToSaturdayISO(getTodayISO());
+  const satISO = selectedMufredatSaturday;
+
+  grid.innerHTML = DAIMI_GROUP_CARDS_META.map(meta => {
+    const grpPlans = getPlansForMufredatGroup(meta.name);
+    const repSaved = Boolean(mufredatReports[`${meta.name}__${satISO}`]);
+    const countLabel = targetMode === "plan"
+      ? `${grpPlans.length} Hafta`
+      : `${getSubjectsForMufredatGroup(meta.name).length} Ders`;
+    const statusBadge = targetMode === "mufredat"
+      ? `<div class="group-pick-status ${repSaved ? "st-done" : "st-wait"}">${repSaved ? "✅ Kayıtlı" : "⏳ Bekliyor"} (${formatDDMM(satISO)})</div>`
+      : `<div class="group-pick-status st-done">📅 Kasım 2026+</div>`;
+    const pillHtml = meta.badge
+      ? ` <span class="group-nevi-pill${meta.neviCls ? ` ${meta.neviCls}` : ""}">${escHtml(meta.badge)}</span>`
+      : "";
+
+    return `<button type="button" class="group-pick-btn" data-pick-daimi-grp="${escHtml(meta.name)}" data-pick-daimi-mode="${targetMode}">
+      <div class="group-pick-top"><span>${meta.icon}</span><span class="group-pick-count">${escHtml(countLabel)}</span></div>
+      <div class="group-pick-title">${escHtml(meta.name)}${pillHtml}</div>
+      <div class="group-pick-hoca">${escHtml(meta.sub)}</div>
+      ${statusBadge}
+    </button>`;
+  }).join("");
+}
+
+function setDaimiView(viewName) {
+  daimiActiveView = viewName;
+  const viewIds = ["daimiGroupsPickView", "daimiMufredatView", "daimiPlanView", "daimiHadisView"];
+  const activeIdMap = {
+    "groups-mufredat": "daimiGroupsPickView",
+    "groups-plan": "daimiGroupsPickView",
+    "mufredat": "daimiMufredatView",
+    "plan": "daimiPlanView",
+    "hadis": "daimiHadisView"
+  };
+  const showId = activeIdMap[viewName] || "daimiGroupsPickView";
+  viewIds.forEach(id => {
+    const el = $(id);
+    if (el) el.classList.toggle("hidden", id !== showId);
   });
-  if (tabName === "mufredat") {
+
+  const titleEl = $("daimiPageTitle");
+  const backBtn = $("backFromHadisBtn");
+
+  if (viewName === "groups-mufredat") {
+    if (titleEl) titleEl.textContent = "📋 Müfredat Takibi • Grup Seçin";
+    if (backBtn) backBtn.textContent = "← Ana Sayfa";
+    renderDaimiGroupsPickGrid("mufredat");
+  } else if (viewName === "groups-plan") {
+    if (titleEl) titleEl.textContent = "📅 Müfredat Listesi • Grup Seçin";
+    if (backBtn) backBtn.textContent = "← Ana Sayfa";
+    renderDaimiGroupsPickGrid("plan");
+  } else if (viewName === "mufredat") {
+    const meta = DAIMI_GROUP_CARDS_META.find(m => m.name === selectedMufredatGroup);
+    if (titleEl) titleEl.textContent = `${meta ? meta.icon : "📋"} ${selectedMufredatGroup} • Müfredat Takibi`;
+    if (backBtn) backBtn.textContent = "← Gruplar";
     renderMufredatReportTab();
-  } else if (tabName === "plan") {
+  } else if (viewName === "plan") {
+    const meta = DAIMI_GROUP_CARDS_META.find(m => m.name === selectedMufredatPlanGroup);
+    if (titleEl) titleEl.textContent = `${meta ? meta.icon : "📅"} ${selectedMufredatPlanGroup} • Müfredat Listesi`;
+    if (backBtn) backBtn.textContent = "← Gruplar";
     renderMufredatPlanTab();
-  } else if (tabName === "hadis") {
+  } else if (viewName === "hadis") {
+    if (titleEl) titleEl.textContent = "🕌 Haftalık Hadis-i Şerif";
+    if (backBtn) backBtn.textContent = "← Ana Sayfa";
     renderHadisIframeOnly();
   }
+}
+
+if ($("daimiGroupsPickGrid")) {
+  $("daimiGroupsPickGrid").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-pick-daimi-grp]");
+    if (!btn) return;
+    const grpName = btn.getAttribute("data-pick-daimi-grp") || "Hafızlık";
+    const mode = btn.getAttribute("data-pick-daimi-mode") || "mufredat";
+    if (mode === "plan") {
+      selectedMufredatPlanGroup = grpName;
+      setDaimiView("plan");
+    } else {
+      selectedMufredatGroup = grpName;
+      setDaimiView("mufredat");
+    }
+  });
 }
 
 function renderHadisIframeOnly() {
@@ -4584,35 +4652,24 @@ if ($("shareHadisWaBtn")) {
   });
 }
 
-async function renderHadisPage() {
+async function openDaimiSection(sectionMode) {
   if (!selectedMufredatSaturday) selectedMufredatSaturday = snapToSaturdayISO(getTodayISO());
   if (!mufredatPlans.length) loadMufredatLocalCache();
-  switchDaimiTab("mufredat");
-  await loadMufredatDataFromServer(false);
-  if (!$("daimiMufredatView").classList.contains("hidden")) {
-    renderMufredatReportTab();
-  } else if (!$("daimiPlanView").classList.contains("hidden")) {
-    renderMufredatPlanTab();
+
+  if (sectionMode === "hadis") {
+    setDaimiView("hadis");
+    navigateTo(pageHadis);
+    return;
+  }
+
+  const targetView = sectionMode === "plan" ? "groups-plan" : "groups-mufredat";
+  setDaimiView(targetView);
+  navigateTo(pageHadis);
+  await loadMufredatDataFromServer(false).catch(() => {});
+  if (!pageHadis.classList.contains("hidden")) {
+    setDaimiView(daimiActiveView);
   }
 }
-
-$("daimiTabMufredat").addEventListener("click", () => switchDaimiTab("mufredat"));
-$("daimiTabPlan").addEventListener("click", () => switchDaimiTab("plan"));
-$("daimiTabHadis").addEventListener("click", () => switchDaimiTab("hadis"));
-
-$("mufredatGroupTabs").addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-muf-grp]");
-  if (!btn) return;
-  selectedMufredatGroup = btn.getAttribute("data-muf-grp");
-  renderMufredatReportTab();
-});
-
-$("mufredatPlanGroupTabs").addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-plan-grp]");
-  if (!btn) return;
-  selectedMufredatPlanGroup = btn.getAttribute("data-plan-grp");
-  renderMufredatPlanTab();
-});
 
 $("mufredatDateInput").addEventListener("change", (e) => {
   if (!e.target.value) return;
@@ -4671,7 +4728,7 @@ $("waHzTakibatDetailBtn").addEventListener("click", () => {
   } else {
     selectedMufredatGroup = "Yeni Hazırlık";
     navigateTo(pageHadis);
-    switchDaimiTab("mufredat");
+    setDaimiView("mufredat");
     showToast("📜 Yeni Hazırlık haftalık raporu Daimi ile senkronlandı");
   }
 });
@@ -4679,7 +4736,7 @@ $("openDaimiFromHzTakibatBtn").addEventListener("click", async () => {
   saveMufredatReportFor("Yeni Hazırlık", false);
   selectedMufredatGroup = "Yeni Hazırlık";
   navigateTo(pageHadis);
-  switchDaimiTab("mufredat");
+  setDaimiView("mufredat");
   showToast("📜 Yeni Hazırlık haftalık raporu Daimi ile senkronlandı");
 });
 
@@ -5171,7 +5228,9 @@ async function openHazirlikSection(sectionMode) {
 $("menuHazirlikDersBtn").addEventListener("click", () => openHazirlikSection("yoklama"));
 $("menuHazirlikTakibatBtn").addEventListener("click", () => openHazirlikSection("takibat"));
 $("menuHazirlikTalebelerBtn").addEventListener("click", () => openHazirlikSection("talebeler"));
-$("menuHadisBtn").addEventListener("click", () => { renderHadisPage(); navigateTo(pageHadis); });
+$("menuDaimiMufredatBtn").addEventListener("click", () => openDaimiSection("mufredat"));
+$("menuDaimiPlanBtn").addEventListener("click", () => openDaimiSection("plan"));
+$("menuDaimiHadisBtn").addEventListener("click", () => openDaimiSection("hadis"));
 $("menuNamazBtn").addEventListener("click", async () => {
   renderNamazPage();
   navigateTo(pageNamaz);
@@ -5286,7 +5345,17 @@ $("backFromHazirlikBtn").addEventListener("click", () => {
   }
   navigateTo(pageHome);
 });
-$("backFromHadisBtn").addEventListener("click", () => navigateTo(pageHome));
+$("backFromHadisBtn").addEventListener("click", () => {
+  if (daimiActiveView === "mufredat") {
+    setDaimiView("groups-mufredat");
+    return;
+  }
+  if (daimiActiveView === "plan") {
+    setDaimiView("groups-plan");
+    return;
+  }
+  navigateTo(pageHome);
+});
 $("backFromNamazBtn").addEventListener("click", () => navigateTo(pageHome));
 $("backFromYoneticiAuthBtn").addEventListener("click", () => navigateTo(pageHome));
 $("backFromYoneticiPanelBtn").addEventListener("click", () => navigateTo(pageHome));

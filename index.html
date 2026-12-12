@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="style.css?v=ist11">
+  <link rel="stylesheet" href="style.css?v=ist12">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -192,18 +192,32 @@
           </button>
         </div>
       </details>
-      <div class="section-box">
-        <button id="menuHadisBtn" class="section-btn" type="button">
+      <details class="hafizlik-accordion daimi-accordion">
+        <summary class="hafizlik-summary">
           <div class="menu-banner-left">
-            <span class="menu-banner-icon icon-teal">📜</span>
+            <span class="menu-banner-icon icon-navy">📜</span>
             <div class="menu-banner-text">
-              <span class="menu-banner-title">Daimi</span>
-              <span class="menu-banner-sub">Müfredat Takibi • Haftalık Hadis</span>
+              <span class="menu-banner-title">Daimi İşlemleri</span>
+              <span class="menu-banner-sub">Müfredat Takibi • Müfredat Listesi • Haftalık Hadis</span>
             </div>
           </div>
-          <span class="menu-banner-arrow" aria-hidden="true">→</span>
-        </button>
-      </div>
+          <span class="menu-banner-arrow acc-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="accordion-content">
+          <button id="menuDaimiMufredatBtn" class="acc-btn" type="button">
+            <span class="acc-btn-icon">📋</span>
+            <span class="acc-btn-lbl">Müfredat Takibi</span>
+          </button>
+          <button id="menuDaimiPlanBtn" class="acc-btn" type="button">
+            <span class="acc-btn-icon">📅</span>
+            <span class="acc-btn-lbl">Müfredat Listesi</span>
+          </button>
+          <button id="menuDaimiHadisBtn" class="acc-btn" type="button">
+            <span class="acc-btn-icon">🕌</span>
+            <span class="acc-btn-lbl">Haftalık Hadis</span>
+          </button>
+        </div>
+      </details>
 
       <div class="footer-actions">
         <button id="openSettingsBtn" class="footer-btn" type="button">⚙️ Ayarlar</button>
@@ -473,28 +487,20 @@
       </div>
     </section>
 
-    <!-- DAİMİ (MÜFREDAT TAKİBİ & HADİS TAKİBİ) -->
+    <!-- DAİMİ (MÜFREDAT TAKİBİ • MÜFREDAT LİSTESİ • HAFTALIK HADİS) -->
     <section id="pageHadis" class="subpage-shell card hidden">
       <div class="subpage-head">
-        <span class="subpage-title">Daimi</span>
+        <span id="daimiPageTitle" class="subpage-title">📜 Daimi</span>
         <button id="backFromHadisBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
 
-      <!-- Opsi 1: Tab Garis Bawah Bersih -->
-      <nav class="daimi-main-tabs" aria-label="Daimi Sekmeleri">
-        <button class="daimi-tab-btn active" id="daimiTabMufredat" type="button">Müfredat Takibi</button>
-        <button class="daimi-tab-btn" id="daimiTabPlan" type="button">Müfredat Listesi</button>
-        <button class="daimi-tab-btn" id="daimiTabHadis" type="button">Haftalık Hadis</button>
-      </nav>
+      <!-- VIEW 0: DAİMİ GRUP SEÇİMİ (Yeni Hazırlık • Hafızlık • Hafızlık B) -->
+      <div id="daimiGroupsPickView" class="hidden">
+        <div id="daimiGroupsPickGrid" class="group-pick-grid"></div>
+      </div>
 
-      <!-- TAB 1: CUMARTESİ MÜFREDAT TAKİBİ & WHATSAPP RAPORU -->
-      <div id="daimiMufredatView">
-        <div id="mufredatGroupTabs" class="daimi-group-segment" role="tablist" aria-label="Müfredat Grupları">
-          <button class="daimi-seg-btn" data-muf-grp="Yeni Hazırlık" type="button">Yeni Hazırlık</button>
-          <button class="daimi-seg-btn active" data-muf-grp="Hafızlık" type="button">Hafızlık</button>
-          <button class="daimi-seg-btn" data-muf-grp="Hafızlık B" type="button">Hafızlık B</button>
-        </div>
-
+      <!-- VIEW 1: CUMARTESİ MÜFREDAT TAKİBİ & WHATSAPP RAPORU -->
+      <div id="daimiMufredatView" class="hidden">
         <div class="controls-bar mufredat-date-nav">
           <button id="mufredatPrevSatBtn" class="st-btn" type="button" style="min-height:36px; padding:5px 10px;">◀ Önceki</button>
           <div class="date-box" style="justify-content:center;">
@@ -519,14 +525,8 @@
         </div>
       </div>
 
-      <!-- TAB 2: MÜFREDAT GİRİŞİ / DÜZENLEME -->
+      <!-- VIEW 2: MÜFREDAT GİRİŞİ / DÜZENLEME -->
       <div id="daimiPlanView" class="hidden">
-        <div id="mufredatPlanGroupTabs" class="daimi-group-segment" role="tablist" aria-label="Müfredat Plan Grupları">
-          <button class="daimi-seg-btn" data-plan-grp="Yeni Hazırlık" type="button">Yeni Hazırlık</button>
-          <button class="daimi-seg-btn active" data-plan-grp="Hafızlık" type="button">Hafızlık</button>
-          <button class="daimi-seg-btn" data-plan-grp="Hafızlık B" type="button">Hafızlık B</button>
-        </div>
-
         <div class="controls-bar">
           <span id="mufredatPlanTitle" class="date-box">📅 Hafızlık Müfredatı</span>
           <button id="addMufredatPlanBtn" class="st-btn" type="button">+ Yeni Hafta Ekle</button>
@@ -539,7 +539,7 @@
         </div>
       </div>
 
-      <!-- TAB 3: HAFTALIK HADİS-İ ŞERİF & EZBER TAKİBİ -->
+      <!-- VIEW 3: HAFTALIK HADİS-İ ŞERİF & EZBER TAKİBİ -->
       <div id="daimiHadisView" class="hidden">
         <div class="daimi-hadis-hero">
           <div class="daimi-hadis-kicker">۞ Haftalık Hadis-i Şerif ۞</div>
@@ -745,6 +745,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist15" defer></script>
+  <script src="app.js?v=ist16" defer></script>
 </body>
 </html>

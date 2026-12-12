@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="style.css?v=ist6">
+  <link rel="stylesheet" href="style.css?v=ist7">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -395,22 +395,23 @@
     <!-- DAİMİ (MÜFREDAT TAKİBİ & HADİS TAKİBİ) -->
     <section id="pageHadis" class="subpage-shell card hidden">
       <div class="subpage-head">
-        <span class="subpage-title">📜 Daimi • Müfredat &amp; Hadis</span>
+        <span class="subpage-title">Daimi</span>
         <button id="backFromHadisBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
 
-      <div class="filter-tabs" style="margin-bottom:12px;">
-        <button class="filter-tab active" id="daimiTabMufredat" type="button">📋 Müfredat Takibi</button>
-        <button class="filter-tab" id="daimiTabPlan" type="button">📅 Müfredat Listesi</button>
-        <button class="filter-tab" id="daimiTabHadis" type="button">📜 Haftalık Hadis</button>
-      </div>
+      <!-- Opsi 1: Tab Garis Bawah Bersih -->
+      <nav class="daimi-main-tabs" aria-label="Daimi Sekmeleri">
+        <button class="daimi-tab-btn active" id="daimiTabMufredat" type="button">Müfredat Takibi</button>
+        <button class="daimi-tab-btn" id="daimiTabPlan" type="button">Müfredat Listesi</button>
+        <button class="daimi-tab-btn" id="daimiTabHadis" type="button">Haftalık Hadis</button>
+      </nav>
 
       <!-- TAB 1: CUMARTESİ MÜFREDAT TAKİBİ & WHATSAPP RAPORU -->
       <div id="daimiMufredatView">
-        <div id="mufredatGroupTabs" class="filter-tabs" style="margin-bottom:10px;">
-          <button class="filter-tab" data-muf-grp="Yeni Hazırlık" type="button">Yeni Hazırlık</button>
-          <button class="filter-tab active" data-muf-grp="Hafızlık" type="button">Hafızlık</button>
-          <button class="filter-tab" data-muf-grp="Hafızlık B" type="button">Hafızlık B</button>
+        <div id="mufredatGroupTabs" class="daimi-group-segment" role="tablist" aria-label="Müfredat Grupları">
+          <button class="daimi-seg-btn" data-muf-grp="Yeni Hazırlık" type="button">Yeni Hazırlık</button>
+          <button class="daimi-seg-btn active" data-muf-grp="Hafızlık" type="button">Hafızlık</button>
+          <button class="daimi-seg-btn" data-muf-grp="Hafızlık B" type="button">Hafızlık B</button>
         </div>
 
         <div class="controls-bar mufredat-date-nav">
@@ -439,10 +440,10 @@
 
       <!-- TAB 2: MÜFREDAT GİRİŞİ / DÜZENLEME -->
       <div id="daimiPlanView" class="hidden">
-        <div id="mufredatPlanGroupTabs" class="filter-tabs" style="margin-bottom:10px;">
-          <button class="filter-tab" data-plan-grp="Yeni Hazırlık" type="button">Yeni Hazırlık</button>
-          <button class="filter-tab active" data-plan-grp="Hafızlık" type="button">Hafızlık</button>
-          <button class="filter-tab" data-plan-grp="Hafızlık B" type="button">Hafızlık B</button>
+        <div id="mufredatPlanGroupTabs" class="daimi-group-segment" role="tablist" aria-label="Müfredat Plan Grupları">
+          <button class="daimi-seg-btn" data-plan-grp="Yeni Hazırlık" type="button">Yeni Hazırlık</button>
+          <button class="daimi-seg-btn active" data-plan-grp="Hafızlık" type="button">Hafızlık</button>
+          <button class="daimi-seg-btn" data-plan-grp="Hafızlık B" type="button">Hafızlık B</button>
         </div>
 
         <div class="controls-bar">
@@ -457,20 +458,36 @@
         </div>
       </div>
 
-      <!-- TAB 3: HAFTALIK HADİS (MEVCUT IFRAME) -->
+      <!-- TAB 3: HAFTALIK HADİS-İ ŞERİF & EZBER TAKİBİ -->
       <div id="daimiHadisView" class="hidden">
-        <div class="controls-bar" style="margin-bottom:10px;">
-          <span class="date-box">📜 Haftalık Hadis Ezber Takibi</span>
-          <div style="display:flex; gap:5px; flex-wrap:wrap;">
-            <button id="reloadHadisFrameBtn" class="back-btn" type="button">🔄 Yenile</button>
-            <a id="openHadisTabLink" href="#" target="_blank" rel="noopener noreferrer" class="back-btn" style="text-decoration:none; display:inline-flex; align-items:center;">↗ Yeni Sekme</a>
+        <div class="daimi-hadis-hero">
+          <div class="daimi-hadis-kicker">۞ Haftalık Hadis-i Şerif ۞</div>
+          <div id="daimiHadithText" class="daimi-hadis-arabic">خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ</div>
+          <div class="daimi-hadis-actions">
+            <button id="copyHadisBtn" class="hadis-pill-btn" type="button">📋 Metni Kopyala</button>
+            <button id="shareHadisWaBtn" class="hadis-pill-btn hadis-pill-wa" type="button">📲 WhatsApp'ta Paylaş</button>
           </div>
         </div>
+
         <div id="hadisUrlWarning" class="missing-banner hidden">
           ⚠️ <code>HADIS_SCRIPT_URL</code> henüz ayarlanmadı.
         </div>
-        <div style="border:1.5px solid var(--gold); border-radius:14px; overflow:hidden; background:#fff;">
-          <iframe id="hadisIframe" title="Haftalık Hadis Ezber Takibi" src="about:blank" loading="lazy" style="width:100%; height:760px; border:0; display:block;"></iframe>
+
+        <div class="hadis-frame-shell">
+          <div class="hadis-frame-bar">
+            <span class="hadis-frame-title">Ezber Takip Tablosu</span>
+            <div class="hadis-frame-tools">
+              <button id="reloadHadisFrameBtn" class="hadis-mini-btn" type="button">🔄 Yenile</button>
+              <a id="openHadisTabLink" href="#" target="_blank" rel="noopener noreferrer" class="hadis-mini-btn">↗ Tam Ekran</a>
+            </div>
+          </div>
+          <div class="hadis-frame-body">
+            <div id="hadisFrameLoader" class="hadis-frame-loader">
+              <span class="spinner hadis-spinner"></span>
+              <span>Hadis takip sayfası yükleniyor...</span>
+            </div>
+            <iframe id="hadisIframe" title="Haftalık Hadis Ezber Takibi" src="about:blank" loading="lazy" class="hadis-iframe"></iframe>
+          </div>
         </div>
       </div>
     </section>
@@ -639,6 +656,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist9" defer></script>
+  <script src="app.js?v=ist10" defer></script>
 </body>
 </html>

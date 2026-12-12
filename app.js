@@ -894,6 +894,7 @@ function applyServerPayload(data, targetDate, opts = {}) {
   if (data.hadithText) {
     currentHadithText = data.hadithText;
     $("hadithDisplay").textContent = currentHadithText;
+    if ($("daimiHadithText")) $("daimiHadithText").textContent = currentHadithText;
   }
 
   syncGroups();
@@ -3426,16 +3427,56 @@ function switchDaimiTab(tabName) {
 }
 
 function renderHadisIframeOnly() {
+  if ($("daimiHadithText")) $("daimiHadithText").textContent = currentHadithText || "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ";
   const iframe = $("hadisIframe");
   const warn = $("hadisUrlWarning");
   const tabLink = $("openHadisTabLink");
+  const loader = $("hadisFrameLoader");
   const cleanHadis = (HADIS_SCRIPT_URL || "").trim();
   if (!cleanHadis || cleanHadis.startsWith("BURAYA_")) {
-    warn.classList.remove("hidden"); tabLink.href = "#"; iframe.src = "about:blank"; return;
+    warn.classList.remove("hidden");
+    tabLink.href = "#";
+    iframe.src = "about:blank";
+    if (loader) loader.classList.add("hidden");
+    return;
   }
   warn.classList.add("hidden");
   tabLink.href = cleanHadis;
-  if (iframe.getAttribute("src") !== cleanHadis) iframe.src = cleanHadis;
+  if (iframe.getAttribute("src") !== cleanHadis) {
+    if (loader) loader.classList.remove("hidden");
+    iframe.src = cleanHadis;
+  }
+}
+
+if ($("hadisIframe")) {
+  $("hadisIframe").addEventListener("load", () => {
+    if ($("hadisFrameLoader")) $("hadisFrameLoader").classList.add("hidden");
+  });
+}
+
+if ($("copyHadisBtn")) {
+  $("copyHadisBtn").addEventListener("click", async () => {
+    const txt = (currentHadithText || "").trim();
+    if (!txt) return;
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast("📋 Hadis-i Şerif kopyalandı");
+    } catch (_) {
+      showToast("Kopyalama desteklenmiyor");
+    }
+  });
+}
+
+if ($("shareHadisWaBtn")) {
+  $("shareHadisWaBtn").addEventListener("click", () => {
+    const txt = (currentHadithText || "").trim();
+    if (!txt) return;
+    const msg = `*Jhenaidah Farukiye*
+*۞ Haftalık Hadis-i Şerif ۞*
+
+${txt}`;
+    openWhatsAppWithMessage(msg, "");
+  });
 }
 
 async function renderHadisPage() {
@@ -3973,6 +4014,7 @@ $("reloadHadisFrameBtn").addEventListener("click", () => {
   const iframe = $("hadisIframe");
   const cleanHadis = (HADIS_SCRIPT_URL || "").trim();
   if (cleanHadis && !cleanHadis.startsWith("BURAYA_")) {
+    if ($("hadisFrameLoader")) $("hadisFrameLoader").classList.remove("hidden");
     iframe.src = "about:blank";
     setTimeout(() => { iframe.src = cleanHadis; }, 40);
     showToast("Hadis sayfası yenileniyor...");
@@ -4337,6 +4379,7 @@ $("saveYoneticiBtn").addEventListener("click", async () => {
     YONETICI_PIN = nextYoneticiPin;
     currentHadithText = nextHadith;
     $("hadithDisplay").textContent = nextHadith;
+    if ($("daimiHadithText")) $("daimiHadithText").textContent = nextHadith;
 
     applyServerPayload({
       groups: data.groups || cleanGroups,

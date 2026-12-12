@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="style.css?v=ist7">
+  <link rel="stylesheet" href="style.css?v=ist8">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -172,7 +172,7 @@
             <span class="menu-banner-icon icon-teal">🌱</span>
             <div class="menu-banner-text">
               <span class="menu-banner-title">Hazırlık</span>
-              <span class="menu-banner-sub">Pra-Tahfidz • Elif-Ba &amp; Yüzüne</span>
+              <span class="menu-banner-sub">Yoklama • Takibat Ders • Talebeler</span>
             </div>
           </div>
           <span class="menu-banner-arrow" aria-hidden="true">→</span>
@@ -234,6 +234,7 @@
           <button id="applySinavNoteBtn" class="st-btn" type="button">Kaydet</button>
         </div>
       </details>
+      <div id="takrirDayBanner" class="takrir-day-banner hidden"></div>
       <div id="gunlukStudentList" class="student-list"></div>
       <div class="action-bar">
         <button id="saveGunlukBtn" class="btn btn-primary" type="button">💾 Kaydet</button>
@@ -359,13 +360,17 @@
     <!-- HAZIRLIK (PRA-TAHFIDZ) -->
     <section id="pageHazirlik" class="subpage-shell card hidden">
       <div class="subpage-head">
-        <span class="subpage-title">🌱 Hazırlık (Pra-Tahfidz)</span>
+        <span class="subpage-title">🌱 Hazırlık</span>
         <button id="backFromHazirlikBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
-      <div class="filter-tabs">
-        <button class="filter-tab active" id="hazirlikTabYoklama" type="button">📖 Günlük Yoklama</button>
-        <button class="filter-tab" id="hazirlikTabTalebeler" type="button">👥 Hazırlık Talebeleri</button>
-      </div>
+
+      <nav class="daimi-main-tabs" aria-label="Hazırlık Sekmeleri">
+        <button class="daimi-tab-btn active" id="hazirlikTabYoklama" type="button">Günlük Yoklama</button>
+        <button class="daimi-tab-btn" id="hazirlikTabTakibat" type="button">Takibat Ders</button>
+        <button class="daimi-tab-btn" id="hazirlikTabTalebeler" type="button">Talebeler</button>
+      </nav>
+
+      <!-- TAB 1: GÜNLÜK YOKLAMA -->
       <div id="hazirlikYoklamaView">
         <div class="controls-bar">
           <div class="date-box">
@@ -380,6 +385,34 @@
           <button id="waHazirlikBtn" class="btn btn-wa" type="button">📲 WhatsApp'a Gönder</button>
         </div>
       </div>
+
+      <!-- TAB 2: YENİ HAZIRLIK TAKİBAT DERS (DAİMİ İLE SENKRON) -->
+      <div id="hazirlikTakibatView" class="hidden">
+        <div class="controls-bar mufredat-date-nav">
+          <button id="hzTakibatPrevSatBtn" class="st-btn" type="button" style="min-height:36px; padding:5px 10px;">◀ Önceki</button>
+          <div class="date-box" style="justify-content:center;">
+            <label for="hzTakibatDateInput">📅 Cumartesi:</label>
+            <input type="date" id="hzTakibatDateInput" />
+            <span id="hzTakibatWeekBadge" class="juz-tur-pill">-</span>
+          </div>
+          <button id="hzTakibatNextSatBtn" class="st-btn" type="button" style="min-height:36px; padding:5px 10px;">Sonraki ▶</button>
+        </div>
+
+        <div id="hzTakibatHolidayBanner" class="mufredat-holiday-banner hidden"></div>
+        <div id="hzTakibatSubjectsBox" class="student-list"></div>
+
+        <div class="action-bar">
+          <button id="saveHzTakibatBtn" class="btn btn-primary" type="button">💾 Kaydet</button>
+          <button id="waHzTakibatBtn" class="btn btn-wa" type="button">📲 WhatsApp'a Gönder</button>
+        </div>
+
+        <div class="student-card" style="margin-bottom:0;">
+          <div class="chart-title" style="margin-bottom:4px;">📜 WhatsApp Mesaj Önizlemesi (Yeni Hazırlık)</div>
+          <pre id="hzTakibatWaPreview" style="white-space:pre-wrap; font-size:0.84rem; line-height:1.55;"></pre>
+        </div>
+      </div>
+
+      <!-- TAB 3: HAZIRLIK TALEBELERİ -->
       <div id="hazirlikTalebelerView" class="hidden">
         <div class="controls-bar">
           <span class="date-box">🌱 Hazırlık Talebe Listesi</span>
@@ -567,7 +600,7 @@
       </div>
       <div class="student-card" style="margin-bottom:10px;">
         <span class="field-lbl">➕ Yeni Grup Ekle</span>
-        <div class="talebe-edit-row" style="grid-template-columns: 1fr 1fr 78px;">
+        <div class="yonetici-new-grp-grid">
           <div>
             <span class="field-lbl">Grup Adı</span>
             <input type="text" id="newGroupTitleInput" style="width:100%;" placeholder="Örn: Grup 5" />
@@ -575,6 +608,13 @@
           <div>
             <span class="field-lbl">Hoca Adı</span>
             <input type="text" id="newGroupLeaderInput" style="width:100%;" placeholder="Hoca adı" />
+          </div>
+          <div>
+            <span class="field-lbl">Nevi</span>
+            <select id="newGroupNeviSelect" style="width:100%;">
+              <option value="HAFIZLIK">Hafızlık</option>
+              <option value="HAFIZLIK_B">Hafızlık B</option>
+            </select>
           </div>
           <div>
             <span class="field-lbl">Çiçek</span>
@@ -656,6 +696,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist10" defer></script>
+  <script src="app.js?v=ist11" defer></script>
 </body>
 </html>

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist14">
+  <link rel="stylesheet" href="style.css?v=ist15">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -44,6 +44,93 @@
       <div class="pdf-modal-actions">
         <button id="shareWeeklyPdfBtn" class="btn btn-wa" type="button">🖼️ Fotoğraf Gönder (WA)</button>
         <button id="downloadWeeklyPdfBtn" class="btn btn-primary" type="button">⬇️ PDF İndir</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="islemlerSheetOverlay" class="sheet-overlay hidden" aria-hidden="true">
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-label="Tüm İşlemler">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-title">📂 Tüm İşlemler</div>
+          <div class="sheet-sub">Hafızlık • Hazırlık • Daimi modülleri</div>
+        </div>
+        <button id="closeIslemlerBtn" class="sheet-close-btn" type="button" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="sheet-group sheet-grp-hafizlik">
+          <div class="sheet-group-head">
+            <span class="sheet-group-icon icon-gold">📚</span>
+            <div>
+              <div class="sheet-group-title">Hafızlık İşlemleri</div>
+              <div class="sheet-group-sub">Talebe Verileri • Aylık Rapor • Grafik</div>
+            </div>
+          </div>
+          <div class="accordion-content sheet-grid">
+            <button id="menuTalebeBtn" class="acc-btn" type="button">
+              <span class="acc-btn-icon">👥</span>
+              <span class="acc-btn-lbl">Talebe Verileri</span>
+            </button>
+            <button id="menuRaporBtn" class="acc-btn" type="button">
+              <span class="acc-btn-icon">📊</span>
+              <span class="acc-btn-lbl">Aylık Rapor</span>
+            </button>
+            <button id="menuDashboardBtn" class="acc-btn" type="button">
+              <span class="acc-btn-icon">🏆</span>
+              <span class="acc-btn-lbl">Grafik &amp; Sıralama</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sheet-group sheet-grp-hazirlik">
+          <div class="sheet-group-head">
+            <span class="sheet-group-icon icon-teal">🌱</span>
+            <div>
+              <div class="sheet-group-title">Hazırlık İşlemleri</div>
+              <div class="sheet-group-sub">Ders Takibi • Takibat Ders • Talebeler</div>
+            </div>
+          </div>
+          <div class="accordion-content sheet-grid">
+            <button id="menuHazirlikDersBtn" class="acc-btn" type="button">
+              <span class="acc-btn-icon">📖</span>
+              <span class="acc-btn-lbl">Ders Takibi</span>
+            </button>
+            <button id="menuHazirlikTakibatBtn" class="acc-btn" type="button">
+              <span class="acc-btn-icon">📋</span>
+              <span class="acc-btn-lbl">Takibat Ders</span>
+            </button>
+            <button id="menuHazirlikTalebelerBtn" class="acc-btn" type="button">
+              <span class="acc-btn-icon">👥</span>
+              <span class="acc-btn-lbl">Talebeler</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sheet-group sheet-grp-daimi">
+          <div class="sheet-group-head">
+            <span class="sheet-group-icon icon-navy">📜</span>
+            <div>
+              <div class="sheet-group-title">Daimi İşlemleri</div>
+              <div class="sheet-group-sub">Müfredat Takibi • Müfredat Listesi • Hadis</div>
+            </div>
+          </div>
+          <div class="accordion-content sheet-grid">
+            <button id="menuDaimiMufredatBtn" class="acc-btn" type="button">
+              <span class="acc-btn-icon">📋</span>
+              <span class="acc-btn-lbl">Müfredat Takibi</span>
+            </button>
+            <button id="menuDaimiPlanBtn" class="acc-btn" type="button">
+              <span class="acc-btn-icon">📅</span>
+              <span class="acc-btn-lbl">Müfredat Listesi</span>
+            </button>
+            <button id="menuDaimiHadisBtn" class="acc-btn" type="button">
+              <span class="acc-btn-icon">🕌</span>
+              <span class="acc-btn-lbl">Haftalık Hadis</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -115,157 +202,174 @@
   </div>
 
   <div id="appScreen" class="container hidden">
-    <header class="istanbul-banner">
+    <header id="appSubpageBanner" class="istanbul-banner hidden">
       <div class="brand-title">Jhenaidah Farukiye</div>
-      <div id="turkishDateDisplay" class="brand-date">...</div>
-      <!-- İstanbul Silüeti: Sultanahmet Camii, Kız Kulesi, Galata Kulesi, Martılar & Boğaz -->
+      <div id="subpageDateDisplay" class="brand-date">...</div>
       <svg class="istanbul-silhouette" viewBox="0 0 1200 130" preserveAspectRatio="none" aria-hidden="true">
-        <!-- Hilal ve Martılar -->
         <path fill="#e5ce9a" opacity="0.5" d="M1075,18 A13,13 0 1,0 1092,35 A10.5,10.5 0 1,1 1075,18 Z" />
         <g fill="none" stroke="#fffdf7" stroke-width="2" stroke-linecap="round" opacity="0.48">
           <path d="M565,36 Q572,29 579,36 Q586,29 593,36" />
           <path d="M625,24 Q630,19 635,24 Q640,19 645,24" />
           <path d="M748,40 Q754,34 760,40 Q766,34 772,40" />
         </g>
-        <!-- Sultanahmet, Kız Kulesi & Galata Silüeti -->
         <path fill="#fffdf7" opacity="0.26" d="M0,130 L0,104 L38,104 Q54,84 70,104 L96,104 L98,34 L101,14 L104,34 L106,104 L132,104 Q152,74 176,74 Q196,42 240,40 L240,26 L243,26 L243,40 Q287,42 307,74 Q331,74 351,104 L374,104 L376,28 L379,10 L382,28 L384,104 L425,104 L427,44 L430,26 L433,44 L435,104 L490,108 L630,108 L638,98 L644,98 L646,74 L651,64 L656,74 L658,98 L666,98 L674,108 L835,106 Q865,86 898,98 L938,98 L938,52 L935,52 L954,22 L973,52 L970,52 L970,98 L1018,98 Q1048,74 1082,98 L1132,98 L1134,38 L1137,20 L1140,38 L1142,98 L1200,102 L1200,130 Z" />
-        <!-- Ön Boğaz Dalgaları -->
         <path fill="#fffdf7" opacity="0.18" d="M0,114 Q150,102 300,114 T600,114 T900,114 T1200,114 L1200,130 L0,130 Z" />
         <path fill="#fffdf7" opacity="0.3" d="M0,121 Q120,112 240,121 T480,121 T720,121 T960,121 T1200,121 L1200,130 L0,130 Z" />
       </svg>
     </header>
 
-    <!-- ANA SAYFA -->
-    <section id="pageHome" aria-label="Ana Sayfa">
-      <div class="hadith-box">
-        <div class="hadith-label">۞ Haftalık Hadis-i Şerif ۞</div>
-        <div id="hadithDisplay" class="hadith-arabic">خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ</div>
-      </div>
+    <!-- ANA SAYFA (MODERN BENTO & AKILLI TAKİP HUB) -->
+    <section id="pageHome" class="home-shell" aria-label="Ana Sayfa">
 
-      <button id="menuGunlukBtn" class="huge-action-btn" type="button">
-        <div class="huge-btn-text">
-          <span class="huge-btn-title">Günlük Ders</span>
-          <span class="huge-btn-sub">Hafızlık Grubları</span>
-        </div>
-        <div class="huge-btn-icon">📖</div>
-      </button>
-
-      <div class="filter-tabs">
-        <button class="filter-tab active" id="filterBtnBugun" data-filter="bugun" type="button">Bugün</button>
-        <button class="filter-tab" id="filterBtnBuHafta" data-filter="buhafta" type="button">Bu Hafta</button>
-        <button class="filter-tab" id="syncHomeBtn" type="button" style="flex:0 0 auto; padding:8px 13px;" title="Sunucudan son verileri çek">🔄 Yenile</button>
-      </div>
-
-      <div id="missingStudentsBox"></div>
-
-      <button id="menuHazirlikEzberBtn" class="huge-action-btn btn-hazirlik-variant" type="button">
-        <div class="huge-btn-text">
-          <span class="huge-btn-title">Hazırlık Ezber</span>
-          <span class="huge-btn-sub">Hazırlık Grubu • Günlük Ezber Takibi</span>
-        </div>
-        <div class="huge-btn-icon">📗</div>
-      </button>
-
-      <div class="filter-tabs">
-        <button class="filter-tab hz-tab active" id="hzFilterBtnBugun" data-hz-filter="bugun" type="button">Bugün</button>
-        <button class="filter-tab hz-tab" id="hzFilterBtnBuHafta" data-hz-filter="buhafta" type="button">Bu Hafta</button>
-      </div>
-
-      <div id="missingHazirlikEzberBox"></div>
-
-      <button id="menuNamazBtn" class="huge-action-btn btn-namaz-variant" type="button">
-        <div class="huge-btn-text">
-          <span class="huge-btn-title" style="font-size: 1.4rem;">Namaz Yoklama</span>
-          <span class="huge-btn-sub">5 vakit namaz takibi (Bulut kayıtlı)</span>
-        </div>
-        <div class="huge-btn-icon" style="font-size: 1.8rem;">🕌</div>
-      </button>
-
-      <details class="hafizlik-accordion">
-        <summary class="hafizlik-summary">
-          <div class="menu-banner-left">
-            <span class="menu-banner-icon icon-gold">📚</span>
-            <div class="menu-banner-text">
-              <span class="menu-banner-title">Hafızlık İşlemleri</span>
-              <span class="menu-banner-sub">Talebe Verileri • Aylık Rapor • Grafik</span>
-            </div>
+      <!-- 1. HEADER & PROGRES HARİAN -->
+      <div class="home-hero-bar">
+        <div class="home-hero-left">
+          <div class="home-logo-circle">
+            <img src="logo.png" alt="Logo" class="home-logo-img" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='favicon-192x192.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" />
+            <span class="home-logo-fallback" style="display:none;">☪</span>
           </div>
-          <span class="menu-banner-arrow acc-chevron" aria-hidden="true">▾</span>
-        </summary>
-        <div class="accordion-content">
-          <button id="menuTalebeBtn" class="acc-btn" type="button">
-            <span class="acc-btn-icon">👥</span>
-            <span class="acc-btn-lbl">Talebe Verileri</span>
-          </button>
-          <button id="menuRaporBtn" class="acc-btn" type="button">
-            <span class="acc-btn-icon">📊</span>
-            <span class="acc-btn-lbl">Aylık Rapor</span>
-          </button>
-          <button id="menuDashboardBtn" class="acc-btn" type="button">
-            <span class="acc-btn-icon">🏆</span>
-            <span class="acc-btn-lbl">Grafik &amp; Sıralama</span>
-          </button>
-        </div>
-      </details>
-
-      <details class="hafizlik-accordion hazirlik-accordion">
-        <summary class="hafizlik-summary">
-          <div class="menu-banner-left">
-            <span class="menu-banner-icon icon-teal">🌱</span>
-            <div class="menu-banner-text">
-              <span class="menu-banner-title">Hazırlık İşlemleri</span>
-              <span class="menu-banner-sub">Ders Takibi • Takibat Ders • Talebeler</span>
-            </div>
+          <div class="home-hero-text">
+            <div id="turkishDateDisplay" class="home-date-lbl">...</div>
+            <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye</div>
           </div>
-          <span class="menu-banner-arrow acc-chevron" aria-hidden="true">▾</span>
-        </summary>
-        <div class="accordion-content">
-          <button id="menuHazirlikDersBtn" class="acc-btn" type="button">
-            <span class="acc-btn-icon">📖</span>
-            <span class="acc-btn-lbl">Ders Takibi</span>
-          </button>
-          <button id="menuHazirlikTakibatBtn" class="acc-btn" type="button">
-            <span class="acc-btn-icon">📋</span>
-            <span class="acc-btn-lbl">Takibat Ders</span>
-          </button>
-          <button id="menuHazirlikTalebelerBtn" class="acc-btn" type="button">
-            <span class="acc-btn-icon">👥</span>
-            <span class="acc-btn-lbl">Talebeler</span>
-          </button>
         </div>
-      </details>
-      <details class="hafizlik-accordion daimi-accordion">
-        <summary class="hafizlik-summary">
-          <div class="menu-banner-left">
-            <span class="menu-banner-icon icon-navy">📜</span>
-            <div class="menu-banner-text">
-              <span class="menu-banner-title">Daimi İşlemleri</span>
-              <span class="menu-banner-sub">Müfredat Takibi • Müfredat Listesi • Haftalık Hadis</span>
-            </div>
-          </div>
-          <span class="menu-banner-arrow acc-chevron" aria-hidden="true">▾</span>
-        </summary>
-        <div class="accordion-content">
-          <button id="menuDaimiMufredatBtn" class="acc-btn" type="button">
-            <span class="acc-btn-icon">📋</span>
-            <span class="acc-btn-lbl">Müfredat Takibi</span>
-          </button>
-          <button id="menuDaimiPlanBtn" class="acc-btn" type="button">
-            <span class="acc-btn-icon">📅</span>
-            <span class="acc-btn-lbl">Müfredat Listesi</span>
-          </button>
-          <button id="menuDaimiHadisBtn" class="acc-btn" type="button">
-            <span class="acc-btn-icon">🕌</span>
-            <span class="acc-btn-lbl">Haftalık Hadis</span>
-          </button>
-        </div>
-      </details>
-
-      <div class="footer-actions">
-        <button id="openSettingsBtn" class="footer-btn" type="button">⚙️ Ayarlar</button>
-        <button id="openYoneticiBtn" class="footer-btn" type="button">🛡️ Yönetici</button>
-        <button id="logoutBtn" class="footer-btn" type="button">🚪 Çıkış</button>
+        <button id="syncHomeBtn" class="home-sync-btn" type="button" title="Sunucudan son verileri çek" aria-label="Yenile">🔄</button>
       </div>
+
+      <div class="home-progress-grid">
+        <button id="progCardHafizlik" class="prog-card prog-card-haf" type="button">
+          <div class="prog-card-info">
+            <div class="prog-card-top">
+              <span class="prog-icon prog-icon-haf">📖</span>
+              <span class="prog-label">Hafızlık</span>
+            </div>
+            <div id="progHafPct" class="prog-pct">%0</div>
+            <div id="progHafSub" class="prog-sub">0/0 Verdi</div>
+          </div>
+          <div class="prog-ring-wrap" aria-hidden="true">
+            <svg class="prog-ring-svg" viewBox="0 0 48 48">
+              <circle class="prog-ring-track" cx="24" cy="24" r="19" />
+              <circle id="progHafRing" class="prog-ring-fill prog-ring-haf" cx="24" cy="24" r="19" stroke-dasharray="119.38" stroke-dashoffset="119.38" />
+            </svg>
+          </div>
+        </button>
+
+        <button id="progCardHazirlik" class="prog-card prog-card-hz" type="button">
+          <div class="prog-card-info">
+            <div class="prog-card-top">
+              <span class="prog-icon prog-icon-hz">📗</span>
+              <span class="prog-label">Hazırlık Ezber</span>
+            </div>
+            <div id="progHzPct" class="prog-pct">%0</div>
+            <div id="progHzSub" class="prog-sub">0/0 Verdi</div>
+          </div>
+          <div class="prog-ring-wrap" aria-hidden="true">
+            <svg class="prog-ring-svg" viewBox="0 0 48 48">
+              <circle class="prog-ring-track" cx="24" cy="24" r="19" />
+              <circle id="progHzRing" class="prog-ring-fill prog-ring-hz" cx="24" cy="24" r="19" stroke-dasharray="119.38" stroke-dashoffset="119.38" />
+            </svg>
+          </div>
+        </button>
+      </div>
+
+      <!-- 2. HADİS MİNGGUAN (KOMPAKT & ORNAMEN USMANİ) -->
+      <div class="home-hadith-card">
+        <div class="home-hadith-top">
+          <span class="home-hadith-badge">۞ Haftalık Hadis-i Şerif ۞</span>
+          <button id="homeCopyHadisBtn" class="home-hadith-copy" type="button" title="Hadis metnini kopyala" aria-label="Kopyala">📋</button>
+        </div>
+        <div id="hadithDisplay" class="home-hadith-arabic">خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ</div>
+      </div>
+
+      <!-- 3. BENTO GRİD İNTERAKTİF -->
+      <div class="home-bento-grid">
+        <button id="menuGunlukBtn" class="bento-card bento-hero" type="button">
+          <div class="bento-body">
+            <div class="bento-kicker">📖 HAFIZLIK GRUBLARI</div>
+            <div class="bento-title">Günlük Ders</div>
+            <div id="bentoHafSub" class="bento-sub">Günlük ders yoklaması</div>
+            <span class="bento-cta bento-cta-gold">Derse Gir →</span>
+          </div>
+          <div class="bento-art" aria-hidden="true">
+            <svg viewBox="0 0 110 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 82 C18 42 55 18 55 18 C55 18 92 42 92 82 Z" fill="rgba(229,206,154,0.14)" stroke="rgba(229,206,154,0.38)" stroke-width="1.4"/>
+              <path d="M55 68 C46 61 32 61 23 65 L23 39 C32 35 46 36 55 44 C64 36 78 35 87 39 L87 65 C78 61 64 61 55 68 Z" fill="rgba(255,253,247,0.92)" stroke="#c7993b" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M55 44 V68" stroke="#c7993b" stroke-width="1.8"/>
+              <path d="M31 46 H47 M31 53 H46 M63 46 H79 M64 53 H79" stroke="#12436b" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+              <path d="M30 78 L55 70 L80 78" stroke="#e5ce9a" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </button>
+
+        <div class="bento-row-2">
+          <button id="menuHazirlikEzberBtn" class="bento-card bento-hz" type="button">
+            <div class="bento-mini-top">
+              <span class="bento-mini-icon">📗</span>
+              <span class="bento-mini-arrow">→</span>
+            </div>
+            <div class="bento-mini-title">Hazırlık Ezber</div>
+            <div id="bentoHzSub" class="bento-mini-sub">Günlük ezber takibi</div>
+            <span class="bento-cta bento-cta-glass">Ezber Kaydı →</span>
+          </button>
+
+          <button id="menuNamazBtn" class="bento-card bento-namaz" type="button">
+            <div class="bento-mini-top">
+              <span class="bento-mini-icon">🕌</span>
+              <span class="bento-mini-arrow">→</span>
+            </div>
+            <div class="bento-mini-title">Namaz Yoklama</div>
+            <div id="bentoNamazSub" class="bento-mini-sub">5 Vakit Takip</div>
+            <span class="bento-cta bento-cta-glass">Yoklama Yap →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. AKILLI TAKİP HUB (BUGÜN & BU HAFTA • HAFIZLIK & HAZIRLIK) -->
+      <div class="takip-hub-card">
+        <div class="hub-period-tabs" role="tablist">
+          <button class="hub-period-tab active" id="filterBtnBugun" data-filter="bugun" type="button" role="tab">Bugün</button>
+          <button class="hub-period-tab" id="filterBtnBuHafta" data-filter="buhafta" type="button" role="tab">Bu Hafta</button>
+        </div>
+
+        <div class="hub-seg-row">
+          <div class="hub-seg-pills">
+            <button id="hubSegHafizlik" class="hub-seg-btn active" type="button">
+              <span class="hub-dot hub-dot-haf"></span>
+              <span>Hafızlık</span>
+              <span id="hubCountHaf" class="hub-count-badge">0</span>
+            </button>
+            <button id="hubSegHazirlik" class="hub-seg-btn" type="button">
+              <span class="hub-dot hub-dot-hz"></span>
+              <span>Hazırlık</span>
+              <span id="hubCountHz" class="hub-count-badge">0</span>
+            </button>
+          </div>
+          <button id="hubPdfBtn" class="btn-pdf-mading hidden" type="button">🖼️ Pano / PDF</button>
+        </div>
+
+        <div id="hubListContainer" class="hub-list-body"></div>
+      </div>
+
+      <!-- 5. BOTTOM NAVİGATİON DOCK (İŞLEMLER TIKLANINCA AÇILIR) -->
+      <nav class="home-bottom-dock" aria-label="Alt Menü">
+        <button id="openIslemlerBtn" class="dock-btn dock-btn-primary" type="button">
+          <span class="dock-ico">📂</span>
+          <span class="dock-lbl">İşlemler</span>
+        </button>
+        <button id="openSettingsBtn" class="dock-btn" type="button">
+          <span class="dock-ico">⚙️</span>
+          <span class="dock-lbl">Ayarlar</span>
+        </button>
+        <button id="openYoneticiBtn" class="dock-btn" type="button">
+          <span class="dock-ico">🛡️</span>
+          <span class="dock-lbl">Yönetici</span>
+        </button>
+        <button id="logoutBtn" class="dock-btn dock-btn-logout" type="button">
+          <span class="dock-ico">🚪</span>
+          <span class="dock-lbl">Çıkış</span>
+        </button>
+      </nav>
     </section>
 
     <!-- GÜNLÜK DERS GRUP SEÇİMİ -->
@@ -791,6 +895,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist19" defer></script>
+  <script src="app.js?v=ist20" defer></script>
 </body>
 </html>

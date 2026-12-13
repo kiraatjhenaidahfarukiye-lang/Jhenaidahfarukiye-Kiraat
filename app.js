@@ -135,6 +135,25 @@ const pinInput = $("pinInput");
 const pinSubmitBtn = $("pinSubmitBtn");
 const pinError = $("pinError");
 const turkishDateDisplay = $("turkishDateDisplay");
+function setHadithDisplayText(rawText) {
+  const txt = String(rawText || "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ").trim();
+  const baseLen = txt
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+    .replace(/\s+/g, " ")
+    .trim().length;
+  const sizeCls = baseLen > 155
+    ? "hadith-len-xl"
+    : (baseLen > 95 ? "hadith-len-lg" : (baseLen > 45 ? "hadith-len-md" : ""));
+
+  ["hadithDisplay", "daimiHadithText"].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = txt;
+    el.classList.remove("hadith-len-md", "hadith-len-lg", "hadith-len-xl");
+    if (sizeCls) el.classList.add(sizeCls);
+  });
+}
+
 function setHeaderDateText(isoStr) {
   const txt = formatTurkishDate(isoStr);
   if (turkishDateDisplay) turkishDateDisplay.textContent = txt;
@@ -1073,8 +1092,7 @@ function applyServerPayload(data, targetDate, opts = {}) {
 
   if (data.hadithText) {
     currentHadithText = data.hadithText;
-    $("hadithDisplay").textContent = currentHadithText;
-    if ($("daimiHadithText")) $("daimiHadithText").textContent = currentHadithText;
+    setHadithDisplayText(currentHadithText);
   }
 
   syncGroups();
@@ -1689,6 +1707,9 @@ function renderHomeDashboard() {
   const todayStr = getTodayISO();
   const isPazar = parseISO(todayStr).getDay() === 0;
   const isAllHol = isHolidayISO(todayStr);
+
+  // 0) Ensure Hadith auto-scale matches current text
+  setHadithDisplayText(currentHadithText);
 
   // 1) Greeting & sync meta
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
@@ -5506,7 +5527,7 @@ if ($("daimiGroupsPickGrid")) {
 }
 
 function renderHadisIframeOnly() {
-  if ($("daimiHadithText")) $("daimiHadithText").textContent = currentHadithText || "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ";
+  setHadithDisplayText(currentHadithText);
   const iframe = $("hadisIframe");
   const warn = $("hadisUrlWarning");
   const tabLink = $("openHadisTabLink");
@@ -6617,8 +6638,7 @@ $("saveYoneticiBtn").addEventListener("click", async () => {
     APP_PIN = nextAppPin;
     YONETICI_PIN = nextYoneticiPin;
     currentHadithText = nextHadith;
-    $("hadithDisplay").textContent = nextHadith;
-    if ($("daimiHadithText")) $("daimiHadithText").textContent = nextHadith;
+    setHadithDisplayText(nextHadith);
 
     applyServerPayload({
       groups: data.groups || cleanGroups,

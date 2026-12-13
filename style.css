@@ -2567,13 +2567,14 @@ details.hafizlik-accordion.daimi-accordion[open] .menu-banner-icon.icon-navy {
 .prog-ring-haf { stroke: var(--emerald); }
 .prog-ring-hz { stroke: #15803d; }
 
-/* 3. Compact Ornamental Hadith Card */
+/* 3. Clean & Calm Auto-Scale Hadith Card (Opsi 2) */
 .home-hadith-card {
-  background: linear-gradient(180deg, var(--card) 0%, var(--gold-soft) 100%);
-  border: 1.5px solid var(--gold);
-  box-shadow: inset 0 0 0 2.5px var(--card), inset 0 0 0 3.5px var(--gold-light), 0 3px 10px rgba(10, 38, 64, 0.04);
+  background: linear-gradient(180deg, var(--card) 0%, #fcfaf3 100%);
+  border: 1px solid var(--gold-light);
+  border-left: 4px solid var(--gold);
+  box-shadow: 0 2px 10px rgba(10, 38, 64, 0.045);
   border-radius: var(--radius-card);
-  padding: 11px 13px 12px;
+  padding: 10px 13px 12px;
   margin-bottom: 12px;
 }
 .home-hadith-top {
@@ -2581,27 +2582,27 @@ details.hafizlik-accordion.daimi-accordion[open] .menu-banner-icon.icon-navy {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 .home-hadith-badge {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 800;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.65px;
   text-transform: uppercase;
-  color: var(--emerald);
-  background: var(--card);
-  border: 1px solid var(--gold-light);
-  padding: 2px 10px;
+  color: var(--muted);
+  background: var(--gold-soft);
+  border: 1px solid rgba(199, 153, 59, 0.35);
+  padding: 2px 9px;
   border-radius: 99px;
 }
 .home-hadith-copy {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 7px;
-  border: 1px solid var(--gold-light);
+  border: 1px solid var(--border);
   background: var(--card);
-  color: var(--emerald-deep);
-  font-size: 0.82rem;
+  color: var(--muted);
+  font-size: 0.78rem;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -2611,15 +2612,46 @@ details.hafizlik-accordion.daimi-accordion[open] .menu-banner-icon.icon-navy {
 .home-hadith-copy:active {
   background: var(--emerald);
   color: #fffdf7;
+  border-color: var(--emerald);
 }
 .home-hadith-arabic {
   font-family: var(--font-ar);
-  font-size: clamp(1.35rem, 4.6vw, 1.82rem);
-  line-height: 1.55;
+  font-size: clamp(1.28rem, 4.2vw, 1.62rem);
+  line-height: 1.98;
   color: var(--emerald-deep);
   direction: rtl;
   text-align: center;
-  padding: 0 2px;
+  text-wrap: balance;
+  padding: 2px 4px 3px;
+  word-spacing: 1px;
+}
+.home-hadith-arabic.hadith-len-md {
+  font-size: clamp(1.06rem, 3.4vw, 1.3rem);
+  line-height: 2.04;
+}
+.home-hadith-arabic.hadith-len-lg {
+  font-size: clamp(0.95rem, 3vw, 1.15rem);
+  line-height: 2.08;
+}
+.home-hadith-arabic.hadith-len-xl {
+  font-size: clamp(0.86rem, 2.7vw, 1.02rem);
+  line-height: 2.12;
+}
+.daimi-hadis-arabic {
+  line-height: 2.0;
+  text-wrap: balance;
+}
+.daimi-hadis-arabic.hadith-len-md {
+  font-size: clamp(1.25rem, 4.1vw, 1.55rem);
+  line-height: 2.05;
+}
+.daimi-hadis-arabic.hadith-len-lg {
+  font-size: clamp(1.08rem, 3.5vw, 1.32rem);
+  line-height: 2.1;
+}
+.daimi-hadis-arabic.hadith-len-xl {
+  font-size: clamp(0.96rem, 3.1vw, 1.16rem);
+  line-height: 2.14;
 }
 
 /* 4. Interactive Bento Grid */

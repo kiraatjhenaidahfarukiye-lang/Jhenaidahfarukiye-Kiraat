@@ -1,0 +1,22 @@
+{
+  "name": "Jhenaidah Farukiye",
+  "short_name": "Farukiye",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0a2640",
+  "theme_color": "#0a2640",
+  "icons": [
+    {
+      "src": "favicon-192x192.png?v=1",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "favicon-512x512.png?v=1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

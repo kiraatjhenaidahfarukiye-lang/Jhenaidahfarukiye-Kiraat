@@ -1,6 +1,6 @@
 // Jhenaidah Farukiye - Ultra-Fast Modular Engine (app.js)
 // PENTING: Tempel Project URL dan Anon/Publishable Key Supabase Anda di bawah ini
-const SUPABASE_URL = "https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://wcthhbemwdnmzvmsxdwm.supabase.co";
 const SUPABASE_ANON_KEY = "https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/";
 const HADIS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzpkA4-ttXX_oVacZzaTNewWuYdjFpcV0IlZnDrjT1C2T_wJawKdOwWzMTEPO4dsBG_/exec?kurs=Jhenaidah%20Farukiye";
 

@@ -1,5 +1,5 @@
 // Jhenaidah Farukiye - Ultra-Fast Modular Engine (app.js)
-// PENTING: Tempel Project URL dan Anon/Publishable Key dari akun Supabase BARU Anda di bawah ini
+// PENTING: Tempel Project URL dan Anon/Publishable Key Supabase Anda di bawah ini
 const SUPABASE_URL = "https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/";
 const SUPABASE_ANON_KEY = "sb_publishable_IJEy3EKn5SSkVz73Qp3z2w_jP1-R1O4";
 const HADIS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzpkA4-ttXX_oVacZzaTNewWuYdjFpcV0IlZnDrjT1C2T_wJawKdOwWzMTEPO4dsBG_/exec?kurs=Jhenaidah%20Farukiye";
@@ -8,7 +8,7 @@ let APP_PIN = "1234";
 let YONETICI_PIN = "1888";
 
 const STORAGE_KEYS = {
-  bootSnapshot: "farukiye_sb_boot_snap_v11"
+  bootSnapshot: "farukiye_sb_boot_snap_v12"
 };
 
 const EMOJI = {
@@ -69,6 +69,11 @@ const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 let currentPin = "";
 let currentDate = getTodayISO();
 let currentHadithText = "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ";
+let hadithSchedules = [];
+let activeYoneticiTab = "genel";
+let excelMufredatDraftPlans = [];
+let hadisDraftMonthYm = getTodayISO().slice(0, 7);
+let hadisDraftItems = [];
 let currentDesign = { theme: "iznik", corner: "standart", anim: "acik" };
 let groups = DEFAULT_GROUPS.map(g => ({ ...g }));
 let students = [];
@@ -135,8 +140,97 @@ const pinInput = $("pinInput");
 const pinSubmitBtn = $("pinSubmitBtn");
 const pinError = $("pinError");
 const turkishDateDisplay = $("turkishDateDisplay");
-function setHadithDisplayText(rawText) {
-  const txt = String(rawText || "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ").trim();
+function getHadithWeekMetaForDate(isoStr) {
+  const dt = parseISO(isoStr || getTodayISO());
+  dt.setHours(0, 0, 0, 0);
+  const dow = dt.getDay();
+  const dayOffset = dow === 0 ? 6 : (dow - 1); // Pzt=0 ... Paz=6
+  const mon = new Date(dt);
+  mon.setDate(dt.getDate() - dayOffset);
+  const thu = new Date(mon);
+  thu.setDate(mon.getDate() + 3); // 7 günlük haftada çoğunluk ayı = Perşembe'nin ayı
+
+  const ownerYear = thu.getFullYear();
+  const ownerMonthIdx = thu.getMonth();
+  const ownerYM = `${ownerYear}-${String(ownerMonthIdx + 1).padStart(2, "0")}`;
+
+  // Bu ayın ilk Perşembesi -> ondan 3 gün öncesi o ayın 1. Hafta Pazartesi günüdür
+  const firstOfMonth = new Date(ownerYear, ownerMonthIdx, 1);
+  const firstDow = firstOfMonth.getDay();
+  const daysToFirstThu = (4 - firstDow + 7) % 7;
+  const firstThu = new Date(ownerYear, ownerMonthIdx, 1 + daysToFirstThu);
+  const firstMon = new Date(firstThu);
+  firstMon.setDate(firstThu.getDate() - 3);
+
+  const weekNo = Math.round((mon.getTime() - firstMon.getTime()) / (7 * 86400000)) + 1;
+  const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const sun = new Date(mon);
+  sun.setDate(mon.getDate() + 6);
+
+  return {
+    ownerYM,
+    ownerYear,
+    ownerMonthName: MONTHS_TR[ownerMonthIdx] || "",
+    weekNo: Math.max(1, weekNo),
+    dayOffset,
+    mondayISO: toISO(mon),
+    sundayISO: toISO(sun)
+  };
+}
+
+function resolveActiveHadithForDate(isoStr) {
+  const meta = getHadithWeekMetaForDate(isoStr || getTodayISO());
+  const monthItems = (hadithSchedules || [])
+    .filter(h => h.monthYm === meta.ownerYM && String(h.hadithText || "").trim() !== "")
+    .sort((a, b) => (Number(a.weekNo) || 0) - (Number(b.weekNo) || 0));
+
+  if (monthItems.length > 0) {
+    if (meta.weekNo <= monthItems.length) {
+      const picked = monthItems[meta.weekNo - 1];
+      return {
+        text: picked.hadithText,
+        badge: `۞ ${meta.ownerMonthName} ${meta.ownerYear} • ${meta.weekNo}. Hafta ۞`,
+        source: "schedule",
+        mode: "weekly",
+        meta,
+        pickedIndex: meta.weekNo,
+        totalInMonth: monthItems.length
+      };
+    }
+    // 5. Hafta (hadis sayısını aşan ekstra hafta): ay bitene kadar her gün 1..N sırayla döner
+    const rotIdx = meta.dayOffset % monthItems.length;
+    const picked = monthItems[rotIdx];
+    return {
+      text: picked.hadithText,
+      badge: `۞ ${meta.ownerMonthName} • ${meta.weekNo}. Hafta (Günlük Dönüşüm ${rotIdx + 1}/${monthItems.length}) ۞`,
+      source: "schedule",
+      mode: "daily_rotate",
+      meta,
+      pickedIndex: rotIdx + 1,
+      totalInMonth: monthItems.length
+    };
+  }
+
+  return {
+    text: String(currentHadithText || "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ").trim(),
+    badge: "۞ Haftalık Hadis-i Şerif ۞",
+    source: "manual",
+    mode: "manual",
+    meta,
+    pickedIndex: 0,
+    totalInMonth: 0
+  };
+}
+
+function getEffectiveHadithText() {
+  return resolveActiveHadithForDate(getTodayISO()).text;
+}
+
+function setHadithDisplayText(rawText, badgeOverride = null) {
+  const resolved = resolveActiveHadithForDate(getTodayISO());
+  const txt = String(rawText || resolved.text || "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ").trim();
+  const badgeText = badgeOverride !== null ? badgeOverride : resolved.badge;
+
   const baseLen = txt
     .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
     .replace(/\s+/g, " ")
@@ -151,6 +245,11 @@ function setHadithDisplayText(rawText) {
     el.textContent = txt;
     el.classList.remove("hadith-len-md", "hadith-len-lg", "hadith-len-xl");
     if (sizeCls) el.classList.add(sizeCls);
+  });
+
+  ["homeHadithBadge", "daimiHadisBadge"].forEach(id => {
+    const el = $(id);
+    if (el) el.textContent = badgeText;
   });
 }
 
@@ -530,7 +629,7 @@ function normalizeLogRow(l) {
     sayfa: syf,
     hafizPages: hPages,
     dersMode: mode,
-    turChoiceAction: mode === "HAFIZ" ? "" : String(l.tur_choice_action ?? l.turChoiceAction ?? "").trim()
+    turChoiceAction: (mode === "HAFIZ" && String(l.tur_choice_action ?? l.turChoiceAction ?? "").trim() !== "TOPLU_TAKRIR") ? "" : String(l.tur_choice_action ?? l.turChoiceAction ?? "").trim()
   };
 }
 
@@ -663,7 +762,7 @@ async function fetchCoreBootData(dateStr) {
   const ym = dateStr.slice(0, 7);
   const range = getMonthRange(ym);
 
-  const [settingsRows, groupRows, studentRows, holidayRows, logRows, examNoteRows, hzStudentRows, hzEzberLogRows] = await Promise.all([
+  const [settingsRows, groupRows, studentRows, holidayRows, logRows, examNoteRows, hzStudentRows, hzEzberLogRows, hadithSchedRows] = await Promise.all([
     sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin,ui_theme,ui_corner,ui_anim")
       .catch(() => sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin").catch(() => [])),
     sbFetch("/groups?select=id,title,leader,flower,nevi&order=sort_order.asc,id.asc")
@@ -676,7 +775,8 @@ async function fetchCoreBootData(dateStr) {
     sbFetch(`/exam_notes?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,note_text`).catch(() => []),
     sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note,group_id&order=id.asc")
       .catch(() => sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note&order=id.asc").catch(() => [])),
-    sbFetch(`/hazirlik_ezber_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status&order=id.asc&limit=5000`).catch(() => [])
+    sbFetch(`/hazirlik_ezber_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status&order=id.asc&limit=5000`).catch(() => []),
+    sbFetch("/hadith_schedules?select=id,month_ym,week_no,hadith_text&order=month_ym.asc,week_no.asc").catch(() => [])
   ]);
 
   const setRow = (settingsRows && settingsRows[0]) || null;
@@ -732,6 +832,12 @@ async function fetchCoreBootData(dateStr) {
     hazirlikEzberLogs: (hzEzberLogRows || []).map(normalizeHazirlikEzberLogRow),
     examNotes: mappedExamNotes,
     hadithText: (setRow && setRow.hadith_text) || currentHadithText,
+    hadithSchedules: (hadithSchedRows || []).map(h => ({
+      id: String(h.id || "").trim(),
+      monthYm: String(h.month_ym || h.monthYm || "").trim(),
+      weekNo: Math.max(1, Number(h.week_no ?? h.weekNo) || 1),
+      hadithText: String(h.hadith_text ?? h.hadithText ?? "").trim()
+    })).filter(h => h.monthYm && h.hadithText),
     appPin: (setRow && setRow.app_pin) ? String(setRow.app_pin).trim() : APP_PIN,
     yoneticiPin: (setRow && setRow.yonetici_pin) ? String(setRow.yonetici_pin).trim() : YONETICI_PIN,
     design: mappedDesign
@@ -769,8 +875,10 @@ function rebuildIndexes() {
     if (!dSet) { dSet = new Set(); _loggedDatesByStudent.set(sid, dSet); }
     dSet.add(dt);
 
-    const prevMax = _maxLogDateByStudent.get(sid);
-    if (!prevMax || dt > prevMax) _maxLogDateByStudent.set(sid, dt);
+    if (String(l.turChoiceAction || "").trim() !== "TOPLU_TAKRIR") {
+      const prevMax = _maxLogDateByStudent.get(sid);
+      if (!prevMax || dt > prevMax) _maxLogDateByStudent.set(sid, dt);
+    }
 
     let sArr = _logsByStudentSorted.get(sid);
     if (!sArr) { sArr = []; _logsByStudentSorted.set(sid, sArr); }
@@ -800,6 +908,7 @@ function scheduleSaveBootSnapshot() {
         hazirlikEzberLogs: allHazirlikEzberLogs.filter(l => l.date.slice(0, 7) === todayYm),
         examNotes: sinavNotes,
         hadithText: currentHadithText,
+        hadithSchedules,
         appPin: APP_PIN,
         yoneticiPin: YONETICI_PIN,
         design: currentDesign
@@ -1090,10 +1199,18 @@ function applyServerPayload(data, targetDate, opts = {}) {
   }
   if (data.design) applyDesign(data.design);
 
+  if (Array.isArray(data.hadithSchedules)) {
+    hadithSchedules = data.hadithSchedules.map(h => ({
+      id: String(h.id || `hs_${h.monthYm || h.month_ym}_w${h.weekNo || h.week_no}`).trim(),
+      monthYm: String(h.monthYm ?? h.month_ym ?? "").trim(),
+      weekNo: Math.max(1, Number(h.weekNo ?? h.week_no) || 1),
+      hadithText: String(h.hadithText ?? h.hadith_text ?? "").trim()
+    })).filter(h => h.monthYm && h.hadithText);
+  }
   if (data.hadithText) {
     currentHadithText = data.hadithText;
-    setHadithDisplayText(currentHadithText);
   }
+  setHadithDisplayText(getEffectiveHadithText());
 
   syncGroups();
   if (!opts.skipDailyRebuild) {
@@ -1132,7 +1249,7 @@ function applySavePayload(data, dateStr, records, groupId) {
         sayfa: syf,
         hafizPages: hPages,
         dersMode: mode,
-        turChoiceAction: mode === "HAFIZ" ? "" : (r.turChoice || "")
+        turChoiceAction: (mode === "HAFIZ" && r.turChoice !== "TOPLU_TAKRIR") ? "" : (r.turChoice || "")
       });
     });
     const nextLogs = allLogs.filter(l => !updatedMap.has(`${l.date}__${l.studentId}`));
@@ -1171,7 +1288,7 @@ function applyOptimisticAttendance(dateStr, records, groupId) {
       sayfa: syf,
       hafizPages: hPages,
       dersMode: mode,
-      turChoiceAction: mode === "HAFIZ" ? "" : (r.turChoice || "")
+      turChoiceAction: (mode === "HAFIZ" && r.turChoice !== "TOPLU_TAKRIR") ? "" : (r.turChoice || "")
     });
 
     const maxDt = _maxLogDateByStudent.get(sid) || "";
@@ -1327,6 +1444,77 @@ function computeBackfillJuzTur(anchor, statusKey) {
   return { juz: aJuz, tur: aTur, sayfa: 1, hafizPages: 20, dersMode: aMode };
 }
 
+function computeStudentExpectedStateOnDate(st, dateStr) {
+  const sid = st.id;
+  const stMode = normalizeDersMode(st.dersMode);
+  const stJuz = st.juz;
+  const stTur = st.tur;
+  const stPages = stMode === "HAFIZ"
+    ? normalizeHafizPages(st.hafizPages, 5)
+    : (stMode === "HASLAMA" ? normalizeHaslamaPages(st.hafizPages, 20) : 20);
+  const stSayfa = stMode === "HAFIZ"
+    ? snapSayfaForTarget(st.sayfa, stPages)
+    : (stMode === "HASLAMA" ? snapHaslamaSayfa(st.sayfa, stPages) : 1);
+
+  // Sadece normal ders kayıtlarını dikkate al; TOPLU_TAKRIR günleri cüz/tur ilerlemesini asla etkilemez!
+  const normalLogs = (_logsByStudentSorted.get(sid) || [])
+    .filter(l => String(l.turChoiceAction || "").trim() !== "TOPLU_TAKRIR");
+
+  let prevLog = null, nextLog = null;
+  for (let i = 0; i < normalLogs.length; i++) {
+    const l = normalLogs[i];
+    if (l.date < dateStr) prevLog = l;
+    else if (l.date > dateStr) { nextLog = l; break; }
+  }
+
+  if (prevLog) {
+    const pMode = normalizeDersMode(prevLog.dersMode || stMode);
+    if (pMode === "HAFIZ") {
+      const pPages = normalizeHafizPages(prevLog.hafizPages || stPages, stPages);
+      const pSayfa = Math.min(20, Math.max(1, Number(prevLog.sayfa) || 1));
+      const pos = prevLog.status === "Setor"
+        ? advanceHafizPosition(prevLog.juz || 1, pSayfa, pPages)
+        : { juz: prevLog.juz || 1, sayfa: pSayfa };
+      return { juz: pos.juz, tur: stTur, sayfa: pos.sayfa, hafizPages: pPages, dersMode: "HAFIZ", needsTurChoice: false, baseTur: stTur, backfillAnchor: null };
+    }
+    if (pMode === "HASLAMA" && Number(prevLog.hafizPages) === 10) {
+      const pJuz = prevLog.juz || 1;
+      const pTur = prevLog.tur || 1;
+      const pSayfa = snapHaslamaSayfa(prevLog.sayfa, 10);
+      const wasPostpone = String(prevLog.turChoiceAction || "").startsWith("POSTPONE");
+      if (wasPostpone) {
+        return { juz: 30, tur: pTur, sayfa: 11, hafizPages: 10, dersMode: "HASLAMA", needsTurChoice: true, baseTur: pTur, backfillAnchor: null };
+      }
+      if (prevLog.status === "Setor") {
+        const nxt = advanceHaslamaPosition(pJuz, pSayfa, 10);
+        return { juz: nxt.juz, tur: pTur, sayfa: nxt.sayfa, hafizPages: 10, dersMode: "HASLAMA", needsTurChoice: Boolean(nxt.finishedTur), baseTur: pTur, backfillAnchor: null };
+      }
+      return { juz: pJuz, tur: pTur, sayfa: pSayfa, hafizPages: 10, dersMode: "HASLAMA", needsTurChoice: false, baseTur: pTur, backfillAnchor: null };
+    }
+    const pJuz = prevLog.juz || 1;
+    const pTur = prevLog.tur || 1;
+    const promptChoice = (prevLog.status === "Setor" && pJuz >= 30) || String(prevLog.turChoiceAction || "").startsWith("POSTPONE");
+    const nextJuz = (prevLog.status === "Setor" && pJuz < 30) ? (pJuz + 1) : pJuz;
+    return { juz: promptChoice ? 30 : nextJuz, tur: pTur, sayfa: 1, hafizPages: 20, dersMode: pMode, needsTurChoice: promptChoice, baseTur: pTur, backfillAnchor: null };
+  }
+
+  if (nextLog) {
+    const nMode = normalizeDersMode(nextLog.dersMode || stMode);
+    const nPages = nMode === "HAFIZ"
+      ? normalizeHafizPages(nextLog.hafizPages || stPages, stPages)
+      : (nMode === "HASLAMA" ? normalizeHaslamaPages(nextLog.hafizPages ?? stPages, 20) : 20);
+    const nSayfa = nMode === "HAFIZ"
+      ? Math.min(20, Math.max(1, Number(nextLog.sayfa) || stSayfa))
+      : (nMode === "HASLAMA" ? snapHaslamaSayfa(nextLog.sayfa ?? stSayfa, nPages) : 1);
+    const anchor = { juz: nextLog.juz || stJuz, tur: nextLog.tur || stTur, sayfa: nSayfa, hafizPages: nPages, dersMode: nMode };
+    return { juz: anchor.juz, tur: anchor.tur, sayfa: anchor.sayfa, hafizPages: anchor.hafizPages, dersMode: anchor.dersMode, needsTurChoice: false, baseTur: anchor.tur, backfillAnchor: anchor };
+  }
+
+  const maxLogDt = _maxLogDateByStudent.get(sid) || "";
+  const shouldPromptChoice = stMode !== "HAFIZ" && Boolean(st.awaitingTurChoice) && (!maxLogDt || dateStr > maxLogDt);
+  return { juz: shouldPromptChoice ? 30 : stJuz, tur: stTur, sayfa: stSayfa, hafizPages: stPages, dersMode: stMode, needsTurChoice: shouldPromptChoice, baseTur: stTur, backfillAnchor: null };
+}
+
 function buildDailyEntriesForDate(dateStr) {
   const next = {};
   for (let s = 0; s < students.length; s++) {
@@ -1344,6 +1532,27 @@ function buildDailyEntriesForDate(dateStr) {
     const existingLog = _logByDateSid.get(`${dateStr}__${sid}`);
 
     if (existingLog) {
+      const isTakrirLog = String(existingLog.turChoiceAction || "").trim() === "TOPLU_TAKRIR";
+      if (isTakrirLog) {
+        // Toplu Takrir gününde Sıradaki Hedef her zaman o tarihin gerçek tarihsel hedefidir (Pazartesi sonrası kaymaz!)
+        const expected = computeStudentExpectedStateOnDate(st, dateStr);
+        next[sid] = {
+          status: existingLog.status || "",
+          juz: expected.juz,
+          tur: expected.tur,
+          sayfa: expected.sayfa,
+          hafizPages: expected.hafizPages,
+          dersMode: expected.dersMode,
+          needsTurChoice: false,
+          baseTur: expected.tur,
+          turChoice: "TOPLU_TAKRIR",
+          showYeniSubmenu: false,
+          showHaslamaSubmenu: false,
+          backfillAnchor: null
+        };
+        continue;
+      }
+
       const logMode = normalizeDersMode(existingLog.dersMode || stMode);
       const logTur = existingLog.tur || stTur;
       const logPages = logMode === "HAFIZ"
@@ -1352,8 +1561,7 @@ function buildDailyEntriesForDate(dateStr) {
       const logSayfa = logMode === "HAFIZ"
         ? Math.min(20, Math.max(1, Number(existingLog.sayfa) || stSayfa))
         : (logMode === "HASLAMA" ? snapHaslamaSayfa(existingLog.sayfa ?? stSayfa, logPages) : 1);
-      const isTakrirLog = String(existingLog.turChoiceAction || "").trim() === "TOPLU_TAKRIR";
-      const parsed = (logMode === "HAFIZ" || isTakrirLog) ? { kind: "", baseTur: logTur } : parseTurChoiceTag(existingLog.turChoiceAction, logTur);
+      const parsed = logMode === "HAFIZ" ? { kind: "", baseTur: logTur } : parseTurChoiceTag(existingLog.turChoiceAction, logTur);
       next[sid] = {
         status: existingLog.status || "",
         juz: existingLog.juz || stJuz,
@@ -1371,60 +1579,21 @@ function buildDailyEntriesForDate(dateStr) {
       continue;
     }
 
-    const stLogs = _logsByStudentSorted.get(sid) || [];
-    let prevLog = null, nextLog = null;
-    for (let i = 0; i < stLogs.length; i++) {
-      const l = stLogs[i];
-      if (l.date < dateStr) prevLog = l;
-      else if (l.date > dateStr) { nextLog = l; break; }
-    }
-
-    if (!prevLog && nextLog) {
-      const nMode = normalizeDersMode(nextLog.dersMode || stMode);
-      const nPages = nMode === "HAFIZ"
-        ? normalizeHafizPages(nextLog.hafizPages || stPages, stPages)
-        : (nMode === "HASLAMA" ? normalizeHaslamaPages(nextLog.hafizPages ?? stPages, 20) : 20);
-      const nSayfa = nMode === "HAFIZ"
-        ? Math.min(20, Math.max(1, Number(nextLog.sayfa) || stSayfa))
-        : (nMode === "HASLAMA" ? snapHaslamaSayfa(nextLog.sayfa ?? stSayfa, nPages) : 1);
-      const anchor = { juz: nextLog.juz || stJuz, tur: nextLog.tur || stTur, sayfa: nSayfa, hafizPages: nPages, dersMode: nMode };
-      next[sid] = { status: "", juz: anchor.juz, tur: anchor.tur, sayfa: anchor.sayfa, hafizPages: anchor.hafizPages, dersMode: anchor.dersMode, needsTurChoice: false, baseTur: anchor.tur, turChoice: "", showYeniSubmenu: false, showHaslamaSubmenu: false, backfillAnchor: anchor };
-    } else if (prevLog && nextLog) {
-      const pMode = normalizeDersMode(prevLog.dersMode || stMode);
-      if (pMode === "HAFIZ") {
-        const pPages = normalizeHafizPages(prevLog.hafizPages || stPages, stPages);
-        const pSayfa = Math.min(20, Math.max(1, Number(prevLog.sayfa) || 1));
-        const pos = prevLog.status === "Setor"
-          ? advanceHafizPosition(prevLog.juz || 1, pSayfa, pPages)
-          : { juz: prevLog.juz || 1, sayfa: pSayfa };
-        next[sid] = { status: "", juz: pos.juz, tur: stTur, sayfa: pos.sayfa, hafizPages: pPages, dersMode: "HAFIZ", needsTurChoice: false, baseTur: stTur, turChoice: "", showYeniSubmenu: false, showHaslamaSubmenu: false, backfillAnchor: null };
-      } else if (pMode === "HASLAMA" && Number(prevLog.hafizPages) === 10) {
-        const pJuz = prevLog.juz || 1;
-        const pTur = prevLog.tur || 1;
-        const pSayfa = snapHaslamaSayfa(prevLog.sayfa, 10);
-        const wasPostpone = String(prevLog.turChoiceAction || "").startsWith("POSTPONE");
-        if (wasPostpone) {
-          next[sid] = { status: "", juz: 30, tur: pTur, sayfa: 11, hafizPages: 10, dersMode: "HASLAMA", needsTurChoice: true, baseTur: pTur, turChoice: "", showYeniSubmenu: false, showHaslamaSubmenu: false, backfillAnchor: null };
-        } else if (prevLog.status === "Setor") {
-          const nxt = advanceHaslamaPosition(pJuz, pSayfa, 10);
-          next[sid] = { status: "", juz: nxt.juz, tur: pTur, sayfa: nxt.sayfa, hafizPages: 10, dersMode: "HASLAMA", needsTurChoice: Boolean(nxt.finishedTur), baseTur: pTur, turChoice: "", showYeniSubmenu: false, showHaslamaSubmenu: false, backfillAnchor: null };
-        } else {
-          next[sid] = { status: "", juz: pJuz, tur: pTur, sayfa: pSayfa, hafizPages: 10, dersMode: "HASLAMA", needsTurChoice: false, baseTur: pTur, turChoice: "", showYeniSubmenu: false, showHaslamaSubmenu: false, backfillAnchor: null };
-        }
-      } else if (String(prevLog.turChoiceAction || "").trim() === "TOPLU_TAKRIR") {
-        next[sid] = { status: "", juz: prevLog.juz || stJuz, tur: prevLog.tur || stTur, sayfa: stSayfa, hafizPages: stPages, dersMode: stMode, needsTurChoice: false, baseTur: prevLog.tur || stTur, turChoice: "", showYeniSubmenu: false, showHaslamaSubmenu: false, backfillAnchor: null };
-      } else {
-        const pJuz = prevLog.juz || 1;
-        const pTur = prevLog.tur || 1;
-        const promptMidChoice = (prevLog.status === "Setor" && pJuz >= 30) || String(prevLog.turChoiceAction || "").startsWith("POSTPONE");
-        const midJuz = (prevLog.status === "Setor" && pJuz < 30) ? (pJuz + 1) : pJuz;
-        next[sid] = { status: "", juz: promptMidChoice ? 30 : midJuz, tur: pTur, sayfa: 1, hafizPages: 20, dersMode: pMode, needsTurChoice: promptMidChoice, baseTur: pTur, turChoice: "", showYeniSubmenu: false, showHaslamaSubmenu: false, backfillAnchor: null };
-      }
-    } else {
-      const maxLogDt = _maxLogDateByStudent.get(sid) || "";
-      const shouldPromptChoice = stMode !== "HAFIZ" && Boolean(st.awaitingTurChoice) && (!maxLogDt || dateStr > maxLogDt);
-      next[sid] = { status: "", juz: shouldPromptChoice ? 30 : stJuz, tur: stTur, sayfa: stSayfa, hafizPages: stPages, dersMode: stMode, needsTurChoice: shouldPromptChoice, baseTur: stTur, turChoice: "", showYeniSubmenu: false, showHaslamaSubmenu: false, backfillAnchor: null };
-    }
+    const expected = computeStudentExpectedStateOnDate(st, dateStr);
+    next[sid] = {
+      status: "",
+      juz: expected.juz,
+      tur: expected.tur,
+      sayfa: expected.sayfa,
+      hafizPages: expected.hafizPages,
+      dersMode: expected.dersMode,
+      needsTurChoice: expected.needsTurChoice,
+      baseTur: expected.baseTur,
+      turChoice: "",
+      showYeniSubmenu: false,
+      showHaslamaSubmenu: false,
+      backfillAnchor: expected.backfillAnchor
+    };
   }
   dailyEntries = next;
 }
@@ -1708,8 +1877,8 @@ function renderHomeDashboard() {
   const isPazar = parseISO(todayStr).getDay() === 0;
   const isAllHol = isHolidayISO(todayStr);
 
-  // 0) Ensure Hadith auto-scale matches current text
-  setHadithDisplayText(currentHadithText);
+  // 0) Ensure Hadith auto-scale matches active weekly/daily rotated hadith
+  setHadithDisplayText(getEffectiveHadithText());
 
   // 1) Greeting & sync meta
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
@@ -2331,7 +2500,7 @@ async function openWeeklyVermediPdfModal(triggerBtn, mode = "hafizlik") {
       kpiMissesLabel: isHzEzber ? "Toplam Eksik Ezber" : "Toplam Eksik Ders",
       rangeText: week.rangeText,
       printDateTr: formatTurkishDate(week.todayISO),
-      hadithText: currentHadithText || "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ",
+      hadithText: getEffectiveHadithText() || "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ",
       logoDataUrl,
       totalStudents: list.length,
       totalMisses: list.reduce((sum, x) => sum + x.count, 0),
@@ -2556,7 +2725,7 @@ if ($("progCardHazirlik")) {
 
 if ($("homeCopyHadisBtn")) {
   $("homeCopyHadisBtn").addEventListener("click", async () => {
-    const txt = (currentHadithText || "").trim();
+    const txt = (getEffectiveHadithText() || "").trim();
     if (!txt) return;
     try {
       await navigator.clipboard.writeText(txt);
@@ -2909,7 +3078,10 @@ function renderGunlukDetailPage() {
       const subNote = document.createElement("div");
       subNote.className = "takrir-sub-note";
       const daysDetail = takrirInfo.count > 0 ? `Verilenler: ${takrirInfo.dayTags.join(" • ")}` : "Hafta içi (Verdi) kaydı bulunmuyor";
-      subNote.innerHTML = `<span>${escHtml(daysDetail)}</span><span>Sıradaki Hedef: Cüz ${st.juz || 1} • Tur ${st.tur || 1}</span>`;
+      const targetJuz = entry.juz || st.juz || 1;
+      const targetTur = entry.tur || st.tur || 1;
+      const targetTxt = entry.dersMode === "HAFIZ" ? formatHafizPillBase(targetJuz, entry.sayfa, entry.hafizPages) : `Cüz ${targetJuz} • Tur ${targetTur}`;
+      subNote.innerHTML = `<span>${escHtml(daysDetail)}</span><span>Sıradaki Hedef: ${escHtml(targetTxt)}</span>`;
       card.appendChild(subNote);
 
       const grpRow = document.createElement("div");
@@ -3200,8 +3372,8 @@ function collectSelectedGunlukRecords() {
         id: sid,
         name: st.name,
         status: finalStatus,
-        juz: Math.min(30, Math.max(1, Number(isTakrirToday ? st.juz : entry.juz) || 1)),
-        tur: Math.max(1, Number(isTakrirToday ? st.tur : entry.tur) || 1),
+        juz: Math.min(30, Math.max(1, Number(entry.juz || st.juz) || 1)),
+        tur: Math.max(1, Number(entry.tur || st.tur) || 1),
         sayfa: syf,
         hafizPages: hPages,
         dersMode: mode,
@@ -5527,7 +5699,7 @@ if ($("daimiGroupsPickGrid")) {
 }
 
 function renderHadisIframeOnly() {
-  setHadithDisplayText(currentHadithText);
+  setHadithDisplayText(getEffectiveHadithText());
   const iframe = $("hadisIframe");
   const warn = $("hadisUrlWarning");
   const tabLink = $("openHadisTabLink");
@@ -5556,7 +5728,7 @@ if ($("hadisIframe")) {
 
 if ($("copyHadisBtn")) {
   $("copyHadisBtn").addEventListener("click", async () => {
-    const txt = (currentHadithText || "").trim();
+    const txt = (getEffectiveHadithText() || "").trim();
     if (!txt) return;
     try {
       await navigator.clipboard.writeText(txt);
@@ -5569,7 +5741,7 @@ if ($("copyHadisBtn")) {
 
 if ($("shareHadisWaBtn")) {
   $("shareHadisWaBtn").addEventListener("click", () => {
-    const txt = (currentHadithText || "").trim();
+    const txt = (getEffectiveHadithText() || "").trim();
     if (!txt) return;
     const msg = `*Jhenaidah Farukiye*\n*۞ Haftalık Hadis-i Şerif ۞*\n\n${txt}`;
     openWhatsAppWithMessage(msg, "");
@@ -6241,6 +6413,34 @@ $("reloadHadisFrameBtn").addEventListener("click", () => {
   }
 });
 
+function setYoneticiTab(tabKey) {
+  activeYoneticiTab = tabKey || "genel";
+  const panes = {
+    genel: "yoneticiTabGenel",
+    gruplar: "yoneticiTabGruplar",
+    mufredat: "yoneticiTabMufredat",
+    hadis: "yoneticiTabHadis",
+    tatil: "yoneticiTabTatil"
+  };
+  Object.keys(panes).forEach(k => {
+    const el = $(panes[k]);
+    if (el) el.classList.toggle("hidden", k !== activeYoneticiTab);
+  });
+  const tabsBar = $("yoneticiTabsBar");
+  if (tabsBar) {
+    tabsBar.querySelectorAll("[data-ytab]").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-ytab") === activeYoneticiTab);
+    });
+  }
+  const mainSaveBar = $("yoneticiMainSaveBar");
+  if (mainSaveBar) {
+    mainSaveBar.classList.toggle("hidden", activeYoneticiTab === "mufredat" || activeYoneticiTab === "hadis");
+  }
+  if (activeYoneticiTab === "hadis") {
+    renderYoneticiHadisTab();
+  }
+}
+
 function populateYoneticiPanelFields() {
   syncGroups();
   renderYoneticiGroupsList();
@@ -6248,11 +6448,21 @@ function populateYoneticiPanelFields() {
   $("hadithEditInput").value = currentHadithText;
   $("editAppPinInput").value = APP_PIN;
   $("editYoneticiPinInput").value = YONETICI_PIN;
+  if ($("hadisScheduleMonthInput") && !$("hadisScheduleMonthInput").value) {
+    $("hadisScheduleMonthInput").value = hadisDraftMonthYm || getTodayISO().slice(0, 7);
+  }
+  setYoneticiTab(activeYoneticiTab);
+  renderYoneticiHadisTab();
 }
 
 $("openYoneticiBtn").addEventListener("click", async () => {
-  populateYoneticiPanelFields();
-  navigateTo(yoneticiUnlocked ? pageYoneticiPanel : pageYoneticiAuth);
+  if (yoneticiUnlocked) {
+    populateYoneticiPanelFields();
+    navigateTo(pageYoneticiPanel);
+  } else {
+    resetYoneticiPinEntry(true);
+    navigateTo(pageYoneticiAuth);
+  }
   if (isSupabaseConfigured()) {
     try {
       const [fresh] = await Promise.all([
@@ -6262,6 +6472,7 @@ $("openYoneticiBtn").addEventListener("click", async () => {
       hasFetchedInitialData = true;
       applyServerPayload(fresh, currentDate, { skipDailyRebuild: true });
       if (!pageYoneticiPanel.classList.contains("hidden")) populateYoneticiPanelFields();
+      else if (!pageYoneticiAuth.classList.contains("hidden")) renderYoneticiPinDots();
     } catch (_) {}
   }
 });
@@ -6378,11 +6589,118 @@ $("waBengaliBtn").addEventListener("click", () => {
   openWhatsAppWithMessage($("bengaliReportPreview").textContent || "", $("raporWaPhoneInput").value.trim());
 });
 
-$("yoneticiUnlockBtn").addEventListener("click", async () => {
+let yoneticiPinBusy = false;
+
+function getYoneticiExpectedPinLen() {
+  return Math.min(6, Math.max(4, String(YONETICI_PIN || "1888").trim().length));
+}
+
+function renderYoneticiPinDots() {
+  const dotsWrap = $("yoneticiPinDots");
   const yPin = $("yoneticiPinInput");
-  const enteredY = yPin.value.trim();
+  if (!dotsWrap || !yPin) return;
+  const val = yPin.value || "";
+  const targetLen = getYoneticiExpectedPinLen();
+  if (dotsWrap.children.length !== targetLen) {
+    dotsWrap.innerHTML = Array.from({ length: targetLen }, () => `<span class="y-pin-dot"></span>`).join("");
+  }
+  const dots = dotsWrap.querySelectorAll(".y-pin-dot");
+  dots.forEach((dot, idx) => {
+    dot.classList.toggle("filled", idx < val.length);
+    dot.classList.toggle("active", idx === val.length && val.length < targetLen);
+  });
+}
+
+function resetYoneticiPinEntry(clearErr = false) {
+  const yPin = $("yoneticiPinInput");
+  if (yPin) yPin.value = "";
+  renderYoneticiPinDots();
+  if (clearErr && $("yoneticiAuthError")) $("yoneticiAuthError").classList.add("hidden");
+  if ($("yoneticiAuthStatus")) $("yoneticiAuthStatus").innerHTML = "";
+}
+
+function triggerYoneticiPinShake(msg) {
+  const errEl = $("yoneticiAuthError");
+  if (errEl) {
+    errEl.textContent = msg;
+    errEl.classList.remove("hidden");
+  } else {
+    showToast(msg);
+  }
+  const target = $("yoneticiPinDots") || $("yoneticiGateCard") || pageYoneticiAuth;
+  target.classList.remove("anim-shake");
+  void target.offsetWidth;
+  target.classList.add("anim-shake");
+  setTimeout(() => {
+    if (!pageYoneticiAuth.classList.contains("hidden") && !yoneticiPinBusy) {
+      resetYoneticiPinEntry(false);
+    }
+  }, 420);
+}
+
+function handleYoneticiKeyInput(key) {
+  if (yoneticiPinBusy) return;
+  const yPin = $("yoneticiPinInput");
+  if (!yPin) return;
+  if (key === "clear") {
+    resetYoneticiPinEntry(true);
+    return;
+  }
+  if (key === "back") {
+    yPin.value = yPin.value.slice(0, -1);
+    if ($("yoneticiAuthError")) $("yoneticiAuthError").classList.add("hidden");
+    renderYoneticiPinDots();
+    return;
+  }
+  const maxLen = getYoneticiExpectedPinLen();
+  if (/^[0-9]$/.test(key) && yPin.value.length < maxLen) {
+    if ($("yoneticiAuthError")) $("yoneticiAuthError").classList.add("hidden");
+    yPin.value += key;
+    renderYoneticiPinDots();
+    if (yPin.value.length === maxLen) {
+      setTimeout(() => $("yoneticiUnlockBtn").click(), 90);
+    }
+  }
+}
+
+if ($("yoneticiPinKeypad")) {
+  $("yoneticiPinKeypad").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-ykey]");
+    if (!btn) return;
+    handleYoneticiKeyInput(btn.getAttribute("data-ykey"));
+  });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (pageYoneticiAuth.classList.contains("hidden") || yoneticiPinBusy) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^[0-9]$/.test(e.key)) {
+    e.preventDefault();
+    handleYoneticiKeyInput(e.key);
+  } else if (e.key === "Backspace") {
+    e.preventDefault();
+    handleYoneticiKeyInput("back");
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    handleYoneticiKeyInput("clear");
+  } else if (e.key === "Enter" && $("yoneticiPinInput").value.length >= 4) {
+    e.preventDefault();
+    $("yoneticiUnlockBtn").click();
+  }
+});
+
+$("yoneticiUnlockBtn").addEventListener("click", async () => {
+  if (yoneticiPinBusy) return;
+  const yPin = $("yoneticiPinInput");
+  const enteredY = (yPin ? yPin.value : "").trim();
+  if (enteredY.length < 4) {
+    triggerYoneticiPinShake("Yönetici PIN kodu en az 4 haneli olmalıdır!");
+    return;
+  }
   const btn = $("yoneticiUnlockBtn");
+  yoneticiPinBusy = true;
   btn.disabled = true;
+  if ($("yoneticiAuthStatus")) $("yoneticiAuthStatus").innerHTML = `<span class="spinner"></span> Doğrulanıyor...`;
   try {
     if (isSupabaseConfigured()) {
       const fresh = await fetchCoreBootData(getTodayISO()).catch(() => null);
@@ -6391,22 +6709,29 @@ $("yoneticiUnlockBtn").addEventListener("click", async () => {
         applyServerPayload(fresh, currentDate, { skipDailyRebuild: true });
       }
     }
-    if (enteredY === YONETICI_PIN) {
+    if (enteredY === String(YONETICI_PIN).trim()) {
       yoneticiUnlocked = true;
-      yPin.value = "";
+      resetYoneticiPinEntry(true);
       populateYoneticiPanelFields();
       navigateTo(pageYoneticiPanel);
-      showToast("Yönetici paneli açıldı");
+      showToast("🛡️ Yönetici paneli açıldı");
     } else {
-      showToast("Hatalı Yönetici PIN kodu!");
-      pageYoneticiAuth.classList.remove("anim-shake");
-      void pageYoneticiAuth.offsetWidth;
-      pageYoneticiAuth.classList.add("anim-shake");
+      triggerYoneticiPinShake("Hatalı Yönetici PIN kodu!");
     }
   } finally {
+    yoneticiPinBusy = false;
     btn.disabled = false;
+    if ($("yoneticiAuthStatus")) $("yoneticiAuthStatus").innerHTML = "";
   }
 });
+
+if ($("yoneticiTabsBar")) {
+  $("yoneticiTabsBar").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-ytab]");
+    if (!btn) return;
+    setYoneticiTab(btn.getAttribute("data-ytab") || "genel");
+  });
+}
 
 function commitPendingGroupInput(silent = false) {
   const tInp = $("newGroupTitleInput");
@@ -6638,7 +6963,7 @@ $("saveYoneticiBtn").addEventListener("click", async () => {
     APP_PIN = nextAppPin;
     YONETICI_PIN = nextYoneticiPin;
     currentHadithText = nextHadith;
-    setHadithDisplayText(nextHadith);
+    setHadithDisplayText(getEffectiveHadithText());
 
     applyServerPayload({
       groups: data.groups || cleanGroups,
@@ -7046,3 +7371,1280 @@ window.addEventListener("DOMContentLoaded", async () => {
     navigateTo(pageHome);
   } catch (_) {}
 });
+
+
+
+// ============================================================================
+// SMART LOCAL PARSER #1: EXCEL MÜFREDAT (3 NEVİ) + OSMANLICA -> LATİN TÜRKÇE
+// %100 Yerel (Tarayıcıda Çalışır, Dosya Dış Sunucuya Gönderilmez)
+// ============================================================================
+let _xlsxLibPromise = null;
+let _pdfJsLibPromise = null;
+
+function ensureXlsxLibLoaded() {
+  if (window.XLSX) return Promise.resolve();
+  if (!_xlsxLibPromise) {
+    _xlsxLibPromise = loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js")
+      .catch(err => { _xlsxLibPromise = null; throw new Error("Excel okuyucu kütüphanesi yüklenemedi: " + err.message); });
+  }
+  return _xlsxLibPromise;
+}
+
+function ensurePdfJsLibLoaded() {
+  if (window.pdfjsLib) return Promise.resolve();
+  if (!_pdfJsLibPromise) {
+    _pdfJsLibPromise = loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js")
+      .then(() => {
+        if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        }
+      })
+      .catch(err => { _pdfJsLibPromise = null; throw new Error("PDF okuyucu kütüphanesi yüklenemedi: " + err.message); });
+  }
+  return _pdfJsLibPromise;
+}
+
+function toAsciiDigits(str) {
+  return String(str || "")
+    .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0))
+    .replace(/[০-৯]/g, d => String(d.charCodeAt(0) - 0x09E6));
+}
+
+function normalizeOttomanForLookup(str) {
+  return toAsciiDigits(str)
+    .replace(/[\u200c-\u200f\ufeff\u064b-\u065f\u0670\u0654\u0640]/g, "")
+    .replace(/[يیى]/g, "ی")
+    .replace(/[كک]/g, "ک")
+    .replace(/[ەهة]/g, "ه")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ی")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const OTTOMAN_PHRASE_RAW = [
+  ["حافظلق درسی", "Hafızlık Dersi"],
+  ["اسماء الحروف", "Esmaü'l-Huruf"],
+  ["مسمیات الحروف", "Müsemmeyatü'l-Huruf"],
+  ["صفات حروف", "Sıfat-ı Huruf"],
+  ["مخارج حروف", "Meharic-i Huruf"],
+  ["سبحانک دعاسی", "Sübhaneke Duası"],
+  ["تحیات دعاسی", "Tahiyyat Duası"],
+  ["صل، بارک دعالری", "Salli - Barik Duaları"],
+  ["صل بارک دعالری", "Salli - Barik Duaları"],
+  ["ربنا دعالری", "Rabbena Duaları"],
+  ["قنوت دعالری", "Kunut Duaları"],
+  ["امنت دعاسی", "Amentü Duası"],
+  ["فاتحه شریفه", "Fatiha-i Şerife"],
+  ["ناس و فلق سوره لری", "Nas ve Felak Sureleri"],
+  ["ناس و فلق سورهلری", "Nas ve Felak Sureleri"],
+  ["اخلاص ولهب سورهلری", "İhlas ve Leheb Sureleri"],
+  ["اخلاص و لهب سورهلری", "İhlas ve Leheb Sureleri"],
+  ["نصر، کافرون سورهلری", "Nasr ve Kafirun Sureleri"],
+  ["نصر و کافرون سورهلری", "Nasr ve Kafirun Sureleri"],
+  ["کوثر و ماعون سورهلری", "Kevser ve Maun Sureleri"],
+  ["قریش و فیل سورهلری", "Kureyş ve Fil Sureleri"],
+  ["همزه و عصر سورهلری", "Hümeze ve Asr Sureleri"],
+  ["تکاثر و قارعه سورهلری", "Tekasür ve Karia Sureleri"],
+  ["عادیات و زلزال سورهلهری", "Adiyat ve Zelzele Sureleri"],
+  ["عادیات و زلزال سورهلری", "Adiyat ve Zelzele Sureleri"],
+  ["بینه سورهسی", "Beyyine Suresi"],
+  ["بینه سوره سی", "Beyyine Suresi"],
+  ["قدر و علق سورهلری", "Kadir ve Alak Sureleri"],
+  ["علق و تین سورهلری", "Alak ve Tin Sureleri"],
+  ["تین سوره", "Tin Suresi"],
+  ["انشراح سوره", "İnşirah Suresi"],
+  ["ضحی سوره", "Duha Suresi"],
+  ["کتابک صوکنده کی سوال و جوابلرک ازبرلنمسی", "Kitabın Sonundaki Sual ve Cevapların Ezberlenmesi"],
+  ["حرفلرک یازیلمسی", "Harflerin Yazılması"],
+  ["دین و ایمان", "Din ve İman"],
+  ["پیغمبره ایمان", "Peygambere İman"],
+  ["قدر و قضایه ایمان", "Kader ve Kazaya İman"],
+  ["افعال مکلفین", "Ef'al-ı Mükellefin"],
+  ["غسل و تیمم", "Gusül ve Teyemmüm"],
+  ["صارغی، مستلر اوزرینه مسح", "Sargı, Mestler Üzerine Mesh"],
+  ["صویک چشیتلری و فرض نمازینک وقتلری", "Suyun Çeşitleri ve Farz Namazının Vakitleri"],
+  ["اذان و اقامت", "Ezan ve İkamet"],
+  ["سهو و تلاوت سجده سی", "Sehiv ve Tilavet Secdesi"],
+  ["شکر سجده سی و خسته نمازی", "Şükür Secdesi ve Hasta Namazı"],
+  ["نمازک قیلینیشی", "Namazın Kılınışı"],
+  ["قیصه سوره لر", "Kısa Sureler"],
+  ["برنجی قعده و ایکنجی قعده ده کی دعالر", "Birinci Kade ve İkinci Kadedeki Dualar"],
+  ["قنوت و تشهددن صوکره کی دعالر", "Kunut ve Teşehhüdden Sonraki Dualar"],
+  ["جماعتله نماز", "Cemaatle Namaz"],
+  ["جمعه نمازی", "Cuma Namazı"],
+  ["بایرام نمازلری", "Bayram Namazları"],
+  ["جمع و قصر نمازلری", "Cem ve Kasr Namazları"],
+  ["رواتب و وتر نمازلری", "Revatib ve Vitir Namazları"],
+  ["اوابین و دحی نمازلری", "Evvabin ve Duha Namazları"],
+  ["تهجد و تراویح نمازلری", "Teheccüd ve Teravih Namazları"],
+  ["تحیه المسجد و توبه نمازلری", "Tahiyyetü'l-Mescid ve Tövbe Namazları"],
+  ["استخاره و احرام نمازلری", "İstihare ve İhram Namazları"],
+  ["تسبیح نمازی", "Tesbih Namazı"],
+  ["کونش و ای طوتولمه نمازلری", "Güneş ve Ay Tutulması Namazları"],
+  ["جنازه نمازینک قیلینیشی", "Cenaze Namazının Kılınışı"],
+  ["جنازه نمازی", "Cenaze Namazı"],
+  ["فطر صدقهسی", "Fıtır Sadakası"],
+  ["فطر صدقه سی", "Fıtır Sadakası"],
+  ["حج و عمره", "Hac ve Umre"],
+  ["قربان و عقیقه", "Kurban ve Akika"],
+  ["بعض ادابلر", "Bazı Adablar"],
+  ["صلوات شریفه لر", "Salavat-ı Şerifeler"],
+  ["ابو بکر صدیقک صلواتی", "Ebu Bekir Sıddık'ın Salavatı"],
+  ["احزاب دعاسی", "Ahzab Duası"],
+  ["ختم دعاسی", "Hatim Duası"],
+  ["ییمک دعاسی", "Yemek Duası"],
+  ["بعض دعالر", "Bazı Dualar"],
+  ["دعالر و سوره لر", "Dualar ve Sureler"],
+  ["احد غزاسی", "Uhud Gazası"],
+  ["خندق محاربهسی", "Hendek Muharebesi"],
+  ["خندق محاربه سی", "Hendek Muharebesi"],
+  ["هجرتک اوچنجی، دوردنجی و بشنجی ییلی حادثهلری", "Hicretin 3., 4. ve 5. Yılı Hadiseleri"],
+  ["هجرتک اوچنجی، دوردنجی و بشنجی ییلی حادثه لری", "Hicretin 3., 4. ve 5. Yılı Hadiseleri"],
+  ["خیبرک فتحی", "Hayber'in Fethi"],
+  ["مکه مکرمهنک فتحی", "Mekke-i Mükerreme'nin Fethi"],
+  ["حنین غزاسی", "Huneyn Gazası"],
+  ["تبوک غزاسی", "Tebük Gazası"],
+  ["وداع حجی", "Veda Haccı"],
+  ["الف جزیی ایلک", "Elif Cüzü İlk"],
+  ["الف جزیی ایکنجی", "Elif Cüzü İkinci"],
+  ["الف جزیی صوک", "Elif Cüzü Son"],
+  ["قراباش تجویدی", "Karabaş Tecvidi"],
+  ["یاورومک الفباسی", "Yavrumun Elifbası"],
+  ["رقعه یازی دفتری", "Rık'a Yazı Defteri"],
+  ["رسیملی تورکجه سوزلوک", "Resimli Türkçe Sözlük"],
+  ["رمضان شریف بایرامی اذنی", "Ramazan Şerif Bayramı İzni"],
+  ["قربان شریف بایرامی اذنی", "Kurban Şerif Bayramı İzni"],
+  ["اراسی ارا اذن", "Arası Ara İzin"],
+  ["اراسی یاز اذنی", "Arası Yaz İzni"],
+  ["دها صکره", "Daha Sonra"],
+  ["طور تکراری", "Tur Tekrarı"],
+  ["جزء تکراری", "Cüz Tekrarı"],
+  ["پازارایرتهسی", "Pazartesi"],
+  ["پازار ایرتهسی", "Pazartesi"],
+  ["پازارتهسی", "Pazartesi"],
+  ["جمعه ایرتهسی", "Cumartesi"],
+  ["جمعه ایرته سی", "Cumartesi"],
+  ["ازبر تکراری", "Ezber Tekrarı"],
+  ["تجوید تکراری", "Tecvid Tekrarı"],
+  ["امتحان چالیشمهسی", "İmtihan Çalışması"]
+];
+
+const OTTOMAN_PHRASES_SORTED = OTTOMAN_PHRASE_RAW
+  .map(([k, v]) => [normalizeOttomanForLookup(k), v])
+  .sort((a, b) => b[0].length - a[0].length);
+
+const OTTOMAN_WORDS = {
+  "تموز": "Temmuz", "اغستوس": "Ağustos", "ایلول": "Eylül", "اکیم": "Ekim",
+  "قاسم": "Kasım", "ارالق": "Aralık", "اوجاق": "Ocak", "شباط": "Şubat",
+  "مارت": "Mart", "نیسان": "Nisan", "مایس": "Mayıs", "حزیران": "Haziran", "خزیران": "Haziran",
+  "پازار": "Pazar", "صالی": "Salı", "چهارشنبه": "Çarşamba", "پرشنبه": "Perşembe", "جمعه": "Cuma",
+  "صحیفه": "Sayfa", "سطر": "Satır", "طور": "Tur", "جزء": "Cüz", "هفته": "Hafta",
+  "و": "ve", "اراسی": "Arası", "ارا": "Ara", "اذن": "İzin", "اذنی": "İzni",
+  "یاز": "Yaz", "بایرامی": "Bayramı", "رمضان": "Ramazan", "شریف": "Şerif", "قربان": "Kurban",
+  "تکرار": "Tekrar", "تکراری": "Tekrarı", "امتحان": "İmtihan", "امتحانی": "İmtihanı",
+  "درسی": "Dersi", "درسلر": "Dersler", "ازبر": "Ezber", "قرائت": "Kırat", "تعلیم": "Talim",
+  "علم": "İlmi", "حال": "Hal", "کتابت": "Kitabet", "سیر": "Siyer", "نبی": "Nebi",
+  "پراتیک": "Pratik", "تورکجه": "Türkçe", "سوره": "Suresi", "سورهسی": "Suresi", "سورهلری": "Sureleri", "سورهلهری": "Sureleri",
+  "دعا": "Dua", "دعاسی": "Duası", "دعالری": "Duaları", "دعالر": "Dualar",
+  "نماز": "Namaz", "نمازی": "Namazı", "نمازلری": "Namazları", "تجوید": "Tecvid", "تجویدی": "Tecvidi",
+  "نجاست": "Necaset", "زکات": "Zekat", "کناه": "Günah", "جهاد": "Cihad", "نکاح": "Nikah", "بکاح": "Nikah",
+  "تحقیق": "Tahkik", "تدویر": "Tedvir", "حدر": "Hadr", "طوپلو": "Toplu", "اوقومه": "Okuma",
+  "یوزینه": "Yüzüne", "رقعه": "Rık'a", "فاتحه": "Fatiha", "ناس": "Nas", "فلق": "Felak", "اخلاص": "İhlas",
+  "لهب": "Leheb", "نصر": "Nasr", "کافرون": "Kafirun", "کوثر": "Kevser", "ماعون": "Maun",
+  "قریش": "Kureyş", "فیل": "Fil", "همزه": "Hümeze", "عصر": "Asr", "تکاثر": "Tekasür", "قارعه": "Karia",
+  "عادیات": "Adiyat", "زلزال": "Zelzele", "بینه": "Beyyine", "قدر": "Kadir", "علق": "Alak",
+  "تین": "Tin", "انشراح": "İnşirah", "ضحی": "Duha", "یاسین": "Yasin", "ملک": "Mülk", "نبا": "Nebe"
+};
+
+const OTTOMAN_CHAR_FALLBACK = {
+  "ا": "a", "ب": "b", "پ": "p", "ت": "t", "ث": "s", "ج": "c", "چ": "ç",
+  "ح": "h", "خ": "h", "د": "d", "ذ": "z", "ر": "r", "ز": "z", "ژ": "j",
+  "س": "s", "ش": "ş", "ص": "s", "ض": "d", "ط": "t", "ظ": "z", "ع": "",
+  "غ": "ğ", "ف": "f", "ق": "k", "ک": "k", "گ": "g", "ڭ": "n", "ل": "l",
+  "م": "m", "ن": "n", "و": "u", "ه": "e", "ی": "i"
+};
+
+function transliterateOttomanFallbackWord(w) {
+  if (!/[\u0600-\u06FF]/.test(w)) return w;
+  let out = "";
+  for (let i = 0; i < w.length; i++) {
+    const ch = w[i];
+    out += OTTOMAN_CHAR_FALLBACK[ch] !== undefined ? OTTOMAN_CHAR_FALLBACK[ch] : ch;
+  }
+  return out ? (out.charAt(0).toUpperCase() + out.slice(1)) : w;
+}
+
+function convertOttomanToTurkishLatin(raw) {
+  const rawStr = String(raw || "").trim();
+  if (!rawStr) return "";
+  if (!/[\u0600-\u06FF]/.test(rawStr)) {
+    return toAsciiDigits(rawStr).replace(/\s+/g, " ").trim();
+  }
+
+  const lines = rawStr.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (lines.length >= 2 && normalizeOttomanForLookup(lines[0]) === "تعلیم") {
+    return "Talim: " + convertOttomanToTurkishLatin(lines.slice(1).join(" "));
+  }
+
+  let txt = normalizeOttomanForLookup(lines.join(" "));
+  for (let i = 0; i < OTTOMAN_PHRASES_SORTED.length; i++) {
+    const [k, v] = OTTOMAN_PHRASES_SORTED[i];
+    if (txt.includes(k)) txt = txt.split(k).join(v);
+  }
+
+  const tokens = txt.split(" ").filter(Boolean);
+  const mapped = tokens.map(tok => {
+    const normPunct = tok.replace(/،/g, ",").replace(/؛/g, ";");
+    const m = normPunct.match(/^([^\u0600-\u06FF]*)([\u0600-\u06FF]+)([^\u0600-\u06FF]*)$/);
+    if (!m) return normPunct;
+    const [, pre, core, post] = m;
+    if (OTTOMAN_WORDS[core]) return `${pre}${OTTOMAN_WORDS[core]}${post}`;
+    return `${pre}${transliterateOttomanFallbackWord(core)}${post}`;
+  });
+
+  return mapped.join(" ")
+    .replace(/\s+,/g, ",")
+    .replace(/\s+\./g, ".")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const SHEET_MONTH_MAP = {
+  OCAK: 1, SUBAT: 2, MART: 3, NISAN: 4, MAYIS: 5, HAZIRAN: 6,
+  TEMMUZ: 7, AGUSTOS: 8, EYLUL: 9, EKIM: 10, KASIM: 11, ARALIK: 12
+};
+
+function normTurkishAsciiKey(s) {
+  return String(s || "").trim().toUpperCase()
+    .replace(/İ/g, "I").replace(/İ/g, "I").replace(/ı/g, "I")
+    .replace(/Ş/g, "S").replace(/Ğ/g, "G").replace(/Ü/g, "U").replace(/Ö/g, "O").replace(/Ç/g, "C")
+    .replace(/\s+/g, " ");
+}
+
+function getMonthNumberFromText(raw) {
+  const lat = convertOttomanToTurkishLatin(raw);
+  const up = normTurkishAsciiKey(lat);
+  const keys = Object.keys(SHEET_MONTH_MAP);
+  for (let i = 0; i < keys.length; i++) {
+    if (up.includes(keys[i])) return SHEET_MONTH_MAP[keys[i]];
+  }
+  return 0;
+}
+
+function classifySubjectKeyFromLabel(labelRaw, groupName) {
+  const lat = normTurkishAsciiKey(convertOttomanToTurkishLatin(labelRaw));
+  if (!lat) return "";
+  if (groupName === "Yeni Hazırlık") {
+    if (lat.includes("TOPLU") || lat.includes("YUZINE") || lat.includes("HADR")) return "topluOkuma";
+    if (lat.includes("TALIM") || lat.includes("KIRAT") || lat.includes("KIRAAT")) return "talim";
+    if (lat.includes("EZBER")) return "ezber";
+    if (lat.includes("TURKCE") || lat.includes("PRATIK")) return "turkce";
+    if (lat.includes("ILMIHAL") || lat.includes("ILIM HAL")) return "ilmihal";
+    if (lat.includes("SIYER")) return "siyerNebi";
+    if (lat.includes("RIKA") || lat.includes("RIK") || lat.includes("KITABET") || lat.includes("ELIFBA") || lat.includes("YAZI")) return "rika";
+    return "";
+  }
+  if (lat.includes("KIRAT") || lat.includes("KIRAAT") || lat.includes("TALIM")) return "kirat";
+  if (lat.includes("ILMIHAL") || lat.includes("ILIM HAL")) return "ilmihal";
+  if (lat.includes("RIKA") || lat.includes("RIK") || lat.includes("KITABET") || lat.includes("TECVI") || lat.includes("YAZI")) return "rika";
+  return "";
+}
+
+function isHolidayCellText(textLat) {
+  const up = normTurkishAsciiKey(textLat);
+  return up.includes("ARA IZIN") || up.includes("YAZ IZNI") || up.includes("BAYRAMI IZNI") || up.includes("SONU IZNI") || up.includes("RESMI TATIL") || up.includes("TATIL");
+}
+
+function buildResolvedSheetGrid(ws) {
+  const ref = ws["!ref"];
+  if (!ref) return { rows: 0, cols: 0, grid: [] };
+  const range = window.XLSX.utils.decode_range(ref);
+  const maxR = Math.min(range.e.r, 60);
+  const maxC = Math.min(range.e.c, 35);
+  const grid = Array.from({ length: maxR + 1 }, () => Array(maxC + 1).fill(""));
+
+  for (let r = range.s.r; r <= maxR; r++) {
+    for (let c = range.s.c; c <= maxC; c++) {
+      const addr = window.XLSX.utils.encode_cell({ r, c });
+      const cell = ws[addr];
+      if (!cell || cell.v === undefined || cell.v === null) continue;
+      if (cell.t === "e") continue; // #VALUE! gibi hataları atla
+      if (cell.t === "d" && cell.v instanceof Date) {
+        const dt = cell.v;
+        grid[r][c] = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      } else {
+        grid[r][c] = String(cell.w || cell.v || "").trim();
+      }
+    }
+  }
+
+  // Birleştirilmiş (merged) hücre değerlerini tüm kapsadığı hücrelere yay (özellikle 1-2 haftalık izin blokları için)
+  const merges = ws["!merges"] || [];
+  for (let i = 0; i < merges.length; i++) {
+    const m = merges[i];
+    if (m.s.r > maxR || m.s.c > maxC) continue;
+    const val = grid[m.s.r][m.s.c];
+    if (!val) continue;
+    const er = Math.min(m.e.r, maxR);
+    const ec = Math.min(m.e.c, maxC);
+    for (let r = m.s.r; r <= er; r++) {
+      for (let c = m.s.c; c <= ec; c++) {
+        if (!grid[r][c]) grid[r][c] = val;
+      }
+    }
+  }
+
+  return { rows: maxR + 1, cols: maxC + 1, grid };
+}
+
+function parseExcelDateCellToISO(rawVal, defaultMonth, defaultYear) {
+  const s = toAsciiDigits(String(rawVal || "").trim());
+  if (!s) return "";
+  // ISO YYYY-MM-DD
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (m) return `${m[1]}-${String(m[2]).padStart(2, "0")}-${String(m[3]).padStart(2, "0")}`;
+  // DD.MM.YYYY or DD/MM/YYYY or DD-MM-YYYY
+  m = s.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+  if (m) return `${m[3]}-${String(m[2]).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}`;
+  // Excel serial number (44000..52000)
+  if (/^\d{5}$/.test(s)) {
+    const serial = Number(s);
+    if (serial > 40000 && serial < 60000) {
+      const dt = new Date(Math.round((serial - 25569) * 86400 * 1000));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+    }
+  }
+  // "7 Aralık" veya "٧ آرالق"
+  const lat = convertOttomanToTurkishLatin(s);
+  const dayM = lat.match(/\b(\d{1,2})\b/);
+  if (dayM) {
+    const dayNum = Number(dayM[1]);
+    const mo = getMonthNumberFromText(lat) || defaultMonth;
+    const yrM = lat.match(/\b(20\d{2})\b/);
+    const yr = yrM ? Number(yrM[1]) : defaultYear;
+    if (dayNum >= 1 && dayNum <= 31 && mo >= 1 && mo <= 12 && yr >= 2020) {
+      return `${yr}-${String(mo).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
+    }
+  }
+  return "";
+}
+
+function parseMonthlyMatrixSheet(ws, sheetName, targetGroupName, fallbackYearStart) {
+  const { rows, cols, grid } = buildResolvedSheetGrid(ws);
+  if (!rows) return [];
+
+  const sheetMonthNum = SHEET_MONTH_MAP[normTurkishAsciiKey(sheetName)] || 0;
+  let detectedYear = 0;
+
+  // 1) YIL etiketi veya 202x yılı ara
+  for (let r = 0; r < Math.min(rows, 12); r++) {
+    for (let c = 0; c < cols; c++) {
+      const v = toAsciiDigits(grid[r][c]);
+      if (normTurkishAsciiKey(v) === "YIL") {
+        for (let k = c + 1; k < Math.min(cols, c + 4); k++) {
+          const ym = toAsciiDigits(grid[r][k]).match(/(20\d{2})/);
+          if (ym) { detectedYear = Number(ym[1]); break; }
+        }
+      }
+      if (!detectedYear && r <= 2) {
+        const ym = v.match(/\b(202\d|203\d)\b/);
+        if (ym) detectedYear = Number(ym[1]);
+      }
+    }
+  }
+  if (!detectedYear) {
+    const curY = fallbackYearStart || new Date().getFullYear();
+    detectedYear = (sheetMonthNum >= 1 && sheetMonthNum <= 6) ? (curY + 1) : curY;
+  }
+
+  // 2) "Dersler / درسلر" sütununu ve hafta sütunlarını bul
+  let dersCol = -1;
+  let dersRow = -1;
+  for (let r = 0; r < Math.min(rows, 10); r++) {
+    for (let c = 0; c < Math.min(cols, 16); c++) {
+      const lat = normTurkishAsciiKey(convertOttomanToTurkishLatin(grid[r][c]));
+      if (lat === "DERSLER" || lat.includes("DERSLER")) {
+        dersCol = c;
+        dersRow = r;
+        break;
+      }
+    }
+    if (dersCol >= 0) break;
+  }
+  if (dersCol < 0) return [];
+
+  // Hafta sütunlarını tara (RTL: dersCol'un solu; LTR: dersCol'un sağı)
+  const weekCols = [];
+  for (let c = 0; c < Math.min(cols, 16); c++) {
+    if (c === dersCol) continue;
+    let wkNum = 0;
+    let dateISO = "";
+    let hasWeekMarker = false;
+
+    for (let r = Math.max(0, dersRow - 1); r < Math.min(rows, dersRow + 5); r++) {
+      const rawCell = grid[r][c];
+      if (!rawCell) continue;
+      const lat = convertOttomanToTurkishLatin(rawCell);
+      const up = normTurkishAsciiKey(lat);
+      if (up.includes("HAFTA")) hasWeekMarker = true;
+      const mWk = lat.match(/^(\d)\s*\.?(?:\s*HAFTA)?$/i);
+      if (mWk && Number(mWk[1]) >= 1 && Number(mWk[1]) <= 5) {
+        wkNum = Number(mWk[1]);
+      }
+      if (!dateISO) {
+        const parsedDt = parseExcelDateCellToISO(rawCell, sheetMonthNum, detectedYear);
+        if (parsedDt) dateISO = parsedDt;
+      }
+    }
+    if ((hasWeekMarker || wkNum > 0) && dateISO) {
+      weekCols.push({ col: c, weekNo: wkNum, mondayISO: dateISO });
+    }
+  }
+
+  if (!weekCols.length) return [];
+  weekCols.sort((a, b) => a.mondayISO.localeCompare(b.mondayISO));
+
+  // 3) Ders satırlarını bul (dersCol sütunundaki başlıklara göre)
+  const subjectRows = {};
+  const allContentRows = [];
+  for (let r = dersRow + 1; r < rows; r++) {
+    const lbl = grid[r][dersCol];
+    if (!lbl) continue;
+    const key = classifySubjectKeyFromLabel(lbl, targetGroupName);
+    if (key && subjectRows[key] === undefined) {
+      subjectRows[key] = r;
+    }
+    if (r >= dersRow + 1 && r <= dersRow + 12) allContentRows.push(r);
+  }
+
+  const monthNameTr = MONTHS_TR[(sheetMonthNum || 1) - 1] || sheetName;
+  const results = [];
+
+  weekCols.forEach((wc, idx) => {
+    const satISO = snapToSaturdayISO(wc.mondayISO);
+    const wkNo = wc.weekNo || (idx + 1);
+    const weekLabel = `${monthNameTr} ${detectedYear} • ${wkNo}. Hafta`;
+
+    // İzin / tatil kontrolü (hafta sütunundaki herhangi bir hücrede izin ifadesi var mı?)
+    let holidayNote = "";
+    for (let r = dersRow + 2; r < Math.min(rows, dersRow + 12); r++) {
+      const rawCell = grid[r][wc.col];
+      if (!rawCell) continue;
+      const lat = convertOttomanToTurkishLatin(rawCell);
+      if (isHolidayCellText(lat)) {
+        holidayNote = lat;
+        break;
+      }
+    }
+
+    if (holidayNote) {
+      results.push(normalizeMufredatPlanRow({
+        id: `mp_${targetGroupName.replace(/\s+/g, "_")}_${satISO}`,
+        groupName: targetGroupName,
+        saturdayDate: satISO,
+        weekLabel,
+        kirat: "",
+        ilmihal: "",
+        rika: "",
+        isHoliday: true,
+        holidayNote,
+        extraSubjects: {}
+      }));
+      return;
+    }
+
+    const extraSubjects = {};
+    let kirat = "", ilmihal = "", rika = "";
+
+    if (targetGroupName === "Yeni Hazırlık") {
+      YENI_HAZIRLIK_SUBJECTS.forEach(s => {
+        const rIdx = subjectRows[s.key];
+        const val = rIdx !== undefined ? convertOttomanToTurkishLatin(grid[rIdx][wc.col]) : "";
+        extraSubjects[s.key] = val;
+      });
+      kirat = extraSubjects.talim || "";
+      ilmihal = extraSubjects.ilmihal || "";
+      rika = extraSubjects.rika || "";
+    } else {
+      kirat = subjectRows.kirat !== undefined ? convertOttomanToTurkishLatin(grid[subjectRows.kirat][wc.col]) : "";
+      ilmihal = subjectRows.ilmihal !== undefined ? convertOttomanToTurkishLatin(grid[subjectRows.ilmihal][wc.col]) : "";
+      rika = subjectRows.rika !== undefined ? convertOttomanToTurkishLatin(grid[subjectRows.rika][wc.col]) : "";
+    }
+
+    const hasAnyContent = Boolean(kirat || ilmihal || rika || Object.values(extraSubjects).some(Boolean));
+    if (!hasAnyContent) return;
+
+    results.push(normalizeMufredatPlanRow({
+      id: `mp_${targetGroupName.replace(/\s+/g, "_")}_${satISO}`,
+      groupName: targetGroupName,
+      saturdayDate: satISO,
+      weekLabel,
+      kirat,
+      ilmihal,
+      rika,
+      isHoliday: false,
+      holidayNote: "",
+      extraSubjects
+    }));
+  });
+
+  return results;
+}
+
+// Alternatif LTR dikey tablo okuyucu (Satır = Hafta, Sütun = Tarih | Kırat | İlmihal | Rika ...)
+function parseFlatRowTableSheet(ws, targetGroupName) {
+  const { rows, cols, grid } = buildResolvedSheetGrid(ws);
+  if (rows < 2) return [];
+  let headerRow = -1;
+  const colMap = {};
+
+  for (let r = 0; r < Math.min(rows, 8); r++) {
+    const temp = {};
+    for (let c = 0; c < cols; c++) {
+      const up = normTurkishAsciiKey(convertOttomanToTurkishLatin(grid[r][c]));
+      if (!up) continue;
+      if (up.includes("TARIH") || up.includes("CUMARTESI") || up.includes("PAZARTESI") || up.includes("DATE")) temp.date = c;
+      else if (up.includes("HAFTA")) temp.weekLabel = c;
+      else {
+        const sKey = classifySubjectKeyFromLabel(up, targetGroupName);
+        if (sKey && temp[sKey] === undefined) temp[sKey] = c;
+      }
+    }
+    if (temp.date !== undefined && (temp.kirat !== undefined || temp.ilmihal !== undefined || temp.talim !== undefined || temp.topluOkuma !== undefined)) {
+      headerRow = r;
+      Object.assign(colMap, temp);
+      break;
+    }
+  }
+  if (headerRow < 0) return [];
+
+  const curY = new Date().getFullYear();
+  const out = [];
+  for (let r = headerRow + 1; r < rows; r++) {
+    const dtISO = parseExcelDateCellToISO(grid[r][colMap.date], 0, curY);
+    if (!dtISO) continue;
+    const satISO = snapToSaturdayISO(dtISO);
+    const weekLabel = colMap.weekLabel !== undefined ? convertOttomanToTurkishLatin(grid[r][colMap.weekLabel]) : `${formatDDMMYYYY(satISO)}`;
+    const rowJoined = grid[r].map(convertOttomanToTurkishLatin).join(" ");
+    const isHol = isHolidayCellText(rowJoined);
+
+    const extraSubjects = {};
+    if (targetGroupName === "Yeni Hazırlık") {
+      YENI_HAZIRLIK_SUBJECTS.forEach(s => {
+        extraSubjects[s.key] = colMap[s.key] !== undefined ? convertOttomanToTurkishLatin(grid[r][colMap[s.key]]) : "";
+      });
+    }
+    const kirat = targetGroupName === "Yeni Hazırlık"
+      ? (extraSubjects.talim || "")
+      : (colMap.kirat !== undefined ? convertOttomanToTurkishLatin(grid[r][colMap.kirat]) : "");
+    const ilmihal = colMap.ilmihal !== undefined ? convertOttomanToTurkishLatin(grid[r][colMap.ilmihal]) : "";
+    const rika = colMap.rika !== undefined ? convertOttomanToTurkishLatin(grid[r][colMap.rika]) : "";
+
+    out.push(normalizeMufredatPlanRow({
+      id: `mp_${targetGroupName.replace(/\s+/g, "_")}_${satISO}`,
+      groupName: targetGroupName,
+      saturdayDate: satISO,
+      weekLabel,
+      kirat: isHol ? "" : kirat,
+      ilmihal: isHol ? "" : ilmihal,
+      rika: isHol ? "" : rika,
+      isHoliday: isHol,
+      holidayNote: isHol ? rowJoined.slice(0, 120) : "",
+      extraSubjects: isHol ? {} : extraSubjects
+    }));
+  }
+  return out;
+}
+
+function parseMufredatWorkbook(workbook, targetGroupName) {
+  const allFound = [];
+  let baseYear = new Date().getFullYear();
+
+  // Dosya adındaki veya KAPAK sayfasındaki başlangıç yılını yakala (ör. 2026-2027)
+  if (workbook.SheetNames.length) {
+    const firstWs = workbook.Sheets[workbook.SheetNames[0]];
+    const firstTxt = JSON.stringify(window.XLSX.utils.sheet_to_json(firstWs, { header: 1 }).slice(0, 10));
+    const ym = toAsciiDigits(firstTxt).match(/(202\d)\s*[-–/]\s*(202\d)/);
+    if (ym) baseYear = Number(ym[1]);
+  }
+
+  // 1) Aylık sayfaları tara (TEMMUZ..HAZİRAN)
+  workbook.SheetNames.forEach(sname => {
+    const key = normTurkishAsciiKey(sname);
+    if (SHEET_MONTH_MAP[key]) {
+      const plans = parseMonthlyMatrixSheet(workbook.Sheets[sname], sname, targetGroupName, baseYear);
+      allFound.push(...plans);
+    }
+  });
+
+  // 2) Eğer aylık sayfa bulunmadıysa tüm sayfalarda matris veya düz tablo dene
+  if (!allFound.length) {
+    workbook.SheetNames.forEach(sname => {
+      const ws = workbook.Sheets[sname];
+      const mat = parseMonthlyMatrixSheet(ws, sname, targetGroupName, baseYear);
+      if (mat.length) allFound.push(...mat);
+      else allFound.push(...parseFlatRowTableSheet(ws, targetGroupName));
+    });
+  }
+
+  // Aynı Cumartesi tarihine denk gelenleri tekilleştir ve tarihe göre sırala
+  const dedup = new Map();
+  allFound.forEach(p => dedup.set(p.saturdayDate, p));
+  return Array.from(dedup.values()).sort((a, b) => a.saturdayDate.localeCompare(b.saturdayDate));
+}
+
+function setImportStatus(elId, msg, type = "info") {
+  const el = $(elId);
+  if (!el) return;
+  if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+  el.textContent = msg;
+  el.classList.remove("hidden", "is-ok", "is-err");
+  if (type === "ok") el.classList.add("is-ok");
+  if (type === "err") el.classList.add("is-err");
+}
+
+function renderExcelMufredatPreview() {
+  const sec = $("excelMufredatPreviewSection");
+  const listEl = $("excelMufredatPreviewList");
+  const sumEl = $("excelMufredatSummaryText");
+  if (!sec || !listEl) return;
+
+  if (!excelMufredatDraftPlans.length) {
+    sec.classList.add("hidden");
+    listEl.innerHTML = "";
+    return;
+  }
+
+  const grpName = excelMufredatDraftPlans[0].groupName;
+  const subjects = getSubjectsForMufredatGroup(grpName);
+  sec.classList.remove("hidden");
+  if (sumEl) sumEl.textContent = `📋 ${grpName} • ${excelMufredatDraftPlans.length} Hafta Hazır (Düzenlenebilir)`;
+
+  listEl.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  excelMufredatDraftPlans.forEach((p, idx) => {
+    const card = document.createElement("div");
+    card.className = "student-card" + (p.isHoliday ? " card-haslama" : "");
+    const subjHtml = p.isHoliday
+      ? `<div><span class="field-lbl">İzin / Tatil Notu</span><input type="text" class="ex-hol" style="width:100%;" value="${escHtml(p.holidayNote)}" /></div>`
+      : subjects.map(s => `<div><span class="field-lbl">${s.icon} ${s.title}</span><input type="text" class="ex-subj" data-skey="${s.key}" style="width:100%;" value="${escHtml(getPlanSubjectValue(p, s.key))}" /></div>`).join("");
+
+    card.innerHTML = `
+      <div class="mufredat-plan-grid">
+        <div><span class="field-lbl">Cumartesi</span><input type="date" class="ex-date" style="width:100%;" value="${escHtml(p.saturdayDate)}" /></div>
+        <div><span class="field-lbl">Hafta Etiketi</span><input type="text" class="ex-label" style="width:100%;" value="${escHtml(p.weekLabel)}" /></div>
+        <div style="display:flex; gap:5px;">
+          <button type="button" class="st-btn ex-toggle-hol" style="min-height:36px; padding:4px 8px; font-size:0.72rem;">${p.isHoliday ? "🏖️ İzin" : "📖 Ders"}</button>
+          <button type="button" class="btn-del ex-del" style="min-height:36px; padding:4px 8px;">🗑️</button>
+        </div>
+      </div>
+      ${subjHtml}
+    `;
+    card.querySelector(".ex-date").addEventListener("change", e => {
+      if (!e.target.value) return;
+      p.saturdayDate = snapToSaturdayISO(e.target.value);
+      e.target.value = p.saturdayDate;
+    });
+    card.querySelector(".ex-label").addEventListener("input", e => { p.weekLabel = e.target.value; });
+    card.querySelector(".ex-toggle-hol").addEventListener("click", () => {
+      p.isHoliday = !p.isHoliday;
+      if (p.isHoliday && !p.holidayNote) p.holidayNote = "Ara İzin";
+      renderExcelMufredatPreview();
+    });
+    const holInp = card.querySelector(".ex-hol");
+    if (holInp) holInp.addEventListener("input", e => { p.holidayNote = e.target.value; });
+    card.querySelectorAll(".ex-subj").forEach(inp => {
+      inp.addEventListener("input", e => setPlanSubjectValue(p, inp.getAttribute("data-skey"), e.target.value));
+    });
+    card.querySelector(".ex-del").addEventListener("click", () => {
+      excelMufredatDraftPlans.splice(idx, 1);
+      renderExcelMufredatPreview();
+    });
+    frag.appendChild(card);
+  });
+  listEl.appendChild(frag);
+}
+
+if ($("excelMufredatFileInput")) {
+  $("excelMufredatFileInput").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if ($("excelMufredatFileName")) $("excelMufredatFileName").textContent = `📎 ${file.name}`;
+    setImportStatus("excelMufredatStatus", "⏳ Excel dosyası cihazınızda okunuyor ve Türkçe Latin'e çevriliyor...", "info");
+
+    try {
+      await ensureXlsxLibLoaded();
+      const buf = await file.arrayBuffer();
+      const wb = window.XLSX.read(buf, { type: "array", cellDates: true });
+      const targetGroup = ($("excelMufredatNeviSelect") && $("excelMufredatNeviSelect").value) || "Hafızlık";
+      const parsed = parseMufredatWorkbook(wb, targetGroup);
+      if (!parsed.length) {
+        setImportStatus("excelMufredatStatus", "⚠️ Excel içinde müfredat haftası algılanamadı. Doğru Nevi seçtiğinizden emin olun.", "err");
+        excelMufredatDraftPlans = [];
+        renderExcelMufredatPreview();
+        return;
+      }
+      excelMufredatDraftPlans = parsed;
+      setImportStatus("excelMufredatStatus", `✅ ${parsed.length} hafta başarıyla okundu (${targetGroup}). Kontrol edip 'Sunucuya Kaydet' butonuna basın.`, "ok");
+      renderExcelMufredatPreview();
+    } catch (err) {
+      setImportStatus("excelMufredatStatus", "⚠️ Excel okuma hatası: " + (err.message || err), "err");
+    } finally {
+      e.target.value = "";
+    }
+  });
+}
+
+if ($("clearExcelPreviewBtn")) {
+  $("clearExcelPreviewBtn").addEventListener("click", () => {
+    excelMufredatDraftPlans = [];
+    setImportStatus("excelMufredatStatus", "");
+    renderExcelMufredatPreview();
+  });
+}
+
+if ($("saveExcelMufredatBtn")) {
+  $("saveExcelMufredatBtn").addEventListener("click", async () => {
+    if (!excelMufredatDraftPlans.length) return;
+    const grpName = excelMufredatDraftPlans[0].groupName;
+    const saveMode = ($("excelMufredatModeSelect") && $("excelMufredatModeSelect").value) || "merge";
+    const btn = $("saveExcelMufredatBtn");
+    btn.disabled = true;
+    const origTxt = btn.textContent;
+    btn.textContent = "⏳ Kaydediliyor...";
+
+    const cleanNew = excelMufredatDraftPlans.map(p => {
+      const sat = snapToSaturdayISO(p.saturdayDate);
+      return normalizeMufredatPlanRow({
+        ...p,
+        id: `mp_${grpName.replace(/\s+/g, "_")}_${sat}`,
+        saturdayDate: sat
+      });
+    });
+
+    const otherGroups = mufredatPlans.filter(p => p.groupName !== grpName);
+    let mergedGrp = [];
+    if (saveMode === "replace") {
+      mergedGrp = cleanNew;
+    } else {
+      const map = new Map();
+      mufredatPlans.filter(p => p.groupName === grpName).forEach(p => map.set(p.saturdayDate, p));
+      cleanNew.forEach(p => map.set(p.saturdayDate, p));
+      mergedGrp = Array.from(map.values()).sort((a, b) => a.saturdayDate.localeCompare(b.saturdayDate));
+    }
+
+    mufredatPlans = otherGroups.concat(mergedGrp);
+    mufredatDrafts = {};
+    saveMufredatLocalCache();
+
+    inFlightWrites++;
+    try {
+      if (isSupabaseConfigured()) {
+        if (saveMode === "replace") {
+          await sbFetch(`/mufredat_plans?group_name=eq.${encodeURIComponent(grpName)}`, { method: "DELETE" }).catch(() => {});
+        }
+        const payload = cleanNew.map(p => ({
+          id: p.id,
+          group_name: p.groupName,
+          saturday_date: p.saturdayDate,
+          week_label: p.weekLabel || "",
+          kirat: p.kirat || "",
+          ilmihal: p.ilmihal || "",
+          rika: p.rika || "",
+          is_holiday: Boolean(p.isHoliday),
+          holiday_note: p.holidayNote || "",
+          extra_subjects: p.groupName === "Yeni Hazırlık" ? (p.extraSubjects || {}) : {},
+          updated_at: new Date().toISOString()
+        }));
+        try {
+          await sbFetch("/mufredat_plans?on_conflict=group_name,saturday_date", {
+            method: "POST",
+            headers: { Prefer: "resolution=merge-duplicates" },
+            body: JSON.stringify(payload)
+          });
+        } catch (_) {
+          await sbFetch("/mufredat_plans?on_conflict=group_name,saturday_date", {
+            method: "POST",
+            headers: { Prefer: "resolution=merge-duplicates" },
+            body: JSON.stringify(payload.map(({ extra_subjects, ...rest }) => rest))
+          });
+        }
+      }
+      playAllahRaziOlsun();
+      setImportStatus("excelMufredatStatus", `✅ ${cleanNew.length} hafta (${grpName}) sunucuya kaydedildi ve tüm cihazlara aktarıldı!`, "ok");
+      showToast(`✅ ${grpName} müfredatı kaydedildi (${cleanNew.length} hafta)`);
+      excelMufredatDraftPlans = [];
+      renderExcelMufredatPreview();
+    } catch (err) {
+      setImportStatus("excelMufredatStatus", "⚠️ Sunucu kayıt hatası: " + err.message, "err");
+    } finally {
+      inFlightWrites--;
+      btn.disabled = false;
+      btn.textContent = origTxt;
+    }
+  });
+}
+
+// ============================================================================
+// SMART LOCAL PARSER #2: PDF HADİS (SADECE HAREKELİ ARAPÇA METİN, RAVİ HARİÇ)
+// + PAZARTESİ OTOMATİK DEĞİŞİM & 5. HAFTA GÜNLÜK DÖNÜŞÜM TAKVİMİ
+// ============================================================================
+const MONTH_NAME_DETECT_LIST = [
+  ["জানুয়ারি", 1], ["জানুয়ারি", 1], ["ফেব্রুয়ারি", 2], ["ফেব্রুয়ারি", 2], ["মার্চ", 3],
+  ["এপ্রিল", 4], ["মে", 5], ["জুন", 6], ["জুলাই", 7], ["আগস্ট", 8],
+  ["সেপ্টেম্বর", 9], ["অক্টোবর", 10], ["নভেম্বর", 11], ["ডিসেম্বর", 12],
+  ["ocak", 1], ["şubat", 2], ["subat", 2], ["mart", 3], ["nisan", 4], ["mayıs", 5], ["mayis", 5],
+  ["haziran", 6], ["temmuz", 7], ["ağustos", 8], ["agustos", 8], ["eylül", 9], ["eylul", 9],
+  ["ekim", 10], ["kasım", 11], ["kasim", 11], ["aralık", 12], ["aralik", 12],
+  ["january", 1], ["february", 2], ["march", 3], ["april", 4], ["may", 5], ["june", 6],
+  ["july", 7], ["august", 8], ["september", 9], ["october", 10], ["november", 11], ["december", 12]
+];
+
+function detectMonthYmFromText(rawText) {
+  const ascii = toAsciiDigits(rawText || "");
+  const isoM = ascii.match(/\b(202\d|203\d)[-/](0?[1-9]|1[0-2])\b/);
+  if (isoM) return `${isoM[1]}-${String(isoM[2]).padStart(2, "0")}`;
+
+  const yrM = ascii.match(/\b(202\d|203\d)\b/);
+  const yr = yrM ? Number(yrM[1]) : new Date().getFullYear();
+  const low = ascii.toLowerCase();
+  for (let i = 0; i < MONTH_NAME_DETECT_LIST.length; i++) {
+    const [name, mNum] = MONTH_NAME_DETECT_LIST[i];
+    if (low.includes(name)) {
+      return `${yr}-${String(mNum).padStart(2, "0")}`;
+    }
+  }
+  return "";
+}
+
+function stripArabicDiacritics(s) {
+  return String(s || "").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "");
+}
+
+function fixPossibleReversedArabicLine(line) {
+  // Bazı PDF'ler Arapça karakterleri görsel (ters) sırada saklar; anahtar kelimelerle tespit et
+  const stripped = stripArabicDiacritics(line);
+  const looksReversed = /(?:هلالا|لوسر|ملسو|هيلع|ىلص|لاق\s|نع\s|ةنجلا)/.test(stripped)
+    && !/(?:الله|رسول|وسلم|عليه|صلى|قال|عن)/.test(stripped);
+  if (!looksReversed) return line;
+  // Harf + harakat kümelerini koruyarak ters çevir
+  const clusters = [];
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (/[\u064B-\u065F\u0670]/.test(ch) && clusters.length) {
+      clusters[clusters.length - 1] += ch;
+    } else {
+      clusters.push(ch);
+    }
+  }
+  return clusters.reverse().join("");
+}
+
+function extractHadithMatnOnly(rawArabicBlock) {
+  let txt = String(rawArabicBlock || "")
+    .replace(/[\u200c-\u200f\ufeff]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!txt) return "";
+
+  // Başlangıç numarasını temizle (1-, 2., ١- vb.)
+  txt = txt.replace(/^[\s0-9٠-٩۰-۹০-৯.\-–—)()]+\s*/, "").trim();
+
+  // 1) İki nokta üst üste (:) varsa ve öncesinde ravi/sened ifadesi geçiyorsa ':' sonrasını al!
+  const colonIdx = txt.indexOf(":");
+  if (colonIdx !== -1 && colonIdx < txt.length - 4) {
+    const before = stripArabicDiacritics(txt.slice(0, colonIdx));
+    if (/(?:عن|قال|رسول|النبي|صلى|سلم|رضي|الله|عنه|عليه)/.test(before)) {
+      txt = txt.slice(colonIdx + 1).trim();
+    }
+  } else {
+    // 2) ':' yoksa "صلى الله عليه وسلم" sonrasını bul (harakatlı metinde indeks haritasıyla)
+    const cleanChars = [];
+    const origIndices = [];
+    for (let i = 0; i < txt.length; i++) {
+      const ch = txt[i];
+      if (!/[\u064B-\u065F\u0670\u0640]/.test(ch)) {
+        cleanChars.push(ch);
+        origIndices.push(i);
+      }
+    }
+    const plain = cleanChars.join("");
+    const mSanad = plain.match(/(?:صلى\s+الله\s+عليه\s+و\s*سلم|عليه\s+و\s*سلم|قال\s+رسول\s+الله|قال\s+النبي)/);
+    if (mSanad) {
+      const endCleanIdx = mSanad.index + mSanad[0].length;
+      const cutOrig = endCleanIdx < origIndices.length ? origIndices[endCleanIdx] : txt.length;
+      const after = txt.slice(cutOrig).replace(/^[\s:،,"'«»\-–—]+/, "").trim();
+      if (after.length >= 6) txt = after;
+    }
+  }
+
+  // Dipnot numaralarını (1, 2, ³, ٤, ৪ vb.) ve kenar tırnaklarını temizle (harekeler %100 korunur!)
+  txt = txt
+    .replace(/^[\s:،,"'“”«»\-–—0-9٠-٩۰-۹০-৯¹²³⁴⁵⁶⁷⁸⁹⁰]+/, "")
+    .replace(/[\s"'“”«»0-9٠-٩۰-۹০-৯¹²³⁴⁵⁶⁷⁸⁹⁰]+$/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return txt;
+}
+
+function parseArabicHadithsFromLines(lines) {
+  // Yalnızca Arapça ağırlıklı satırları grupla (Türkçe & Bengalce satırları doğal olarak ayırıcı işlevi görür)
+  const blocks = [];
+  let curArabicLines = [];
+
+  const flushBlock = () => {
+    if (!curArabicLines.length) return;
+    const joined = curArabicLines.join(" ").replace(/\s+/g, " ").trim();
+    curArabicLines = [];
+    const matn = extractHadithMatnOnly(joined);
+    if (matn && /[\u0621-\u064A]{3,}/.test(stripArabicDiacritics(matn))) {
+      blocks.push(matn);
+    }
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const rawLine = fixPossibleReversedArabicLine(String(lines[i] || "").trim());
+    if (!rawLine) { flushBlock(); continue; }
+
+    const arabicCount = (rawLine.match(/[\u0621-\u064A]/g) || []).length;
+    const latinBnCount = (rawLine.match(/[A-Za-zÇĞİÖŞÜçğıöşü\u0980-\u09FF]/g) || []).length;
+
+    if (arabicCount >= 4 && arabicCount >= latinBnCount) {
+      // Yeni numaralı hadis başlangıcı mı? (ör. "2- عَنْ ..." veya "عَنْ ..." yeni paragraf)
+      const startsNewNum = /^[0-9٠-٩۰-۹]+\s*[-–.)]/.test(rawLine) || /[-–.]\s*[0-9٠-٩۰-۹]+$/.test(rawLine);
+      const startsNewNarr = curArabicLines.length > 0 && /^(?:[0-9٠-٩۰-۹\s\-–.)]*)(?:عن|عَنْ|عَنِ)\s/.test(stripArabicDiacritics(rawLine));
+      if (curArabicLines.length > 0 && (startsNewNum || startsNewNarr)) {
+        flushBlock();
+      }
+      curArabicLines.push(rawLine);
+    } else {
+      flushBlock();
+    }
+  }
+  flushBlock();
+  return blocks;
+}
+
+async function extractHadithsFromPdfFile(file) {
+  await ensurePdfJsLibLoaded();
+  const buf = await file.arrayBuffer();
+  const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+  const allLines = [];
+  let detectedYm = "";
+
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    const rowBuckets = [];
+
+    for (let i = 0; i < tc.items.length; i++) {
+      const it = tc.items[i];
+      if (!it || typeof it.str !== "string" || !it.str.trim()) continue;
+      const x = it.transform ? it.transform[4] : 0;
+      const y = it.transform ? it.transform[5] : 0;
+      let bucket = rowBuckets.find(b => Math.abs(b.y - y) <= 5);
+      if (!bucket) {
+        bucket = { y, items: [] };
+        rowBuckets.push(bucket);
+      }
+      bucket.items.push({ x, str: it.str });
+    }
+
+    // Yukarıdan aşağıya (PDF y ekseni aşağıdan yukarı olduğu için b.y - a.y)
+    rowBuckets.sort((a, b) => b.y - a.y);
+
+    rowBuckets.forEach(b => {
+      const combinedAll = b.items.map(x => x.str).join(" ");
+      const arCnt = (combinedAll.match(/[\u0621-\u064A]/g) || []).length;
+      const otherCnt = (combinedAll.match(/[A-Za-zÇĞİÖŞÜçğıöşü\u0980-\u09FF]/g) || []).length;
+      if (arCnt >= 4 && arCnt >= otherCnt) {
+        // Arapça satır: sağdan sola (büyük x -> küçük x)
+        b.items.sort((a, c) => c.x - a.x);
+      } else {
+        // Latin / Bengalce satır: soldan sağa
+        b.items.sort((a, c) => a.x - c.x);
+      }
+      const lineStr = b.items.map(it => it.str).join(" ").replace(/\s+/g, " ").trim();
+      if (lineStr) {
+        allLines.push(lineStr);
+        if (!detectedYm) {
+          const ym = detectMonthYmFromText(lineStr);
+          if (ym) detectedYm = ym;
+        }
+      }
+    });
+  }
+
+  const hadiths = parseArabicHadithsFromLines(allLines);
+  return { detectedYm, hadiths };
+}
+
+function renderYoneticiHadisTab() {
+  // 1) Canlı aktif hadis kartı
+  const liveBox = $("hadisActiveNowBanner");
+  if (liveBox) {
+    const active = resolveActiveHadithForDate(getTodayISO());
+    const modeDesc = active.source === "schedule"
+      ? (active.mode === "daily_rotate"
+        ? `🔁 5. Hafta Günlük Dönüşüm (${active.pickedIndex}/${active.totalInMonth})`
+        : `📅 Otomatik Takvim (${active.meta.ownerMonthName} ${active.meta.ownerYear} • ${active.meta.weekNo}. Hafta)`)
+      : "✍️ Manuel Yedek Hadis (Bu ay için PDF takvimi yok)";
+    liveBox.innerHTML = `
+      <div class="hadis-live-meta">
+        <span>✨ Şu An Ana Sayfada Gösterilen Hadis</span>
+        <span>${escHtml(modeDesc)}</span>
+      </div>
+      <div class="hadis-live-ar">${escHtml(active.text)}</div>
+    `;
+  }
+
+  // 2) Sunucuda kayıtlı aylık takvimler listesi
+  const savedBox = $("savedHadisMonthsList");
+  if (savedBox) {
+    const byMonth = new Map();
+    (hadithSchedules || []).forEach(h => {
+      if (!byMonth.has(h.monthYm)) byMonth.set(h.monthYm, []);
+      byMonth.get(h.monthYm).push(h);
+    });
+    const months = Array.from(byMonth.keys()).sort();
+    if (!months.length) {
+      savedBox.innerHTML = `<div class="field-lbl" style="margin:0;">Henüz aylık PDF hadis takvimi kaydedilmedi. Yukarıdan PDF yükleyip kaydedin.</div>`;
+    } else {
+      savedBox.innerHTML = months.map(ym => {
+        const arr = byMonth.get(ym).sort((a, b) => a.weekNo - b.weekNo);
+        const [y, m] = ym.split("-").map(Number);
+        const mLabel = `${MONTHS_TR[(m || 1) - 1] || ym} ${y || ""}`;
+        return `<div class="saved-month-row">
+          <span>🗓️ <strong>${escHtml(mLabel)}</strong> <small style="opacity:0.75;">(${ym} • ${arr.length} Hadis)</small></span>
+          <div class="saved-month-actions">
+            <button type="button" class="st-btn" style="min-height:32px; padding:4px 9px; font-size:0.74rem;" data-edit-hadis-ym="${escHtml(ym)}">✏️ Düzenle</button>
+            <button type="button" class="btn-del" style="min-height:32px; padding:4px 9px; font-size:0.74rem;" data-del-hadis-ym="${escHtml(ym)}">🗑️ Sil</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+  }
+
+  renderHadisDraftSection();
+}
+
+function renderHadisDraftSection() {
+  const sec = $("hadisDraftSection");
+  const listEl = $("hadisDraftList");
+  const titleEl = $("hadisDraftTitle");
+  if (!sec || !listEl) return;
+
+  if (!hadisDraftItems.length) {
+    sec.classList.add("hidden");
+    listEl.innerHTML = "";
+    return;
+  }
+
+  const ym = ($("hadisScheduleMonthInput") && $("hadisScheduleMonthInput").value) || hadisDraftMonthYm || getTodayISO().slice(0, 7);
+  hadisDraftMonthYm = ym;
+  const [y, m] = ym.split("-").map(Number);
+  const mLabel = `${MONTHS_TR[(m || 1) - 1] || ym} ${y || ""}`;
+
+  sec.classList.remove("hidden");
+  if (titleEl) titleEl.textContent = `📋 ${mLabel} • ${hadisDraftItems.length} Hadis (Sadece Metin, Ravi Hariç)`;
+
+  listEl.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  hadisDraftItems.forEach((item, idx) => {
+    const card = document.createElement("div");
+    card.className = "hadis-draft-card";
+    card.innerHTML = `
+      <div class="student-top">
+        <span class="juz-tur-pill">${idx + 1}. Hafta Hadisi</span>
+        <button type="button" class="btn-del hd-del" style="min-height:30px; padding:3px 8px; font-size:0.72rem;">🗑️ Sil</button>
+      </div>
+      <textarea class="hadis-draft-textarea" rows="2">${escHtml(item.hadithText)}</textarea>
+    `;
+    card.querySelector(".hadis-draft-textarea").addEventListener("input", e => {
+      item.hadithText = e.target.value;
+    });
+    card.querySelector(".hd-del").addEventListener("click", () => {
+      hadisDraftItems.splice(idx, 1);
+      hadisDraftItems.forEach((x, k) => { x.weekNo = k + 1; });
+      renderHadisDraftSection();
+    });
+    frag.appendChild(card);
+  });
+  listEl.appendChild(frag);
+}
+
+if ($("pdfHadisFileInput")) {
+  $("pdfHadisFileInput").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if ($("pdfHadisFileName")) $("pdfHadisFileName").textContent = `📎 ${file.name}`;
+    setImportStatus("pdfHadisStatus", "⏳ PDF cihazınızda okunuyor, raviler temizleniyor...", "info");
+
+    try {
+      const { detectedYm, hadiths } = await extractHadithsFromPdfFile(file);
+      if (detectedYm && $("hadisScheduleMonthInput")) {
+        $("hadisScheduleMonthInput").value = detectedYm;
+        hadisDraftMonthYm = detectedYm;
+      }
+      if (!hadiths.length) {
+        setImportStatus("pdfHadisStatus", "⚠️ PDF'den Arapça hadis metni çıkarılamadı (taranmış görsel PDF olabilir). Aşağıdaki 'Metinden Ayıkla' kutusunu kullanabilirsiniz.", "err");
+        return;
+      }
+      hadisDraftItems = hadiths.map((txt, idx) => ({ weekNo: idx + 1, hadithText: txt }));
+      setImportStatus("pdfHadisStatus", `✅ ${hadiths.length} hadis (sadece harekeli metin, ravi hariç) ayıklandı. Kontrol edip kaydedin.`, "ok");
+      renderHadisDraftSection();
+    } catch (err) {
+      setImportStatus("pdfHadisStatus", "⚠️ PDF okuma hatası: " + (err.message || err), "err");
+    } finally {
+      e.target.value = "";
+    }
+  });
+}
+
+if ($("extractHadisFromTextBtn")) {
+  $("extractHadisFromTextBtn").addEventListener("click", () => {
+    const raw = ($("hadisPasteExtractInput") && $("hadisPasteExtractInput").value) || "";
+    if (!raw.trim()) { showToast("⚠️ Lütfen önce hadis metnini yapıştırın."); return; }
+    const detYm = detectMonthYmFromText(raw);
+    if (detYm && $("hadisScheduleMonthInput")) {
+      $("hadisScheduleMonthInput").value = detYm;
+      hadisDraftMonthYm = detYm;
+    }
+    const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const hadiths = parseArabicHadithsFromLines(lines);
+    if (!hadiths.length) {
+      setImportStatus("pdfHadisStatus", "⚠️ Yapıştırılan metinde Arapça hadis bulunamadı.", "err");
+      return;
+    }
+    hadisDraftItems = hadiths.map((txt, idx) => ({ weekNo: idx + 1, hadithText: txt }));
+    $("hadisPasteExtractInput").value = "";
+    setImportStatus("pdfHadisStatus", `✅ ${hadiths.length} hadis raviden temizlendi. Kontrol edip kaydedin.`, "ok");
+    renderHadisDraftSection();
+  });
+}
+
+if ($("addHadisManualRowBtn")) {
+  $("addHadisManualRowBtn").addEventListener("click", () => {
+    hadisDraftItems.push({ weekNo: hadisDraftItems.length + 1, hadithText: "" });
+    renderHadisDraftSection();
+  });
+}
+
+if ($("hadisScheduleMonthInput")) {
+  $("hadisScheduleMonthInput").addEventListener("change", (e) => {
+    hadisDraftMonthYm = e.target.value || getTodayISO().slice(0, 7);
+    renderHadisDraftSection();
+  });
+}
+
+async function persistHadisScheduleMonthToServer(monthYm, cleanItems) {
+  if (!isSupabaseConfigured()) return;
+  try {
+    const res = await sbRpc("save_hadith_schedule_month", {
+      p_month_ym: monthYm,
+      p_items: cleanItems
+    });
+    if (!res || !res.ok) throw new Error((res && res.error) || "RPC hatası");
+    if (Array.isArray(res.schedules)) {
+      hadithSchedules = res.schedules.map(h => ({
+        id: String(h.id || "").trim(),
+        monthYm: String(h.month_ym ?? h.monthYm ?? "").trim(),
+        weekNo: Math.max(1, Number(h.week_no ?? h.weekNo) || 1),
+        hadithText: String(h.hadith_text ?? h.hadithText ?? "").trim()
+      })).filter(h => h.monthYm && h.hadithText);
+    }
+  } catch (_) {
+    await sbFetch(`/hadith_schedules?month_ym=eq.${encodeURIComponent(monthYm)}`, { method: "DELETE" });
+    if (cleanItems.length > 0) {
+      await sbFetch("/hadith_schedules?on_conflict=month_ym,week_no", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify(cleanItems.map((it, idx) => ({
+          id: `hs_${monthYm}_w${idx + 1}`,
+          month_ym: monthYm,
+          week_no: idx + 1,
+          hadith_text: it.hadithText,
+          updated_at: new Date().toISOString()
+        })))
+      });
+    }
+  }
+}
+
+if ($("saveHadisScheduleBtn")) {
+  $("saveHadisScheduleBtn").addEventListener("click", async () => {
+    const ym = ($("hadisScheduleMonthInput") && $("hadisScheduleMonthInput").value) || hadisDraftMonthYm || getTodayISO().slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(ym)) { showToast("⚠️ Lütfen geçerli bir ay seçin!"); return; }
+    const cleanItems = hadisDraftItems
+      .map(x => String(x.hadithText || "").trim())
+      .filter(Boolean)
+      .map((txt, idx) => ({ weekNo: idx + 1, hadithText: txt }));
+    if (!cleanItems.length) { showToast("⚠️ En az 1 hadis metni olmalıdır!"); return; }
+
+    const btn = $("saveHadisScheduleBtn");
+    btn.disabled = true;
+    const origTxt = btn.textContent;
+    btn.textContent = "⏳ Kaydediliyor...";
+    inFlightWrites++;
+
+    try {
+      hadithSchedules = hadithSchedules
+        .filter(h => h.monthYm !== ym)
+        .concat(cleanItems.map(it => ({ id: `hs_${ym}_w${it.weekNo}`, monthYm: ym, weekNo: it.weekNo, hadithText: it.hadithText })));
+      await persistHadisScheduleMonthToServer(ym, cleanItems);
+      scheduleSaveBootSnapshot();
+      setHadithDisplayText(getEffectiveHadithText());
+      hadisDraftItems = [];
+      renderYoneticiHadisTab();
+      playAllahRaziOlsun();
+      setImportStatus("pdfHadisStatus", `✅ ${ym} ayı için ${cleanItems.length} hadis kaydedildi! Pazartesi otomatik değişecektir.`, "ok");
+      showToast(`✅ ${ym} hadis takvimi kaydedildi`);
+    } catch (err) {
+      setImportStatus("pdfHadisStatus", "⚠️ Sunucuya kaydedilemedi (SQL patch çalıştırıldı mı?): " + err.message, "err");
+    } finally {
+      inFlightWrites--;
+      btn.disabled = false;
+      btn.textContent = origTxt;
+    }
+  });
+}
+
+if ($("savedHadisMonthsList")) {
+  $("savedHadisMonthsList").addEventListener("click", async (e) => {
+    const editBtn = e.target.closest("[data-edit-hadis-ym]");
+    if (editBtn) {
+      const ym = editBtn.getAttribute("data-edit-hadis-ym");
+      hadisDraftMonthYm = ym;
+      if ($("hadisScheduleMonthInput")) $("hadisScheduleMonthInput").value = ym;
+      hadisDraftItems = hadithSchedules
+        .filter(h => h.monthYm === ym)
+        .sort((a, b) => a.weekNo - b.weekNo)
+        .map((h, i) => ({ weekNo: i + 1, hadithText: h.hadithText }));
+      renderHadisDraftSection();
+      showToast(`✏️ ${ym} hadisleri düzenleme için açıldı`);
+      return;
+    }
+    const delBtn = e.target.closest("[data-del-hadis-ym]");
+    if (delBtn) {
+      const ym = delBtn.getAttribute("data-del-hadis-ym");
+      if (!confirm(`${ym} ayının tüm hadis takvimi silinsin mi?`)) return;
+      inFlightWrites++;
+      try {
+        hadithSchedules = hadithSchedules.filter(h => h.monthYm !== ym);
+        await persistHadisScheduleMonthToServer(ym, []);
+        scheduleSaveBootSnapshot();
+        setHadithDisplayText(getEffectiveHadithText());
+        renderYoneticiHadisTab();
+        showToast(`🗑️ ${ym} hadis takvimi silindi`);
+      } catch (err) {
+        showToast("⚠️ Silme hatası: " + err.message);
+      } finally {
+        inFlightWrites--;
+      }
+    }
+  });
+}

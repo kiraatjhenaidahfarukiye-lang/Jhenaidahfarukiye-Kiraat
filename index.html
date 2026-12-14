@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist16">
+  <link rel="stylesheet" href="style.css?v=ist17">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -276,7 +276,7 @@
       <!-- 2. HADİS MİNGGUAN (KOMPAKT & ORNAMEN USMANİ) -->
       <div class="home-hadith-card">
         <div class="home-hadith-top">
-          <span class="home-hadith-badge">۞ Haftalık Hadis-i Şerif ۞</span>
+          <span id="homeHadithBadge" class="home-hadith-badge">۞ Haftalık Hadis-i Şerif ۞</span>
           <button id="homeCopyHadisBtn" class="home-hadith-copy" type="button" title="Hadis metnini kopyala" aria-label="Kopyala">📋</button>
         </div>
         <div id="hadithDisplay" class="home-hadith-arabic">خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ</div>
@@ -692,7 +692,7 @@
       <!-- VIEW 3: HAFTALIK HADİS-İ ŞERİF & EZBER TAKİBİ -->
       <div id="daimiHadisView" class="hidden">
         <div class="daimi-hadis-hero">
-          <div class="daimi-hadis-kicker">۞ Haftalık Hadis-i Şerif ۞</div>
+          <div id="daimiHadisBadge" class="daimi-hadis-kicker">۞ Haftalık Hadis-i Şerif ۞</div>
           <div id="daimiHadithText" class="daimi-hadis-arabic">خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ</div>
           <div class="daimi-hadis-actions">
             <button id="copyHadisBtn" class="hadis-pill-btn" type="button">📋 Metni Kopyala</button>
@@ -760,104 +760,266 @@
       </div>
     </section>
 
-    <!-- YÖNETİCİ GİRİŞİ -->
-    <section id="pageYoneticiAuth" class="subpage-shell card hidden">
-      <div class="subpage-head">
-        <span class="subpage-title">🛡️ Yönetici Girişi</span>
-        <button id="backFromYoneticiAuthBtn" class="back-btn" type="button">← Ana Sayfa</button>
-      </div>
-      <span class="field-lbl">Yönetici PIN Kodu</span>
-      <div style="display:flex; gap:8px;">
-        <input type="password" id="yoneticiPinInput" maxlength="6" inputmode="numeric" placeholder="••••" style="flex:1; text-align:center; letter-spacing:6px;" />
-        <button id="yoneticiUnlockBtn" class="btn btn-primary" type="button">Giriş</button>
+    <!-- YÖNETİCİ GİRİŞİ (YÖNETİCİ KAPISI — PIN KEYPAD 3x4) -->
+    <section id="pageYoneticiAuth" class="yonetici-gate-shell hidden">
+      <div id="yoneticiGateCard" class="yonetici-gate-card">
+        <div class="yonetici-gate-topbar">
+          <span class="yonetici-gate-kicker">🛡️ YETKİLİ ERİŞİM KAPISI</span>
+          <button id="backFromYoneticiAuthBtn" class="yonetici-gate-back" type="button">← Ana Sayfa</button>
+        </div>
+
+        <div class="yonetici-gate-emblem">
+          <div class="yonetici-shield-ring">🛡️</div>
+          <h2 class="yonetici-gate-title">Yönetici Girişi</h2>
+          <p class="yonetici-gate-sub">Yönetici PIN kodunu tuşlayın</p>
+        </div>
+
+        <div id="yoneticiPinDots" class="yonetici-pin-dots" aria-label="Yönetici PIN göstergesi">
+          <span class="y-pin-dot active"></span>
+          <span class="y-pin-dot"></span>
+          <span class="y-pin-dot"></span>
+          <span class="y-pin-dot"></span>
+        </div>
+
+        <div id="yoneticiPinKeypad" class="yonetici-pin-keypad" role="group" aria-label="Yönetici sayı tuş takımı">
+          <button type="button" class="y-pin-key" data-ykey="1">1</button>
+          <button type="button" class="y-pin-key" data-ykey="2">2</button>
+          <button type="button" class="y-pin-key" data-ykey="3">3</button>
+          <button type="button" class="y-pin-key" data-ykey="4">4</button>
+          <button type="button" class="y-pin-key" data-ykey="5">5</button>
+          <button type="button" class="y-pin-key" data-ykey="6">6</button>
+          <button type="button" class="y-pin-key" data-ykey="7">7</button>
+          <button type="button" class="y-pin-key" data-ykey="8">8</button>
+          <button type="button" class="y-pin-key" data-ykey="9">9</button>
+          <button type="button" class="y-pin-key y-pin-key-util" data-ykey="clear">Temizle</button>
+          <button type="button" class="y-pin-key" data-ykey="0">0</button>
+          <button type="button" class="y-pin-key y-pin-key-util" data-ykey="back" aria-label="Sil">⌫</button>
+        </div>
+
+        <div id="yoneticiAuthStatus" class="yonetici-auth-status"></div>
+        <div id="yoneticiAuthError" class="error-msg hidden"></div>
+
+        <button id="yoneticiUnlockBtn" class="btn btn-primary yonetici-unlock-btn" type="button">🔓 Giriş Yap</button>
+        <input type="password" id="yoneticiPinInput" class="sr-only" maxlength="6" inputmode="numeric" autocomplete="off" tabindex="-1" />
       </div>
     </section>
 
-    <!-- YÖNETİCİ PANELİ -->
+    <!-- YÖNETİCİ PANELİ (5 SEKMELİ MODERN YÖNETİM) -->
     <section id="pageYoneticiPanel" class="subpage-shell card hidden">
       <div class="subpage-head">
         <span class="subpage-title">🛡️ Yönetici Paneli</span>
         <button id="backFromYoneticiPanelBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
-      <div class="student-card" style="margin-bottom:10px;">
-        <span class="field-lbl">🔐 PIN Kodları Yönetimi</span>
-        <div class="special-sched-row">
-          <div>
-            <span class="field-lbl">Giriş PIN Kodu (4 Hane)</span>
-            <input type="text" id="editAppPinInput" maxlength="4" inputmode="numeric" placeholder="1234" style="width:100%;" />
-          </div>
-          <div>
-            <span class="field-lbl">Yönetici PIN Kodu (4-6 Hane)</span>
-            <input type="text" id="editYoneticiPinInput" maxlength="6" inputmode="numeric" placeholder="9999" style="width:100%;" />
+
+      <div id="yoneticiTabsBar" class="yonetici-tabs-bar" role="tablist">
+        <button type="button" class="yonetici-tab-btn active" data-ytab="genel" role="tab">🔐 Genel</button>
+        <button type="button" class="yonetici-tab-btn" data-ytab="gruplar" role="tab">👥 Gruplar</button>
+        <button type="button" class="yonetici-tab-btn" data-ytab="mufredat" role="tab">📊 Müfredat</button>
+        <button type="button" class="yonetici-tab-btn" data-ytab="hadis" role="tab">🕌 Hadis</button>
+        <button type="button" class="yonetici-tab-btn" data-ytab="tatil" role="tab">🏖️ Tatil</button>
+      </div>
+
+      <!-- SEKME 1: GENEL & PIN -->
+      <div id="yoneticiTabGenel" class="yonetici-tab-pane">
+        <div class="student-card" style="margin-bottom:10px;">
+          <span class="field-lbl">🔐 PIN Kodları Yönetimi (Sadece Rakam)</span>
+          <div class="special-sched-row">
+            <div>
+              <span class="field-lbl">Giriş PIN Kodu (4 Hane)</span>
+              <input type="text" id="editAppPinInput" maxlength="4" inputmode="numeric" placeholder="1234" style="width:100%;" />
+            </div>
+            <div>
+              <span class="field-lbl">Yönetici PIN Kodu (4-6 Hane)</span>
+              <input type="text" id="editYoneticiPinInput" maxlength="6" inputmode="numeric" placeholder="1888" style="width:100%;" />
+            </div>
           </div>
         </div>
-      </div>
-      <div class="student-card" style="margin-bottom:10px;">
-        <span class="field-lbl">✨ Haftalık Hadis-i Şerif (Arapça)</span>
-        <textarea id="hadithEditInput" rows="2" placeholder="Hadis metnini Arapça olarak yazın..." style="font-family: var(--font-ar); font-size: 1.5rem; text-align: right; direction: rtl; width: 100%;"></textarea>
-      </div>
-      <div class="student-card" style="margin-bottom:10px;">
-        <span class="field-lbl">➕ Yeni Grup Ekle</span>
-        <div class="yonetici-new-grp-grid">
-          <div>
-            <span class="field-lbl">Grup Adı</span>
-            <input type="text" id="newGroupTitleInput" style="width:100%;" placeholder="Örn: Grup 5" />
-          </div>
-          <div>
-            <span class="field-lbl">Hoca Adı</span>
-            <input type="text" id="newGroupLeaderInput" style="width:100%;" placeholder="Hoca adı" />
-          </div>
-          <div>
-            <span class="field-lbl">Nevi</span>
-            <select id="newGroupNeviSelect" style="width:100%;">
-              <option value="HAFIZLIK">Hafızlık</option>
-              <option value="HAFIZLIK_B">Hafızlık B</option>
-              <option value="HAZIRLIK">Hazırlık</option>
-            </select>
-          </div>
-          <div>
-            <span class="field-lbl">Çiçek</span>
-            <select id="newGroupFlowerSelect" style="width:100%;">
-              <option value="🌷">🌷</option><option value="🪷">🪷</option><option value="🌹">🌹</option><option value="🌺">🌺</option>
-              <option value="🌸">🌸</option><option value="🌼">🌼</option><option value="🌻">🌻</option><option value="💐">💐</option>
-            </select>
-          </div>
+        <div class="student-card" style="margin-bottom:10px;">
+          <span class="field-lbl">✨ Yedek / Manuel Haftalık Hadis-i Şerif (Arapça)</span>
+          <div class="privacy-mini-note" style="margin-bottom:4px;">ℹ️ Aylık PDF hadis takvimi yüklü olmayan aylarda bu yedek hadis gösterilir.</div>
+          <textarea id="hadithEditInput" rows="2" placeholder="Hadis metnini Arapça olarak yazın..." style="font-family: var(--font-ar); font-size: 1.5rem; text-align: right; direction: rtl; width: 100%;"></textarea>
         </div>
-        <button id="addGroupActionBtn" class="st-btn" style="margin-top:6px;" type="button">+ Grubu Listeye Ekle</button>
-        <div id="yoneticiGroupsListBox" style="margin-top:10px;"></div>
       </div>
-      <div class="student-card" style="margin-bottom:10px;">
-        <span class="field-lbl">🏖️ Tatil Planı &amp; 3 Aylık Kontrolü (3 Aylık Kontrolü = İzin)</span>
-        <div class="special-sched-row">
-          <div>
-            <span class="field-lbl">Grup</span>
-            <select id="holidayGroupSelect" style="width:100%;"></select>
+
+      <!-- SEKME 2: GRUPLAR -->
+      <div id="yoneticiTabGruplar" class="yonetici-tab-pane hidden">
+        <div class="student-card" style="margin-bottom:10px;">
+          <span class="field-lbl">➕ Yeni Grup Ekle</span>
+          <div class="yonetici-new-grp-grid">
+            <div>
+              <span class="field-lbl">Grup Adı</span>
+              <input type="text" id="newGroupTitleInput" style="width:100%;" placeholder="Örn: Grup 5" />
+            </div>
+            <div>
+              <span class="field-lbl">Hoca Adı</span>
+              <input type="text" id="newGroupLeaderInput" style="width:100%;" placeholder="Hoca adı" />
+            </div>
+            <div>
+              <span class="field-lbl">Nevi</span>
+              <select id="newGroupNeviSelect" style="width:100%;">
+                <option value="HAFIZLIK">Hafızlık</option>
+                <option value="HAFIZLIK_B">Hafızlık B</option>
+                <option value="HAZIRLIK">Hazırlık</option>
+              </select>
+            </div>
+            <div>
+              <span class="field-lbl">Çiçek</span>
+              <select id="newGroupFlowerSelect" style="width:100%;">
+                <option value="🌷">🌷</option><option value="🪷">🪷</option><option value="🌹">🌹</option><option value="🌺">🌺</option>
+                <option value="🌸">🌸</option><option value="🌼">🌼</option><option value="🌻">🌻</option><option value="💐">💐</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <span class="field-lbl">Tür</span>
-            <select id="holidayTypeSelect" style="width:100%;">
-              <option value="TATIL">Tatil</option>
-              <option value="KONTROL_3AY">3 Aylık Kontrolü</option>
-            </select>
-          </div>
-          <div>
-            <span class="field-lbl">Başlangıç</span>
-            <input type="date" id="holidayStartInput" style="width:100%;" />
-          </div>
-          <div>
-            <span class="field-lbl">Bitiş</span>
-            <input type="date" id="holidayEndInput" style="width:100%;" />
-          </div>
+          <button id="addGroupActionBtn" class="st-btn" style="margin-top:6px;" type="button">+ Grubu Listeye Ekle</button>
+          <div id="yoneticiGroupsListBox" style="margin-top:10px;"></div>
         </div>
-        <div style="margin-top:6px;">
-          <span class="field-lbl">Not</span>
-          <input type="text" id="holidayNoteInput" style="width:100%;" placeholder="Tatil / 3 Aylık Kontrolü notu" />
-        </div>
-        <button id="addHolidayBtn" class="st-btn" style="margin-top:6px;" type="button">+ Plana Ekle</button>
-        <div id="holidayListBox" style="margin-top:8px;"></div>
       </div>
-      <div class="action-bar" style="grid-template-columns:1fr; margin-bottom:0;">
-        <button id="saveYoneticiBtn" class="btn btn-primary" type="button">💾 Tüm Ayarları Kaydet</button>
+
+      <!-- SEKME 3: MÜFREDAT EXCEL YÜKLEME (3 NEVİ • YEREL AKILLI OKUYUCU) -->
+      <div id="yoneticiTabMufredat" class="yonetici-tab-pane hidden">
+        <div class="student-card import-card-box" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">📊 Excel'den Müfredat Yükle</span>
+            <span class="privacy-badge">🔒 %100 Yerel &amp; Gizli</span>
+          </div>
+          <div class="privacy-mini-note">
+            Dosyanız yalnızca kendi cihazınızda okunur (dış sunucuya/üçüncü tarafa gönderilmez). Osmanlıca metinler otomatik olarak <strong>Türkçe Latin alfabesine</strong> çevrilir; Hafızlık B Latin dosyaları doğrudan okunur. Kaydedince tüm hocaların telefonlarına anında senkronize olur.
+          </div>
+
+          <div class="special-sched-row" style="margin-top:4px;">
+            <div>
+              <span class="field-lbl">Müfredat Nevi Seçin</span>
+              <select id="excelMufredatNeviSelect" style="width:100%;">
+                <option value="Hafızlık">📖 Hafızlık (Osmanlıca / Latin)</option>
+                <option value="Hafızlık B">🔁 Hafızlık B (Latin Türkçe LTR)</option>
+                <option value="Yeni Hazırlık">🌱 Yeni Hazırlık (7 Ders)</option>
+              </select>
+            </div>
+            <div>
+              <span class="field-lbl">Kayıt Modu</span>
+              <select id="excelMufredatModeSelect" style="width:100%;">
+                <option value="merge">Ekle / Güncelle (Mevcut korunur)</option>
+                <option value="replace">Seçili Nevi'yi Tamamen Değiştir</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="file-drop-zone" for="excelMufredatFileInput">
+            <span class="file-drop-ico">📥</span>
+            <span class="file-drop-title">Excel Dosyası Seç (.xlsx, .xlsm, .xls)</span>
+            <span id="excelMufredatFileName" class="file-drop-sub">Aylık sayfaları (TEMMUZ–HAZİRAN) otomatik tanır</span>
+            <input type="file" id="excelMufredatFileInput" accept=".xlsx,.xlsm,.xls,.csv" class="sr-only" />
+          </label>
+
+          <div id="excelMufredatStatus" class="import-status-bar hidden"></div>
+        </div>
+
+        <div id="excelMufredatPreviewSection" class="hidden">
+          <div class="controls-bar" style="margin-bottom:8px;">
+            <span id="excelMufredatSummaryText" class="date-box">📋 Önizleme</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="clearExcelPreviewBtn" class="st-btn" type="button" style="min-height:34px; padding:4px 10px; font-size:0.75rem;">✕ Temizle</button>
+              <button id="saveExcelMufredatBtn" class="btn btn-primary btn-sm" type="button">💾 Sunucuya Kaydet</button>
+            </div>
+          </div>
+          <div id="excelMufredatPreviewList" class="student-list"></div>
+        </div>
+      </div>
+
+      <!-- SEKME 4: HADİS PDF YÜKLEME & OTOMATİK PAZARTESİ TAKVİMİ -->
+      <div id="yoneticiTabHadis" class="yonetici-tab-pane hidden">
+        <div id="hadisActiveNowBanner" class="hadis-schedule-live-banner"></div>
+
+        <div class="student-card import-card-box" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">🕌 PDF'den Aylık Hadis Yükle</span>
+            <span class="privacy-badge">🔒 %100 Yerel &amp; Gizli</span>
+          </div>
+          <div class="privacy-mini-note">
+            PDF dosyanız yalnızca bu cihazda işlenir. Sistem otomatik olarak <strong>ravi kısmını çıkarır</strong> ve yalnızca <strong>harekeli Arapça hadis metnini</strong> alır. Her Pazartesi yeni haftaya geçer; ayın 5. haftası olursa 4 hadisi her gün sırayla döndürür.
+          </div>
+
+          <div class="special-sched-row" style="margin-top:4px;">
+            <div>
+              <span class="field-lbl">Hedef Ay (Otomatik algılanır veya seçin)</span>
+              <input type="month" id="hadisScheduleMonthInput" style="width:100%;" />
+            </div>
+            <div style="display:flex; flex-direction:column; justify-content:flex-end;">
+              <button id="addHadisManualRowBtn" class="st-btn" type="button" style="min-height:38px;">+ Manuel Hadis Satırı</button>
+            </div>
+          </div>
+
+          <label class="file-drop-zone" for="pdfHadisFileInput">
+            <span class="file-drop-ico">📄</span>
+            <span class="file-drop-title">Hadis PDF Dosyası Seç (.pdf)</span>
+            <span id="pdfHadisFileName" class="file-drop-sub">Arapça harekeli metin (ravi hariç) otomatik ayıklanır</span>
+            <input type="file" id="pdfHadisFileInput" accept=".pdf,application/pdf" class="sr-only" />
+          </label>
+
+          <details class="subtle-slip" style="margin-bottom:0;">
+            <summary>
+              <span>📋 Alternatif: Metinden Otomatik Ayıkla (Kopyala-Yapıştır)</span>
+              <span style="font-size:0.7rem; opacity:0.8;">Aç / Kapat</span>
+            </summary>
+            <div style="margin-top:8px; display:flex; flex-direction:column; gap:7px;">
+              <textarea id="hadisPasteExtractInput" rows="4" style="width:100%;" placeholder="PDF veya Word'deki hadis listesini buraya yapıştırın (ravili olsa bile sistem yalnızca harekeli hadis metnini ayırır)..."></textarea>
+              <button id="extractHadisFromTextBtn" class="st-btn" type="button">✨ Raviyi Temizle &amp; Listeye Aktar</button>
+            </div>
+          </details>
+
+          <div id="pdfHadisStatus" class="import-status-bar hidden"></div>
+        </div>
+
+        <div id="hadisDraftSection" class="student-card hidden" style="margin-bottom:10px;">
+          <div class="controls-bar" style="margin-bottom:8px;">
+            <span id="hadisDraftTitle" class="date-box">📋 Ay Hadis Önizleme &amp; Düzenleme</span>
+            <button id="saveHadisScheduleBtn" class="btn btn-primary btn-sm" type="button">💾 Bu Ayı Sunucuya Kaydet</button>
+          </div>
+          <div id="hadisDraftList" class="student-list" style="margin-bottom:0;"></div>
+        </div>
+
+        <div class="student-card" style="margin-bottom:10px;">
+          <span class="field-lbl">🗓️ Sunucuda Kayıtlı Aylık Hadis Takvimleri</span>
+          <div id="savedHadisMonthsList" style="margin-top:6px;"></div>
+        </div>
+      </div>
+
+      <!-- SEKME 5: TATİL & 3 AYLIK KONTROLÜ -->
+      <div id="yoneticiTabTatil" class="yonetici-tab-pane hidden">
+        <div class="student-card" style="margin-bottom:10px;">
+          <span class="field-lbl">🏖️ Tatil Planı &amp; 3 Aylık Kontrolü (3 Aylık Kontrolü = İzin)</span>
+          <div class="special-sched-row">
+            <div>
+              <span class="field-lbl">Grup</span>
+              <select id="holidayGroupSelect" style="width:100%;"></select>
+            </div>
+            <div>
+              <span class="field-lbl">Tür</span>
+              <select id="holidayTypeSelect" style="width:100%;">
+                <option value="TATIL">Tatil</option>
+                <option value="KONTROL_3AY">3 Aylık Kontrolü</option>
+              </select>
+            </div>
+            <div>
+              <span class="field-lbl">Başlangıç</span>
+              <input type="date" id="holidayStartInput" style="width:100%;" />
+            </div>
+            <div>
+              <span class="field-lbl">Bitiş</span>
+              <input type="date" id="holidayEndInput" style="width:100%;" />
+            </div>
+          </div>
+          <div style="margin-top:6px;">
+            <span class="field-lbl">Not</span>
+            <input type="text" id="holidayNoteInput" style="width:100%;" placeholder="Tatil / 3 Aylık Kontrolü notu" />
+          </div>
+          <button id="addHolidayBtn" class="st-btn" style="margin-top:6px;" type="button">+ Plana Ekle</button>
+          <div id="holidayListBox" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <div id="yoneticiMainSaveBar" class="action-bar" style="grid-template-columns:1fr; margin-bottom:0;">
+        <button id="saveYoneticiBtn" class="btn btn-primary" type="button">💾 Genel Ayarları / Grupları / Tatilleri Kaydet</button>
       </div>
     </section>
 
@@ -895,6 +1057,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist21" defer></script>
+  <script src="app.js?v=ist22" defer></script>
 </body>
 </html>

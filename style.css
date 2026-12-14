@@ -3167,3 +3167,452 @@ body[data-theme="bogaz"] .bento-hz {
   .prog-pct { font-size: 1.16rem; }
   .bento-mini-title { font-size: 0.98rem; }
 }
+
+
+/* ==========================================================================
+   Yönetici Kapısı (PIN Keypad 3x4) + 5 Sekmeli Yönetici Paneli & Yükleyiciler (v=ist17)
+   ========================================================================== */
+.yonetici-gate-shell {
+  padding: 6px 0 22px;
+  display: flex;
+  justify-content: center;
+}
+
+.yonetici-gate-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 410px;
+  border-radius: 22px;
+  padding: 18px 18px 20px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(199, 153, 59, 0.22) 0%, transparent 56%),
+    linear-gradient(160deg, var(--emerald-deep) 0%, var(--emerald) 58%, var(--emerald-light) 100%);
+  border: 2px solid var(--gold);
+  box-shadow: 0 18px 42px rgba(10, 38, 64, 0.32);
+  color: #fffdf7;
+  text-align: center;
+}
+
+.yonetici-gate-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='68' height='68' viewBox='0 0 68 68' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23e5ce9a' stroke-opacity='0.09' stroke-width='1'%3E%3Cpolygon points='34,5 43,25 63,34 43,43 34,63 25,43 5,34 25,25'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.yonetici-gate-topbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.yonetici-gate-kicker {
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--gold-light);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(229, 206, 154, 0.35);
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+
+.yonetici-gate-back {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(229, 206, 154, 0.4);
+  color: #fffdf7;
+  border-radius: 99px;
+  padding: 5px 11px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.yonetici-gate-back:active {
+  background: rgba(199, 153, 59, 0.35);
+}
+
+.yonetici-gate-emblem {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 16px;
+}
+
+.yonetici-shield-ring {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: rgba(255, 253, 247, 0.14);
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 0 6px rgba(199, 153, 59, 0.16), 0 8px 20px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+}
+
+.yonetici-gate-title {
+  font-family: var(--font-display);
+  font-size: 1.62rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.yonetici-gate-sub {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--gold-light);
+  margin-top: 4px;
+  opacity: 0.9;
+}
+
+.yonetici-pin-dots {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 11px;
+  margin-bottom: 18px;
+}
+
+.y-pin-dot {
+  width: 44px;
+  height: 50px;
+  border-radius: 13px;
+  background: rgba(8, 24, 42, 0.44);
+  border: 1.5px solid rgba(229, 206, 154, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.14s, background 0.14s, transform 0.14s;
+}
+
+.y-pin-dot::after {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: transparent;
+  transform: scale(0.4);
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.y-pin-dot.active {
+  border-color: var(--gold);
+  background: rgba(199, 153, 59, 0.18);
+}
+
+.y-pin-dot.filled {
+  border-color: var(--gold);
+  background: rgba(199, 153, 59, 0.28);
+  transform: translateY(-1px);
+}
+
+.y-pin-dot.filled::after {
+  background: var(--gold-light);
+  transform: scale(1);
+  box-shadow: 0 0 10px rgba(229, 206, 154, 0.75);
+}
+
+.yonetici-pin-keypad {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 14px;
+  max-width: 262px;
+  margin: 0 auto 14px;
+}
+
+.y-pin-key {
+  height: 54px;
+  border-radius: 50px;
+  border: 1px solid rgba(229, 206, 154, 0.34);
+  background: rgba(8, 24, 42, 0.42);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 1.38rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  transition: background 0.1s, transform 0.08s, border-color 0.1s;
+}
+
+.y-pin-key:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.y-pin-key:active {
+  background: rgba(199, 153, 59, 0.38);
+  border-color: var(--gold);
+  transform: scale(0.94);
+}
+
+.y-pin-key.y-pin-key-util {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(229, 206, 154, 0.2);
+}
+
+.yonetici-auth-status {
+  position: relative;
+  z-index: 1;
+  min-height: 20px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
+.yonetici-gate-card .error-msg {
+  position: relative;
+  z-index: 1;
+  background: rgba(184, 59, 43, 0.32);
+  border: 1px solid rgba(252, 165, 165, 0.58);
+  color: #ffe4e6;
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+.yonetici-unlock-btn {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 262px;
+  margin: 4px auto 0;
+  background: linear-gradient(135deg, #e5c16c, #c7993b);
+  color: #0a2640;
+  border: 1px solid #fff3cc;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* 5 Sekmeli Yönetici Navigasyon Çubuğu */
+.yonetici-tabs-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  padding: 5px;
+  background: var(--gold-soft);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  margin-bottom: 13px;
+}
+
+.yonetici-tab-btn {
+  min-height: 38px;
+  padding: 7px 4px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.yonetici-tab-btn.active {
+  background: linear-gradient(135deg, var(--emerald-deep), var(--emerald));
+  color: #fffdf7;
+  border-color: var(--gold);
+  box-shadow: 0 3px 9px rgba(10, 38, 64, 0.18);
+}
+
+@media (max-width: 560px) {
+  .yonetici-tabs-bar {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .yonetici-tabs-bar::-webkit-scrollbar { display: none; }
+  .yonetici-tab-btn {
+    flex: 0 0 auto;
+    padding: 7px 11px;
+    font-size: 0.76rem;
+  }
+}
+
+/* Excel & PDF Yükleyici Kartları */
+.import-card-box {
+  border-left: 5px solid var(--gold);
+  background: linear-gradient(180deg, var(--card) 0%, #fcfaf3 100%);
+}
+
+.privacy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.69rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--success-bg);
+  color: var(--success-tx);
+  border: 1px solid #86efac;
+}
+
+.privacy-mini-note {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.45;
+  background: var(--gold-soft);
+  border: 1px dashed var(--gold-light);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.file-drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  padding: 16px 12px;
+  margin-top: 4px;
+  border-radius: 12px;
+  border: 2px dashed var(--emerald-light);
+  background: linear-gradient(165deg, #ffffff 0%, var(--gold-soft) 100%);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.08s ease;
+}
+
+.file-drop-zone:active {
+  transform: scale(0.99);
+  border-color: var(--gold);
+}
+
+.file-drop-ico {
+  font-size: 1.65rem;
+  line-height: 1;
+}
+
+.file-drop-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--emerald-deep);
+}
+
+.file-drop-sub {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--muted);
+  word-break: break-word;
+}
+
+.import-status-bar {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--info-bg);
+  color: var(--info-tx);
+  border: 1px solid #7dd3fc;
+}
+
+.import-status-bar.is-ok {
+  background: var(--success-bg);
+  color: var(--success-tx);
+  border-color: #86efac;
+}
+
+.import-status-bar.is-err {
+  background: var(--danger-bg);
+  color: var(--danger-tx);
+  border-color: #fca5a5;
+}
+
+.hadis-schedule-live-banner {
+  background: linear-gradient(135deg, var(--emerald-deep) 0%, var(--emerald) 100%);
+  color: #fffdf7;
+  border: 1.5px solid var(--gold);
+  border-radius: 12px;
+  padding: 11px 13px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hadis-live-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--gold-light);
+}
+
+.hadis-live-ar {
+  font-family: var(--font-ar);
+  font-size: 1.25rem;
+  line-height: 1.85;
+  direction: rtl;
+  text-align: right;
+  color: #ffffff;
+}
+
+.hadis-draft-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gold);
+  border-radius: 10px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hadis-draft-textarea {
+  width: 100%;
+  font-family: var(--font-ar);
+  font-size: 1.38rem;
+  line-height: 1.9;
+  direction: rtl;
+  text-align: right;
+}
+
+.saved-month-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--gold-soft);
+  border: 1px solid var(--border);
+  margin-bottom: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.saved-month-actions {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}

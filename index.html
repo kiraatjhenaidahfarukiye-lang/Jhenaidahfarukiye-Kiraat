@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist17">
+  <link rel="stylesheet" href="style.css?v=ist18">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -388,14 +388,14 @@
         <button id="backFromGunlukDetailBtn" class="back-btn" type="button">← Gruplar</button>
       </div>
       <div id="missingDatesBox" class="missing-banner hidden"></div>
-      <div class="controls-bar">
-        <div class="date-box">
+      <div class="controls-bar controls-bar-daily">
+        <div class="date-box daily-date-row">
           <label for="datePicker">📅 Tarih:</label>
           <input type="date" id="datePicker" />
         </div>
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <div class="daily-meta-row">
           <div id="gunlukHocaBadge" class="juz-tur-pill">Hoca: -</div>
-          <button id="deleteGunlukDateBtn" class="btn-del hidden" type="button" style="min-height:32px; padding:4px 9px; font-size:0.74rem;" title="Seçili tarihin yoklama kaydını sil">🗑️ Günü Sil</button>
+          <button id="deleteGunlukDateBtn" class="btn-del btn-del-compact hidden" type="button" title="Seçili tarihin yoklama kaydını sil">🗑️ Günü Sil</button>
         </div>
       </div>
       <details class="subtle-slip">
@@ -465,7 +465,7 @@
         <span class="subpage-title">📊 Aylık Veli Raporu • Ay ve Grup</span>
         <button id="backFromRaporGroupsBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
-      <div class="controls-bar">
+      <div class="controls-bar controls-bar-split">
         <div class="date-box">
           <label for="raporMonthInput">🗓️ Ay:</label>
           <input type="month" id="raporMonthInput" />
@@ -508,7 +508,7 @@
         <span class="subpage-title">🏆 Grup Grafik &amp; Sıralama</span>
         <button id="backFromDashboardBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
-      <div class="controls-bar">
+      <div class="controls-bar controls-bar-split">
         <div class="date-box">
           <label for="dashMonthInput">🗓️ Ay:</label>
           <input type="month" id="dashMonthInput" />
@@ -556,7 +556,7 @@
       <!-- VIEW 1: DERS TAKİBİ (GÜNLÜK TALEBE KONTROLÜ) -->
       <div id="hazirlikYoklamaView" class="hidden">
         <div id="hazirlikYoklamaGroupBar" class="hz-group-pills hidden"></div>
-        <div class="controls-bar">
+        <div class="controls-bar controls-bar-split">
           <div class="date-box">
             <label for="hazirlikDateInput">📅 Tarih:</label>
             <input type="date" id="hazirlikDateInput" />
@@ -573,13 +573,15 @@
       <!-- VIEW 2A: TAKİBAT DERS MENÜSÜ (7 DERS SEÇİMİ) -->
       <div id="hazirlikTakibatMenuView" class="hidden">
         <div class="controls-bar mufredat-date-nav">
-          <button id="hzTakibatPrevSatBtn" class="st-btn" type="button" style="min-height:36px; padding:5px 10px;">◀ Önceki</button>
-          <div class="date-box" style="justify-content:center;">
-            <label for="hzTakibatDateInput">📅 Hafta:</label>
-            <input type="date" id="hzTakibatDateInput" />
+          <div class="mufredat-nav-row">
+            <button id="hzTakibatPrevSatBtn" class="st-btn muf-nav-btn" type="button">◀ Önceki</button>
+            <input type="date" id="hzTakibatDateInput" class="muf-nav-date" aria-label="Hafta Tarihi" />
+            <button id="hzTakibatNextSatBtn" class="st-btn muf-nav-btn" type="button">Sonraki ▶</button>
+          </div>
+          <div class="mufredat-nav-meta">
+            <label for="hzTakibatDateInput" class="muf-nav-lbl">📅 Hafta:</label>
             <span id="hzTakibatWeekBadge" class="juz-tur-pill">-</span>
           </div>
-          <button id="hzTakibatNextSatBtn" class="st-btn" type="button" style="min-height:36px; padding:5px 10px;">Sonraki ▶</button>
         </div>
 
         <div id="hzTakibatProgressBox" class="hz-progress-card hidden"></div>
@@ -652,13 +654,15 @@
       <!-- VIEW 1: CUMARTESİ MÜFREDAT TAKİBİ & WHATSAPP RAPORU -->
       <div id="daimiMufredatView" class="hidden">
         <div class="controls-bar mufredat-date-nav">
-          <button id="mufredatPrevSatBtn" class="st-btn" type="button" style="min-height:36px; padding:5px 10px;">◀ Önceki</button>
-          <div class="date-box" style="justify-content:center;">
-            <label for="mufredatDateInput">📅 Cumartesi:</label>
-            <input type="date" id="mufredatDateInput" />
+          <div class="mufredat-nav-row">
+            <button id="mufredatPrevSatBtn" class="st-btn muf-nav-btn" type="button">◀ Önceki</button>
+            <input type="date" id="mufredatDateInput" class="muf-nav-date" aria-label="Cumartesi Tarihi" />
+            <button id="mufredatNextSatBtn" class="st-btn muf-nav-btn" type="button">Sonraki ▶</button>
+          </div>
+          <div class="mufredat-nav-meta">
+            <label for="mufredatDateInput" class="muf-nav-lbl">📅 Cumartesi:</label>
             <span id="mufredatWeekBadge" class="juz-tur-pill">-</span>
           </div>
-          <button id="mufredatNextSatBtn" class="st-btn" type="button" style="min-height:36px; padding:5px 10px;">Sonraki ▶</button>
         </div>
 
         <div id="mufredatHolidayBanner" class="mufredat-holiday-banner hidden"></div>
@@ -729,7 +733,7 @@
         <span class="subpage-title">🕌 5 Vakit Namaz Yoklaması</span>
         <button id="backFromNamazBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
-      <div class="controls-bar">
+      <div class="controls-bar controls-bar-split">
         <div class="date-box">
           <label for="namazDateInput">📅 Tarih:</label>
           <input type="date" id="namazDateInput" />
@@ -1057,6 +1061,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist22" defer></script>
+  <script src="app.js?v=ist23" defer></script>
 </body>
 </html>

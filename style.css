@@ -3616,3 +3616,311 @@ body[data-theme="bogaz"] .bento-hz {
   gap: 6px;
   flex-wrap: wrap;
 }
+
+
+/* ==========================================================================
+   Subpage Mobile Polish & iOS Safari Alignment Fix (v=ist18)
+   ========================================================================== */
+
+/* 1) Compact & Proporsional Subpage Banner */
+#appSubpageBanner.istanbul-banner {
+  padding: 15px 14px 44px;
+  margin-bottom: 12px;
+}
+#appSubpageBanner .brand-title {
+  font-size: clamp(1.5rem, 5.2vw, 2.05rem);
+  line-height: 1.1;
+}
+#appSubpageBanner .brand-date {
+  font-size: 0.8rem;
+  margin-top: 4px;
+}
+#appSubpageBanner .istanbul-silhouette {
+  height: 42px;
+}
+
+/* 2) Subpage Header: Judul & Tombol Kembali Selalu 1 Baris Rapi */
+.subpage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+}
+.subpage-title {
+  min-width: 0;
+  flex: 1;
+  font-size: clamp(1.06rem, 4.1vw, 1.32rem);
+  line-height: 1.24;
+  word-break: break-word;
+}
+.back-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 7px 11px;
+  border-radius: 9px;
+  font-size: 0.77rem;
+}
+
+/* 3) Normalisasi Input Tanggal / Bulan di iOS Safari & Android */
+input[type="date"],
+input[type="month"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 38px;
+  height: 38px;
+  padding: 6px 10px;
+  line-height: 1.2;
+  border-radius: 9px;
+  background-color: var(--card);
+  color: var(--text);
+}
+
+/* 4) Daily Detail Controls Bar (Günlük Ders & Hazırlık Ezber — Foto 1) */
+.controls-bar.controls-bar-daily {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+}
+.daily-date-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.daily-date-row label {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.daily-date-row input[type="date"] {
+  min-width: 148px;
+}
+.daily-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.btn-del.btn-del-compact {
+  min-height: 34px;
+  height: 34px;
+  padding: 5px 11px;
+  font-size: 0.75rem;
+  border-radius: 8px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* 5) Müfredat & Takibat Date Navigator (Foto 2 — Simetris 2 Baris) */
+.controls-bar.mufredat-date-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  padding: 10px 11px;
+  border-radius: 11px;
+}
+.mufredat-nav-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+.muf-nav-btn {
+  min-height: 38px;
+  height: 38px;
+  padding: 0 11px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  border-radius: 9px;
+  background: var(--card);
+  border: 1px solid var(--gold-light);
+  color: var(--emerald-deep);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.muf-nav-btn:active {
+  background: var(--emerald);
+  color: #fffdf7;
+  border-color: var(--emerald);
+}
+.muf-nav-date {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.mufredat-nav-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+.muf-nav-lbl {
+  font-size: 0.77rem;
+  font-weight: 800;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* 6) Split Controls Bar (Namaz, Dashboard, Rapor, Hazırlık Ders Takibi) */
+.controls-bar.controls-bar-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 11px;
+}
+.controls-bar-split .date-box {
+  flex-wrap: nowrap;
+}
+
+/* 7) Toplu Takrir Banner & Subpage Cards Polish */
+.takrir-day-banner {
+  padding: 11px 12px;
+  border-radius: 11px;
+  line-height: 1.38;
+}
+.takrir-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 7px 13px;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.juz-tur-pill {
+  border-radius: 8px;
+  padding: 4px 10px;
+  line-height: 1.25;
+}
+.mufredat-subject-card {
+  gap: 10px;
+  padding: 13px;
+}
+.mufredat-target-box {
+  padding: 8px 11px;
+  border-radius: 9px;
+}
+.mutabik-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 42px;
+  border-radius: 9px;
+}
+
+/* Mobile Fine-Tuning (<= 640px) */
+@media (max-width: 640px) {
+  #appSubpageBanner.istanbul-banner {
+    padding: 12px 12px 38px;
+    margin-bottom: 10px;
+  }
+  #appSubpageBanner .istanbul-silhouette {
+    height: 36px;
+  }
+  .subpage-shell {
+    padding: 13px 12px;
+  }
+
+  /* Daily Controls Bar: 2 baris penuh seimbang kiri-kanan */
+  .controls-bar.controls-bar-daily {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+    padding: 10px 11px;
+  }
+  .daily-date-row {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .daily-date-row input[type="date"] {
+    flex: 1;
+    max-width: 220px;
+    text-align: center;
+  }
+  .daily-meta-row {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
+
+  /* Split Controls Bar on Mobile */
+  .controls-bar.controls-bar-split {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .controls-bar-split .date-box {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .controls-bar-split .date-box input[type="date"],
+  .controls-bar-split .date-box input[type="month"] {
+    flex: 1;
+    max-width: 220px;
+    text-align: center;
+  }
+  .controls-bar-split select,
+  .controls-bar-split .juz-tur-pill {
+    width: 100%;
+    text-align: center;
+  }
+
+  /* Toplu Takrir Banner: tombol lebar penuh rapi di HP */
+  .takrir-day-banner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+  }
+  .takrir-toggle-btn {
+    width: 100%;
+    min-height: 39px;
+  }
+
+  /* Müfredat Nav kompak di layar sempit */
+  .muf-nav-btn {
+    padding: 0 9px;
+    font-size: 0.74rem;
+  }
+  .muf-nav-date {
+    font-size: 0.8rem;
+    padding: 6px 6px;
+  }
+}
+
+@media (max-width: 360px) {
+  .subpage-title {
+    font-size: 1rem;
+  }
+  .back-btn {
+    padding: 6px 9px;
+    font-size: 0.73rem;
+  }
+  .muf-nav-btn {
+    padding: 0 7px;
+    font-size: 0.71rem;
+  }
+}

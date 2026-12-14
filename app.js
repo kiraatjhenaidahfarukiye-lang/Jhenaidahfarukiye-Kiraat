@@ -1,7 +1,7 @@
 // Jhenaidah Farukiye - Ultra-Fast Modular Engine (app.js)
 // PENTING: Tempel Project URL dan Anon/Publishable Key Supabase Anda di bawah ini
 const SUPABASE_URL = "https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/";
-const SUPABASE_ANON_KEY = "sb_publishable_IJEy3EKn5SSkVz73Qp3z2w_jP1-R1O4";
+const SUPABASE_ANON_KEY = "https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/";
 const HADIS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzpkA4-ttXX_oVacZzaTNewWuYdjFpcV0IlZnDrjT1C2T_wJawKdOwWzMTEPO4dsBG_/exec?kurs=Jhenaidah%20Farukiye";
 
 let APP_PIN = "1234";
@@ -5314,16 +5314,16 @@ function renderHazirlikTakibatDetail() {
 
     // Tarih seçici + Hoca rozeti + Günü Sil butonu
     const ctrlBar = document.createElement("div");
-    ctrlBar.className = "controls-bar";
+    ctrlBar.className = "controls-bar controls-bar-daily";
     const hocaTxt = grpObj ? `${EMOJI.teacher} Hoca: ${grpObj.leader || "-"}` : "📗 Hazırlık Ezber";
     ctrlBar.innerHTML = `
-      <div class="date-box">
+      <div class="date-box daily-date-row">
         <label for="hzEzberDateInput">📅 Tarih:</label>
         <input type="date" id="hzEzberDateInput" value="${escHtml(dateStr)}" />
       </div>
-      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+      <div class="daily-meta-row">
         <div class="juz-tur-pill">${escHtml(hocaTxt)}</div>
-        <button id="deleteHzEzberDateBtn" class="btn-del${hasSavedForDate ? "" : " hidden"}" type="button" style="min-height:32px; padding:4px 9px; font-size:0.74rem;" title="Seçili tarihin ezber kaydını sil">🗑️ Günü Sil</button>
+        <button id="deleteHzEzberDateBtn" class="btn-del btn-del-compact${hasSavedForDate ? "" : " hidden"}" type="button" title="Seçili tarihin ezber kaydını sil">🗑️ Günü Sil</button>
       </div>
     `;
     ctrlBar.querySelector("#hzEzberDateInput").addEventListener("change", async (e) => {

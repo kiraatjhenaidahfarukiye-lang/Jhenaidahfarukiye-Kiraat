@@ -1,7 +1,7 @@
 // Jhenaidah Farukiye - Ultra-Fast Modular Engine (app.js)
 // PENTING: Tempel Project URL dan Anon/Publishable Key Supabase Anda di bawah ini
 const SUPABASE_URL = "https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/";
-const SUPABASE_ANON_KEY = "https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "sb_publishable_IJEy3EKn5SSkVz73Qp3z2w_jP1-R1O4";
 const HADIS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzpkA4-ttXX_oVacZzaTNewWuYdjFpcV0IlZnDrjT1C2T_wJawKdOwWzMTEPO4dsBG_/exec?kurs=Jhenaidah%20Farukiye";
 
 let APP_PIN = "1234";
@@ -409,7 +409,7 @@ function isSupabaseConfigured() {
   return Boolean(u && k && !u.startsWith("BURAYA_") && !u.startsWith("TEMPEL_") && !k.startsWith("BURAYA_") && !k.startsWith("TEMPEL_"));
 }
 
-async function sbFetch(path, options = {}, timeoutMs = 8000) {
+async function sbFetch(path, options = {}, timeoutMs = 15000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -425,7 +425,10 @@ async function sbFetch(path, options = {}, timeoutMs = 8000) {
       signal: controller.signal
     });
     const text = await res.text();
-    const data = text ? JSON.parse(text) : null;
+    let data = null;
+    if (text) {
+      try { data = JSON.parse(text); } catch (_) { data = { message: text.slice(0, 140) }; }
+    }
     if (!res.ok) throw new Error((data && (data.message || data.error)) || `HTTP ${res.status}`);
     return data;
   } catch (err) {
@@ -436,7 +439,7 @@ async function sbFetch(path, options = {}, timeoutMs = 8000) {
   }
 }
 
-function sbRpc(fnName, payload = {}, timeoutMs = 8000) {
+function sbRpc(fnName, payload = {}, timeoutMs = 15000) {
   return sbFetch(`/rpc/${fnName}`, { method: "POST", body: JSON.stringify(payload) }, timeoutMs);
 }
 
@@ -1163,6 +1166,7 @@ function getGroupFlower(gid) {
 function getStudentsByGroup(gid) { return _studentsByGroup.get(gid) || []; }
 
 function applyServerPayload(data, targetDate, opts = {}) {
+  if (!data || typeof data !== "object") return;
   if (data.appPin) APP_PIN = String(data.appPin);
   if (data.yoneticiPin) YONETICI_PIN = String(data.yoneticiPin);
 
@@ -7260,8 +7264,17 @@ pinSubmitBtn.addEventListener("click", async () => {
 
   try {
     const todayISO = getTodayISO();
-    const data = await (prewarmBootPromise || fetchCoreBootData(todayISO));
-    prewarmBootPromise = null;
+    let data = null;
+    if (prewarmBootPromise) {
+      data = await prewarmBootPromise;
+      prewarmBootPromise = null;
+    }
+    if (!data || !data.ok) {
+      data = await fetchCoreBootData(todayISO);
+    }
+    if (!data || !data.ok) {
+      throw new Error("Sunucudan veri alınamadı. İnternet bağlantınızı ve Supabase ayarlarınızı kontrol edin.");
+    }
 
     if (entered !== APP_PIN && entered !== YONETICI_PIN) {
       pinEntryBusy = false;
@@ -7353,6 +7366,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     appScreen.classList.remove("hidden");
     navigateTo(pageHome);
     fetchCoreBootData(todayISO).then(fresh => {
+      if (!fresh) return;
       applyServerPayload(fresh, currentDate);
       if (!pageHome.classList.contains("hidden")) {
         renderMissingStudentsHome();

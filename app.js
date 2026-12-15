@@ -4268,7 +4268,7 @@ $("waHazirlikBtn").addEventListener("click", () => {
 
 // --- DAİMİ & HAZIRLIK: MÜFREDAT TAKİBİ (7 DERS YENİ HAZIRLIK SENKRON), MÜFREDAT LİSTESİ & HAFTALIK HADİS ---
 const MUFREDAT_GROUPS = ["Yeni Hazırlık", "Hafızlık", "Hafızlık B"];
-const MUFREDAT_MIN_DATE = "2026-11-01";
+const MUFREDAT_MIN_DATE = "2025-01-01";
 const MUFREDAT_LOCAL_PLANS_KEY = "farukiye_mufredat_plans_v3";
 const MUFREDAT_LOCAL_REPORTS_KEY = "farukiye_mufredat_reports_v3";
 
@@ -7430,8 +7430,8 @@ function normalizeOttomanForLookup(str) {
     .replace(/[\u200c-\u200f\ufeff\u064b-\u065f\u0670\u0654\u0640]/g, "")
     .replace(/[يیى]/g, "ی")
     .replace(/[كک]/g, "ک")
-    .replace(/[ەهة]/g, "ه")
-    .replace(/[أإآ]/g, "ا")
+    .replace(/[ەهةۃۀ]/g, "ه")
+    .replace(/[أإآٱ]/g, "ا")
     .replace(/ؤ/g, "و")
     .replace(/ئ/g, "ی")
     .replace(/\s+/g, " ")
@@ -7440,16 +7440,75 @@ function normalizeOttomanForLookup(str) {
 
 const OTTOMAN_PHRASE_RAW = [
   ["حافظلق درسی", "Hafızlık Dersi"],
+  ["علم حال (پراتيك)", "İlmihal (Pratik)"],
   ["علم حال", "İlmihal"],
   ["قرائت", "Kırat"],
   ["کتابت", "Kitabet"],
   ["سیر نبی", "Siyer-i Nebi"],
   ["پراتیک تورکجه", "Pratik Türkçe"],
+  ["طوپلی اوقومه", "Toplu Okuma"],
   ["طوپلو اوقومه", "Toplu Okuma"],
+  ["ختم اوقومه", "Hatim Okuma"],
+  ["شخصی ختم", "Şahsi Hatim"],
+  ["قرآن کریم", "Kur'an-ı Kerim"],
+  ["بتون درسلر", "Bütün Dersler"],
+  ["كوندريلن پراتيك توركجه مفرداتنك تطبيق ايديلمەسى", "Gönderilen Pratik Türkçe Müfredatının Tatbik Edilmesi"],
+  ["انتباق پرغراملری", "İntibak Programları"],
+  ["رقعه يازى دفترى يازديرما اصولى", "Rık'a Yazı Defteri Yazdırma Usulü"],
+  ["رقعه يازى دفترى كنترولى و أكسيكلرك تماملانماسى", "Rık'a Yazı Defteri Kontrolü ve Eksiklerin Tamamlanması"],
+  ["رقعه يازى دفترى قونترولى و امتحان چالیشماسی وامتحان", "Rık'a Yazı Defteri Kontrolü, İmtihan Çalışması ve İmtihan"],
+  ["رقعه يازى دفترى", "Rık'a Yazı Defteri"],
+  ["رقعه یازی دفتری", "Rık'a Yazı Defteri"],
+  ["یاورومک الف باسی", "Yavrumun Elifbası"],
+  ["یاورومک الفباسی", "Yavrumun Elifbası"],
+  ["الف جزئی ایلک", "Elif Cüzü İlk"],
+  ["الف جزئی ایکنجی", "Elif Cüzü İkinci"],
+  ["الف جزئی صوک", "Elif Cüzü Son"],
+  ["الف جزئی", "Elif Cüzü"],
+  ["قراباش تجویدی", "Karabaş Tecvidi"],
+  ["رسیملی تورکجه سوزلوک", "Resimli Türkçe Sözlük"],
+  ["حرفلرك تلفظی ا-ب-ت-ث-ج", "Harflerin Telaffuzu: ا-ب-ت-ث-ج"],
+  ["حرفلرك تلفظی ح-خ-د-ذ-ر-ز-س-ش", "Harflerin Telaffuzu: ح-خ-د-ذ-ر-ز-س-ش"],
+  ["حرفلرك تلفظی ص-ض-ط-ظ-ع-غ-ف-ق-ك-ل", "Harflerin Telaffuzu: ص-ض-ط-ظ-ع-غ-ف-ق-ك-ل"],
+  ["حرفلرك تلفظی ك-ل-م-ن-و-ه-ی", "Harflerin Telaffuzu: ك-ل-م-ن-و-ه-ی"],
+  ["حرفلرك تلفظی", "Harflerin Telaffuzu"],
+  ["حرفلرك یازیلمسی", "Harflerin Yazılması"],
+  ["تجوید و محارج الحروف تكراری", "Tecvid ve Meharic-i Huruf Tekrarı"],
+  ["تجوید وصفات حروف تكراری", "Tecvid ve Sıfat-ı Huruf Tekrarı"],
+  ["تجوید و تعلیم", "Tecvid ve Talim"],
+  ["تجوید مقدمە (مد طبيعی)", "Tecvid Mukaddime (Medd-i Tabii)"],
+  ["پراتيك تجوید (مد بحثی)", "Pratik Tecvid (Med Bahsi)"],
+  ["پراتيك تجوید (ادغام بحثی)", "Pratik Tecvid (İdğam Bahsi)"],
+  ["پراتيك تجوید (ديگر بابلر)", "Pratik Tecvid (Diğer Bablar)"],
+  ["تجوید تكراری (مد بحثی)", "Tecvid Tekrarı (Med Bahsi)"],
+  ["تجوید تكراری (ادغام بحثی)", "Tecvid Tekrarı (İdğam Bahsi)"],
+  ["تجوید تكراری (ديكر بابلر)", "Tecvid Tekrarı (Diğer Bablar)"],
+  ["تجوید تكراری", "Tecvid Tekrarı"],
+  ["مد لازم مد عارض مد لین", "Medd-i Lazım, Medd-i Arız, Medd-i Lin"],
+  ["مد متصل مد منفصل", "Medd-i Muttasıl, Medd-i Munfasıl"],
+  ["تنوین و نون ساكن اخفا، اظهار و اقلاب", "Tenvin ve Nun-u Sakin: İhfa, İzhar ve İklab"],
+  ["ادغام مع الغنە ادغام بلا غنە ادغام مثلین", "İdğam-ı Meal Gunne, İdğam-ı Bila Gunne, İdğam-ı Misleyn"],
+  ["ادغام متجانثین- متقاربین ادغام شمسيە اظهار قمریە", "İdğam-ı Mütecaniseyn - Mütekaribeyn, İdğam-ı Şemsiye, İzhar-ı Kameriye"],
+  ["قلقلە حكم الراء", "Kalkale ve Hükmü'r-Ra"],
+  ["باب لفظة اللە باب الضمیر باب السكتە", "Bab-ı Lafzatullah, Babü'z-Zamir, Babü's-Sekte"],
+  ["صفات لازمە صفات عارضە", "Sıfat-ı Lazıme ve Sıfat-ı Arıza"],
+  ["اسماء الحروف مسميات الحروف", "Esmaü'l-Huruf ve Müsemmeyatü'l-Huruf"],
   ["اسماء الحروف", "Esmaü'l-Huruf"],
   ["مسمیات الحروف", "Müsemmeyatü'l-Huruf"],
   ["صفات حروف", "Sıfat-ı Huruf"],
   ["مخارج حروف", "Meharic-i Huruf"],
+  ["یزونه تكرار و تلافيسی", "Yüzüne Tekrar ve Telafisi"],
+  ["حضرت صدیقك صلاتی، صلات فتحیە، قدرتدن طاش اوزرینە یازیلان صلوات", "Hz. Sıddık'ın Salatı, Salat-ı Fethiye, Kudretten Taş Üzerine Yazılan Salavat"],
+  ["سید الاستغفار، صلوات شریفە، صلات منجیە، صلات ناریە", "Seyyidül İstiğfar, Salavat-ı Şerife, Salat-ı Münciye, Salat-ı Nariye"],
+  ["فیل و ناس سورەلری آراسی و آیة الكرسی، اٰمن الرسول و هواللە الذی آیت جليلەلری، تكراری", "Fil - Nas Sureleri, Ayetel Kürsi, Amenerrasulü, Hüvallahüllezi Tekrarı"],
+  ["آیة الكرسی، اٰمن الرسول و هواللە الذی آیت جليلەلری،", "Ayetel Kürsi, Amenerrasulü ve Hüvallahüllezi Ayet-i Celileleri"],
+  ["آیة الكرسی، اٰمن الرسول و هواللە الذی آیت جليلەلری", "Ayetel Kürsi, Amenerrasulü ve Hüvallahüllezi Ayet-i Celileleri"],
+  ["سبحانك، فاتحۀ شریفە ،اخلاص وكوثر سورەلری", "Sübhaneke, Fatiha-i Şerife, İhlas ve Kevser Sureleri"],
+  ["سبحانك، تحیات", "Sübhaneke, Tahiyyat"],
+  ["تحيات ، صل، بارك و ربنا دعالری", "Tahiyyat, Salli - Barik ve Rabbena Duaları"],
+  ["صل-بارك و ربنا دعالری", "Salli - Barik ve Rabbena Duaları"],
+  ["قنوت و اٰمنت دعالری و بعضی دعالر", "Kunut ve Amentü Duaları ve Bazı Dualar"],
+  ["قنوت و آمنت دعالری", "Kunut ve Amentü Duaları"],
   ["سبحانک دعاسی", "Sübhaneke Duası"],
   ["تحیات دعاسی", "Tahiyyat Duası"],
   ["صل، بارک دعالری", "Salli - Barik Duaları"],
@@ -7457,7 +7516,39 @@ const OTTOMAN_PHRASE_RAW = [
   ["ربنا دعالری", "Rabbena Duaları"],
   ["قنوت دعالری", "Kunut Duaları"],
   ["امنت دعاسی", "Amentü Duası"],
+  ["فاتحه شریفه سورهسی", "Fatiha-i Şerife Suresi"],
   ["فاتحه شریفه", "Fatiha-i Şerife"],
+  ["ناس نصر سورەلری آراسی", "Nas - Nasr Sureleri Arası"],
+  ["كافرون فیل سورەلری آراسی", "Kafirun - Fil Sureleri Arası"],
+  ["همزه و قارعە سوره لرى آراسى", "Hümeze - Karia Sureleri Arası"],
+  ["عاديات و قدر سوره لرى آراسى", "Adiyat - Kadir Sureleri Arası"],
+  ["علق و ضحى سوره لرى آراسى", "Alak - Duha Sureleri Arası"],
+  ["فيل و ناس سورەلری آراسی", "Fil ve Nas Sureleri Arası"],
+  ["همزة و بینە سورەلری آراسی", "Hümeze ve Beyyine Sureleri Arası"],
+  ["قدر و ضحی سورەلری آراسی", "Kadir ve Duha Sureleri Arası"],
+  ["لیل ایلە فجر سورەلری آراسی", "Leyl ile Fecr Sureleri Arası"],
+  ["نازعات و انفطار سورەلری آراسی تكراری", "Naziat ve İnfitar Sureleri Arası Tekrarı"],
+  ["نازعات و انفطار سورەلرى تكراری", "Naziat ve İnfitar Sureleri Tekrarı"],
+  ["نازعات و طارق سورەلری آراسی تكراری", "Naziat ve Tarık Sureleri Arası Tekrarı"],
+  ["انشقاق و مطففین سورەلرى تكراری", "İnşikak ve Mutaffifin Sureleri Tekrarı"],
+  ["انشقاق و مطففین سورەلرى", "İnşikak ve Mutaffifin Sureleri"],
+  ["مطففین و غاشیه سورلری تكراری", "Mutaffifin ve Gaşiye Sureleri Tekrarı"],
+  ["غاشیه و اعلی سورەلرى", "Gaşiye ve A'la Sureleri"],
+  ["بروج وطارق سورەلرى", "Buruc ve Tarık Sureleri"],
+  ["بلد وفجر سورەلرى", "Beled ve Fecr Sureleri"],
+  ["لیل و شمس سورەلری", "Leyl ve Şems Sureleri"],
+  ["انفطار و تكویر سورەلرى", "İnfitar ve Tekvir Sureleri"],
+  ["عبس و نازعات سورەلرى", "Abese ve Naziat Sureleri"],
+  ["ملك و نبأ سورەلەری تكراری", "Mülk ve Nebe Sureleri Tekrarı"],
+  ["ملك و نبا سورسی تكراری", "Mülk ve Nebe Suresi Tekrarı"],
+  ["ملك سورەسی", "Mülk Suresi"],
+  ["نبأ سورەسی", "Nebe Suresi"],
+  ["یس شریف تكراری", "Yasin-i Şerif Tekrarı"],
+  ["یس شریف", "Yasin-i Şerif"],
+  ["ضحی و اشا غیسی", "Duha ve Aşağısı"],
+  ["ازبر تكراری تمامی", "Ezber Tekrarı Tamamı"],
+  ["ازبرلرك تكرار و تلافيسی", "Ezberlerin Tekrar ve Telafisi"],
+  ["ازبر تكراری", "Ezber Tekrarı"],
   ["ناس و فلق سوره لری", "Nas ve Felak Sureleri"],
   ["ناس و فلق سورهلری", "Nas ve Felak Sureleri"],
   ["اخلاص ولهب سورهلری", "İhlas ve Leheb Sureleri"],
@@ -7477,8 +7568,45 @@ const OTTOMAN_PHRASE_RAW = [
   ["تین سوره", "Tin Suresi"],
   ["انشراح سوره", "İnşirah Suresi"],
   ["ضحی سوره", "Duha Suresi"],
+  ["اسلامدن اول دنيانك احوالی (عربستان)", "İslam'dan Önce Dünyanın Ahvali (Arabistan)"],
+  ["پيغمبر افندیمزك ولادتی چوجوقلق و كنجلك یيللری", "Peygamber Efendimizin Veladeti, Çocukluk ve Gençlik Yılları"],
+  ["ایلك وحی و رسالتك باشلاماسی", "İlk Vahiy ve Risaletin Başlaması"],
+  ["حبشستانە هجرت", "Habeşistan'a Hicret"],
+  ["پيغمبر افندیمزك اكبویوك معجزەسی قرآن كریم", "Peygamber Efendimizin En Büyük Mucizesi Kur'an-ı Kerim"],
+  ["مدینۀ منورە دوری", "Medine-i Münevvere Devri"],
+  ["بدر غزاسی", "Bedir Gazası"],
+  ["احد غزاسی", "Uhud Gazası"],
+  ["هجرتك اوچنجی، دوردنجی و بشنجی یيلی حادثەلری", "Hicretin 3., 4. ve 5. Yılı Hadiseleri"],
+  ["هجرتك اوچنجی، دوردنجی و بشنجی یيلی حادثه لری", "Hicretin 3., 4. ve 5. Yılı Hadiseleri"],
+  ["خندق محاربهسی", "Hendek Muharebesi"],
+  ["خندق محاربه سی", "Hendek Muharebesi"],
+  ["خيبرك فتحی", "Hayber'in Fethi"],
+  ["كعبۀ معظمەیی زیارت و عمرە حجی", "Kabe-i Muazzama'yı Ziyaret ve Umre Haccı"],
+  ["مكۀ مكرمەنك فتحی", "Mekke-i Mükerreme'nin Fethi"],
+  ["حنین غزاسی", "Huneyn Gazası"],
+  ["تبوك غزاسی", "Tebük Gazası"],
+  ["وداع حجی و پيغمبر افندیمزك ارتحالی", "Veda Haccı ve Peygamber Efendimizin İrtihali"],
+  ["وداع حجی", "Veda Haccı"],
+  ["حضرت ابو بكرافندیمز", "Hz. Ebu Bekir Efendimiz"],
+  ["حضرت عمر افندیمز", "Hz. Ömer Efendimiz"],
+  ["حضرت عثمان افندیمز", "Hz. Osman Efendimiz"],
+  ["حضرت علی افندیمز", "Hz. Ali Efendimiz"],
+  ["اصحاب كرامك فضيلتی واصحاب كرامە حرمت - مذهبلر", "Ashab-ı Kiramın Fazileti, Hürmet ve Mezhepler"],
+  ["إسلام دولتلرى(بني بنی امیۃ - عثمانلي دولتى)", "İslam Devletleri (Emevi - Osmanlı Devleti)"],
+  ["بيرينجى دونم صوكى امتحان چالیشماسی", "1. Dönem Sonu İmtihan Çalışması"],
+  ["برينجى دونم صوكى اذنى", "1. Dönem Sonu İzni"],
+  ["امتحان چالشماسی و علم حال شفاهی امتحانی", "İmtihan Çalışması ve İlmihal Şifahi İmtihanı"],
+  ["تاريخلری آراسی قرائت شفاهی امتحانی", "Kırat Şifahi İmtihanı"],
+  ["تاريخلری آراسی معادله درسلری امتحانى", "Muadele Dersleri İmtihanı"],
+  ["تاريخلری آراسی حافظليغه کجيش امتحان", "Hafızlığa Geçiş İmtihanı"],
+  ["امتحان چالیشماسی", "İmtihan Çalışması"],
+  ["امتحان چالشماسی", "İmtihan Çalışması"],
+  ["رمضان شریف بایرامی اذنی", "Ramazan Şerif Bayramı İzni"],
+  ["قربان شریف بایرامی اذنی", "Kurban Şerif Bayramı İzni"],
+  ["اراسی ارا اذن", "Arası Ara İzin"],
+  ["اراسی یاز اذنی", "Arası Yaz İzni"],
+  ["ارا اذن", "Ara İzin"],
   ["کتابک صوکنده کی سوال و جوابلرک ازبرلنمسی", "Kitabın Sonundaki Sual ve Cevapların Ezberlenmesi"],
-  ["حرفلرک یازیلمسی", "Harflerin Yazılması"],
   ["دین و ایمان", "Din ve İman"],
   ["پیغمبره ایمان", "Peygambere İman"],
   ["قدر و قضایه ایمان", "Kader ve Kazaya İman"],
@@ -7518,38 +7646,15 @@ const OTTOMAN_PHRASE_RAW = [
   ["ییمک دعاسی", "Yemek Duası"],
   ["بعض دعالر", "Bazı Dualar"],
   ["دعالر و سوره لر", "Dualar ve Sureler"],
-  ["احد غزاسی", "Uhud Gazası"],
-  ["خندق محاربهسی", "Hendek Muharebesi"],
-  ["خندق محاربه سی", "Hendek Muharebesi"],
-  ["هجرتک اوچنجی، دوردنجی و بشنجی ییلی حادثهلری", "Hicretin 3., 4. ve 5. Yılı Hadiseleri"],
-  ["هجرتک اوچنجی، دوردنجی و بشنجی ییلی حادثه لری", "Hicretin 3., 4. ve 5. Yılı Hadiseleri"],
-  ["خیبرک فتحی", "Hayber'in Fethi"],
-  ["مکه مکرمهنک فتحی", "Mekke-i Mükerreme'nin Fethi"],
-  ["حنین غزاسی", "Huneyn Gazası"],
-  ["تبوک غزاسی", "Tebük Gazası"],
-  ["وداع حجی", "Veda Haccı"],
-  ["الف جزیی ایلک", "Elif Cüzü İlk"],
-  ["الف جزیی ایکنجی", "Elif Cüzü İkinci"],
-  ["الف جزیی صوک", "Elif Cüzü Son"],
-  ["قراباش تجویدی", "Karabaş Tecvidi"],
-  ["یاورومک الفباسی", "Yavrumun Elifbası"],
-  ["رقعه یازی دفتری", "Rık'a Yazı Defteri"],
-  ["رسیملی تورکجه سوزلوک", "Resimli Türkçe Sözlük"],
-  ["رمضان شریف بایرامی اذنی", "Ramazan Şerif Bayramı İzni"],
-  ["قربان شریف بایرامی اذنی", "Kurban Şerif Bayramı İzni"],
-  ["اراسی ارا اذن", "Arası Ara İzin"],
-  ["اراسی یاز اذنی", "Arası Yaz İzni"],
   ["دها صکره", "Daha Sonra"],
   ["طور تکراری", "Tur Tekrarı"],
   ["جزء تکراری", "Cüz Tekrarı"],
   ["پازارایرتهسی", "Pazartesi"],
   ["پازار ایرتهسی", "Pazartesi"],
   ["پازارتهسی", "Pazartesi"],
+  ["پازارته سی", "Pazartesi"],
   ["جمعه ایرتهسی", "Cumartesi"],
-  ["جمعه ایرته سی", "Cumartesi"],
-  ["ازبر تکراری", "Ezber Tekrarı"],
-  ["تجوید تکراری", "Tecvid Tekrarı"],
-  ["امتحان چالیشمهسی", "İmtihan Çalışması"]
+  ["جمعه ایرته سی", "Cumartesi"]
 ];
 
 const OTTOMAN_PHRASES_SORTED = OTTOMAN_PHRASE_RAW
@@ -7561,7 +7666,8 @@ const OTTOMAN_WORDS_RAW = {
   "قاسم": "Kasım", "ارالق": "Aralık", "اوجاق": "Ocak", "شباط": "Şubat",
   "مارت": "Mart", "نیسان": "Nisan", "مایس": "Mayıs", "حزیران": "Haziran", "خزیران": "Haziran",
   "پازار": "Pazar", "صالی": "Salı", "چهارشنبه": "Çarşamba", "پرشنبه": "Perşembe", "جمعه": "Cuma",
-  "صحیفه": "Sayfa", "سطر": "Satır", "طور": "Tur", "جزء": "Cüz", "هفته": "Hafta",
+  "صحیفه": "Sayfa", "صحیفهلر": "Sayfalar", "سطر": "Satır", "طور": "Tur", "جزء": "Cüz", "هفته": "Hafta",
+  "ختم": "Hatim", "تلافی": "Telafi", "هجرت": "Hicret",
   "و": "ve", "اراسی": "Arası", "ارا": "Ara", "اذن": "İzin", "اذنی": "İzni",
   "یاز": "Yaz", "بایرامی": "Bayramı", "رمضان": "Ramazan", "شریف": "Şerif", "قربان": "Kurban",
   "تکرار": "Tekrar", "تکراری": "Tekrarı", "امتحان": "İmtihan", "امتحانی": "İmtihanı",
@@ -7571,7 +7677,7 @@ const OTTOMAN_WORDS_RAW = {
   "دعا": "Dua", "دعاسی": "Duası", "دعالری": "Duaları", "دعالر": "Dualar",
   "نماز": "Namaz", "نمازی": "Namazı", "نمازلری": "Namazları", "تجوید": "Tecvid", "تجویدی": "Tecvidi",
   "نجاست": "Necaset", "زکات": "Zekat", "کناه": "Günah", "جهاد": "Cihad", "نکاح": "Nikah", "بکاح": "Nikah",
-  "تحقیق": "Tahkik", "تدویر": "Tedvir", "حدر": "Hadr", "طوپلو": "Toplu", "اوقومه": "Okuma",
+  "تحقیق": "Tahkik", "تدویر": "Tedvir", "حدر": "Hadr", "طوپلو": "Toplu", "طوپلی": "Toplu", "اوقومه": "Okuma",
   "یوزینه": "Yüzüne", "رقعه": "Rık'a", "فاتحه": "Fatiha", "ناس": "Nas", "فلق": "Felak", "اخلاص": "İhlas",
   "لهب": "Leheb", "نصر": "Nasr", "کافرون": "Kafirun", "کوثر": "Kevser", "ماعون": "Maun",
   "قریش": "Kureyş", "فیل": "Fil", "همزه": "Hümeze", "عصر": "Asr", "تکاثر": "Tekasür", "قارعه": "Karia",
@@ -7623,6 +7729,10 @@ function convertOttomanToTurkishLatin(raw) {
     if (txt.includes(k)) txt = txt.split(k).join(v);
   }
 
+  if (txt.startsWith("Harflerin Telaffuzu:")) {
+    return txt;
+  }
+
   const tokens = txt.split(" ").filter(Boolean);
   const mapped = tokens.map(tok => {
     const normPunct = tok.replace(/،/g, ",").replace(/؛/g, ";");
@@ -7634,8 +7744,10 @@ function convertOttomanToTurkishLatin(raw) {
   });
 
   return mapped.join(" ")
+    .replace(/^(\d+\s*-\s*\d+)\s+Sayfalar$/, "Sayfa $1")
     .replace(/\s+,/g, ",")
     .replace(/\s+\./g, ".")
+    .replace(/,\s*$/, "")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -7652,6 +7764,21 @@ function normTurkishAsciiKey(s) {
     .replace(/\s+/g, " ");
 }
 
+function extractSheetMonthAndYear(sheetName) {
+  const up = normTurkishAsciiKey(sheetName);
+  let monthNum = 0;
+  const keys = Object.keys(SHEET_MONTH_MAP);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (new RegExp(`(?:^|\\s)${k}(?:\\s|$|\\d)`).test(up)) {
+      monthNum = SHEET_MONTH_MAP[k];
+      break;
+    }
+  }
+  const ym = toAsciiDigits(sheetName).match(/\b(202\d|203\d)\b/);
+  return { monthNum, tabYear: ym ? Number(ym[1]) : 0 };
+}
+
 function getMonthNumberFromText(raw) {
   const lat = convertOttomanToTurkishLatin(raw);
   const up = normTurkishAsciiKey(lat);
@@ -7663,22 +7790,31 @@ function getMonthNumberFromText(raw) {
 }
 
 function classifySubjectKeyFromLabel(labelRaw, groupName) {
-  const ott = normalizeOttomanForLookup(labelRaw);
-  const lat = normTurkishAsciiKey(convertOttomanToTurkishLatin(labelRaw));
-  if (!lat && !ott) return "";
+  // Öncelikle ilk satıra bak (Siyer Nebi satırındaki "Haftada 1 gün İlmihal ve Kitabet yerine" alt başlığıyla çakışmayı önler!)
+  const rawLines = String(labelRaw || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const firstLine = rawLines[0] || String(labelRaw || "");
+  const ott1 = normalizeOttomanForLookup(firstLine);
+  const ottAll = normalizeOttomanForLookup(labelRaw);
+  const lat1 = normTurkishAsciiKey(convertOttomanToTurkishLatin(firstLine));
+  const latAll = normTurkishAsciiKey(convertOttomanToTurkishLatin(labelRaw));
+  if (!latAll && !ottAll) return "";
+
   if (groupName === "Yeni Hazırlık") {
-    if (ott.includes("طوپلو") || ott.includes("حدر") || lat.includes("TOPLU") || lat.includes("YUZUNE") || lat.includes("YUZINE") || lat.includes("HADR")) return "topluOkuma";
-    if (ott.includes("تعلیم") || ott.includes("قرایت") || lat.includes("TALIM") || lat.includes("KIRAT") || lat.includes("KIRAAT") || lat.includes("KRAIT")) return "talim";
-    if (ott.includes("ازبر") || lat.includes("EZBER")) return "ezber";
-    if (ott.includes("تورکجه") || lat.includes("TURKCE") || lat.includes("PRATIK")) return "turkce";
-    if (ott.includes("علم حال") || lat.includes("ILMIHAL") || lat.includes("ILMI HAL") || lat.includes("ILIM HAL")) return "ilmihal";
-    if (ott.includes("سیر") || lat.includes("SIYER")) return "siyerNebi";
-    if (ott.includes("کتابت") || ott.includes("رقعه") || lat.includes("RIKA") || lat.includes("RIK") || lat.includes("KITABET") || lat.includes("ELIFBA") || lat.includes("YAZI")) return "rika";
+    if (ott1.includes("سیر") || lat1.includes("SIYER")) return "siyerNebi";
+    if (ott1.includes("قران") || ottAll.includes("طوپلو") || ottAll.includes("طوپلی") || latAll.includes("TOPLU") || latAll.includes("YUZUNE") || latAll.includes("HADR")) return "topluOkuma";
+    if (ott1.includes("تعلیم") || ott1.includes("تجوید") || ott1.includes("قرایت") || lat1.includes("TALIM") || lat1.includes("TECVI") || lat1.includes("KIRAT") || lat1.includes("KIRAAT")) return "talim";
+    if (ott1.includes("ازبر") || lat1.includes("EZBER")) return "ezber";
+    if (ott1.includes("تورکجه") || ott1.includes("پراتیک") || lat1.includes("TURKCE") || lat1.includes("PRATIK")) return "turkce";
+    if (ott1.includes("علم حال") || lat1.includes("ILMIHAL") || lat1.includes("ILMI HAL") || lat1.includes("ILIM HAL")) return "ilmihal";
+    if (ott1.includes("کتابت") || ott1.includes("رقعه") || lat1.includes("RIKA") || lat1.includes("RIK") || lat1.includes("KITABET") || lat1.includes("ELIFBA") || lat1.includes("YAZI")) return "rika";
+    if (ott1.includes("بتون درسلر") || lat1.includes("BUTUN DERSLER")) return "__ALL_EXAM__";
     return "";
   }
-  if (ott.includes("قرایت") || ott.includes("تعلیم") || lat.includes("KIRAT") || lat.includes("KIRAAT") || lat.includes("KRAIT") || lat.includes("TALIM")) return "kirat";
-  if (ott.includes("علم حال") || lat.includes("ILMIHAL") || lat.includes("ILMI HAL") || lat.includes("ILIM HAL")) return "ilmihal";
-  if (ott.includes("کتابت") || ott.includes("رقعه") || ott.includes("تجوید") || lat.includes("RIKA") || lat.includes("RIK") || lat.includes("KITABET") || lat.includes("TECVI") || lat.includes("YAZI")) return "rika";
+
+  // Hafızlık & Hafızlık B ("HATİM OKUMA" satırı Hafızlık B için Kırat alanıdır!)
+  if (ott1.includes("قرایت") || ott1.includes("تعلیم") || ott1.includes("ختم") || lat1.includes("KIRAT") || lat1.includes("KIRAAT") || lat1.includes("TALIM") || lat1.includes("HATIM")) return "kirat";
+  if (ott1.includes("علم حال") || lat1.includes("ILMIHAL") || lat1.includes("ILMI HAL") || lat1.includes("ILIM HAL")) return "ilmihal";
+  if (ott1.includes("کتابت") || ott1.includes("رقعه") || ott1.includes("تجوید") || lat1.includes("RIKA") || lat1.includes("RIK") || lat1.includes("KITABET") || lat1.includes("TECVI") || lat1.includes("YAZI")) return "rika";
   return "";
 }
 
@@ -7700,7 +7836,7 @@ function buildResolvedSheetGrid(ws) {
       const addr = window.XLSX.utils.encode_cell({ r, c });
       const cell = ws[addr];
       if (!cell || cell.v === undefined || cell.v === null) continue;
-      if (cell.t === "e") continue; // #VALUE! gibi hataları atla
+      if (cell.t === "e") continue;
       if (cell.t === "d" && cell.v instanceof Date) {
         const dt = cell.v;
         grid[r][c] = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
@@ -7710,7 +7846,6 @@ function buildResolvedSheetGrid(ws) {
     }
   }
 
-  // Birleştirilmiş (merged) hücre değerlerini tüm kapsadığı hücrelere yay (özellikle 1-2 haftalık izin blokları için)
   const merges = ws["!merges"] || [];
   for (let i = 0; i < merges.length; i++) {
     const m = merges[i];
@@ -7732,13 +7867,10 @@ function buildResolvedSheetGrid(ws) {
 function parseExcelDateCellToISO(rawVal, defaultMonth, defaultYear, requireMonthInText = false) {
   const s = toAsciiDigits(String(rawVal || "").trim());
   if (!s) return "";
-  // ISO YYYY-MM-DD
   let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   if (m) return `${m[1]}-${String(m[2]).padStart(2, "0")}-${String(m[3]).padStart(2, "0")}`;
-  // DD.MM.YYYY or DD/MM/YYYY or DD-MM-YYYY
   m = s.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
   if (m) return `${m[3]}-${String(m[2]).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}`;
-  // Excel serial number (44000..52000)
   if (/^\d{5}$/.test(s)) {
     const serial = Number(s);
     if (serial > 40000 && serial < 60000) {
@@ -7746,16 +7878,23 @@ function parseExcelDateCellToISO(rawVal, defaultMonth, defaultYear, requireMonth
       return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
     }
   }
-  // "7 Aralık" veya "٧ آرالق" — matris modunda tek başına duran "4" gibi yardımcı sütun sayılarını ASLA tarih sanma!
+  // Aralık formatları: "30 Kasım - 5 Aralık", "4 - 9 Ocak", "28 Aralık - 2 Ocak", "7 Aralık"
   const lat = convertOttomanToTurkishLatin(s);
-  const detectedMonth = getMonthNumberFromText(lat);
-  if (requireMonthInText && !detectedMonth) return "";
-  const dayM = lat.match(/\b(\d{1,2})\b/);
+  const parts = lat.split(/\s*[-–—]\s*/);
+  const firstPart = parts[0] || lat;
+  const firstMonth = getMonthNumberFromText(firstPart);
+  const anyMonth = firstMonth || getMonthNumberFromText(lat);
+  if (requireMonthInText && !anyMonth) return "";
+  const dayM = firstPart.match(/\b(\d{1,2})\b/);
   if (dayM) {
     const dayNum = Number(dayM[1]);
-    const mo = detectedMonth || defaultMonth;
-    const yrM = lat.match(/\b(20\d{2})\b/);
-    const yr = yrM ? Number(yrM[1]) : defaultYear;
+    const mo = firstMonth || anyMonth || defaultMonth;
+    const yrM = lat.match(/\b(202\d|203\d)\b/);
+    let yr = yrM ? Number(yrM[1]) : defaultYear;
+    if (!yrM) {
+      if (defaultMonth === 1 && mo === 12) yr = defaultYear - 1;
+      else if (defaultMonth === 12 && mo === 1) yr = defaultYear + 1;
+    }
     if (dayNum >= 1 && dayNum <= 31 && mo >= 1 && mo <= 12 && yr >= 2020) {
       return `${yr}-${String(mo).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
     }
@@ -7763,33 +7902,27 @@ function parseExcelDateCellToISO(rawVal, defaultMonth, defaultYear, requireMonth
   return "";
 }
 
-function parseMonthlyMatrixSheet(ws, sheetName, targetGroupName, fallbackYearStart) {
+function parseMonthlyMatrixSheet(ws, sheetName, targetGroupName, resolvedYearHint, sheetMonthNumOverride = 0) {
   const { rows, cols, grid } = buildResolvedSheetGrid(ws);
   if (!rows) return [];
 
-  const sheetMonthNum = SHEET_MONTH_MAP[normTurkishAsciiKey(sheetName)] || 0;
-  let detectedYear = 0;
+  const tabMeta = extractSheetMonthAndYear(sheetName);
+  const sheetMonthNum = sheetMonthNumOverride || tabMeta.monthNum || 0;
+  let sheetYilCell = 0;
 
-  // 1) YIL etiketi veya 202x yılı ara
+  // 1) YIL etiketi (Osmanlıca sayfalardaki M3/N3 gibi) ara
   for (let r = 0; r < Math.min(rows, 12); r++) {
     for (let c = 0; c < cols; c++) {
       const v = toAsciiDigits(grid[r][c]);
       if (normTurkishAsciiKey(v) === "YIL") {
         for (let k = c + 1; k < Math.min(cols, c + 4); k++) {
-          const ym = toAsciiDigits(grid[r][k]).match(/(20\d{2})/);
-          if (ym) { detectedYear = Number(ym[1]); break; }
+          const ym = toAsciiDigits(grid[r][k]).match(/(202\d|203\d)/);
+          if (ym) { sheetYilCell = Number(ym[1]); break; }
         }
-      }
-      if (!detectedYear && r <= 2) {
-        const ym = v.match(/\b(202\d|203\d)\b/);
-        if (ym) detectedYear = Number(ym[1]);
       }
     }
   }
-  if (!detectedYear) {
-    const curY = fallbackYearStart || new Date().getFullYear();
-    detectedYear = (sheetMonthNum >= 1 && sheetMonthNum <= 6) ? (curY + 1) : curY;
-  }
+  const detectedYear = sheetYilCell || resolvedYearHint || tabMeta.tabYear || new Date().getFullYear();
 
   // 2) "Dersler / درسلر" sütununu bul
   let dersCol = -1;
@@ -7807,20 +7940,21 @@ function parseMonthlyMatrixSheet(ws, sheetName, targetGroupName, fallbackYearSta
   }
   if (dersCol < 0) return [];
 
-  // RTL (Osmanlıca sağdan sola -> haftalar sadece dersCol'un SOLUNDA; sağdaki yardımcı LATİNCE/ARAPÇA sütunlarını asla tarama!)
-  // LTR (Latin soldan sağa -> haftalar sadece dersCol'un SAĞINDA ardışık 1..6 sütun)
-  const isRtlTable = /[\u0600-\u06FF]/.test(grid[dersRow][dersCol]) || dersCol >= 4;
+  // RTL (Osmanlıca sağdan sola -> sadece dersCol'un SOLU)
+  // LTR (Latin soldan sağa, ör. Hafızlık B -> dersCol'un SAĞI, birleşik 2 sütunlu 5 hafta dahil +14 sütun)
+  const isRtlTable = /[\u0600-\u06FF]/.test(grid[dersRow][dersCol]) || dersCol >= 5;
   const candidateCols = [];
   if (isRtlTable) {
     for (let c = 0; c < dersCol; c++) candidateCols.push(c);
   } else {
-    for (let c = dersCol + 1; c < Math.min(cols, dersCol + 7); c++) candidateCols.push(c);
+    for (let c = dersCol + 1; c < Math.min(cols, dersCol + 14); c++) candidateCols.push(c);
   }
 
   const weekCols = [];
+  const seenDates = new Set();
   for (let idxC = 0; idxC < candidateCols.length; idxC++) {
     const c = candidateCols[idxC];
-    const topMeta = normTurkishAsciiKey(grid[0][c] + " " + (grid[1] ? grid[1][c] : ""));
+    const topMeta = normTurkishAsciiKey((grid[0][c] || "") + " " + (grid[1] ? (grid[1][c] || "") : ""));
     if (topMeta.includes("LATINCE") || topMeta.includes("ARAPCA") || topMeta.includes("DOLDURULMASI")) {
       if (!isRtlTable) break;
       continue;
@@ -7847,7 +7981,8 @@ function parseMonthlyMatrixSheet(ws, sheetName, targetGroupName, fallbackYearSta
         if (parsedDt) dateISO = parsedDt;
       }
     }
-    if (hasWeekMarker && dateISO) {
+    if (hasWeekMarker && dateISO && !seenDates.has(dateISO)) {
+      seenDates.add(dateISO);
       weekCols.push({ col: c, weekNo: wkNum, mondayISO: dateISO });
     }
   }
@@ -7855,16 +7990,21 @@ function parseMonthlyMatrixSheet(ws, sheetName, targetGroupName, fallbackYearSta
   if (!weekCols.length) return [];
   weekCols.sort((a, b) => a.mondayISO.localeCompare(b.mondayISO));
 
-  // 3) Ders satırlarını bul (dersCol sütunundaki başlıklara göre)
+  // 3) Ders satırlarını bul
   const subjectRows = {};
+  let allExamRow = -1;
   for (let r = dersRow + 1; r < rows; r++) {
     const lbl = grid[r][dersCol];
     if (!lbl) continue;
     const key = classifySubjectKeyFromLabel(lbl, targetGroupName);
-    if (key && subjectRows[key] === undefined) {
+    if (key === "__ALL_EXAM__") {
+      if (allExamRow < 0) allExamRow = r;
+    } else if (key && subjectRows[key] === undefined) {
       subjectRows[key] = r;
     }
   }
+  // Yeni Hazırlık Nisan/Mayıs (J7:J9 birleşik Kur'an-ı Kerim + 9. satır Harflerin Telaffuzu = Talim)
+  const talimFallbackRow = (targetGroupName === "Yeni Hazırlık" && subjectRows.talim === undefined && subjectRows.topluOkuma === 6) ? 8 : -1;
 
   const monthNameTr = MONTHS_TR[(sheetMonthNum || 1) - 1] || sheetName;
   const results = [];
@@ -7874,9 +8014,8 @@ function parseMonthlyMatrixSheet(ws, sheetName, targetGroupName, fallbackYearSta
     const wkNo = wc.weekNo || (idx + 1);
     const weekLabel = `${monthNameTr} ${detectedYear} • ${wkNo}. Hafta`;
 
-    // İzin / tatil kontrolü (hafta sütunundaki herhangi bir hücrede izin ifadesi var mı?)
     let holidayNote = "";
-    for (let r = dersRow + 2; r < Math.min(rows, dersRow + 12); r++) {
+    for (let r = dersRow + 2; r < Math.min(rows, dersRow + 13); r++) {
       const rawCell = grid[r][wc.col];
       if (!rawCell) continue;
       const lat = convertOttomanToTurkishLatin(rawCell);
@@ -7908,8 +8047,15 @@ function parseMonthlyMatrixSheet(ws, sheetName, targetGroupName, fallbackYearSta
     if (targetGroupName === "Yeni Hazırlık") {
       YENI_HAZIRLIK_SUBJECTS.forEach(s => {
         const rIdx = subjectRows[s.key];
-        const val = rIdx !== undefined ? convertOttomanToTurkishLatin(grid[rIdx][wc.col]) : "";
-        extraSubjects[s.key] = val;
+        let rawVal = "";
+        if (rIdx !== undefined) {
+          rawVal = grid[rIdx][wc.col];
+        } else if (s.key === "talim" && talimFallbackRow >= 0) {
+          rawVal = grid[talimFallbackRow][wc.col];
+        } else if (allExamRow >= 0 && ["rika", "ilmihal", "siyerNebi", "turkce"].includes(s.key)) {
+          rawVal = grid[allExamRow][wc.col];
+        }
+        extraSubjects[s.key] = convertOttomanToTurkishLatin(rawVal);
       });
       kirat = extraSubjects.talim || "";
       ilmihal = extraSubjects.ilmihal || "";
@@ -7956,7 +8102,7 @@ function parseFlatRowTableSheet(ws, targetGroupName) {
       else if (up.includes("HAFTA")) temp.weekLabel = c;
       else {
         const sKey = classifySubjectKeyFromLabel(up, targetGroupName);
-        if (sKey && temp[sKey] === undefined) temp[sKey] = c;
+        if (sKey && sKey !== "__ALL_EXAM__" && temp[sKey] === undefined) temp[sKey] = c;
       }
     }
     if (temp.date !== undefined && (temp.kirat !== undefined || temp.ilmihal !== undefined || temp.talim !== undefined || temp.topluOkuma !== undefined)) {
@@ -7970,7 +8116,7 @@ function parseFlatRowTableSheet(ws, targetGroupName) {
   const curY = new Date().getFullYear();
   const out = [];
   for (let r = headerRow + 1; r < rows; r++) {
-    const dtISO = parseExcelDateCellToISO(grid[r][colMap.date], 0, curY);
+    const dtISO = parseExcelDateCellToISO(grid[r][colMap.date], 0, curY, false);
     if (!dtISO) continue;
     const satISO = snapToSaturdayISO(dtISO);
     const weekLabel = colMap.weekLabel !== undefined ? convertOttomanToTurkishLatin(grid[r][colMap.weekLabel]) : `${formatDDMMYYYY(satISO)}`;
@@ -8005,32 +8151,49 @@ function parseFlatRowTableSheet(ws, targetGroupName) {
   return out;
 }
 
-function parseMufredatWorkbook(workbook, targetGroupName) {
+function parseMufredatWorkbook(workbook, targetGroupName, fileNameHint = "") {
   const allFound = [];
   let baseYear = new Date().getFullYear();
 
-  // Dosya adındaki veya KAPAK sayfasındaki başlangıç yılını yakala (ör. 2026-2027)
-  if (workbook.SheetNames.length) {
+  // Dosya adındaki başlangıç yılını yakala (ör. "2026-2027" veya "2026")
+  const fnRange = toAsciiDigits(fileNameHint).match(/(202\d)\s*[-–/]\s*(202\d)/);
+  const fnSingle = toAsciiDigits(fileNameHint).match(/\b(202\d|203\d)\b/);
+  if (fnRange) baseYear = Number(fnRange[1]);
+  else if (fnSingle) baseYear = Number(fnSingle[1]);
+  else if (workbook.SheetNames.length) {
     const firstWs = workbook.Sheets[workbook.SheetNames[0]];
     const firstTxt = JSON.stringify(window.XLSX.utils.sheet_to_json(firstWs, { header: 1 }).slice(0, 10));
     const ym = toAsciiDigits(firstTxt).match(/(202\d)\s*[-–/]\s*(202\d)/);
     if (ym) baseYear = Number(ym[1]);
   }
 
-  // 1) Aylık sayfaları tara (TEMMUZ..HAZİRAN)
+  // 1) Aylık sayfaları sırayla tara ("NİSAN", "OCAK 2027", "Ekim 2026", "Ocak 2026" dahil!)
+  // Aralık -> Ocak geçişinde yıl otomatik +1 artar (ör. Hafızlık B'de sekme adında "Ocak 2026" yazsa bile 2027 olur)
+  let lastMonthSeen = 0;
+  let runningYear = baseYear;
+
   workbook.SheetNames.forEach(sname => {
-    const key = normTurkishAsciiKey(sname);
-    if (SHEET_MONTH_MAP[key]) {
-      const plans = parseMonthlyMatrixSheet(workbook.Sheets[sname], sname, targetGroupName, baseYear);
-      allFound.push(...plans);
+    const { monthNum, tabYear } = extractSheetMonthAndYear(sname);
+    if (!monthNum) return;
+    if (lastMonthSeen > 0 && monthNum < lastMonthSeen) {
+      runningYear += 1;
     }
+    let resolvedYear = runningYear;
+    if (tabYear > 0) {
+      resolvedYear = tabYear < runningYear ? runningYear : tabYear;
+      runningYear = resolvedYear;
+    }
+    lastMonthSeen = monthNum;
+
+    const plans = parseMonthlyMatrixSheet(workbook.Sheets[sname], sname, targetGroupName, resolvedYear, monthNum);
+    allFound.push(...plans);
   });
 
   // 2) Eğer aylık sayfa bulunmadıysa tüm sayfalarda matris veya düz tablo dene
   if (!allFound.length) {
     workbook.SheetNames.forEach(sname => {
       const ws = workbook.Sheets[sname];
-      const mat = parseMonthlyMatrixSheet(ws, sname, targetGroupName, baseYear);
+      const mat = parseMonthlyMatrixSheet(ws, sname, targetGroupName, baseYear, 0);
       if (mat.length) allFound.push(...mat);
       else allFound.push(...parseFlatRowTableSheet(ws, targetGroupName));
     });
@@ -8126,7 +8289,7 @@ if ($("excelMufredatFileInput")) {
       const buf = await file.arrayBuffer();
       const wb = window.XLSX.read(buf, { type: "array", cellDates: true });
       const targetGroup = ($("excelMufredatNeviSelect") && $("excelMufredatNeviSelect").value) || "Hafızlık";
-      const parsed = parseMufredatWorkbook(wb, targetGroup);
+      const parsed = parseMufredatWorkbook(wb, targetGroup, file.name || "");
       if (!parsed.length) {
         setImportStatus("excelMufredatStatus", "⚠️ Excel içinde müfredat haftası algılanamadı. Doğru Nevi seçtiğinizden emin olun.", "err");
         excelMufredatDraftPlans = [];

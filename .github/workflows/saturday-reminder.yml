@@ -1,0 +1,19 @@
+name: Saturday 14:00 BDT Reminder (Mufredat & Hadis)
+
+on:
+  schedule:
+    # 08:00 UTC hari Sabtu = 14:00 Waktu Bangladesh (UTC+6)
+    - cron: '0 8 * * 6'
+  workflow_dispatch:
+
+jobs:
+  send-saturday-reminder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Supabase Edge Function farukiye-push
+        run: |
+          curl -sS -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/farukiye-push" \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" \
+            -d '{"action":"saturday_reminder"}'

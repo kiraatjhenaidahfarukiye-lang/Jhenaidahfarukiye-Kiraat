@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist18">
+  <link rel="stylesheet" href="style.css?v=ist19">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -979,6 +979,13 @@
             <span id="hadisDraftTitle" class="date-box">📋 Ay Hadis Önizleme &amp; Düzenleme</span>
             <button id="saveHadisScheduleBtn" class="btn btn-primary btn-sm" type="button">💾 Bu Ayı Sunucuya Kaydet</button>
           </div>
+          <details id="pdfVisualRefSlip" class="subtle-slip hidden" style="margin-bottom:10px;">
+            <summary>
+              <span>👁️ PDF Orijinal Sayfa Görünümü (Karşılaştırma İçin • %100 Yerel)</span>
+              <span style="font-size:0.7rem; opacity:0.8;">Aç / Kapat</span>
+            </summary>
+            <div id="pdfVisualRefBody" class="pdf-visual-ref-body"></div>
+          </details>
           <div id="hadisDraftList" class="student-list" style="margin-bottom:0;"></div>
         </div>
 
@@ -1061,6 +1068,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist25" defer></script>
+  <script src="app.js?v=ist26" defer></script>
 </body>
 </html>

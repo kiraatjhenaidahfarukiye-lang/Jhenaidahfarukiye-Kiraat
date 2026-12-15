@@ -7440,6 +7440,12 @@ function normalizeOttomanForLookup(str) {
 
 const OTTOMAN_PHRASE_RAW = [
   ["حافظلق درسی", "Hafızlık Dersi"],
+  ["علم حال", "İlmihal"],
+  ["قرائت", "Kırat"],
+  ["کتابت", "Kitabet"],
+  ["سیر نبی", "Siyer-i Nebi"],
+  ["پراتیک تورکجه", "Pratik Türkçe"],
+  ["طوپلو اوقومه", "Toplu Okuma"],
   ["اسماء الحروف", "Esmaü'l-Huruf"],
   ["مسمیات الحروف", "Müsemmeyatü'l-Huruf"],
   ["صفات حروف", "Sıfat-ı Huruf"],
@@ -7550,7 +7556,7 @@ const OTTOMAN_PHRASES_SORTED = OTTOMAN_PHRASE_RAW
   .map(([k, v]) => [normalizeOttomanForLookup(k), v])
   .sort((a, b) => b[0].length - a[0].length);
 
-const OTTOMAN_WORDS = {
+const OTTOMAN_WORDS_RAW = {
   "تموز": "Temmuz", "اغستوس": "Ağustos", "ایلول": "Eylül", "اکیم": "Ekim",
   "قاسم": "Kasım", "ارالق": "Aralık", "اوجاق": "Ocak", "شباط": "Şubat",
   "مارت": "Mart", "نیسان": "Nisan", "مایس": "Mayıs", "حزیران": "Haziran", "خزیران": "Haziran",
@@ -7572,6 +7578,14 @@ const OTTOMAN_WORDS = {
   "عادیات": "Adiyat", "زلزال": "Zelzele", "بینه": "Beyyine", "قدر": "Kadir", "علق": "Alak",
   "تین": "Tin", "انشراح": "İnşirah", "ضحی": "Duha", "یاسین": "Yasin", "ملک": "Mülk", "نبا": "Nebe"
 };
+
+const OTTOMAN_WORDS = (() => {
+  const map = {};
+  Object.keys(OTTOMAN_WORDS_RAW).forEach(k => {
+    map[normalizeOttomanForLookup(k)] = OTTOMAN_WORDS_RAW[k];
+  });
+  return map;
+})();
 
 const OTTOMAN_CHAR_FALLBACK = {
   "ا": "a", "ب": "b", "پ": "p", "ت": "t", "ث": "s", "ج": "c", "چ": "ç",
@@ -7649,21 +7663,22 @@ function getMonthNumberFromText(raw) {
 }
 
 function classifySubjectKeyFromLabel(labelRaw, groupName) {
+  const ott = normalizeOttomanForLookup(labelRaw);
   const lat = normTurkishAsciiKey(convertOttomanToTurkishLatin(labelRaw));
-  if (!lat) return "";
+  if (!lat && !ott) return "";
   if (groupName === "Yeni Hazırlık") {
-    if (lat.includes("TOPLU") || lat.includes("YUZINE") || lat.includes("HADR")) return "topluOkuma";
-    if (lat.includes("TALIM") || lat.includes("KIRAT") || lat.includes("KIRAAT")) return "talim";
-    if (lat.includes("EZBER")) return "ezber";
-    if (lat.includes("TURKCE") || lat.includes("PRATIK")) return "turkce";
-    if (lat.includes("ILMIHAL") || lat.includes("ILIM HAL")) return "ilmihal";
-    if (lat.includes("SIYER")) return "siyerNebi";
-    if (lat.includes("RIKA") || lat.includes("RIK") || lat.includes("KITABET") || lat.includes("ELIFBA") || lat.includes("YAZI")) return "rika";
+    if (ott.includes("طوپلو") || ott.includes("حدر") || lat.includes("TOPLU") || lat.includes("YUZUNE") || lat.includes("YUZINE") || lat.includes("HADR")) return "topluOkuma";
+    if (ott.includes("تعلیم") || ott.includes("قرایت") || lat.includes("TALIM") || lat.includes("KIRAT") || lat.includes("KIRAAT") || lat.includes("KRAIT")) return "talim";
+    if (ott.includes("ازبر") || lat.includes("EZBER")) return "ezber";
+    if (ott.includes("تورکجه") || lat.includes("TURKCE") || lat.includes("PRATIK")) return "turkce";
+    if (ott.includes("علم حال") || lat.includes("ILMIHAL") || lat.includes("ILMI HAL") || lat.includes("ILIM HAL")) return "ilmihal";
+    if (ott.includes("سیر") || lat.includes("SIYER")) return "siyerNebi";
+    if (ott.includes("کتابت") || ott.includes("رقعه") || lat.includes("RIKA") || lat.includes("RIK") || lat.includes("KITABET") || lat.includes("ELIFBA") || lat.includes("YAZI")) return "rika";
     return "";
   }
-  if (lat.includes("KIRAT") || lat.includes("KIRAAT") || lat.includes("TALIM")) return "kirat";
-  if (lat.includes("ILMIHAL") || lat.includes("ILIM HAL")) return "ilmihal";
-  if (lat.includes("RIKA") || lat.includes("RIK") || lat.includes("KITABET") || lat.includes("TECVI") || lat.includes("YAZI")) return "rika";
+  if (ott.includes("قرایت") || ott.includes("تعلیم") || lat.includes("KIRAT") || lat.includes("KIRAAT") || lat.includes("KRAIT") || lat.includes("TALIM")) return "kirat";
+  if (ott.includes("علم حال") || lat.includes("ILMIHAL") || lat.includes("ILMI HAL") || lat.includes("ILIM HAL")) return "ilmihal";
+  if (ott.includes("کتابت") || ott.includes("رقعه") || ott.includes("تجوید") || lat.includes("RIKA") || lat.includes("RIK") || lat.includes("KITABET") || lat.includes("TECVI") || lat.includes("YAZI")) return "rika";
   return "";
 }
 
@@ -8255,17 +8270,26 @@ function stripArabicDiacritics(s) {
   return String(s || "").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "");
 }
 
+function normalizeArabicPresentationForms(str) {
+  if (!str) return "";
+  // Yalnızca Arapça Presentation Forms-A/B ligatürlerini (ﷲ, ﻻ, ﻷ, ﺔ vb.) standart Unicode harflerine aç
+  let out = String(str).replace(/[\uFB50-\uFDFF\uFE70-\uFEFC]/g, ch => ch.normalize("NFKC"));
+  // Hareke öncesine yanlışlıkla girmiş boşlukları temizle (HarfBuzz noktalı daire ◌ hatasını %100 önler!)
+  out = out.replace(/[ \t]+([\u064B-\u065F\u0670\u06D6-\u06ED]+)/g, "$1");
+  try { out = out.normalize("NFC"); } catch (_) {}
+  return out;
+}
+
 function fixPossibleReversedArabicLine(line) {
-  // Bazı PDF'ler Arapça karakterleri görsel (ters) sırada saklar; anahtar kelimelerle tespit et
-  const stripped = stripArabicDiacritics(line);
+  const normLine = normalizeArabicPresentationForms(line);
+  const stripped = stripArabicDiacritics(normLine);
   const looksReversed = /(?:هلالا|لوسر|ملسو|هيلع|ىلص|لاق\s|نع\s|ةنجلا)/.test(stripped)
     && !/(?:الله|رسول|وسلم|عليه|صلى|قال|عن)/.test(stripped);
-  if (!looksReversed) return line;
-  // Harf + harakat kümelerini koruyarak ters çevir
+  if (!looksReversed) return normLine;
   const clusters = [];
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (/[\u064B-\u065F\u0670]/.test(ch) && clusters.length) {
+  for (let i = 0; i < normLine.length; i++) {
+    const ch = normLine[i];
+    if (/[\u064B-\u065F\u0670\u06D6-\u06ED]/.test(ch) && clusters.length) {
       clusters[clusters.length - 1] += ch;
     } else {
       clusters.push(ch);
@@ -8277,10 +8301,8 @@ function fixPossibleReversedArabicLine(line) {
 function detectHadithNumberOnLine(line) {
   const s = toAsciiDigits(String(line || "")).trim();
   if (!s) return 0;
-  // Başta numara: "1-", "2.", "3)", "4 -"
   let m = s.match(/^([1-9])\s*[-–.)]\s*/);
   if (m) return Number(m[1]);
-  // RTL PDF sonucunda sonda numara: "-1", "2-"
   m = s.match(/(?:\s|^)[-–.)]\s*([1-9])$/);
   if (m) return Number(m[1]);
   m = s.match(/(?:\s|^)([1-9])\s*[-–.]$/);
@@ -8289,18 +8311,17 @@ function detectHadithNumberOnLine(line) {
 }
 
 function extractHadithMatnOnly(rawArabicBlock) {
-  let txt = String(rawArabicBlock || "")
+  let txt = normalizeArabicPresentationForms(rawArabicBlock)
     .replace(/[\u200c-\u200f\ufeff]/g, "")
     .replace(/\s+/g, " ")
     .trim();
   if (!txt) return "";
 
-  // Başlangıç veya RTL sonundaki hadis numarasını temizle (1-, 2., -3 vb.)
   txt = txt.replace(/^[\s0-9٠-٩۰-۹০-৯.\-–—)()]+\s*/, "").trim();
   txt = txt.replace(/\s*[-–.)]\s*[0-9٠-٩۰-۹]+\s*$/, "").trim();
   txt = txt.replace(/\s+[0-9٠-٩۰-۹]+\s*[-–.]\s*$/, "").trim();
 
-  // 1) İki nokta üst üste (:) varsa ve öncesinde ravi/sened ifadesi geçiyorsa ':' sonrasını al!
+  // 1) İki nokta üst üste (:) varsa ve öncesinde ravi/sened ifadesi geçiyorsa ':' sonrasını al
   const colonIdx = txt.indexOf(":");
   if (colonIdx > 3 && colonIdx < txt.length - 4) {
     const before = stripArabicDiacritics(txt.slice(0, colonIdx));
@@ -8308,7 +8329,7 @@ function extractHadithMatnOnly(rawArabicBlock) {
       txt = txt.slice(colonIdx + 1).trim();
     }
   } else {
-    // 2) ':' yoksa "صلى الله عليه وسلم" sonrasını bul (harekeli metinde indeks haritasıyla)
+    // 2) ':' yoksa "صلى الله عليه وسلم" sonrasını bul
     const cleanChars = [];
     const origIndices = [];
     for (let i = 0; i < txt.length; i++) {
@@ -8328,10 +8349,10 @@ function extractHadithMatnOnly(rawArabicBlock) {
     }
   }
 
-  // Dipnot numaralarını (1, 2, ³, ٤, ৪ vb.) ve kenar tırnaklarını temizle (harekeler %100 korunur!)
   txt = txt
     .replace(/^[\s:،,"'“”«»\-–—0-9٠-٩۰-۹০-৯¹²³⁴⁵⁶⁷⁸⁹⁰]+/, "")
     .replace(/[\s"'“”«»0-9٠-٩۰-۹০-৯¹²³⁴⁵⁶⁷⁸⁹⁰]+$/g, "")
+    .replace(/[ \t]+([\u064B-\u065F\u0670\u06D6-\u06ED]+)/g, "$1")
     .replace(/\s+/g, " ")
     .trim();
 
@@ -8339,7 +8360,6 @@ function extractHadithMatnOnly(rawArabicBlock) {
 }
 
 function parseArabicHadithsFromLines(lines) {
-  // Yalnızca Arapça hadis bloklarını grupla; üst simge dipnot rakamları (1, 2, 3, 4) bloğu ASLA bölmez!
   const blocks = [];
   let curArabicLines = [];
   let curWeekNo = 0;
@@ -8364,8 +8384,6 @@ function parseArabicHadithsFromLines(lines) {
     const arabicCount = (rawLine.match(/[\u0621-\u064A]/g) || []).length;
     const latinBnCount = (rawLine.match(/[A-Za-zÇĞİÖŞÜçğıöşü\u0980-\u09FF]/g) || []).length;
 
-    // KRİTİK DÜZELTME: Sadece rakam/dipnot/çizgiden oluşan satırlar (ör. üst simge "2", "3", "4" veya "____")
-    // devam eden 2 satırlı Arapça hadisi ASLA bölmemelidir!
     if (arabicCount === 0 && latinBnCount === 0) {
       const standAloneNum = detectHadithNumberOnLine(rawLine);
       if (standAloneNum > 0 && !curArabicLines.length) pendingWeekNo = standAloneNum;
@@ -8391,7 +8409,6 @@ function parseArabicHadithsFromLines(lines) {
   }
   flushBlock();
 
-  // Hadis numaralarına göre (1., 2., 3., 4. hafta) sırala ve numaralandır
   const allNumbered = blocks.length > 0 && blocks.every(b => b.weekNo > 0);
   if (allNumbered) {
     blocks.sort((a, b) => a.weekNo - b.weekNo);
@@ -8409,62 +8426,186 @@ function parseArabicHadithsFromLines(lines) {
   }));
 }
 
+// Mantıksal Akış & RTL Geometri Tabanlı PDF Satır Birleştirici:
+// X koordinatına göre harf/hareke sırasını ASLA bozmaz, hareke öncesine boşluk koymaz,
+// ±8pt dikey kaymalı şedde (ّ) ve tenvinleri (ٍ) harfine yapıştırır!
+const PDF_COMBINING_ONLY_RE = /^[\s\u064B-\u065F\u0670\u06D6-\u06ED\u200c-\u200f\ufeff]+$/;
+const PDF_STARTS_WITH_MARK_RE = /^[\u064B-\u065F\u0670\u06D6-\u06ED]/;
+const PDF_DIGITS_ONLY_RE = /^[\s0-9٠-٩۰-۹০-৯¹²³⁴⁵⁶⁷⁸⁹⁰]+$/;
+const PDF_HAS_ARABIC_LET_RE = /[\u0621-\u064A]/;
+
+function assemblePdfPageLines(items) {
+  const lines = [];
+  let curText = "";
+  let curBaseY = null;
+  let curFs = 12;
+  let curHasArabic = false;
+  let prevBase = null;
+  let pendingSpace = false;
+
+  const flushLine = () => {
+    let cleaned = normalizeArabicPresentationForms(curText)
+      .replace(/[ \t]+/g, " ")
+      .replace(/[ \t]+([\u064B-\u065F\u0670\u06D6-\u06ED]+)/g, "$1")
+      .trim();
+    if (cleaned) lines.push(cleaned);
+    curText = "";
+    curBaseY = null;
+    curFs = 12;
+    curHasArabic = false;
+    prevBase = null;
+    pendingSpace = false;
+  };
+
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    if (!it || typeof it.str !== "string" || it.str === "") continue;
+
+    const rawStr = normalizeArabicPresentationForms(it.str);
+    if (rawStr.trim() === "") {
+      if (curText) pendingSpace = true;
+      continue;
+    }
+
+    // 1) Yalnızca hareke / şedde / tenvin içeren öğe: önceki harfe boşluksuz yapıştır (y farkına bakma!)
+    if (PDF_COMBINING_ONLY_RE.test(rawStr)) {
+      const markStr = rawStr.trim();
+      if (curText) {
+        curText = curText.replace(/[ \t]+$/, "") + markStr;
+      } else {
+        curText = markStr;
+      }
+      pendingSpace = false;
+      continue;
+    }
+
+    const tx = it.transform || [12, 0, 0, 12, 0, 0];
+    const x = Number(tx[4]) || 0;
+    const y = Number(tx[5]) || 0;
+    const w = Number(it.width) || 0;
+    const fs = Math.hypot(Number(tx[0]) || 0, Number(tx[1]) || 0) || Number(it.height) || 12;
+
+    // 2) Arapça satır içindeki üst simge dipnot numarasını (¹ ² ³ ⁴) atla; satırı bölmesine izin verme!
+    if (curHasArabic && PDF_DIGITS_ONLY_RE.test(rawStr)) {
+      const isSmaller = fs < curFs * 0.80;
+      const isRaised = curBaseY !== null && (y - curBaseY > curFs * 0.15) && (y - curBaseY < curFs * 0.98);
+      if (isSmaller || isRaised) continue;
+    }
+
+    const trimLeft = rawStr.replace(/^[ \t]+/, "");
+    const startsWithMark = PDF_STARTS_WITH_MARK_RE.test(trimLeft);
+
+    // 3) Yeni görsel satır kontrolü (yalnızca ana karakter öğelerinde!)
+    const lineBreakThresh = startsWithMark ? (Math.max(curFs, fs) * 1.08) : (Math.max(curFs, fs) * 0.80);
+    if (curBaseY !== null && Math.abs(y - curBaseY) > lineBreakThresh) {
+      flushLine();
+    }
+
+    const hasAr = PDF_HAS_ARABIC_LET_RE.test(rawStr);
+
+    if (curBaseY === null) {
+      curBaseY = y;
+      curFs = fs;
+      curHasArabic = hasAr;
+      curText = trimLeft;
+      prevBase = { x, w, right: x + w, fs, hasAr };
+      pendingSpace = /[ \t]$/.test(rawStr);
+      continue;
+    }
+
+    let needSpace = false;
+    const hadLeadingWs = rawStr.length > trimLeft.length;
+    const prevEndsWs = /[ \t]$/.test(curText);
+
+    if (startsWithMark) {
+      needSpace = false;
+      curText = curText.replace(/[ \t]+$/, "");
+    } else if (pendingSpace || hadLeadingWs || prevEndsWs) {
+      needSpace = !prevEndsWs;
+    } else if (prevBase) {
+      const refFs = Math.max(prevBase.fs, fs, 8);
+      if (curHasArabic || hasAr) {
+        const gapRtl = prevBase.x - (x + w);
+        const gapLtr = x - prevBase.right;
+        if (prevBase.w > 0 && w > 0) {
+          if (gapRtl > refFs * 0.13 || gapLtr > refFs * 0.20) needSpace = true;
+        }
+      } else {
+        const gapLtr = x - prevBase.right;
+        if (prevBase.w > 0 && w > 0 && gapLtr > refFs * 0.14) needSpace = true;
+      }
+    }
+
+    if (needSpace) {
+      curText += " " + trimLeft;
+      prevBase = { x, w, right: x + w, fs, hasAr };
+    } else {
+      curText += trimLeft;
+      if (prevBase) {
+        const nx = Math.min(prevBase.x, x);
+        const nr = Math.max(prevBase.right, x + w);
+        prevBase = { x: nx, w: nr - nx, right: nr, fs: Math.max(prevBase.fs, fs), hasAr: prevBase.hasAr || hasAr };
+      } else {
+        prevBase = { x, w, right: x + w, fs, hasAr };
+      }
+    }
+
+    if (hasAr) curHasArabic = true;
+    pendingSpace = /[ \t]$/.test(rawStr);
+  }
+
+  flushLine();
+  return lines;
+}
+
+let _lastPdfPageImages = [];
+
 async function extractHadithsFromPdfFile(file) {
   await ensurePdfJsLibLoaded();
   const buf = await file.arrayBuffer();
   const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
   const allLines = [];
+  const pagePreviewUrls = [];
   let detectedYm = "";
 
   for (let p = 1; p <= pdf.numPages; p++) {
     const page = await pdf.getPage(p);
-    const tc = await page.getTextContent();
-    const rowBuckets = [];
-
-    for (let i = 0; i < tc.items.length; i++) {
-      const it = tc.items[i];
-      if (!it || typeof it.str !== "string" || !it.str.trim()) continue;
-      const x = it.transform ? it.transform[4] : 0;
-      const y = it.transform ? it.transform[5] : 0;
-      let bucket = rowBuckets.find(b => Math.abs(b.y - y) <= 5);
-      if (!bucket) {
-        bucket = { y, items: [] };
-        rowBuckets.push(bucket);
-      }
-      bucket.items.push({ x, str: it.str });
+    let tc = null;
+    try {
+      tc = await page.getTextContent({ disableCombineTextItems: true });
+    } catch (_) {
+      tc = await page.getTextContent();
     }
 
-    // Yukarıdan aşağıya (PDF y ekseni aşağıdan yukarı olduğu için b.y - a.y)
-    rowBuckets.sort((a, b) => b.y - a.y);
+    const pageLines = assemblePdfPageLines(tc.items || []);
+    for (let i = 0; i < pageLines.length; i++) {
+      const lineStr = pageLines[i];
+      allLines.push(lineStr);
+      if (!detectedYm) {
+        const ym = detectMonthYmFromText(lineStr);
+        if (ym) detectedYm = ym;
+      }
+    }
 
-    rowBuckets.forEach(b => {
-      const combinedAll = b.items.map(x => x.str).join(" ");
-      const arCnt = (combinedAll.match(/[\u0621-\u064A]/g) || []).length;
-      const otherCnt = (combinedAll.match(/[A-Za-zÇĞİÖŞÜçğıöşü\u0980-\u09FF]/g) || []).length;
-      if (arCnt >= 2 && arCnt >= otherCnt) {
-        // Arapça satır: sağdan sola (büyük x -> küçük x)
-        b.items.sort((a, c) => c.x - a.x);
-      } else {
-        // Latin / Bengalce satır: soldan sağa
-        b.items.sort((a, c) => a.x - c.x);
-      }
-      const lineStr = b.items.map(it => it.str).join(" ").replace(/\s+/g, " ").trim();
-      if (lineStr) {
-        allLines.push(lineStr);
-        if (!detectedYm) {
-          const ym = detectMonthYmFromText(lineStr);
-          if (ym) detectedYm = ym;
-        }
-      }
-    });
+    // %100 Yerel Görsel Önizleme (ilk 2 sayfa için tarayıcı içi canvas görüntüsü — dış sunucuya çıkmaz)
+    if (p <= 2) {
+      try {
+        const vp = page.getViewport({ scale: 1.5 });
+        const canvas = document.createElement("canvas");
+        canvas.width = vp.width;
+        canvas.height = vp.height;
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+        pagePreviewUrls.push(canvas.toDataURL("image/jpeg", 0.88));
+      } catch (_) {}
+    }
   }
 
+  _lastPdfPageImages = pagePreviewUrls;
   const hadiths = parseArabicHadithsFromLines(allLines);
   return { detectedYm, hadiths };
 }
 
 function renderYoneticiHadisTab() {
-  // 1) Canlı aktif hadis kartı
   const liveBox = $("hadisActiveNowBanner");
   if (liveBox) {
     const active = resolveActiveHadithForDate(getTodayISO());
@@ -8482,7 +8623,6 @@ function renderYoneticiHadisTab() {
     `;
   }
 
-  // 2) Sunucuda kayıtlı aylık takvimler listesi
   const savedBox = $("savedHadisMonthsList");
   if (savedBox) {
     const byMonth = new Map();
@@ -8512,15 +8652,30 @@ function renderYoneticiHadisTab() {
   renderHadisDraftSection();
 }
 
+const HARAKAT_KEYS = [
+  { ch: "\u064E", lbl: "ـَ", title: "Fetha" },
+  { ch: "\u0650", lbl: "ـِ", title: "Kesra" },
+  { ch: "\u064F", lbl: "ـُ", title: "Damme" },
+  { ch: "\u0652", lbl: "ـْ", title: "Sükun" },
+  { ch: "\u0651", lbl: "ـّ", title: "Şedde" },
+  { ch: "\u064B", lbl: "ـً", title: "Tenvin Fetha" },
+  { ch: "\u064D", lbl: "ـٍ", title: "Tenvin Kesra" },
+  { ch: "\u064C", lbl: "ـٌ", title: "Tenvin Damme" },
+  { ch: "\u0670", lbl: "ـٰ", title: "Med Elif" }
+];
+
 function renderHadisDraftSection() {
   const sec = $("hadisDraftSection");
   const listEl = $("hadisDraftList");
   const titleEl = $("hadisDraftTitle");
+  const refSlip = $("pdfVisualRefSlip");
+  const refBody = $("pdfVisualRefBody");
   if (!sec || !listEl) return;
 
   if (!hadisDraftItems.length) {
     sec.classList.add("hidden");
     listEl.innerHTML = "";
+    if (refSlip) refSlip.classList.add("hidden");
     return;
   }
 
@@ -8532,6 +8687,22 @@ function renderHadisDraftSection() {
   sec.classList.remove("hidden");
   if (titleEl) titleEl.textContent = `📋 ${mLabel} • ${hadisDraftItems.length} Hadis (Sadece Metin, Ravi Hariç)`;
 
+  if (refSlip && refBody) {
+    if (_lastPdfPageImages && _lastPdfPageImages.length > 0) {
+      refSlip.classList.remove("hidden");
+      refBody.innerHTML = _lastPdfPageImages.map((src, i) =>
+        `<img src="${src}" alt="PDF Sayfa ${i + 1}" class="pdf-visual-ref-img" />`
+      ).join("");
+    } else {
+      refSlip.classList.add("hidden");
+      refBody.innerHTML = "";
+    }
+  }
+
+  const harakatBtnsHtml = HARAKAT_KEYS.map(hk =>
+    `<button type="button" class="harakat-key-btn" data-harakat="${hk.ch}" title="${hk.title}">${hk.lbl}</button>`
+  ).join("");
+
   listEl.innerHTML = "";
   const frag = document.createDocumentFragment();
   hadisDraftItems.forEach((item, idx) => {
@@ -8542,10 +8713,26 @@ function renderHadisDraftSection() {
         <span class="juz-tur-pill">${item.weekNo || (idx + 1)}. Hafta Hadisi</span>
         <button type="button" class="btn-del hd-del" style="min-height:30px; padding:3px 8px; font-size:0.72rem;">🗑️ Sil</button>
       </div>
+      <div class="harakat-toolbar">
+        <span class="harakat-toolbar-lbl">✨ Hızlı Hareke Ekle:</span>
+        <div class="harakat-btns-wrap">${harakatBtnsHtml}</div>
+      </div>
       <textarea class="hadis-draft-textarea" rows="2">${escHtml(item.hadithText)}</textarea>
     `;
-    card.querySelector(".hadis-draft-textarea").addEventListener("input", e => {
+    const ta = card.querySelector(".hadis-draft-textarea");
+    ta.addEventListener("input", e => {
       item.hadithText = e.target.value;
+    });
+    card.querySelectorAll("[data-harakat]").forEach(hBtn => {
+      hBtn.addEventListener("click", () => {
+        const ch = hBtn.getAttribute("data-harakat") || "";
+        const start = ta.selectionStart ?? ta.value.length;
+        const end = ta.selectionEnd ?? ta.value.length;
+        ta.value = ta.value.slice(0, start) + ch + ta.value.slice(end);
+        item.hadithText = ta.value;
+        ta.focus();
+        ta.setSelectionRange(start + ch.length, start + ch.length);
+      });
     });
     card.querySelector(".hd-del").addEventListener("click", () => {
       hadisDraftItems.splice(idx, 1);
@@ -8562,7 +8749,7 @@ if ($("pdfHadisFileInput")) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     if ($("pdfHadisFileName")) $("pdfHadisFileName").textContent = `📎 ${file.name}`;
-    setImportStatus("pdfHadisStatus", "⏳ PDF cihazınızda okunuyor, raviler temizleniyor...", "info");
+    setImportStatus("pdfHadisStatus", "⏳ PDF cihazınızda okunuyor, harekeler birleştiriliyor ve raviler temizleniyor...", "info");
 
     try {
       const { detectedYm, hadiths } = await extractHadithsFromPdfFile(file);
@@ -8594,6 +8781,7 @@ if ($("extractHadisFromTextBtn")) {
       $("hadisScheduleMonthInput").value = detYm;
       hadisDraftMonthYm = detYm;
     }
+    _lastPdfPageImages = [];
     const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     const hadiths = parseArabicHadithsFromLines(lines);
     if (!hadiths.length) {
@@ -8679,6 +8867,7 @@ if ($("saveHadisScheduleBtn")) {
       scheduleSaveBootSnapshot();
       setHadithDisplayText(getEffectiveHadithText());
       hadisDraftItems = [];
+      _lastPdfPageImages = [];
       renderYoneticiHadisTab();
       playAllahRaziOlsun();
       setImportStatus("pdfHadisStatus", `✅ ${ym} ayı için ${cleanItems.length} hadis kaydedildi! Pazartesi otomatik değişecektir.`, "ok");
@@ -8697,6 +8886,7 @@ if ($("savedHadisMonthsList")) {
   $("savedHadisMonthsList").addEventListener("click", async (e) => {
     const editBtn = e.target.closest("[data-edit-hadis-ym]");
     if (editBtn) {
+      _lastPdfPageImages = [];
       const ym = editBtn.getAttribute("data-edit-hadis-ym");
       hadisDraftMonthYm = ym;
       if ($("hadisScheduleMonthInput")) $("hadisScheduleMonthInput").value = ym;

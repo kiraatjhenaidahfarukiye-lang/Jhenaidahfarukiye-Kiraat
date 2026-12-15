@@ -1094,6 +1094,15 @@ function openIslemlerSheet() {
   if (!sheet) return;
   sheet.classList.remove("hidden");
   sheet.setAttribute("aria-hidden", "false");
+  const strip = $("sheetSeasonStrip");
+  if (strip) {
+    const activeChip = strip.querySelector(".season-chip.active");
+    if (activeChip && typeof activeChip.scrollIntoView === "function") {
+      setTimeout(() => {
+        try { activeChip.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (_) {}
+      }, 60);
+    }
+  }
 }
 
 function closeIslemlerSheet() {
@@ -1146,10 +1155,28 @@ const THEME_BAR_COLORS = {
   bogaz: "#162436",
   kis: "#0c2b4b",
   yagmur: "#11323d",
-  yaz: "#4e240b"
+  yaz: "#4e240b",
+  gece: "#091326",
+  seher: "#2e264d",
+  deniz: "#073854",
+  ayaz: "#103354",
+  firtina: "#152230",
+  yayla: "#103322",
+  gunesli: "#0b3a63"
 };
 
-const SEASON_THEMES = ["kis", "yagmur", "yaz"];
+const SEASON_THEMES = [
+  "kis",
+  "yagmur",
+  "yaz",
+  "gece",
+  "seher",
+  "deniz",
+  "ayaz",
+  "firtina",
+  "yayla",
+  "gunesli"
+];
 
 function getSavedDeviceTheme() {
   try {
@@ -1218,6 +1245,68 @@ function syncSeasonalAtmosphere(effectiveTheme) {
       const delay = -(i * 2.1);
       pieces.push(`<span class="sfx-item sfx-leaf" style="left:${left.toFixed(1)}%;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`);
     }
+  } else if (effectiveTheme === "gece") {
+    for (let i = 0; i < 14; i++) {
+      const left = ((i * 7.4) + 5) % 95;
+      const top = ((i * 11.7) + 4) % 58;
+      const sz = 2 + (i % 3) * 1.3;
+      const dur = 2.8 + (i % 4) * 1.1;
+      const delay = -(i * 0.65);
+      pieces.push(`<span class="sfx-item sfx-star" style="left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;width:${sz}px;height:${sz}px;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`);
+    }
+  } else if (effectiveTheme === "seher") {
+    pieces.push(`<div class="sfx-dawn-glow"></div>`);
+    for (let i = 0; i < 9; i++) {
+      const left = ((i * 11.1) + 6) % 94;
+      const sz = 5 + (i % 3) * 3;
+      const dur = 10 + (i % 4) * 2.3;
+      const delay = -(i * 1.6);
+      pieces.push(`<span class="sfx-item sfx-mote" style="left:${left.toFixed(1)}%;width:${sz}px;height:${sz}px;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`);
+    }
+  } else if (effectiveTheme === "deniz") {
+    for (let i = 0; i < 10; i++) {
+      const left = ((i * 9.8) + 5) % 95;
+      const sz = 4 + (i % 4) * 2;
+      const dur = 9 + (i % 4) * 2.2;
+      const delay = -(i * 1.4);
+      pieces.push(`<span class="sfx-item sfx-bubble" style="left:${left.toFixed(1)}%;width:${sz}px;height:${sz}px;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`);
+    }
+  } else if (effectiveTheme === "ayaz") {
+    for (let i = 0; i < 12; i++) {
+      const left = ((i * 8.3) + 4) % 96;
+      const dur = 9 + (i % 5) * 1.9;
+      const delay = -(i * 1.25);
+      const op = (0.5 + (i % 3) * 0.16).toFixed(2);
+      pieces.push(`<span class="sfx-item sfx-ice-diamond" style="left:${left.toFixed(1)}%;opacity:${op};animation-duration:${dur}s;animation-delay:${delay}s;"></span>`);
+    }
+  } else if (effectiveTheme === "firtina") {
+    pieces.push(`<div class="sfx-storm-flash"></div>`);
+    for (let i = 0; i < 16; i++) {
+      const left = ((i * 6.4) + 3) % 98;
+      const h = 20 + (i % 4) * 7;
+      const dur = 0.82 + (i % 4) * 0.16;
+      const delay = -(i * 0.21);
+      pieces.push(`<span class="sfx-item sfx-storm-rain" style="left:${left.toFixed(1)}%;height:${h}px;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`);
+    }
+  } else if (effectiveTheme === "yayla") {
+    pieces.push(`<div class="sfx-mist-band" style="top:4vh;"></div>`);
+    pieces.push(`<div class="sfx-mist-band" style="top:26vh;animation-delay:-5.2s;"></div>`);
+    for (let i = 0; i < 8; i++) {
+      const left = ((i * 12.2) + 7) % 94;
+      const sz = 4 + (i % 3) * 2;
+      const dur = 11 + (i % 3) * 2.5;
+      const delay = -(i * 1.8);
+      pieces.push(`<span class="sfx-item sfx-mote" style="left:${left.toFixed(1)}%;width:${sz}px;height:${sz}px;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`);
+    }
+  } else if (effectiveTheme === "gunesli") {
+    pieces.push(`<div class="sfx-sun-glow"></div>`);
+    for (let i = 0; i < 9; i++) {
+      const left = ((i * 10.9) + 6) % 94;
+      const sz = 5 + (i % 4) * 2.5;
+      const dur = 9.5 + (i % 4) * 2.2;
+      const delay = -(i * 1.5);
+      pieces.push(`<span class="sfx-item sfx-mote" style="left:${left.toFixed(1)}%;width:${sz}px;height:${sz}px;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`);
+    }
   }
   layer.innerHTML = pieces.join("");
 }
@@ -1274,7 +1363,14 @@ function setLocalDeviceTheme(themeKey, silent = false) {
       varsayilan: "🕌 Klasik medrese teması aktif",
       kis: "❄️ Kış / Kar teması bu telefonda aktif edildi",
       yagmur: "🌧️ Yağmur teması bu telefonda aktif edildi",
-      yaz: "🍂 Yaz & Çınar teması bu telefonda aktif edildi"
+      yaz: "🍂 Yaz & Çınar teması bu telefonda aktif edildi",
+      gece: "🌙 Gece / Kandil teması bu telefonda aktif edildi",
+      seher: "🌅 Seher / Şafak teması bu telefonda aktif edildi",
+      deniz: "🌊 Boğaz / Deniz teması bu telefonda aktif edildi",
+      ayaz: "🧊 Ayaz / Buz Kristali teması bu telefonda aktif edildi",
+      firtina: "⛈️ Fırtına & Şimşek teması bu telefonda aktif edildi",
+      yayla: "🌫️ Sisli Yayla / Çam teması bu telefonda aktif edildi",
+      gunesli: "☀️ Güneşli Yaz teması bu telefonda aktif edildi"
     };
     showToast(labels[localDeviceTheme] || labels.varsayilan);
   }
@@ -10898,7 +10994,7 @@ if ($("mpDeniedContinueBtn")) {
 
 
 // ============================================================================
-// KİŞİSEL MEVSİM TEMALARI ETKİLEŞİMİ (v=ist32 — %100 Cihaz Yerel, %0 Sunucu Yükü)
+// KİŞİSEL MEVSİM TEMALARI ETKİLEŞİMİ (v=ist33 — %100 Cihaz Yerel, %0 Sunucu Yükü)
 // ============================================================================
 document.addEventListener("click", (e) => {
   const chip = e.target.closest("[data-device-theme]");

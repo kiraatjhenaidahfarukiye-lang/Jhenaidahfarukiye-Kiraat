@@ -12,7 +12,9 @@ let YONETICI_PIN = "1888";
 const STORAGE_KEYS = {
   bootSnapshot: "farukiye_sb_boot_snap_v12",
   notifPrefs: "farukiye_notif_prefs_v1",
-  notifLastSeen: "farukiye_notif_last_seen_v1"
+  notifLastSeen: "farukiye_notif_last_seen_v1",
+  deviceTheme: "farukiye_device_theme_v1",
+  deviceAnim: "farukiye_device_anim_v1"
 };
 
 const EMOJI = {
@@ -1141,11 +1143,98 @@ function playAllahRaziOlsun() {
 const THEME_BAR_COLORS = {
   iznik: "#0a2640",
   suleymaniye: "#042b24",
-  bogaz: "#162436"
+  bogaz: "#162436",
+  kis: "#0c2b4b",
+  yagmur: "#11323d",
+  yaz: "#4e240b"
 };
 
+const SEASON_THEMES = ["kis", "yagmur", "yaz"];
+
+function getSavedDeviceTheme() {
+  try {
+    const v = String(localStorage.getItem(STORAGE_KEYS.deviceTheme) || "varsayilan").trim();
+    return SEASON_THEMES.includes(v) ? v : "varsayilan";
+  } catch (_) {
+    return "varsayilan";
+  }
+}
+
+function getSavedDeviceAnim() {
+  try {
+    return localStorage.getItem(STORAGE_KEYS.deviceAnim) === "sabit" ? "sabit" : "acik";
+  } catch (_) {
+    return "acik";
+  }
+}
+
+let localDeviceTheme = getSavedDeviceTheme();
+let localDeviceAnim = getSavedDeviceAnim();
+let _renderedSeasonFxKey = "";
+
+function syncSeasonalAtmosphere(effectiveTheme) {
+  const layer = $("seasonFxLayer");
+  const isSeason = SEASON_THEMES.includes(effectiveTheme);
+  document.body.setAttribute("data-season", isSeason ? effectiveTheme : "none");
+  document.body.classList.toggle("no-season-anim", localDeviceAnim === "sabit");
+  if (!layer) return;
+
+  if (!isSeason || localDeviceAnim === "sabit" || document.body.classList.contains("no-anim")) {
+    layer.classList.add("hidden");
+    if (_renderedSeasonFxKey !== "off") {
+      layer.innerHTML = "";
+      _renderedSeasonFxKey = "off";
+    }
+    return;
+  }
+
+  layer.classList.remove("hidden");
+  if (_renderedSeasonFxKey === effectiveTheme) return;
+  _renderedSeasonFxKey = effectiveTheme;
+
+  const pieces = [];
+  if (effectiveTheme === "kis") {
+    for (let i = 0; i < 14; i++) {
+      const left = ((i * 7.3) + 3) % 97;
+      const sz = 4 + (i % 4) * 2;
+      const dur = 8 + (i % 5) * 2.1;
+      const delay = -(i * 1.35);
+      const op = (0.45 + (i % 4) * 0.14).toFixed(2);
+      pieces.push(`<span class="sfx-item sfx-snow" style="left:${left.toFixed(1)}%;width:${sz}px;height:${sz}px;opacity:${op};animation-duration:${dur}s;animation-delay:${delay}s;"></span>`);
+    }
+  } else if (effectiveTheme === "yagmur") {
+    for (let i = 0; i < 14; i++) {
+      const left = ((i * 7.1) + 4) % 98;
+      const h = 16 + (i % 4) * 6;
+      const dur = 1.15 + (i % 4) * 0.22;
+      const delay = -(i * 0.27);
+      pieces.push(`<span class="sfx-item sfx-rain" style="left:${left.toFixed(1)}%;height:${h}px;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`);
+    }
+  } else if (effectiveTheme === "yaz") {
+    pieces.push(`<div class="sfx-sun-glow"></div>`);
+    for (let i = 0; i < 7; i++) {
+      const left = ((i * 14.2) + 8) % 94;
+      const dur = 11 + (i % 4) * 2.4;
+      const delay = -(i * 2.1);
+      pieces.push(`<span class="sfx-item sfx-leaf" style="left:${left.toFixed(1)}%;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`);
+    }
+  }
+  layer.innerHTML = pieces.join("");
+}
+
+function updatePersonalThemeUiControls() {
+  document.querySelectorAll("[data-device-theme]").forEach(btn => {
+    const k = btn.getAttribute("data-device-theme");
+    btn.classList.toggle("active", k === localDeviceTheme);
+  });
+  if ($("setDeviceAnimSelect")) $("setDeviceAnimSelect").value = localDeviceAnim;
+  if ($("sheetSeasonAnimBtn")) {
+    $("sheetSeasonAnimBtn").textContent = localDeviceAnim === "sabit" ? "🖼️ Sabit 3D" : "✨ Hareketli";
+  }
+}
+
 function loadInitialDesignPreview() {
-  // Hanya pratinjau cepat sebelum data server masuk; sumber kebenaran 100% dari Supabase
+  // Hanya pratinjau cepat sebelum data server masuk; sumber kebenaran 100% dari Supabase (+ override lokal HP bila dipilih)
   const snap = loadBootSnapshot("");
   if (snap && snap.design) applyDesign(snap.design);
   else applyDesign(currentDesign);
@@ -1159,14 +1248,43 @@ function applyDesign(cfg) {
     anim: String(cfg.anim || "acik").trim()
   };
   currentDesign = nextCfg;
-  document.body.setAttribute("data-theme", nextCfg.theme);
+
+  const effectiveTheme = SEASON_THEMES.includes(localDeviceTheme) ? localDeviceTheme : nextCfg.theme;
+  document.body.setAttribute("data-theme", effectiveTheme);
   document.body.setAttribute("data-corner", nextCfg.corner);
   document.body.classList.toggle("no-anim", nextCfg.anim === "kapali");
+
   if ($("setThemeSelect")) $("setThemeSelect").value = nextCfg.theme;
   if ($("setCornerSelect")) $("setCornerSelect").value = nextCfg.corner;
   if ($("setAnimSelect")) $("setAnimSelect").value = nextCfg.anim;
+
   const metaTh = $("metaThemeColor");
-  if (metaTh) metaTh.setAttribute("content", THEME_BAR_COLORS[nextCfg.theme] || "#0a2640");
+  if (metaTh) metaTh.setAttribute("content", THEME_BAR_COLORS[effectiveTheme] || "#0a2640");
+
+  updatePersonalThemeUiControls();
+  syncSeasonalAtmosphere(effectiveTheme);
+}
+
+function setLocalDeviceTheme(themeKey, silent = false) {
+  localDeviceTheme = SEASON_THEMES.includes(themeKey) ? themeKey : "varsayilan";
+  try { localStorage.setItem(STORAGE_KEYS.deviceTheme, localDeviceTheme); } catch (_) {}
+  applyDesign(currentDesign);
+  if (!silent) {
+    const labels = {
+      varsayilan: "🕌 Klasik medrese teması aktif",
+      kis: "❄️ Kış / Kar teması bu telefonda aktif edildi",
+      yagmur: "🌧️ Yağmur teması bu telefonda aktif edildi",
+      yaz: "🍂 Yaz & Çınar teması bu telefonda aktif edildi"
+    };
+    showToast(labels[localDeviceTheme] || labels.varsayilan);
+  }
+}
+
+function setLocalDeviceAnim(mode) {
+  localDeviceAnim = mode === "sabit" ? "sabit" : "acik";
+  try { localStorage.setItem(STORAGE_KEYS.deviceAnim, localDeviceAnim); } catch (_) {}
+  applyDesign(currentDesign);
+  showToast(localDeviceAnim === "sabit" ? "🖼️ Sabit 3D modu (pil tasarrufu) aktif" : "✨ Mevsim hareketleri açıldı");
 }
 
 async function saveCurrentDesignChoice() {
@@ -1211,7 +1329,15 @@ async function saveCurrentDesignChoice() {
   }
 }
 
-if ($("setThemeSelect")) $("setThemeSelect").addEventListener("change", saveCurrentDesignChoice);
+if ($("setThemeSelect")) {
+  $("setThemeSelect").addEventListener("change", () => {
+    if (localDeviceTheme !== "varsayilan") {
+      localDeviceTheme = "varsayilan";
+      try { localStorage.setItem(STORAGE_KEYS.deviceTheme, "varsayilan"); } catch (_) {}
+    }
+    void saveCurrentDesignChoice();
+  });
+}
 $("setCornerSelect").addEventListener("change", saveCurrentDesignChoice);
 $("setAnimSelect").addEventListener("change", saveCurrentDesignChoice);
 
@@ -10767,5 +10893,26 @@ if ($("mpDeniedContinueBtn")) {
   $("mpDeniedContinueBtn").addEventListener("click", () => {
     _deniedBypassThisSession = true;
     closeMandatoryPushOverlay();
+  });
+}
+
+
+// ============================================================================
+// KİŞİSEL MEVSİM TEMALARI ETKİLEŞİMİ (v=ist32 — %100 Cihaz Yerel, %0 Sunucu Yükü)
+// ============================================================================
+document.addEventListener("click", (e) => {
+  const chip = e.target.closest("[data-device-theme]");
+  if (chip) {
+    setLocalDeviceTheme(chip.getAttribute("data-device-theme") || "varsayilan");
+    return;
+  }
+  if (e.target.closest("#sheetSeasonAnimBtn")) {
+    setLocalDeviceAnim(localDeviceAnim === "acik" ? "sabit" : "acik");
+  }
+});
+
+if ($("setDeviceAnimSelect")) {
+  $("setDeviceAnimSelect").addEventListener("change", (e) => {
+    setLocalDeviceAnim(e.target.value);
   });
 }

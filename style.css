@@ -4482,3 +4482,451 @@ input[type="month"] {
   opacity: 0.85;
   line-height: 1.35;
 }
+
+
+/* ==========================================================================
+   Kişisel Mevsim Temaları & 3D Kart Kenar Süslemeleri (v=ist24 — %0 Sunucu Yükü)
+   ========================================================================== */
+
+/* 1. ❄️ KIŞ / KAR TEMASI */
+body[data-theme="kis"] {
+  --bg-cream: #e8f1f8;
+  --card: #ffffff;
+  --emerald: #174e7c;
+  --emerald-deep: #0c2b4b;
+  --emerald-light: #2878b2;
+  --gold: #4c95c9;
+  --gold-light: #bce0f7;
+  --gold-soft: #eff7fd;
+  --tulip-red: #b83b2b;
+  --text: #102338;
+  --muted: #526980;
+  --border: #c5dced;
+  --theme-bar: #0c2b4b;
+  background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%232878b2' stroke-opacity='0.085' stroke-width='1.1'%3E%3Cline x1='32' y1='10' x2='32' y2='54'/%3E%3Cline x1='10' y1='32' x2='54' y2='32'/%3E%3Cline x1='17' y1='17' x2='47' y2='47'/%3E%3Cline x1='47' y1='17' x2='17' y2='47'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+}
+body[data-theme="kis"] .pin-screen {
+  background-image:
+    linear-gradient(180deg, rgba(12, 43, 75, 0.64) 0%, rgba(20, 68, 110, 0.74) 50%, rgba(8, 28, 50, 0.9) 100%),
+    url("medrese.jpg");
+}
+body[data-theme="kis"] .bento-hz {
+  background: linear-gradient(145deg, #0e4a56 0%, #176f7d 58%, #248f9c 100%);
+}
+body[data-theme="kis"] .bento-cta-gold {
+  background: linear-gradient(135deg, #e5f3ff, #9fd1f5);
+  color: #0c2b4b;
+}
+
+/* 2. 🌧️ YAĞMUR TEMASI */
+body[data-theme="yagmur"] {
+  --bg-cream: #e3ecee;
+  --card: #f9fcfd;
+  --emerald: #1f5161;
+  --emerald-deep: #11323d;
+  --emerald-light: #2e7385;
+  --gold: #528a9b;
+  --gold-light: #bdd8e0;
+  --gold-soft: #ecf4f6;
+  --tulip-red: #a93c32;
+  --text: #14262d;
+  --muted: #526871;
+  --border: #c2d5db;
+  --theme-bar: #11323d;
+  background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%232e7385' stroke-opacity='0.08' stroke-width='1.1'%3E%3Ccircle cx='32' cy='32' r='18'/%3E%3Ccircle cx='32' cy='32' r='9'/%3E%3C/g%3E%3C/svg%3E");
+}
+body[data-theme="yagmur"] .pin-screen {
+  background-image:
+    linear-gradient(180deg, rgba(17, 50, 61, 0.66) 0%, rgba(29, 73, 87, 0.76) 50%, rgba(11, 34, 42, 0.9) 100%),
+    url("medrese.jpg");
+}
+body[data-theme="yagmur"] .bento-hz {
+  background: linear-gradient(145deg, #16484b 0%, #216769 58%, #2d827e 100%);
+}
+body[data-theme="yagmur"] .bento-cta-gold {
+  background: linear-gradient(135deg, #e1f2f7, #9ac7d6);
+  color: #11323d;
+}
+
+/* 3. 🍂 YAZ & ÇINAR TEMASI (KEMARAU) */
+body[data-theme="yaz"] {
+  --bg-cream: #f7ecda;
+  --card: #fffdf8;
+  --emerald: #7c3f18;
+  --emerald-deep: #4e240b;
+  --emerald-light: #b45b22;
+  --gold: #d4882a;
+  --gold-light: #f0cea0;
+  --gold-soft: #fdf4e4;
+  --tulip-red: #b83b22;
+  --text: #26190f;
+  --muted: #6f5843;
+  --border: #e5cea7;
+  --theme-bar: #4e240b;
+  background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23b45b22' stroke-opacity='0.08' stroke-width='1.1'%3E%3Cpolygon points='32,6 39,25 58,32 39,39 32,58 25,39 6,32 25,25'/%3E%3Ccircle cx='32' cy='32' r='6' stroke='%23d4882a' stroke-opacity='0.12'/%3E%3C/g%3E%3C/svg%3E");
+}
+body[data-theme="yaz"] .pin-screen {
+  background-image:
+    linear-gradient(180deg, rgba(78, 36, 11, 0.62) 0%, rgba(118, 58, 20, 0.72) 50%, rgba(52, 23, 6, 0.9) 100%),
+    url("medrese.jpg");
+}
+body[data-theme="yaz"] .bento-hz {
+  background: linear-gradient(145deg, #4f541c 0%, #6f7325 58%, #8f842b 100%);
+}
+
+/* UI Pemilih Tema di İşlemler & Ayarlar */
+.season-head-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.season-head-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.season-motion-pill {
+  border: 1px solid var(--gold);
+  background: var(--gold-soft);
+  color: var(--emerald-deep);
+  font-size: 0.71rem;
+  font-weight: 800;
+  padding: 5px 9px;
+  border-radius: 99px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.personal-theme-box {
+  background: linear-gradient(180deg, var(--card) 0%, var(--gold-soft) 100%);
+  border: 1.5px solid var(--gold-light);
+  border-left: 4px solid var(--gold);
+  border-radius: 13px;
+  padding: 11px 12px;
+  margin-bottom: 12px;
+}
+.personal-theme-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 9px;
+}
+.personal-theme-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--emerald-deep);
+}
+.personal-theme-sub {
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.season-anim-select {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--emerald-deep);
+}
+.season-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+.season-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.season-chip:active {
+  transform: scale(0.98);
+}
+.season-chip.active {
+  border-color: var(--emerald);
+  background: var(--gold-soft);
+  box-shadow: 0 0 0 2px rgba(18, 67, 107, 0.14);
+}
+.season-chip-ico {
+  font-size: 1.24rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.season-chip-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.season-chip-txt strong {
+  font-size: 0.79rem;
+  font-weight: 800;
+  color: var(--emerald-deep);
+  line-height: 1.18;
+}
+.season-chip-txt small {
+  font-size: 0.67rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+/* ==========================================================================
+   3D KART KENAR SÜSLEMELERİ (Sadece Ana Kartlarda • Öğrenci Satırları Hariç)
+   ========================================================================== */
+body[data-season="kis"] .pin-card,
+body[data-season="kis"] .prog-card,
+body[data-season="kis"] .home-hadith-card,
+body[data-season="kis"] .bento-card,
+body[data-season="kis"] .takip-hub-card,
+body[data-season="kis"] .daimi-hadis-hero,
+body[data-season="kis"] .group-pick-btn,
+body[data-season="kis"] .subpage-shell,
+body[data-season="yagmur"] .pin-card,
+body[data-season="yagmur"] .prog-card,
+body[data-season="yagmur"] .home-hadith-card,
+body[data-season="yagmur"] .bento-card,
+body[data-season="yagmur"] .takip-hub-card,
+body[data-season="yagmur"] .daimi-hadis-hero,
+body[data-season="yagmur"] .group-pick-btn,
+body[data-season="yagmur"] .subpage-shell,
+body[data-season="yaz"] .pin-card,
+body[data-season="yaz"] .prog-card,
+body[data-season="yaz"] .home-hadith-card,
+body[data-season="yaz"] .bento-card,
+body[data-season="yaz"] .takip-hub-card,
+body[data-season="yaz"] .daimi-hadis-hero,
+body[data-season="yaz"] .group-pick-btn,
+body[data-season="yaz"] .subpage-shell {
+  position: relative;
+  overflow: visible;
+}
+
+body[data-season="kis"] .hub-period-tabs,
+body[data-season="yagmur"] .hub-period-tabs,
+body[data-season="yaz"] .hub-period-tabs {
+  border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
+  overflow: hidden;
+}
+body[data-season="kis"] .bento-hero::before,
+body[data-season="yagmur"] .bento-hero::before,
+body[data-season="yaz"] .bento-hero::before {
+  border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
+}
+
+/* ❄️ A. 3D Tumpukan Salju & Es Gantung di Tepi Atas Kotak */
+body[data-season="kis"] .pin-card::after,
+body[data-season="kis"] .prog-card::after,
+body[data-season="kis"] .home-hadith-card::after,
+body[data-season="kis"] .bento-card::after,
+body[data-season="kis"] .takip-hub-card::after,
+body[data-season="kis"] .daimi-hadis-hero::after,
+body[data-season="kis"] .group-pick-btn::after,
+body[data-season="kis"] .subpage-shell::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: -2px;
+  right: -2px;
+  height: 32px;
+  pointer-events: none;
+  z-index: 4;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 36' width='88' height='36'%3E%3Cdefs%3E%3ClinearGradient id='slBody' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='52%25' stop-color='%23f2f9ff'/%3E%3Cstop offset='84%25' stop-color='%23c4e1f7'/%3E%3Cstop offset='100%25' stop-color='%238ebce3'/%3E%3C/linearGradient%3E%3ClinearGradient id='slIce' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.96'/%3E%3Cstop offset='55%25' stop-color='%23bfe2fb' stop-opacity='0.9'/%3E%3Cstop offset='100%25' stop-color='%2376b0df' stop-opacity='0.82'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2,13 C8,18 20,20 34,17 C50,14 66,16 86,12 L86,8 L2,8 Z' fill='%230c2f52' fill-opacity='0.14'/%3E%3Cpath d='M5,11 L8.5,31 L12.5,13 Z' fill='url(%23slIce)'/%3E%3Cpath d='M7.2,12 L8.5,27 L9.3,12 Z' fill='%23ffffff' fill-opacity='0.85'/%3E%3Cpath d='M13,12 L15.8,24 L19,13 Z' fill='url(%23slIce)'/%3E%3Cpath d='M21,12 L23,20 L25.5,12 Z' fill='url(%23slIce)'/%3E%3Cpath d='M1,11 C1,5 8,2 18,2.5 C29,3 36,1 48,2.2 C61,3.5 74,1.8 88,3.5 L88,10.5 C74,13.5 60,11 47,13.2 C33,15.5 19,16.5 8,14 C3,13 1,12.5 1,11 Z' fill='url(%23slBody)'/%3E%3Cpath d='M4,6.5 C14,3.5 28,4.8 44,3.8 C58,2.9 72,4.5 86,4.2' fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' opacity='0.95'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 38' width='96' height='38'%3E%3Cdefs%3E%3ClinearGradient id='srBody' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='50%25' stop-color='%23f0f8ff'/%3E%3Cstop offset='84%25' stop-color='%23bedff7'/%3E%3Cstop offset='100%25' stop-color='%2387b8e1'/%3E%3C/linearGradient%3E%3ClinearGradient id='srIce' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.97'/%3E%3Cstop offset='55%25' stop-color='%23bce0fa' stop-opacity='0.9'/%3E%3Cstop offset='100%25' stop-color='%236faadf' stop-opacity='0.84'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2,11 C22,15 44,13 62,17 C76,20 88,18 94,13 L94,8 L2,8 Z' fill='%230c2f52' fill-opacity='0.15'/%3E%3Cpath d='M68,12 L70.5,21 L73.2,12 Z' fill='url(%23srIce)'/%3E%3Cpath d='M75,12 L78.5,27 L82,12.5 Z' fill='url(%23srIce)'/%3E%3Cpath d='M77.4,12.5 L78.5,24 L79.4,12.5 Z' fill='%23ffffff' fill-opacity='0.85'/%3E%3Cpath d='M83.5,11.5 L87.5,34 L91.5,11 Z' fill='url(%23srIce)'/%3E%3Cpath d='M86.5,12 L87.5,29.5 L88.6,12 Z' fill='%23ffffff' fill-opacity='0.9'/%3E%3Cpath d='M0,3.5 C16,1.8 31,3.8 46,2.2 C61,0.8 75,2.5 85,2.2 C92,2 95,5.2 95,11 C95,13 92,14.5 85,15.5 C73,17.2 59,14.5 44,12.8 C28,11 14,13.2 0,10.5 Z' fill='url(%23srBody)'/%3E%3Cpath d='M4,4.5 C20,3.2 38,4.6 56,3.4 C70,2.5 83,3.8 91,6.2' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' opacity='0.96'/%3E%3Cg stroke='%237bb7e5' stroke-width='1.1' stroke-linecap='round' opacity='0.85'%3E%3Cline x1='60' y1='20' x2='60' y2='28'/%3E%3Cline x1='56' y1='24' x2='64' y2='24'/%3E%3Cline x1='57.3' y1='21.3' x2='62.7' y2='26.7'/%3E%3Cline x1='62.7' y1='21.3' x2='57.3' y2='26.7'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 18' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='smBody' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='56%25' stop-color='%23eff8ff'/%3E%3Cstop offset='86%25' stop-color='%23c2e0f7'/%3E%3Cstop offset='100%25' stop-color='%238dbce3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,10.5 C22,14.5 45,12 65,14 C88,16 104,12.5 120,11 L120,7 L0,7 Z' fill='%230c2f52' fill-opacity='0.11'/%3E%3Cpath d='M0,3.2 C20,1.5 42,3.6 62,2 C84,0.8 102,3.4 120,2.6 L120,10.2 C102,12.4 82,9.8 60,11.6 C38,13.4 18,10.4 0,10.2 Z' fill='url(%23smBody)'/%3E%3Cpath d='M0,4.2 C30,2.8 65,4.4 120,3.5' fill='none' stroke='%23ffffff' stroke-width='1.8'/%3E%3C/svg%3E");
+  background-position: left top, right top, center top;
+  background-size: 76px 30px, 84px 32px, calc(100% - 130px) 15px;
+  background-repeat: no-repeat;
+}
+
+/* 🌧️ B. 3D Bekas Rintik Air Kaca di Pojok Kanan Kotak + Tetes Air Meluncur */
+@keyframes seasonDropSlide {
+  0%, 12% { transform: translate3d(0, 0, 0); opacity: 0; }
+  22% { opacity: 0.95; }
+  78% { transform: translate3d(0, 26px, 0); opacity: 0.92; }
+  100% { transform: translate3d(0, 34px, 0); opacity: 0; }
+}
+
+body[data-season="yagmur"] .pin-card::after,
+body[data-season="yagmur"] .prog-card::after,
+body[data-season="yagmur"] .home-hadith-card::after,
+body[data-season="yagmur"] .bento-card::after,
+body[data-season="yagmur"] .takip-hub-card::after,
+body[data-season="yagmur"] .daimi-hadis-hero::after,
+body[data-season="yagmur"] .group-pick-btn::after,
+body[data-season="yagmur"] .subpage-shell::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 92px;
+  height: 82px;
+  pointer-events: none;
+  z-index: 4;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 92' width='104' height='92'%3E%3Cdefs%3E%3CradialGradient id='rdGlass' cx='68%25' cy='70%25' r='65%25' fx='72%25' fy='74%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.92'/%3E%3Cstop offset='32%25' stop-color='%23d5eef5' stop-opacity='0.72'/%3E%3Cstop offset='68%25' stop-color='%236fa8ba' stop-opacity='0.44'/%3E%3Cstop offset='100%25' stop-color='%23194857' stop-opacity='0.62'/%3E%3C/radialGradient%3E%3ClinearGradient id='rdStreak' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.12'/%3E%3Cstop offset='65%25' stop-color='%23bce3ee' stop-opacity='0.48'/%3E%3Cstop offset='100%25' stop-color='%23ffffff' stop-opacity='0.85'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M36,2 L94,2 C99,2 102,5 102,10 L102,74 C96,52 88,30 72,16 C59,6 48,4 36,2 Z' fill='%23b9e0ec' fill-opacity='0.18'/%3E%3Cpath d='M88,8 C87.5,22 89,36 88,48' fill='none' stroke='url(%23rdStreak)' stroke-width='2.4' stroke-linecap='round'/%3E%3Cellipse cx='89.5' cy='54.5' rx='7.2' ry='9.2' fill='%230d313d' fill-opacity='0.22'/%3E%3Cpath d='M88,41 C92.5,46.5 95,50.5 95,54.5 C95,58.8 91.9,62 88,62 C84.1,62 81,58.8 81,54.5 C81,50.5 83.5,46.5 88,41 Z' fill='url(%23rdGlass)' stroke='%23ffffff' stroke-opacity='0.65' stroke-width='0.8'/%3E%3Cellipse cx='85.5' cy='50.2' rx='2.1' ry='2.9' transform='rotate(-20 85.5 50.2)' fill='%23ffffff' fill-opacity='0.96'/%3E%3Ccircle cx='84.8' cy='54.8' r='0.9' fill='%23ffffff' fill-opacity='0.8'/%3E%3Cellipse cx='72.4' cy='23.8' rx='6.2' ry='6.8' fill='%230d313d' fill-opacity='0.2'/%3E%3Cellipse cx='71' cy='22' rx='6' ry='6.6' fill='url(%23rdGlass)' stroke='%23ffffff' stroke-opacity='0.65' stroke-width='0.8'/%3E%3Cellipse cx='68.8' cy='19.4' rx='1.9' ry='1.4' transform='rotate(-28 68.8 19.4)' fill='%23ffffff' fill-opacity='0.96'/%3E%3Cpath d='M95,5 L95,21' fill='none' stroke='url(%23rdStreak)' stroke-width='1.7' stroke-linecap='round'/%3E%3Cellipse cx='95.8' cy='26.2' rx='4.1' ry='5.1' fill='%230d313d' fill-opacity='0.18'/%3E%3Cpath d='M95,19 C97.6,22.2 99,24.4 99,26.5 C99,29 97.2,30.8 95,30.8 C92.8,30.8 91,29 91,26.5 C91,24.4 92.4,22.2 95,19 Z' fill='url(%23rdGlass)' stroke='%23ffffff' stroke-opacity='0.6' stroke-width='0.7'/%3E%3Ccircle cx='93.6' cy='24.4' r='1.2' fill='%23ffffff' fill-opacity='0.95'/%3E%3Cellipse cx='55.8' cy='13.8' rx='3.4' ry='3.2' fill='%230d313d' fill-opacity='0.17'/%3E%3Cellipse cx='55' cy='12.8' rx='3.3' ry='3.1' fill='url(%23rdGlass)' stroke='%23ffffff' stroke-opacity='0.6' stroke-width='0.6'/%3E%3Ccircle cx='53.8' cy='11.6' r='1.05' fill='%23ffffff' fill-opacity='0.95'/%3E%3Cellipse cx='76.5' cy='39.8' rx='2.9' ry='3.1' fill='%230d313d' fill-opacity='0.16'/%3E%3Cellipse cx='75.8' cy='39' rx='2.8' ry='3' fill='url(%23rdGlass)' stroke='%23ffffff' stroke-opacity='0.55' stroke-width='0.6'/%3E%3Ccircle cx='74.8' cy='37.8' r='0.95' fill='%23ffffff' fill-opacity='0.95'/%3E%3Cellipse cx='93.5' cy='74.5' rx='3.1' ry='3.5' fill='%230d313d' fill-opacity='0.17'/%3E%3Cellipse cx='92.8' cy='73.6' rx='3' ry='3.4' fill='url(%23rdGlass)' stroke='%23ffffff' stroke-opacity='0.55' stroke-width='0.6'/%3E%3Ccircle cx='91.7' cy='72.2' r='1' fill='%23ffffff' fill-opacity='0.95'/%3E%3Ccircle cx='44' cy='9.5' r='1.8' fill='url(%23rdGlass)'/%3E%3Ccircle cx='43.4' cy='8.9' r='0.65' fill='%23ffffff'/%3E%3Ccircle cx='63' cy='29' r='1.7' fill='url(%23rdGlass)'/%3E%3Ccircle cx='62.4' cy='28.4' r='0.6' fill='%23ffffff'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: top right;
+}
+
+body[data-season="yagmur"] .pin-card::before,
+body[data-season="yagmur"] .home-hadith-card::before,
+body[data-season="yagmur"] .takip-hub-card::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 4px;
+  width: 17px;
+  height: 28px;
+  pointer-events: none;
+  z-index: 5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 36' width='22' height='36'%3E%3Cdefs%3E%3CradialGradient id='rsG' cx='68%25' cy='72%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.95'/%3E%3Cstop offset='40%25' stop-color='%23cdebf3' stop-opacity='0.72'/%3E%3Cstop offset='100%25' stop-color='%23194a59' stop-opacity='0.62'/%3E%3C/radialGradient%3E%3ClinearGradient id='rsT' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0'/%3E%3Cstop offset='100%25' stop-color='%23d5eff7' stop-opacity='0.65'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cline x1='11' y1='1' x2='11' y2='18' stroke='url(%23rsT)' stroke-width='1.8' stroke-linecap='round'/%3E%3Cellipse cx='12' cy='26.2' rx='4.8' ry='6.2' fill='%230c2d38' fill-opacity='0.2'/%3E%3Cpath d='M11,16.5 C14.4,20.8 16,23.6 16,26.4 C16,29.5 13.8,31.8 11,31.8 C8.2,31.8 6,29.5 6,26.4 C6,23.6 7.6,20.8 11,16.5 Z' fill='url(%23rsG)' stroke='%23ffffff' stroke-opacity='0.7' stroke-width='0.7'/%3E%3Cellipse cx='9.3' cy='23.6' rx='1.4' ry='2' transform='rotate(-18 9.3 23.6)' fill='%23ffffff' fill-opacity='0.96'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  will-change: transform, opacity;
+  animation: seasonDropSlide 6.4s ease-in-out infinite;
+}
+
+/* 🍂 C. 3D Tumpukan Daun Çınar Tertiup Angin di Pojok Kanan Kotak */
+@keyframes seasonCinarSway {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  45% { transform: translate3d(-1.5px, 1px, 0) rotate(-2.6deg); }
+  75% { transform: translate3d(1px, -0.5px, 0) rotate(1.4deg); }
+}
+
+body[data-season="yaz"] .pin-card::after,
+body[data-season="yaz"] .prog-card::after,
+body[data-season="yaz"] .home-hadith-card::after,
+body[data-season="yaz"] .bento-card::after,
+body[data-season="yaz"] .takip-hub-card::after,
+body[data-season="yaz"] .daimi-hadis-hero::after,
+body[data-season="yaz"] .group-pick-btn::after,
+body[data-season="yaz"] .subpage-shell::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  right: -7px;
+  width: 82px;
+  height: 74px;
+  pointer-events: none;
+  z-index: 4;
+  transform-origin: 88% 14%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 96' width='108' height='96'%3E%3Cdefs%3E%3ClinearGradient id='clBack' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23e58c2e'/%3E%3Cstop offset='52%25' stop-color='%23c45b1a'/%3E%3Cstop offset='100%25' stop-color='%2387330b'/%3E%3C/linearGradient%3E%3ClinearGradient id='clMain' x1='0.15' y1='0' x2='0.85' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffe082'/%3E%3Cstop offset='35%25' stop-color='%23f5a631'/%3E%3Cstop offset='78%25' stop-color='%23d2691b'/%3E%3Cstop offset='100%25' stop-color='%239a3f0e'/%3E%3C/linearGradient%3E%3ClinearGradient id='clSmall' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fff0ad'/%3E%3Cstop offset='48%25' stop-color='%23f3b23a'/%3E%3Cstop offset='100%25' stop-color='%23c86719'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='%233b1904' fill-opacity='0.2' transform='translate(2.5, 4.5)'%3E%3Cpath d='M68,26 L75,11 L81,20 L95,14 L90,28 L103,33 L91,41 L97,53 L83,49 L77,60 L71,47 L58,48 L65,37 L55,28 Z'/%3E%3Cpath d='M44,18 L51,5 L58,14 L71,8 L67,22 L79,26 L68,35 L73,46 L60,42 L54,52 L49,41 L36,42 L43,31 L34,21 Z'/%3E%3C/g%3E%3Cg transform='translate(8, 6)'%3E%3Cpath d='M62,24 L70,8 L76,18 L92,11 L86,26 L100,31 L87,40 L94,53 L79,48 L73,60 L67,46 L53,47 L61,35 L50,25 Z' fill='url(%23clBack)' stroke='%23692406' stroke-width='0.9' stroke-linejoin='round'/%3E%3Cpath d='M96,13 L73,36 M73,36 L70,11 M73,36 L96,31 M73,36 L90,50 M73,36 L56,45' fill='none' stroke='%23ffdca1' stroke-opacity='0.45' stroke-width='0.9' stroke-linecap='round'/%3E%3C/g%3E%3Cg%3E%3Cpath d='M46,19 L54,4 L61,15 L77,8 L72,23 L86,28 L73,37 L79,50 L64,45 L58,57 L52,43 L37,44 L45,32 L35,22 Z' fill='%233d1704' fill-opacity='0.22' transform='translate(2, 3)'/%3E%3Cpath d='M61,32 C72,24 83,16 93,6' fill='none' stroke='%236e2c09' stroke-width='2.1' stroke-linecap='round'/%3E%3Cpath d='M46,18 L54,3 L61,14 L77,7 L72,22 L86,27 L73,36 L79,49 L64,44 L58,56 L52,42 L37,43 L45,31 L35,21 Z' fill='url(%23clMain)' stroke='%238b390c' stroke-width='0.95' stroke-linejoin='round'/%3E%3Cpath d='M61,32 L54,6 M61,32 L75,10 M61,32 L83,27 M61,32 L76,46 M61,32 L58,53 M61,32 L40,41 M61,32 L38,22' fill='none' stroke='%23782d08' stroke-opacity='0.58' stroke-width='1.05' stroke-linecap='round'/%3E%3Cpath d='M60.3,31.3 L53.5,7 M60.3,31.3 L74,10.5 M60.3,31.3 L82,26.5 M60.3,31.3 L40.5,40.2' fill='none' stroke='%23fff3c4' stroke-opacity='0.62' stroke-width='0.75' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(-8, -2) rotate(-14 42 16)'%3E%3Cpath d='M35,14 L40,4 L45,11 L55,7 L52,16 L60,20 L52,25 L55,33 L46,30 L42,37 L38,29 L29,29 L34,22 L28,16 Z' fill='%233d1704' fill-opacity='0.18' transform='translate(1.5, 2.2)'/%3E%3Cpath d='M35,14 L40,4 L45,11 L55,7 L52,16 L60,20 L52,25 L55,33 L46,30 L42,37 L38,29 L29,29 L34,22 L28,16 Z' fill='url(%23clSmall)' stroke='%239a4210' stroke-width='0.8' stroke-linejoin='round'/%3E%3Cpath d='M44,21 L40,6 M44,21 L53,9 M44,21 L58,20 M44,21 L42,35 M44,21 L31,28' fill='none' stroke='%2385350b' stroke-opacity='0.5' stroke-width='0.75' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: top right;
+  will-change: transform;
+  animation: seasonCinarSway 5.2s ease-in-out infinite;
+}
+
+/* Ukuran proporsional sedikit lebih ringkas pada kartu setengah-lebar */
+body[data-season="yagmur"] .prog-card::after,
+body[data-season="yagmur"] .group-pick-btn::after {
+  width: 68px;
+  height: 60px;
+}
+body[data-season="yaz"] .prog-card::after,
+body[data-season="yaz"] .group-pick-btn::after {
+  width: 62px;
+  height: 56px;
+  top: -7px;
+  right: -5px;
+}
+
+/* ==========================================================================
+   ATMOSFER LATAR GPU RINGAN (#seasonFxLayer — 14 Partikel, 60fps)
+   ========================================================================== */
+.season-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1050;
+}
+.sfx-item {
+  position: absolute;
+  top: -36px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+@keyframes sfxSnowFall {
+  0% { transform: translate3d(0, -30px, 0) rotate(0deg); }
+  50% { transform: translate3d(14px, 52vh, 0) rotate(180deg); }
+  100% { transform: translate3d(-10px, 108vh, 0) rotate(360deg); }
+}
+@keyframes sfxRainFall {
+  0% { transform: translate3d(12px, -40px, 0) rotate(11deg); }
+  100% { transform: translate3d(-24px, 108vh, 0) rotate(11deg); }
+}
+@keyframes sfxLeafDrift {
+  0% { transform: translate3d(0, -32px, 0) rotate(0deg); }
+  35% { transform: translate3d(-22px, 36vh, 0) rotate(110deg); }
+  70% { transform: translate3d(16px, 72vh, 0) rotate(230deg); }
+  100% { transform: translate3d(-14px, 108vh, 0) rotate(340deg); }
+}
+
+.sfx-snow {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #d8eeff 70%, rgba(180, 220, 250, 0.2) 100%);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+  animation: sfxSnowFall linear infinite;
+}
+.sfx-rain {
+  width: 1.6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(178, 224, 238, 0.62) 65%, rgba(255, 255, 255, 0.85) 100%);
+  border-radius: 99px;
+  animation: sfxRainFall linear infinite;
+}
+.sfx-sun-glow {
+  position: absolute;
+  top: -90px;
+  right: -90px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 112, 0.26) 0%, rgba(245, 166, 49, 0.1) 48%, rgba(245, 166, 49, 0) 74%);
+  pointer-events: none;
+}
+.sfx-leaf {
+  width: 15px;
+  height: 15px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16,3 L19,10 L27,7 L24,14 L30,17 L23,21 L25,28 L18,24 L15,30 L13,23 L6,24 L10,18 L4,13 L12,12 Z' fill='%23e89128' stroke='%238c390b' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+  opacity: 0.72;
+  animation: sfxLeafDrift ease-in-out infinite;
+}
+
+/* Hentikan semua gerakan partikel & goyangan saat mode hemat baterai aktif */
+body.no-anim .season-fx-layer,
+body.no-season-anim .season-fx-layer {
+  display: none !important;
+}
+body.no-anim [data-season] ::before,
+body.no-anim [data-season] ::after,
+body.no-season-anim .pin-card::before,
+body.no-season-anim .home-hadith-card::before,
+body.no-season-anim .takip-hub-card::before,
+body.no-season-anim .pin-card::after,
+body.no-season-anim .prog-card::after,
+body.no-season-anim .home-hadith-card::after,
+body.no-season-anim .bento-card::after,
+body.no-season-anim .takip-hub-card::after,
+body.no-season-anim .daimi-hadis-hero::after,
+body.no-season-anim .group-pick-btn::after,
+body.no-season-anim .subpage-shell::after {
+  animation: none !important;
+}

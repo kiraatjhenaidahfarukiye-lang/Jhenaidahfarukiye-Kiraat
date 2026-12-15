@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist23">
+  <link rel="stylesheet" href="style.css?v=ist24">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -24,6 +24,9 @@
   </noscript>
 </head>
 <body data-theme="iznik">
+
+  <!-- Lapisan Atmosfer Musim GPU Ringan (0% Beban Server, Diabaikan Saat Cetak PDF) -->
+  <div id="seasonFxLayer" class="season-fx-layer hidden" data-html2canvas-ignore="true" aria-hidden="true"></div>
 
   <div id="blessingOverlay" class="blessing-overlay hidden" aria-hidden="true">
     <div class="blessing-card">
@@ -60,6 +63,49 @@
       </div>
 
       <div class="sheet-body">
+        <div class="sheet-group sheet-grp-season">
+          <div class="sheet-group-head season-head-between">
+            <div class="season-head-left">
+              <span class="sheet-group-icon icon-gold">🎨</span>
+              <div>
+                <div class="sheet-group-title">Kişisel Mevsim Teması</div>
+                <div class="sheet-group-sub">Sadece bu telefonda geçerli • %0 sunucu yükü</div>
+              </div>
+            </div>
+            <button id="sheetSeasonAnimBtn" class="season-motion-pill" type="button" title="Mevsim hareketini aç/kapat">✨ Hareketli</button>
+          </div>
+          <div class="season-theme-grid">
+            <button type="button" class="season-chip active" data-device-theme="varsayilan">
+              <span class="season-chip-ico">🕌</span>
+              <span class="season-chip-txt">
+                <strong>Klasik</strong>
+                <small>Medrese Teması</small>
+              </span>
+            </button>
+            <button type="button" class="season-chip" data-device-theme="kis">
+              <span class="season-chip-ico">❄️</span>
+              <span class="season-chip-txt">
+                <strong>Kış / Kar</strong>
+                <small>3D Kar &amp; Buz</small>
+              </span>
+            </button>
+            <button type="button" class="season-chip" data-device-theme="yagmur">
+              <span class="season-chip-ico">🌧️</span>
+              <span class="season-chip-txt">
+                <strong>Yağmur</strong>
+                <small>3D Cam Damlalar</small>
+              </span>
+            </button>
+            <button type="button" class="season-chip" data-device-theme="yaz">
+              <span class="season-chip-ico">🍂</span>
+              <span class="season-chip-txt">
+                <strong>Yaz &amp; Çınar</strong>
+                <small>3D Çınar Yaprağı</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
         <div class="sheet-group sheet-grp-hafizlik">
           <div class="sheet-group-head">
             <span class="sheet-group-icon icon-gold">📚</span>
@@ -1150,6 +1196,36 @@
         <span class="subpage-title">⚙️ Ayarlar</span>
         <button id="backFromSettingsBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
+      <div class="personal-theme-box">
+        <div class="personal-theme-top">
+          <div>
+            <div class="personal-theme-title">🎨 Kişisel Mevsim Teması (Sadece Bu Telefon)</div>
+            <div class="personal-theme-sub">Diğer hocaların telefonunu veya sunucuyu etkilemez</div>
+          </div>
+          <select id="setDeviceAnimSelect" class="season-anim-select" aria-label="Mevsim Hareketi">
+            <option value="acik">✨ Hareket Açık</option>
+            <option value="sabit">🖼️ Sabit 3D (Pil Tasarrufu)</option>
+          </select>
+        </div>
+        <div class="season-theme-grid">
+          <button type="button" class="season-chip active" data-device-theme="varsayilan">
+            <span class="season-chip-ico">🕌</span>
+            <span class="season-chip-txt"><strong>Klasik</strong><small>Medrese Varsayılanı</small></span>
+          </button>
+          <button type="button" class="season-chip" data-device-theme="kis">
+            <span class="season-chip-ico">❄️</span>
+            <span class="season-chip-txt"><strong>Kış / Kar</strong><small>3D Kar &amp; Buz</small></span>
+          </button>
+          <button type="button" class="season-chip" data-device-theme="yagmur">
+            <span class="season-chip-ico">🌧️</span>
+            <span class="season-chip-txt"><strong>Yağmur</strong><small>3D Cam Damlalar</small></span>
+          </button>
+          <button type="button" class="season-chip" data-device-theme="yaz">
+            <span class="season-chip-ico">🍂</span>
+            <span class="season-chip-txt"><strong>Yaz &amp; Çınar</strong><small>3D Çınar Yaprağı</small></span>
+          </button>
+        </div>
+      </div>
       <div class="setting-row">
         <span>🕌 İstanbul Teması</span>
         <select id="setThemeSelect">
@@ -1178,6 +1254,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist31" defer></script>
+  <script src="app.js?v=ist32" defer></script>
 </body>
 </html>

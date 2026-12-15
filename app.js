@@ -7714,7 +7714,7 @@ function buildResolvedSheetGrid(ws) {
   return { rows: maxR + 1, cols: maxC + 1, grid };
 }
 
-function parseExcelDateCellToISO(rawVal, defaultMonth, defaultYear) {
+function parseExcelDateCellToISO(rawVal, defaultMonth, defaultYear, requireMonthInText = false) {
   const s = toAsciiDigits(String(rawVal || "").trim());
   if (!s) return "";
   // ISO YYYY-MM-DD
@@ -7731,12 +7731,14 @@ function parseExcelDateCellToISO(rawVal, defaultMonth, defaultYear) {
       return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
     }
   }
-  // "7 Aralık" veya "٧ آرالق"
+  // "7 Aralık" veya "٧ آرالق" — matris modunda tek başına duran "4" gibi yardımcı sütun sayılarını ASLA tarih sanma!
   const lat = convertOttomanToTurkishLatin(s);
+  const detectedMonth = getMonthNumberFromText(lat);
+  if (requireMonthInText && !detectedMonth) return "";
   const dayM = lat.match(/\b(\d{1,2})\b/);
   if (dayM) {
     const dayNum = Number(dayM[1]);
-    const mo = getMonthNumberFromText(lat) || defaultMonth;
+    const mo = detectedMonth || defaultMonth;
     const yrM = lat.match(/\b(20\d{2})\b/);
     const yr = yrM ? Number(yrM[1]) : defaultYear;
     if (dayNum >= 1 && dayNum <= 31 && mo >= 1 && mo <= 12 && yr >= 2020) {
@@ -7774,7 +7776,7 @@ function parseMonthlyMatrixSheet(ws, sheetName, targetGroupName, fallbackYearSta
     detectedYear = (sheetMonthNum >= 1 && sheetMonthNum <= 6) ? (curY + 1) : curY;
   }
 
-  // 2) "Dersler / درسلر" sütununu ve hafta sütunlarını bul
+  // 2) "Dersler / درسلر" sütununu bul
   let dersCol = -1;
   let dersRow = -1;
   for (let r = 0; r < Math.min(rows, 10); r++) {
@@ -7790,10 +7792,25 @@ function parseMonthlyMatrixSheet(ws, sheetName, targetGroupName, fallbackYearSta
   }
   if (dersCol < 0) return [];
 
-  // Hafta sütunlarını tara (RTL: dersCol'un solu; LTR: dersCol'un sağı)
+  // RTL (Osmanlıca sağdan sola -> haftalar sadece dersCol'un SOLUNDA; sağdaki yardımcı LATİNCE/ARAPÇA sütunlarını asla tarama!)
+  // LTR (Latin soldan sağa -> haftalar sadece dersCol'un SAĞINDA ardışık 1..6 sütun)
+  const isRtlTable = /[\u0600-\u06FF]/.test(grid[dersRow][dersCol]) || dersCol >= 4;
+  const candidateCols = [];
+  if (isRtlTable) {
+    for (let c = 0; c < dersCol; c++) candidateCols.push(c);
+  } else {
+    for (let c = dersCol + 1; c < Math.min(cols, dersCol + 7); c++) candidateCols.push(c);
+  }
+
   const weekCols = [];
-  for (let c = 0; c < Math.min(cols, 16); c++) {
-    if (c === dersCol) continue;
+  for (let idxC = 0; idxC < candidateCols.length; idxC++) {
+    const c = candidateCols[idxC];
+    const topMeta = normTurkishAsciiKey(grid[0][c] + " " + (grid[1] ? grid[1][c] : ""));
+    if (topMeta.includes("LATINCE") || topMeta.includes("ARAPCA") || topMeta.includes("DOLDURULMASI")) {
+      if (!isRtlTable) break;
+      continue;
+    }
+
     let wkNum = 0;
     let dateISO = "";
     let hasWeekMarker = false;
@@ -7803,17 +7820,19 @@ function parseMonthlyMatrixSheet(ws, sheetName, targetGroupName, fallbackYearSta
       if (!rawCell) continue;
       const lat = convertOttomanToTurkishLatin(rawCell);
       const up = normTurkishAsciiKey(lat);
-      if (up.includes("HAFTA")) hasWeekMarker = true;
+      if (up.includes("HAFTA") || up.includes("PAZARTESI") || up.includes("CUMARTESI")) {
+        hasWeekMarker = true;
+      }
       const mWk = lat.match(/^(\d)\s*\.?(?:\s*HAFTA)?$/i);
       if (mWk && Number(mWk[1]) >= 1 && Number(mWk[1]) <= 5) {
         wkNum = Number(mWk[1]);
       }
       if (!dateISO) {
-        const parsedDt = parseExcelDateCellToISO(rawCell, sheetMonthNum, detectedYear);
+        const parsedDt = parseExcelDateCellToISO(rawCell, sheetMonthNum, detectedYear, true);
         if (parsedDt) dateISO = parsedDt;
       }
     }
-    if ((hasWeekMarker || wkNum > 0) && dateISO) {
+    if (hasWeekMarker && dateISO) {
       weekCols.push({ col: c, weekNo: wkNum, mondayISO: dateISO });
     }
   }
@@ -7823,7 +7842,6 @@ function parseMonthlyMatrixSheet(ws, sheetName, targetGroupName, fallbackYearSta
 
   // 3) Ders satırlarını bul (dersCol sütunundaki başlıklara göre)
   const subjectRows = {};
-  const allContentRows = [];
   for (let r = dersRow + 1; r < rows; r++) {
     const lbl = grid[r][dersCol];
     if (!lbl) continue;
@@ -7831,7 +7849,6 @@ function parseMonthlyMatrixSheet(ws, sheetName, targetGroupName, fallbackYearSta
     if (key && subjectRows[key] === undefined) {
       subjectRows[key] = r;
     }
-    if (r >= dersRow + 1 && r <= dersRow + 12) allContentRows.push(r);
   }
 
   const monthNameTr = MONTHS_TR[(sheetMonthNum || 1) - 1] || sheetName;
@@ -8257,6 +8274,20 @@ function fixPossibleReversedArabicLine(line) {
   return clusters.reverse().join("");
 }
 
+function detectHadithNumberOnLine(line) {
+  const s = toAsciiDigits(String(line || "")).trim();
+  if (!s) return 0;
+  // Başta numara: "1-", "2.", "3)", "4 -"
+  let m = s.match(/^([1-9])\s*[-–.)]\s*/);
+  if (m) return Number(m[1]);
+  // RTL PDF sonucunda sonda numara: "-1", "2-"
+  m = s.match(/(?:\s|^)[-–.)]\s*([1-9])$/);
+  if (m) return Number(m[1]);
+  m = s.match(/(?:\s|^)([1-9])\s*[-–.]$/);
+  if (m) return Number(m[1]);
+  return 0;
+}
+
 function extractHadithMatnOnly(rawArabicBlock) {
   let txt = String(rawArabicBlock || "")
     .replace(/[\u200c-\u200f\ufeff]/g, "")
@@ -8264,18 +8295,20 @@ function extractHadithMatnOnly(rawArabicBlock) {
     .trim();
   if (!txt) return "";
 
-  // Başlangıç numarasını temizle (1-, 2., ١- vb.)
+  // Başlangıç veya RTL sonundaki hadis numarasını temizle (1-, 2., -3 vb.)
   txt = txt.replace(/^[\s0-9٠-٩۰-۹০-৯.\-–—)()]+\s*/, "").trim();
+  txt = txt.replace(/\s*[-–.)]\s*[0-9٠-٩۰-۹]+\s*$/, "").trim();
+  txt = txt.replace(/\s+[0-9٠-٩۰-۹]+\s*[-–.]\s*$/, "").trim();
 
   // 1) İki nokta üst üste (:) varsa ve öncesinde ravi/sened ifadesi geçiyorsa ':' sonrasını al!
   const colonIdx = txt.indexOf(":");
-  if (colonIdx !== -1 && colonIdx < txt.length - 4) {
+  if (colonIdx > 3 && colonIdx < txt.length - 4) {
     const before = stripArabicDiacritics(txt.slice(0, colonIdx));
     if (/(?:عن|قال|رسول|النبي|صلى|سلم|رضي|الله|عنه|عليه)/.test(before)) {
       txt = txt.slice(colonIdx + 1).trim();
     }
   } else {
-    // 2) ':' yoksa "صلى الله عليه وسلم" sonrasını bul (harakatlı metinde indeks haritasıyla)
+    // 2) ':' yoksa "صلى الله عليه وسلم" sonrasını bul (harekeli metinde indeks haritasıyla)
     const cleanChars = [];
     const origIndices = [];
     for (let i = 0; i < txt.length; i++) {
@@ -8306,41 +8339,74 @@ function extractHadithMatnOnly(rawArabicBlock) {
 }
 
 function parseArabicHadithsFromLines(lines) {
-  // Yalnızca Arapça ağırlıklı satırları grupla (Türkçe & Bengalce satırları doğal olarak ayırıcı işlevi görür)
+  // Yalnızca Arapça hadis bloklarını grupla; üst simge dipnot rakamları (1, 2, 3, 4) bloğu ASLA bölmez!
   const blocks = [];
   let curArabicLines = [];
+  let curWeekNo = 0;
+  let pendingWeekNo = 0;
 
   const flushBlock = () => {
     if (!curArabicLines.length) return;
     const joined = curArabicLines.join(" ").replace(/\s+/g, " ").trim();
+    const wk = curWeekNo;
     curArabicLines = [];
+    curWeekNo = 0;
     const matn = extractHadithMatnOnly(joined);
     if (matn && /[\u0621-\u064A]{3,}/.test(stripArabicDiacritics(matn))) {
-      blocks.push(matn);
+      blocks.push({ weekNo: wk, hadithText: matn });
     }
   };
 
   for (let i = 0; i < lines.length; i++) {
     const rawLine = fixPossibleReversedArabicLine(String(lines[i] || "").trim());
-    if (!rawLine) { flushBlock(); continue; }
+    if (!rawLine) continue;
 
     const arabicCount = (rawLine.match(/[\u0621-\u064A]/g) || []).length;
     const latinBnCount = (rawLine.match(/[A-Za-zÇĞİÖŞÜçğıöşü\u0980-\u09FF]/g) || []).length;
 
-    if (arabicCount >= 4 && arabicCount >= latinBnCount) {
-      // Yeni numaralı hadis başlangıcı mı? (ör. "2- عَنْ ..." veya "عَنْ ..." yeni paragraf)
-      const startsNewNum = /^[0-9٠-٩۰-۹]+\s*[-–.)]/.test(rawLine) || /[-–.]\s*[0-9٠-٩۰-۹]+$/.test(rawLine);
+    // KRİTİK DÜZELTME: Sadece rakam/dipnot/çizgiden oluşan satırlar (ör. üst simge "2", "3", "4" veya "____")
+    // devam eden 2 satırlı Arapça hadisi ASLA bölmemelidir!
+    if (arabicCount === 0 && latinBnCount === 0) {
+      const standAloneNum = detectHadithNumberOnLine(rawLine);
+      if (standAloneNum > 0 && !curArabicLines.length) pendingWeekNo = standAloneNum;
+      continue;
+    }
+
+    const isArabicLine = (arabicCount >= 2 && latinBnCount === 0) || (arabicCount >= 4 && arabicCount >= latinBnCount);
+    if (isArabicLine) {
+      const lineNum = detectHadithNumberOnLine(rawLine);
       const startsNewNarr = curArabicLines.length > 0 && /^(?:[0-9٠-٩۰-۹\s\-–.)]*)(?:عن|عَنْ|عَنِ)\s/.test(stripArabicDiacritics(rawLine));
-      if (curArabicLines.length > 0 && (startsNewNum || startsNewNarr)) {
+      if (curArabicLines.length > 0 && ((lineNum > 0 && lineNum !== curWeekNo) || startsNewNarr)) {
         flushBlock();
+      }
+      if (!curArabicLines.length) {
+        curWeekNo = lineNum || pendingWeekNo || 0;
+        pendingWeekNo = 0;
       }
       curArabicLines.push(rawLine);
     } else {
+      pendingWeekNo = 0;
       flushBlock();
     }
   }
   flushBlock();
-  return blocks;
+
+  // Hadis numaralarına göre (1., 2., 3., 4. hafta) sırala ve numaralandır
+  const allNumbered = blocks.length > 0 && blocks.every(b => b.weekNo > 0);
+  if (allNumbered) {
+    blocks.sort((a, b) => a.weekNo - b.weekNo);
+    const dedup = new Map();
+    blocks.forEach(b => dedup.set(b.weekNo, b));
+    return Array.from(dedup.values()).map((b, idx) => ({
+      weekNo: b.weekNo || (idx + 1),
+      hadithText: b.hadithText
+    }));
+  }
+
+  return blocks.map((b, idx) => ({
+    weekNo: b.weekNo > 0 ? b.weekNo : (idx + 1),
+    hadithText: b.hadithText
+  }));
 }
 
 async function extractHadithsFromPdfFile(file) {
@@ -8375,7 +8441,7 @@ async function extractHadithsFromPdfFile(file) {
       const combinedAll = b.items.map(x => x.str).join(" ");
       const arCnt = (combinedAll.match(/[\u0621-\u064A]/g) || []).length;
       const otherCnt = (combinedAll.match(/[A-Za-zÇĞİÖŞÜçğıöşü\u0980-\u09FF]/g) || []).length;
-      if (arCnt >= 4 && arCnt >= otherCnt) {
+      if (arCnt >= 2 && arCnt >= otherCnt) {
         // Arapça satır: sağdan sola (büyük x -> küçük x)
         b.items.sort((a, c) => c.x - a.x);
       } else {
@@ -8473,7 +8539,7 @@ function renderHadisDraftSection() {
     card.className = "hadis-draft-card";
     card.innerHTML = `
       <div class="student-top">
-        <span class="juz-tur-pill">${idx + 1}. Hafta Hadisi</span>
+        <span class="juz-tur-pill">${item.weekNo || (idx + 1)}. Hafta Hadisi</span>
         <button type="button" class="btn-del hd-del" style="min-height:30px; padding:3px 8px; font-size:0.72rem;">🗑️ Sil</button>
       </div>
       <textarea class="hadis-draft-textarea" rows="2">${escHtml(item.hadithText)}</textarea>
@@ -8508,7 +8574,7 @@ if ($("pdfHadisFileInput")) {
         setImportStatus("pdfHadisStatus", "⚠️ PDF'den Arapça hadis metni çıkarılamadı (taranmış görsel PDF olabilir). Aşağıdaki 'Metinden Ayıkla' kutusunu kullanabilirsiniz.", "err");
         return;
       }
-      hadisDraftItems = hadiths.map((txt, idx) => ({ weekNo: idx + 1, hadithText: txt }));
+      hadisDraftItems = hadiths.map((h, idx) => (typeof h === "string" ? { weekNo: idx + 1, hadithText: h } : { weekNo: h.weekNo || (idx + 1), hadithText: h.hadithText }));
       setImportStatus("pdfHadisStatus", `✅ ${hadiths.length} hadis (sadece harekeli metin, ravi hariç) ayıklandı. Kontrol edip kaydedin.`, "ok");
       renderHadisDraftSection();
     } catch (err) {
@@ -8534,7 +8600,7 @@ if ($("extractHadisFromTextBtn")) {
       setImportStatus("pdfHadisStatus", "⚠️ Yapıştırılan metinde Arapça hadis bulunamadı.", "err");
       return;
     }
-    hadisDraftItems = hadiths.map((txt, idx) => ({ weekNo: idx + 1, hadithText: txt }));
+    hadisDraftItems = hadiths.map((h, idx) => (typeof h === "string" ? { weekNo: idx + 1, hadithText: h } : { weekNo: h.weekNo || (idx + 1), hadithText: h.hadithText }));
     $("hadisPasteExtractInput").value = "";
     setImportStatus("pdfHadisStatus", `✅ ${hadiths.length} hadis raviden temizlendi. Kontrol edip kaydedin.`, "ok");
     renderHadisDraftSection();

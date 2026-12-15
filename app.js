@@ -10082,7 +10082,7 @@ async function ensurePushServiceWorker() {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache) return _swRegCache;
   try {
-    _swRegCache = await navigator.serviceWorker.register("sw.js?v=ist29");
+    _swRegCache = await navigator.serviceWorker.register("sw.js?v=ist30");
     await navigator.serviceWorker.ready;
     return _swRegCache;
   } catch (_) {
@@ -10110,13 +10110,28 @@ function getDeviceLabelShort() {
   return "Cihaz";
 }
 
-async function syncPushSubscriptionToServer(sub) {
-  if (!sub || !isSupabaseConfigured()) return;
+function setPushInlineStatus(msg, tone = "warn") {
+  const hint = $("pushHintLine");
+  if (!hint) return;
+  hint.classList.remove("hidden", "is-ok", "is-err", "is-info");
+  if (!msg) {
+    hint.classList.add("hidden");
+    hint.textContent = "";
+    return;
+  }
+  if (tone === "ok") hint.classList.add("is-ok");
+  else if (tone === "err") hint.classList.add("is-err");
+  else if (tone === "info") hint.classList.add("is-info");
+  hint.textContent = msg;
+}
+
+async function syncPushSubscriptionToServer(sub, throwOnFail = false) {
+  if (!sub || !isSupabaseConfigured()) return false;
   const subJson = typeof sub.toJSON === "function" ? sub.toJSON() : {};
   const endpoint = sub.endpoint || subJson.endpoint || "";
   const p256dh = (subJson.keys && subJson.keys.p256dh) || "";
   const auth = (subJson.keys && subJson.keys.auth) || "";
-  if (!endpoint) return;
+  if (!endpoint) return false;
 
   try {
     const res = await sbRpc("upsert_push_subscription", {
@@ -10126,24 +10141,34 @@ async function syncPushSubscriptionToServer(sub) {
       p_device_label: getDeviceLabelShort(),
       p_topics: notifPrefs
     });
-    if (!res || !res.ok) throw new Error("RPC hatası");
-  } catch (_) {
-    if (!p256dh || !auth) return;
-    await sbFetch("/push_subscriptions?on_conflict=endpoint", {
-      method: "POST",
-      headers: { Prefer: "resolution=merge-duplicates" },
-      body: JSON.stringify([{
-        endpoint,
-        p256dh,
-        auth,
-        device_label: getDeviceLabelShort(),
-        topic_hafizlik: Boolean(notifPrefs.hafizlik),
-        topic_hazirlik: Boolean(notifPrefs.hazirlik),
-        topic_mufredat: Boolean(notifPrefs.mufredat),
-        topic_hadis: Boolean(notifPrefs.hadis),
-        updated_at: new Date().toISOString()
-      }])
-    }).catch(() => {});
+    if (!res || !res.ok) throw new Error((res && res.error) || "RPC hatası");
+    return true;
+  } catch (rpcErr) {
+    if (!p256dh || !auth) {
+      if (throwOnFail) throw rpcErr;
+      return false;
+    }
+    try {
+      await sbFetch("/push_subscriptions?on_conflict=endpoint", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify([{
+          endpoint,
+          p256dh,
+          auth,
+          device_label: getDeviceLabelShort(),
+          topic_hafizlik: Boolean(notifPrefs.hafizlik),
+          topic_hazirlik: Boolean(notifPrefs.hazirlik),
+          topic_mufredat: Boolean(notifPrefs.mufredat),
+          topic_hadis: Boolean(notifPrefs.hadis),
+          updated_at: new Date().toISOString()
+        }])
+      });
+      return true;
+    } catch (restErr) {
+      if (throwOnFail) throw new Error(`push_subscriptions kaydedilemedi (SQL patch çalıştırıldı mı?): ${restErr.message || restErr}`);
+      return false;
+    }
   }
 }
 
@@ -10418,15 +10443,18 @@ if ($("refreshNotifBtn")) {
 if ($("togglePushBtn")) {
   $("togglePushBtn").addEventListener("click", async () => {
     if (isIosDevice() && !isStandalonePwa()) {
+      setPushInlineStatus("🍏 Önce Safari → Paylaş → Ana Ekrana Ekle yapıp uygulamayı ana ekrandan açın.", "warn");
       showToast("🍏 Önce Safari → Paylaş → Ana Ekrana Ekle yapın!");
       return;
     }
     if (!VAPID_PUBLIC_KEY) {
-      showToast("⚙️ Kilit ekranı push için app.js'de VAPID_PUBLIC_KEY girilmelidir.");
+      setPushInlineStatus("⚙️ Kilit ekranı push için app.js içindeki VAPID_PUBLIC_KEY doldurulmalıdır.", "warn");
+      showToast("⚙️ app.js'de VAPID_PUBLIC_KEY boş.");
       return;
     }
     const btn = $("togglePushBtn");
     btn.disabled = true;
+    setPushInlineStatus("⏳ Bildirim ayarı güncelleniyor...", "info");
     try {
       const existing = await getCurrentPushSubscription();
       if (existing) {
@@ -10435,25 +10463,30 @@ if ($("togglePushBtn")) {
         if (ep && isSupabaseConfigured()) {
           await sbFetch(`/push_subscriptions?endpoint=eq.${encodeURIComponent(ep)}`, { method: "DELETE" }).catch(() => {});
         }
+        await updatePushUiState();
+        setPushInlineStatus("🔕 Bu cihazda bildirimler kapatıldı.", "info");
         showToast("🔕 Bu cihazda bildirimler kapatıldı");
       } else {
         const perm = await Notification.requestPermission();
         if (perm !== "granted") {
-          showToast("⚠️ Bildirim izni verilmedi.");
           await updatePushUiState();
+          setPushInlineStatus("⚠️ Bildirim izni verilmedi. Tarayıcı/Telefon ayarlarından izin verin.", "err");
+          showToast("⚠️ Bildirim izni verilmedi.");
           return;
         }
         const reg = await ensurePushServiceWorker();
-        if (!reg || !reg.pushManager) throw new Error("Service Worker başlatılamadı.");
+        if (!reg || !reg.pushManager) throw new Error("Service Worker başlatılamadı (sw.js yüklü mü?).");
         const sub = await reg.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
         });
-        await syncPushSubscriptionToServer(sub);
+        await syncPushSubscriptionToServer(sub, true);
+        await updatePushUiState();
+        setPushInlineStatus("✅ Bildirimler açıldı ve sunucuya kaydedildi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
         showToast("🔔 Bildirimler başarıyla açıldı!");
       }
-      await updatePushUiState();
     } catch (err) {
+      setPushInlineStatus("⚠️ Bildirim hatası: " + (err.message || err), "err");
       showToast("⚠️ Bildirim hatası: " + (err.message || err));
     } finally {
       btn.disabled = false;
@@ -10461,17 +10494,20 @@ if ($("togglePushBtn")) {
   });
 }
 
-// Test Web Push on this device only
+// Test Web Push on this device only (self-healing DB sync + explicit inline diagnostics)
 if ($("testPushBtn")) {
   $("testPushBtn").addEventListener("click", async () => {
-    const sub = await getCurrentPushSubscription();
-    if (!sub || !PUSH_FUNCTION_URL) {
-      showToast("⚠️ Önce bildirimleri açın.");
-      return;
-    }
     const btn = $("testPushBtn");
     btn.disabled = true;
+    setPushInlineStatus("⏳ Test bildirimi sunucudan gönderiliyor...", "info");
     try {
+      const sub = await getCurrentPushSubscription();
+      if (!sub || !PUSH_FUNCTION_URL) {
+        throw new Error("Aktif push aboneliği yok. Önce 'Bildirimleri Aç' yapın.");
+      }
+      // Aboneliğin veritabanında güncel olduğundan emin ol
+      await syncPushSubscriptionToServer(sub, true);
+
       const res = await fetch(PUSH_FUNCTION_URL, {
         method: "POST",
         headers: {
@@ -10481,10 +10517,23 @@ if ($("testPushBtn")) {
         },
         body: JSON.stringify({ action: "test_single", endpoint: sub.endpoint })
       });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json.ok) throw new Error(json.error || `HTTP ${res.status}`);
+      const rawTxt = await res.text().catch(() => "");
+      let json = {};
+      try { json = rawTxt ? JSON.parse(rawTxt) : {}; } catch (_) {}
+
+      if (!res.ok || !json.ok) {
+        const detail = json.error || json.message || rawTxt.slice(0, 160) || `HTTP ${res.status}`;
+        throw new Error(detail);
+      }
+      if (Number(json.sent || 0) <= 0) {
+        const errDetail = (Array.isArray(json.errors) && json.errors[0]) || "Sunucu bildirimi iletemedi (sent=0).";
+        throw new Error(errDetail);
+      }
+      const stCode = (Array.isArray(json.statuses) && json.statuses[0]) ? ` (HTTP ${json.statuses[0]})` : "";
+      setPushInlineStatus(`✅ Push sunucuya iletildi${stCode}! Ekranda görünmüyorsa telefonun Bildirim / Rahatsız Etme ayarını kontrol edin.`, "ok");
       showToast("✅ Test bildirimi gönderildi!");
     } catch (err) {
+      setPushInlineStatus("⚠️ Test hatası: " + (err.message || err), "err");
       showToast("⚠️ Test hatası: " + (err.message || err));
     } finally {
       btn.disabled = false;

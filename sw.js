@@ -1,5 +1,5 @@
-// Jhenaidah Farukiye - Lightweight Push Service Worker (v=ist29)
-// Hanya menangani Web Push & klik notifikasi; tidak meng-cache aset HTML/JS/CSS agar update selalu 0ms segar.
+// Jhenaidah Farukiye - Lightweight Push Service Worker (v=ist30)
+// Hanya menangani Web Push & klik notifikasi; tidak meng-cache HTML/JS/CSS agar update selalu 0ms segar.
 self.addEventListener("install", () => {
   self.skipWaiting();
 });
@@ -13,6 +13,7 @@ self.addEventListener("push", (event) => {
     title: "Jhenaidah Farukiye",
     body: "Yeni bir bildirim var.",
     tag: "farukiye-notif",
+    renotify: true,
     url: "./"
   };
   if (event.data) {
@@ -24,16 +25,24 @@ self.addEventListener("push", (event) => {
     }
   }
 
+  const scopeBase = (self.registration && self.registration.scope) || self.location.href;
+  const iconUrl = new URL("favicon-192x192.png?v=2", scopeBase).href;
+  const badgeUrl = new URL("favicon-32x32.png?v=2", scopeBase).href;
+  const targetUrl = new URL(payload.url || "./", scopeBase).href;
+
   const options = {
     body: payload.body,
-    icon: "favicon-192x192.png?v=2",
-    badge: "favicon-32x32.png?v=2",
+    icon: iconUrl,
+    badge: badgeUrl,
     tag: payload.tag || "farukiye-notif",
-    renotify: Boolean(payload.renotify),
-    data: { url: payload.url || "./" }
+    renotify: true,
+    vibrate: [160, 80, 160],
+    data: { url: targetUrl }
   };
 
-  event.waitUntil(self.registration.showNotification(payload.title || "Jhenaidah Farukiye", options));
+  event.waitUntil(
+    self.registration.showNotification(payload.title || "Jhenaidah Farukiye", options)
+  );
 });
 
 self.addEventListener("notificationclick", (event) => {

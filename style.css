@@ -976,7 +976,7 @@ details.subtle-slip > summary { cursor: pointer; font-weight: 800; color: var(--
   position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
   background: var(--emerald-deep); border: 1px solid var(--gold);
   color: #fffdf7; padding: 10px 18px; border-radius: 999px;
-  font-size: 0.84rem; font-weight: 700; z-index: 999;
+  font-size: 0.84rem; font-weight: 700; z-index: 1600;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
   text-align: center; max-width: 92vw;
 }
@@ -4347,4 +4347,21 @@ input[type="month"] {
   font-size: 0.71rem;
   font-weight: 700;
   color: var(--muted);
+}
+
+/* Push inline status feedback variants (v=ist22) */
+.notif-hint-line.is-ok {
+  color: var(--success-tx);
+  background: var(--success-bg);
+  border-color: #22c55e;
+}
+.notif-hint-line.is-err {
+  color: var(--danger-tx);
+  background: var(--danger-bg);
+  border-color: #ef4444;
+}
+.notif-hint-line.is-info {
+  color: var(--emerald-deep);
+  background: #f0f9ff;
+  border-color: #38bdf8;
 }

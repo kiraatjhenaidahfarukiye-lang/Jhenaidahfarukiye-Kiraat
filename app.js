@@ -4,7 +4,7 @@ const SUPABASE_URL = "https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/";
 const SUPABASE_ANON_KEY = "sb_publishable_IJEy3EKn5SSkVz73Qp3z2w_jP1-R1O4";
 const HADIS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzpkA4-ttXX_oVacZzaTNewWuYdjFpcV0IlZnDrjT1C2T_wJawKdOwWzMTEPO4dsBG_/exec?kurs=Jhenaidah%20Farukiye";
 // Opsional (untuk Web Push layar kunci HP): Tempel VAPID Public Key Anda (lihat PANDUAN_PASANG_PUSH_NOTIFIKASI.md)
-const VAPID_PUBLIC_KEY = "";
+const VAPID_PUBLIC_KEY = "BBSYKmbJN-T8N8wWaKdlttakFeZVzBpgAZNwZmEbIp-lHrkdeDC7BTmlYAOBGPmzQ_gy7bY4o9W8lNh-YfrHT24";
 
 let APP_PIN = "1234";
 let YONETICI_PIN = "1888";

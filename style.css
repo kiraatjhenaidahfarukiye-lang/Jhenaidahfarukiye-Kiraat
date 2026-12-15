@@ -4576,34 +4576,42 @@ body[data-theme="yaz"] .pin-screen {
 }
 body[data-theme="yaz"] .bento-hz { background: linear-gradient(145deg, #4f541c 0%, #6f7325 58%, #8f842b 100%); }
 
-/* T4: 🌙 GECE / KANDİL (Göz Yormayan Gece Modu • Tam Kontrast) */
+/* T4: 🌙 GECE / KANDİL (Göz Yormayan Gece Modu • %100 Yüksek Kontrast — v=ist26) */
 body[data-theme="gece"] {
+  color-scheme: dark;
   --bg-cream: #0b1528;
   --card: #13223d;
-  --emerald: #24477a;
+  --emerald: #264d84;
   --emerald-deep: #091326;
-  --emerald-light: #3563a3;
-  --gold: #e4b243;
-  --gold-light: #6d5523;
-  --gold-soft: #1a2d4f;
-  --tulip-red: #dc5648;
-  --text: #f4eedf;
-  --muted: #9fb2cf;
-  --border: #263c63;
-  --success-bg: #103829;
+  --emerald-light: #3b6fb5;
+  --gold: #e8b94a;
+  --gold-light: #7c6127;
+  --gold-soft: #1b2f52;
+  --tulip-red: #e05a4c;
+  --text: #f5efe0;
+  --muted: #b2c5e0;
+  --border: #2c4570;
+  --success-bg: #113b2b;
   --success-tx: #86efac;
-  --danger-bg: #421820;
-  --danger-tx: #fca5a5;
-  --warn-bg: #3f2c10;
+  --danger-bg: #451922;
+  --danger-tx: #fecaca;
+  --warn-bg: #422e12;
   --warn-tx: #fde68a;
-  --info-bg: #13314f;
-  --info-tx: #93c5fd;
+  --info-bg: #143657;
+  --info-tx: #bae6fd;
   --theme-bar: #091326;
   background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23e4b243' stroke-opacity='0.075' stroke-width='1'%3E%3Cpolygon points='32,6 38,26 58,32 38,38 32,58 26,38 6,32 26,26'/%3E%3Ccircle cx='12' cy='12' r='1.1' fill='%23fff3bd' fill-opacity='0.28' stroke='none'/%3E%3Ccircle cx='52' cy='16' r='0.9' fill='%23fff3bd' fill-opacity='0.22' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
 }
 body[data-theme="gece"] .pin-screen {
   background-image: linear-gradient(180deg, rgba(6, 14, 29, 0.74) 0%, rgba(11, 23, 46, 0.82) 50%, rgba(5, 10, 22, 0.94) 100%), url("medrese.jpg");
 }
+
+/* Hadis Görseli (Şeffaf PNG Hat Yazısı) Gece Kartında Parlak Krem-Altın Olarak Net Görünür! */
+body[data-theme="gece"] .hadith-img-render {
+  filter: brightness(0) invert(1) sepia(0.16) saturate(1.45) brightness(0.98) drop-shadow(0 1px 6px rgba(244, 212, 128, 0.24));
+}
+
+/* Bento & Ana Kartlar */
 body[data-theme="gece"] .bento-hero {
   background: linear-gradient(135deg, #0d1b36 0%, #1a3561 58%, #284f8a 100%);
 }
@@ -4615,95 +4623,269 @@ body[data-theme="gece"] .bento-namaz {
 }
 body[data-theme="gece"] .home-hadith-card,
 body[data-theme="gece"] .import-card-box,
-body[data-theme="gece"] .hadis-img-preview-box {
-  background: linear-gradient(180deg, #152644 0%, #101d35 100%);
-  border-color: #5b4720;
+body[data-theme="gece"] .hadis-img-preview-box,
+body[data-theme="gece"] .daimi-hadis-hero,
+body[data-theme="gece"] .hadith-box {
+  background: linear-gradient(180deg, #162847 0%, #101e38 100%);
+  border-color: #6b5323;
 }
 body[data-theme="gece"] .home-bottom-dock {
-  background: rgba(14, 26, 48, 0.95);
-  border-color: rgba(228, 178, 67, 0.45);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  background: rgba(14, 26, 48, 0.96);
+  border-color: rgba(232, 185, 74, 0.48);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
 }
-body[data-theme="gece"] .home-greeting-title,
-body[data-theme="gece"] .prog-pct,
+
+/* TÜM BAŞLIK, METİN, ARAPÇA HADİS, BUTON VE ETİKETLER (Tam 83 Seçici Kapsamlı Okunabilirlik) */
+body[data-theme="gece"] .blessing-title,
+body[data-theme="gece"] .hadith-arabic,
 body[data-theme="gece"] .home-hadith-arabic,
-body[data-theme="gece"] .dock-btn:not(.dock-btn-primary),
+body[data-theme="gece"] .daimi-hadis-arabic,
+body[data-theme="gece"] .menu-banner-title,
 body[data-theme="gece"] .acc-btn,
-body[data-theme="gece"] .sheet-title,
-body[data-theme="gece"] .sheet-group-title,
-body[data-theme="gece"] .sheet-close-btn,
+body[data-theme="gece"] .footer-btn,
+body[data-theme="gece"] .subpage-title,
 body[data-theme="gece"] .back-btn,
+body[data-theme="gece"] .group-pick-btn,
+body[data-theme="gece"] .group-pick-title,
+body[data-theme="gece"] .date-box,
+body[data-theme="gece"] .rapor-stat-chip,
+body[data-theme="gece"] .student-name,
+body[data-theme="gece"] .juz-tur-pill,
+body[data-theme="gece"] .kpi-val,
+body[data-theme="gece"] .chart-title,
+body[data-theme="gece"] .tur-choice-title,
+body[data-theme="gece"] .tur-choice-btn,
+body[data-theme="gece"] .tur-choice-btn.btn-pick-yeni,
+body[data-theme="gece"] .tur-change-mini-btn,
+body[data-theme="gece"] .mode-toggle-btn,
+body[data-theme="gece"] .mode-toggle-btn.active-mode-yeni,
+body[data-theme="gece"] .mufredat-target-box,
+body[data-theme="gece"] .daimi-tab-btn.active,
+body[data-theme="gece"] .daimi-seg-btn:hover,
+body[data-theme="gece"] .daimi-seg-btn.active,
+body[data-theme="gece"] .hadis-pill-btn,
+body[data-theme="gece"] .hadis-frame-title,
+body[data-theme="gece"] .hadis-mini-btn,
+body[data-theme="gece"] .hz-progress-top,
+body[data-theme="gece"] .hz-chk-title,
+body[data-theme="gece"] .hz-chk-badge,
+body[data-theme="gece"] .hz-chk-all-btn,
+body[data-theme="gece"] .hz-grp-btn.active,
+body[data-theme="gece"] .hz-subject-pick-btn,
+body[data-theme="gece"] .hz-subject-pick-title,
+body[data-theme="gece"] .hz-detail-head-title,
+body[data-theme="gece"] .hz-ezber-name,
+body[data-theme="gece"] .home-greeting-title,
 body[data-theme="gece"] .home-sync-btn,
+body[data-theme="gece"] .prog-pct,
 body[data-theme="gece"] .hub-period-tab.active,
+body[data-theme="gece"] .hub-expand-btn,
+body[data-theme="gece"] .dock-btn:not(.dock-btn-primary),
+body[data-theme="gece"] .sheet-title,
+body[data-theme="gece"] .sheet-close-btn,
+body[data-theme="gece"] .sheet-group-title,
+body[data-theme="gece"] .file-drop-title,
+body[data-theme="gece"] .muf-nav-btn,
+body[data-theme="gece"] .harakat-key-btn,
+body[data-theme="gece"] .notif-pref-title,
+body[data-theme="gece"] .notif-topic-text strong,
+body[data-theme="gece"] .notif-alert-title,
+body[data-theme="gece"] .notif-trend-pill,
+body[data-theme="gece"] .notif-history-head,
+body[data-theme="gece"] .notif-hist-top,
+body[data-theme="gece"] .notif-hint-line.is-info,
+body[data-theme="gece"] .mp-title,
 body[data-theme="gece"] .season-chip-txt strong,
 body[data-theme="gece"] .personal-theme-title,
 body[data-theme="gece"] .season-motion-pill,
 body[data-theme="gece"] .season-anim-select,
-body[data-theme="gece"] .subpage-title,
-body[data-theme="gece"] .group-pick-title,
-body[data-theme="gece"] .student-name,
-body[data-theme="gece"] .notif-pref-title,
-body[data-theme="gece"] .mp-title {
+body[data-theme="gece"] .home-hadith-badge,
+body[data-theme="gece"] .home-hadith-copy,
+body[data-theme="gece"] .setting-row {
   color: #f7eed8;
 }
+
+/* Altın Vurgu Etiketleri (Karanlık Zemin Üzerinde Parlak Altın) */
+body[data-theme="gece"] .hadith-label,
+body[data-theme="gece"] .menu-banner-arrow,
+body[data-theme="gece"] .group-pick-count,
+body[data-theme="gece"] details.subtle-slip > summary,
+body[data-theme="gece"] .daimi-tab-btn:hover,
+body[data-theme="gece"] .daimi-hadis-kicker,
+body[data-theme="gece"] .hz-detail-head-target,
+body[data-theme="gece"] .mp-kicker,
+body[data-theme="gece"] .t-hint-line,
+body[data-theme="gece"] .haslama-config-row .field-lbl {
+  color: #f4cb6a !important;
+}
+
+/* İlerleme Halkaları & Çubukları */
+body[data-theme="gece"] .prog-ring-track {
+  stroke: #24395e;
+}
+body[data-theme="gece"] .prog-ring-haf {
+  stroke: #f4cb6a;
+}
+body[data-theme="gece"] .prog-ring-hz {
+  stroke: #34d399;
+}
+body[data-theme="gece"] .bar-track,
+body[data-theme="gece"] .hz-progress-track {
+  background: #23375c;
+}
+
+/* Giriş Kutuları, Seçiciler ve Tablolar */
 body[data-theme="gece"] input,
 body[data-theme="gece"] select,
 body[data-theme="gece"] textarea {
   background-color: #0e1a30;
-  color: #f4eedf;
-  border-color: #2d4773;
+  color: #f5efe0;
+  border-color: #324f80;
 }
+body[data-theme="gece"] input::placeholder,
+body[data-theme="gece"] textarea::placeholder {
+  color: #8fa6c9;
+}
+body[data-theme="gece"] .home-logo-circle,
+body[data-theme="gece"] .pin-logo-wrap {
+  background: rgba(255, 253, 247, 0.96);
+}
+body[data-theme="gece"] .home-logo-fallback,
+body[data-theme="gece"] .pin-logo-fallback,
+body[data-theme="gece"] .gate-logo-fallback {
+  color: #0a2640;
+}
+
+/* Özel Kartlar: Takrir, Haşlama, Hafız, Tur Seçimi, Hazırlık, Müfredat */
 body[data-theme="gece"] .tur-choice-box,
 body[data-theme="gece"] .hafiz-config-row,
 body[data-theme="gece"] .haslama-config-row,
-body[data-theme="gece"] .takrir-sub-note,
 body[data-theme="gece"] .notif-trend-pill,
 body[data-theme="gece"] .file-drop-zone {
-  background: rgba(14, 26, 48, 0.85);
-  color: #f4eedf;
+  background: rgba(14, 26, 48, 0.88);
+  color: #f5efe0;
+  border-color: #3a5787;
 }
+body[data-theme="gece"] .student-card.card-tur-choice {
+  background: linear-gradient(145deg, #112a40 0%, #16334d 100%);
+  border-color: #2e6d99;
+}
+body[data-theme="gece"] .tur-choice-btn.btn-pick-yeni,
+body[data-theme="gece"] .mode-toggle-btn.active-mode-yeni {
+  background: #143657;
+  border-color: #3b82c4;
+  color: #e0f2fe;
+}
+body[data-theme="gece"] .student-card.card-haslama {
+  background: linear-gradient(145deg, #2b1a20 0%, #381e18 100%);
+  border-color: #c2571a;
+}
+body[data-theme="gece"] .juz-tur-pill.pill-haslama,
+body[data-theme="gece"] .tur-choice-btn.btn-pick-haslama,
+body[data-theme="gece"] .prev-week-chip,
+body[data-theme="gece"] .prev-week-chip:active,
+body[data-theme="gece"] .prev-week-chip.active-pick {
+  background: #3d2116;
+  border-color: #d97028;
+  color: #fed7aa;
+}
+body[data-theme="gece"] .student-card.card-hafiz,
+body[data-theme="gece"] .hz-subject-pick-btn.is-ezber {
+  background: linear-gradient(145deg, #1d2842 0%, #2e2514 100%);
+  border-color: #b5892a;
+}
+body[data-theme="gece"] .juz-tur-pill.pill-hafiz,
+body[data-theme="gece"] .hafiz-chip-btn {
+  background: #332914;
+  border-color: #b88b2a;
+  color: #fde68a;
+}
+body[data-theme="gece"] .student-card.card-takrir,
+body[data-theme="gece"] .takrir-day-banner {
+  background: linear-gradient(145deg, #182347 0%, #212859 100%);
+  border-color: #6366f1;
+  color: #e0e7ff;
+}
+body[data-theme="gece"] .takrir-day-banner.is-info {
+  background: #16243d;
+  border-color: #3b537a;
+  color: #cbd5e1;
+}
+body[data-theme="gece"] .juz-tur-pill.pill-takrir,
+body[data-theme="gece"] .takrir-toggle-btn.is-secondary,
+body[data-theme="gece"] .takrir-sub-note {
+  background: #222959;
+  border-color: #818cf8;
+  color: #e0e7ff;
+}
+body[data-theme="gece"] .hz-chk-card.is-done,
+body[data-theme="gece"] .hz-ezber-card.is-memorized,
+body[data-theme="gece"] .hz-subject-pick-btn.is-done {
+  background: linear-gradient(180deg, #122b3d 0%, #10362b 100%);
+  border-color: #22c55e;
+}
+
+/* Bildirim, Uyarı & Eksik Talebe Kutuları */
 body[data-theme="gece"] .missing-students-box,
 body[data-theme="gece"] .notif-alert-card.sev-high,
 body[data-theme="gece"] .notif-hist-item.sev-high,
-body[data-theme="gece"] .hz-ezber-card.is-not-memorized {
-  background: linear-gradient(180deg, #2a141c 0%, #211017 100%);
-  border-color: #7f2732;
+body[data-theme="gece"] .hz-ezber-card.is-not-memorized,
+body[data-theme="gece"] .mufredat-subject-card.is-degil {
+  background: linear-gradient(180deg, #2e151e 0%, #241118 100%);
+  border-color: #9e2d3b;
+  color: #fecaca;
 }
 body[data-theme="gece"] .missing-chip {
-  background: #1a121b;
-  border-color: #b93848;
+  background: #1d121a;
+  border-color: #c73c4d;
   color: #fecaca;
 }
 body[data-theme="gece"] .missing-chip.chip-pending,
 body[data-theme="gece"] .notif-alert-card.sev-medium,
 body[data-theme="gece"] .notif-hist-item.sev-medium,
 body[data-theme="gece"] .prev-week-box {
-  background: #2b2112;
-  border-color: #9a6b1f;
+  background: #2e2211;
+  border-color: #b87e22;
   color: #fde68a;
 }
-body[data-theme="gece"] .student-card.card-hafiz,
-body[data-theme="gece"] .hz-subject-pick-btn.is-ezber {
-  background: linear-gradient(145deg, #1b2840 0%, #2a2415 100%);
+body[data-theme="gece"] .notif-alert-card.sev-low,
+body[data-theme="gece"] .notif-hist-item.sev-low {
+  background: linear-gradient(180deg, #102e26 0%, #0d241e 100%);
+  border-color: #22a06b;
+  color: #bbf7d0;
 }
-body[data-theme="gece"] .student-card.card-haslama {
-  background: linear-gradient(145deg, #261924 0%, #331c17 100%);
+body[data-theme="gece"] .notif-alert-card.sev-low .notif-alert-title {
+  color: #86efac;
 }
-body[data-theme="gece"] .student-card.card-takrir {
-  background: linear-gradient(145deg, #172242 0%, #1e244d 100%);
+body[data-theme="gece"] .notif-alert-card.sev-info,
+body[data-theme="gece"] .notif-hint-line.is-info {
+  background: #132d4a;
+  border-color: #3888c7;
+  color: #bae6fd;
 }
-body[data-theme="gece"] .hz-chk-card.is-done,
-body[data-theme="gece"] .hz-ezber-card.is-memorized,
-body[data-theme="gece"] .hz-subject-pick-btn.is-done {
-  background: linear-gradient(180deg, #13283c 0%, #103028 100%);
-}
-body[data-theme="gece"] .mandatory-push-card {
-  background: linear-gradient(180deg, #152644 0%, #0e1a30 100%);
+
+/* Akordeon, Modal & İkon Kutuları */
+body[data-theme="gece"] .mandatory-push-card,
+body[data-theme="gece"] .blessing-card {
+  background: linear-gradient(180deg, #162847 0%, #0e1a30 100%);
+  color: #f5efe0;
 }
 body[data-theme="gece"] .sheet-group-icon.icon-teal,
-body[data-theme="gece"] .sheet-group-icon.icon-navy {
-  background: #1a2d4f;
-  border-color: #35568c;
+body[data-theme="gece"] .sheet-group-icon.icon-navy,
+body[data-theme="gece"] .menu-banner-icon.icon-gold,
+body[data-theme="gece"] .menu-banner-icon.icon-teal,
+body[data-theme="gece"] .menu-banner-icon.icon-navy {
+  background: #1b2f52;
+  border-color: #3a5d96;
+}
+body[data-theme="gece"] details.hafizlik-accordion.hazirlik-accordion,
+body[data-theme="gece"] details.hafizlik-accordion.daimi-accordion {
+  background: linear-gradient(155deg, #13223d 0%, #192d4f 100%);
+}
+body[data-theme="gece"] .toast {
+  background: #1b3158;
+  color: #fffdf7;
+  border-color: var(--gold);
 }
 
 /* T5: 🌅 SEHER / ŞAFAK */

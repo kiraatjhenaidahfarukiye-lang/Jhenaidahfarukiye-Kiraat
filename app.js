@@ -7335,6 +7335,7 @@ function playTheaterGateReveal() {
     appScreen.classList.remove("hidden");
     resetPinEntry(true);
     navigateTo(pageHome);
+    setTimeout(() => { void checkMandatoryPwaPushPrompt(); }, 180);
     return;
   }
 
@@ -7358,6 +7359,7 @@ function playTheaterGateReveal() {
     gate.classList.add("hidden");
     gate.classList.remove("is-opening");
     appScreen.classList.remove("app-gate-reveal");
+    void checkMandatoryPwaPushPrompt();
   }, 1000);
 }
 
@@ -7484,6 +7486,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     pinScreen.classList.add("hidden");
     appScreen.classList.remove("hidden");
     navigateTo(pageHome);
+    setTimeout(() => { void checkMandatoryPwaPushPrompt(); }, 300);
     fetchCoreBootData(todayISO).then(fresh => {
       if (!fresh) return;
       applyServerPayload(fresh, currentDate);
@@ -7502,6 +7505,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     pinScreen.classList.add("hidden");
     appScreen.classList.remove("hidden");
     navigateTo(pageHome);
+    setTimeout(() => { void checkMandatoryPwaPushPrompt(); }, 300);
   } catch (_) {}
 });
 
@@ -10465,6 +10469,7 @@ if ($("togglePushBtn")) {
         }
         await updatePushUiState();
         setPushInlineStatus("🔕 Bu cihazda bildirimler kapatıldı.", "info");
+        _manualPushOptOutThisSession = true;
         showToast("🔕 Bu cihazda bildirimler kapatıldı");
       } else {
         const perm = await Notification.requestPermission();
@@ -10584,5 +10589,183 @@ document.addEventListener("keydown", (e) => {
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     setTimeout(() => { ensurePushServiceWorker().catch(() => {}); }, 1200);
+  });
+}
+
+
+
+// ============================================================================
+// ANA EKRAN ZORUNLU BİLDİRİM KAPISI (v=ist31 — Yalnızca Standalone PWA Modu)
+// 1) Sadece Ana Ekrandan (PWA) açıldığında çalışır; normal tarayıcıda görünmez.
+// 2) İzin zaten 'granted' ise sessizce arka planda aboneliği yeniler (0ms gecikme).
+// 3) İzin henüz verilmemişse 'Daha Sonra' butonu olmadan tek dokunuşla açtırır.
+// 4) İzin 'denied' ise engeli kaldırma rehberi + kilitlenmeyi önleyen güvenli devam butonu sunar.
+// ============================================================================
+let _manualPushOptOutThisSession = false;
+let _deniedBypassThisSession = false;
+let _mandatoryPushCheckBusy = false;
+
+function setMandatoryPushStatus(msg, tone = "info") {
+  const el = $("mpStatusLine");
+  if (!el) return;
+  el.classList.remove("hidden", "is-ok", "is-err", "is-info");
+  if (!msg) {
+    el.classList.add("hidden");
+    el.textContent = "";
+    return;
+  }
+  if (tone === "ok") el.classList.add("is-ok");
+  else if (tone === "err") el.classList.add("is-err");
+  else if (tone === "info") el.classList.add("is-info");
+  el.textContent = msg;
+}
+
+function closeMandatoryPushOverlay() {
+  const ov = $("mandatoryPushOverlay");
+  if (!ov) return;
+  ov.classList.add("hidden");
+  ov.setAttribute("aria-hidden", "true");
+  setMandatoryPushStatus("");
+}
+
+function showMandatoryPushOverlay(isDeniedMode = false) {
+  const ov = $("mandatoryPushOverlay");
+  if (!ov) return;
+  const defBox = $("mpDefaultActions");
+  const denBox = $("mpDeniedBox");
+  const denGuide = $("mpDeniedGuide");
+  const titleEl = $("mpTitle");
+  const descEl = $("mpDesc");
+
+  if (isDeniedMode) {
+    if (titleEl) titleEl.textContent = "Bildirim İzni Engellenmiş";
+    if (descEl) descEl.textContent = "Bu cihazda bildirim izni kapatıldığı için günlük özetler ve Cumartesi hatırlatmaları ulaşamıyor.";
+    if (defBox) defBox.classList.add("hidden");
+    if (denBox) denBox.classList.remove("hidden");
+    if (denGuide) {
+      denGuide.innerHTML = isIosDevice()
+        ? "<strong>🍏 iPhone / iPad için:</strong><br/>Ayarlar → Bildirimler → <strong>Jhenaidah Farukiye</strong> → <strong>Bildirimlere İzin Ver</strong> seçeneğini açın, ardından aşağıdan <em>Tekrar Kontrol Et</em>'e dokunun."
+        : "<strong>🤖 Android için:</strong><br/>Telefon Ayarları → Uygulamalar → <strong>Chrome / Farukiye</strong> → Bildirimler → <strong>İzin Ver</strong> seçeneğini açın, ardından <em>Tekrar Kontrol Et</em>'e dokunun.";
+    }
+  } else {
+    if (titleEl) titleEl.textContent = "Bildirimleri Etkinleştirin";
+    if (descEl) descEl.textContent = "Günlük Hafızlık özetleri, dünkü gelişim kıyası ve Cumartesi 14:00 hatırlatmalarının telefonunuza anında ulaşması için bildirimleri açın.";
+    if (defBox) defBox.classList.remove("hidden");
+    if (denBox) denBox.classList.add("hidden");
+  }
+
+  setMandatoryPushStatus("");
+  ov.classList.remove("hidden");
+  ov.setAttribute("aria-hidden", "false");
+}
+
+async function subscribeAndSyncCurrentDevice() {
+  const reg = await ensurePushServiceWorker();
+  if (!reg || !reg.pushManager) {
+    throw new Error("Service Worker başlatılamadı (sw.js yüklü mü?).");
+  }
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+    });
+  }
+  await syncPushSubscriptionToServer(sub, true);
+  return sub;
+}
+
+async function checkMandatoryPwaPushPrompt() {
+  if (_mandatoryPushCheckBusy) return;
+  if (_manualPushOptOutThisSession) return;
+  // Sadece Ana Ekran (Standalone PWA) modunda & uygulama kilidi açılmışken çalışır!
+  if (!isStandalonePwa()) return;
+  if (appScreen && appScreen.classList.contains("hidden")) return;
+  if (!VAPID_PUBLIC_KEY || !isSupabaseConfigured()) return;
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+
+  _mandatoryPushCheckBusy = true;
+  try {
+    const perm = Notification.permission;
+
+    // 1) İzin zaten verilmişse (granted): sıfır kesintiyle sessizce aboneliği doğrula / yenile!
+    if (perm === "granted") {
+      closeMandatoryPushOverlay();
+      try {
+        await subscribeAndSyncCurrentDevice();
+        void updatePushUiState();
+      } catch (_) {}
+      return;
+    }
+
+    // 2) İzin daha önce engellenmişse (denied): bu oturumda atlanmadıysa rehberi göster
+    if (perm === "denied") {
+      if (!_deniedBypassThisSession) {
+        showMandatoryPushOverlay(true);
+      }
+      return;
+    }
+
+    // 3) İzin henüz sorulmamışsa (default): Zorunlu 1-dokunuş bildirim kapısını aç!
+    showMandatoryPushOverlay(false);
+  } finally {
+    _mandatoryPushCheckBusy = false;
+  }
+}
+
+if ($("mpEnableBtn")) {
+  $("mpEnableBtn").addEventListener("click", async () => {
+    const btn = $("mpEnableBtn");
+    btn.disabled = true;
+    setMandatoryPushStatus("⏳ Bildirim izni isteniyor ve sunucuya bağlanıyor...", "info");
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") {
+        await subscribeAndSyncCurrentDevice();
+        await updatePushUiState();
+        closeMandatoryPushOverlay();
+        showToast("🔔 Bildirimler başarıyla aktif edildi!");
+      } else if (perm === "denied") {
+        showMandatoryPushOverlay(true);
+        setMandatoryPushStatus("⚠️ Bildirim izni reddedildi. Yukarıdaki ayarlardan açabilirsiniz.", "err");
+      } else {
+        setMandatoryPushStatus("ℹ️ Devam etmek için lütfen 'İzin Ver' (Allow) seçeneğine dokunun.", "warn");
+      }
+    } catch (err) {
+      setMandatoryPushStatus("⚠️ Bağlantı hatası: " + (err.message || err), "err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+if ($("mpRetryBtn")) {
+  $("mpRetryBtn").addEventListener("click", async () => {
+    const btn = $("mpRetryBtn");
+    btn.disabled = true;
+    setMandatoryPushStatus("⏳ İzin durumu yeniden kontrol ediliyor...", "info");
+    try {
+      if (Notification.permission === "granted") {
+        await subscribeAndSyncCurrentDevice();
+        await updatePushUiState();
+        closeMandatoryPushOverlay();
+        showToast("🔔 Bildirimler aktif edildi!");
+      } else if (Notification.permission === "default") {
+        showMandatoryPushOverlay(false);
+      } else {
+        setMandatoryPushStatus("⚠️ İzin hâlâ kapalı görünüyor. Telefon Ayarlarından açıp uygulamayı yeniden başlatın.", "err");
+      }
+    } catch (err) {
+      setMandatoryPushStatus("⚠️ Hata: " + (err.message || err), "err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+if ($("mpDeniedContinueBtn")) {
+  $("mpDeniedContinueBtn").addEventListener("click", () => {
+    _deniedBypassThisSession = true;
+    closeMandatoryPushOverlay();
   });
 }

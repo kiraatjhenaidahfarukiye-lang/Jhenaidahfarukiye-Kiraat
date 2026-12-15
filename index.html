@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist22">
+  <link rel="stylesheet" href="style.css?v=ist23">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -206,6 +206,36 @@
           <div id="notifHistoryList" class="notif-history-list"></div>
         </div>
       </div>
+    </div>
+  </div>
+
+
+  <!-- Wajib 1-Ketuk Notifikasi (Khusus Mode Ana Ekran / Standalone PWA) — v=ist31 -->
+  <div id="mandatoryPushOverlay" class="mandatory-push-overlay hidden" aria-hidden="true">
+    <div class="mandatory-push-card" role="dialog" aria-modal="true" aria-label="Bildirimleri Etkinleştir">
+      <div class="mp-icon-ring">🔔</div>
+      <div class="mp-kicker">JHENAİDAH FARUKİYE • ANA EKRAN</div>
+      <h2 id="mpTitle" class="mp-title">Bildirimleri Etkinleştirin</h2>
+      <p id="mpDesc" class="mp-desc">
+        Günlük Hafızlık özetleri, dünkü gelişim kıyası ve Cumartesi 14:00 hatırlatmalarının telefonunuza anında ulaşması için bildirimleri açın.
+      </p>
+
+      <div id="mpDefaultActions" class="mp-actions">
+        <button id="mpEnableBtn" class="btn btn-primary mp-enable-btn" type="button">
+          🔔 Bildirimleri Aç ve Devam Et
+        </button>
+      </div>
+
+      <div id="mpDeniedBox" class="mp-denied-box hidden">
+        <div id="mpDeniedGuide" class="mp-denied-guide"></div>
+        <div class="mp-denied-actions">
+          <button id="mpRetryBtn" class="btn btn-primary btn-sm" type="button">🔄 Tekrar Kontrol Et</button>
+          <button id="mpDeniedContinueBtn" class="st-btn" type="button" style="min-height:38px; font-size:0.78rem;">Ayarları Sonra Açacağım → Devam Et</button>
+        </div>
+      </div>
+
+      <div id="mpStatusLine" class="notif-hint-line hidden" style="margin-top:8px; text-align:left;"></div>
+      <div class="mp-footnote">🔒 %100 gizli • İstediğiniz konuları sağ üstteki 🔔 menüsünden düzenleyebilirsiniz.</div>
     </div>
   </div>
 
@@ -1148,6 +1178,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist30" defer></script>
+  <script src="app.js?v=ist31" defer></script>
 </body>
 </html>

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist20">
+  <link rel="stylesheet" href="style.css?v=ist21">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -135,6 +135,80 @@
     </div>
   </div>
 
+
+  <div id="notifSheetOverlay" class="sheet-overlay hidden" aria-hidden="true">
+    <div class="sheet-card notif-sheet-card" role="dialog" aria-modal="true" aria-label="Bildirimler">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-title">🔔 Bildirimler &amp; Özet</div>
+          <div id="notifSheetSub" class="sheet-sub">Günlük takip • Gelişim • Cumartesi 14:00 hatırlatma</div>
+        </div>
+        <button id="closeNotifBtn" class="sheet-close-btn" type="button" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <!-- 1. Push & Konu Ayarları (Cihaza Özel) -->
+        <div class="notif-pref-card">
+          <div class="notif-pref-top">
+            <div class="notif-pref-head-left">
+              <span class="notif-pref-title">📲 Telefon Bildirimleri (Push)</span>
+              <span id="pushStatusPill" class="notif-status-pill">🔕 Kapalı</span>
+            </div>
+            <div class="notif-pref-actions">
+              <button id="togglePushBtn" class="btn btn-primary btn-sm" type="button">🔔 Bildirimleri Aç</button>
+              <button id="testPushBtn" class="st-btn hidden" type="button" style="min-height:34px; padding:4px 9px; font-size:0.74rem;">🧪 Test</button>
+            </div>
+          </div>
+          <div id="pushHintLine" class="notif-hint-line hidden"></div>
+
+          <div class="notif-topics-grid">
+            <label class="notif-topic-row">
+              <span class="notif-topic-text">
+                <strong>📖 Günlük Hafızlık Özeti</strong>
+                <small>Tüm gruplar bitince uyarı seviyesi + dünkü kıyas</small>
+              </span>
+              <input type="checkbox" id="topicHafizlikChk" class="notif-switch-inp" checked />
+            </label>
+            <label class="notif-topic-row">
+              <span class="notif-topic-text">
+                <strong>📗 Günlük Hazırlık Ezber Özeti</strong>
+                <small>İsteğe bağlı: Hazırlık ezber bitince özet bildirimi</small>
+              </span>
+              <input type="checkbox" id="topicHazirlikChk" class="notif-switch-inp" />
+            </label>
+            <label class="notif-topic-row">
+              <span class="notif-topic-text">
+                <strong>📋 Cumartesi Müfredat (14:00)</strong>
+                <small>Sadece görevli hocalar: eksik müfredat hatırlatması</small>
+              </span>
+              <input type="checkbox" id="topicMufredatChk" class="notif-switch-inp" />
+            </label>
+            <label class="notif-topic-row">
+              <span class="notif-topic-text">
+                <strong>🕌 Cumartesi Hadis &amp; PDF (14:00)</strong>
+                <small>Haftalık hadis takibi &amp; ay sonu PDF yükleme uyarısı</small>
+              </span>
+              <input type="checkbox" id="topicHadisChk" class="notif-switch-inp" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 2. Bugünkü Canlı Özet & Cumartesi Hatırlatmaları -->
+        <div id="notifLiveCardsBox" class="notif-live-wrap"></div>
+
+        <!-- 3. Son Bildirim Geçmişi (Sunucudan) -->
+        <div class="notif-history-shell">
+          <div class="notif-history-head">
+            <span>🕒 Son Bildirimler</span>
+            <button id="refreshNotifBtn" class="hadis-mini-btn" type="button">🔄 Yenile</button>
+          </div>
+          <div id="notifHistoryList" class="notif-history-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="theaterGateOverlay" class="theater-gate-overlay hidden" aria-hidden="true">
     <div class="gate-panel gate-left">
       <div class="gate-ornament"></div>
@@ -234,7 +308,13 @@
             <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye</div>
           </div>
         </div>
-        <button id="syncHomeBtn" class="home-sync-btn" type="button" title="Sunucudan son verileri çek" aria-label="Yenile">🔄</button>
+        <div class="home-hero-actions">
+          <button id="openNotifBtn" class="home-sync-btn home-bell-btn" type="button" title="Bildirimler &amp; Hatırlatmalar" aria-label="Bildirimler">
+            <span>🔔</span>
+            <span id="homeNotifDot" class="home-notif-dot hidden"></span>
+          </button>
+          <button id="syncHomeBtn" class="home-sync-btn" type="button" title="Sunucudan son verileri çek" aria-label="Yenile">🔄</button>
+        </div>
       </div>
 
       <div class="home-progress-grid">
@@ -1068,6 +1148,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist28" defer></script>
+  <script src="app.js?v=ist29" defer></script>
 </body>
 </html>

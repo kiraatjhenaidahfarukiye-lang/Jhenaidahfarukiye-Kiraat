@@ -3,12 +3,16 @@
 const SUPABASE_URL = "https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/";
 const SUPABASE_ANON_KEY = "sb_publishable_IJEy3EKn5SSkVz73Qp3z2w_jP1-R1O4";
 const HADIS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzpkA4-ttXX_oVacZzaTNewWuYdjFpcV0IlZnDrjT1C2T_wJawKdOwWzMTEPO4dsBG_/exec?kurs=Jhenaidah%20Farukiye";
+// Opsional (untuk Web Push layar kunci HP): Tempel VAPID Public Key Anda (lihat PANDUAN_PASANG_PUSH_NOTIFIKASI.md)
+const VAPID_PUBLIC_KEY = "";
 
 let APP_PIN = "1234";
 let YONETICI_PIN = "1888";
 
 const STORAGE_KEYS = {
-  bootSnapshot: "farukiye_sb_boot_snap_v12"
+  bootSnapshot: "farukiye_sb_boot_snap_v12",
+  notifPrefs: "farukiye_notif_prefs_v1",
+  notifLastSeen: "farukiye_notif_last_seen_v1"
 };
 
 const EMOJI = {
@@ -70,6 +74,7 @@ let currentPin = "";
 let currentDate = getTodayISO();
 let currentHadithText = "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ";
 let hadithSchedules = [];
+let notificationsLog = [];
 let activeYoneticiTab = "genel";
 let excelMufredatDraftPlans = [];
 let hadisDraftMonthYm = getTodayISO().slice(0, 7);
@@ -495,6 +500,13 @@ const BASE_REST_URL = (() => {
   return clean.endsWith("/rest/v1") ? clean : `${clean}/rest/v1`;
 })();
 
+const PUSH_FUNCTION_URL = (() => {
+  const clean = String(SUPABASE_URL || "").trim().replace(/\/+$/, "");
+  if (!clean) return "";
+  const originRoot = clean.replace(/\/rest\/v1$/, "");
+  return `${originRoot}/functions/v1/farukiye-push`;
+})();
+
 function isSupabaseConfigured() {
   const u = String(SUPABASE_URL || "").trim();
   const k = String(SUPABASE_ANON_KEY || "").trim();
@@ -857,7 +869,7 @@ async function fetchCoreBootData(dateStr) {
   const ym = dateStr.slice(0, 7);
   const range = getMonthRange(ym);
 
-  const [settingsRows, groupRows, studentRows, holidayRows, logRows, examNoteRows, hzStudentRows, hzEzberLogRows, hadithSchedRows] = await Promise.all([
+  const [settingsRows, groupRows, studentRows, holidayRows, logRows, examNoteRows, hzStudentRows, hzEzberLogRows, hadithSchedRows, notifLogRows] = await Promise.all([
     sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin,ui_theme,ui_corner,ui_anim")
       .catch(() => sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin").catch(() => [])),
     sbFetch("/groups?select=id,title,leader,flower,nevi&order=sort_order.asc,id.asc")
@@ -871,7 +883,8 @@ async function fetchCoreBootData(dateStr) {
     sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note,group_id&order=id.asc")
       .catch(() => sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note&order=id.asc").catch(() => [])),
     sbFetch(`/hazirlik_ezber_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status&order=id.asc&limit=5000`).catch(() => []),
-    sbFetch("/hadith_schedules?select=id,month_ym,week_no,hadith_text&order=month_ym.asc,week_no.asc").catch(() => [])
+    sbFetch("/hadith_schedules?select=id,month_ym,week_no,hadith_text&order=month_ym.asc,week_no.asc").catch(() => []),
+    sbFetch("/notifications_log?select=id,notif_type,notif_date,severity,title,body,trend_text,meta,created_at&order=created_at.desc&limit=25").catch(() => [])
   ]);
 
   const setRow = (settingsRows && settingsRows[0]) || null;
@@ -935,6 +948,17 @@ async function fetchCoreBootData(dateStr) {
     })).filter(h => h.monthYm && h.hadithText),
     appPin: (setRow && setRow.app_pin) ? String(setRow.app_pin).trim() : APP_PIN,
     yoneticiPin: (setRow && setRow.yonetici_pin) ? String(setRow.yonetici_pin).trim() : YONETICI_PIN,
+    notificationsLog: (notifLogRows || []).map(n => ({
+      id: String(n.id || "").trim(),
+      notifType: String(n.notif_type || n.notifType || "info").trim(),
+      notifDate: String(n.notif_date || n.notifDate || "").slice(0, 10),
+      severity: String(n.severity || "info").trim(),
+      title: String(n.title || "").trim(),
+      body: String(n.body || "").trim(),
+      trendText: String(n.trend_text ?? n.trendText ?? "").trim(),
+      meta: (n.meta && typeof n.meta === "object") ? n.meta : {},
+      createdAt: String(n.created_at || n.createdAt || "")
+    })).filter(n => n.id && n.title),
     design: mappedDesign
   };
 }
@@ -1079,6 +1103,7 @@ function closeIslemlerSheet() {
 
 function navigateTo(targetPage) {
   closeIslemlerSheet();
+  closeNotifSheet();
   const subBanner = $("appSubpageBanner");
   if (subBanner) subBanner.classList.toggle("hidden", targetPage === pageHome);
 
@@ -1303,10 +1328,24 @@ function applyServerPayload(data, targetDate, opts = {}) {
       hadithText: String(h.hadithText ?? h.hadith_text ?? "").trim()
     })).filter(h => h.monthYm && h.hadithText);
   }
+  if (Array.isArray(data.notificationsLog)) {
+    notificationsLog = data.notificationsLog.map(n => ({
+      id: String(n.id || "").trim(),
+      notifType: String(n.notifType || n.notif_type || "info").trim(),
+      notifDate: String(n.notifDate || n.notif_date || "").slice(0, 10),
+      severity: String(n.severity || "info").trim(),
+      title: String(n.title || "").trim(),
+      body: String(n.body || "").trim(),
+      trendText: String(n.trendText ?? n.trend_text ?? "").trim(),
+      meta: (n.meta && typeof n.meta === "object") ? n.meta : {},
+      createdAt: String(n.createdAt || n.created_at || "")
+    })).filter(n => n.id && n.title);
+  }
   if (data.hadithText) {
     currentHadithText = data.hadithText;
   }
   setHadithDisplayText(getEffectiveHadithText());
+  updateHomeNotifBadge();
 
   syncGroups();
   if (!opts.skipDailyRebuild) {
@@ -1973,8 +2012,9 @@ function renderHomeDashboard() {
   const isPazar = parseISO(todayStr).getDay() === 0;
   const isAllHol = isHolidayISO(todayStr);
 
-  // 0) Ensure Hadith auto-scale matches active weekly/daily rotated hadith
+  // 0) Ensure Hadith auto-scale matches active weekly/daily rotated hadith & update bell badge
   setHadithDisplayText(getEffectiveHadithText());
+  updateHomeNotifBadge();
 
   // 1) Greeting & sync meta
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
@@ -5124,6 +5164,10 @@ async function executeHazirlikEzberSave(records, totalCount, showBlessing = true
     if (!pageHazirlik.classList.contains("hidden") && hazirlikActiveView === "takibat-detail" && selectedHazirlikSubjectKey === "ezber") {
       renderHazirlikTakibatDetail();
     }
+    // Arka planda (0ms gecikme): Hazırlık Ezber bugün tamamlandıysa isteğe bağlı abone olanlara özet gönder
+    if (saveDate === getTodayISO()) {
+      void maybeTriggerDailyCompletionNotification("hazirlik", saveDate);
+    }
   } catch (err) {
     lastSavedHzEzberHash = "";
     allHazirlikEzberLogs = JSON.parse(backupLogs);
@@ -7147,6 +7191,10 @@ async function executeGunlukSave(records, totalCount, showBlessing = true) {
     applySavePayload({ ym: data.ym || saveDate.slice(0, 7), students: data.students || students, monthLogs: data.monthLogs }, saveDate, records, saveGroup);
     if (!pageGunlukDetail.classList.contains("hidden") && selectedGunlukGroupId === saveGroup && currentDate === saveDate) {
       renderGunlukDetailPage();
+    }
+    // Arka planda (0ms gecikme): Tüm Hafızlık grupları bugün tamamlandıysa günlük özeti & Web Push'u tetikle
+    if (saveDate === getTodayISO()) {
+      void maybeTriggerDailyCompletionNotification("hafizlik", saveDate);
     }
   } catch (err) {
     lastSavedGunlukHash = "";
@@ -9622,5 +9670,870 @@ if ($("savedHadisMonthsList")) {
         inFlightWrites--;
       }
     }
+  });
+}
+
+
+
+// ============================================================================
+// BİLDİRİM SİSTEMİ (OPSİ 1 WEB PUSH + OPSİ 2 UYGULAMA İÇİ ÇAN) — v=ist29
+// 0ms Kayıt Hızı • 3 Seviyeli Vermedi Uyarısı • Dünkü Gelişim Kıyası • Cmt 14:00 BDT
+// ============================================================================
+const DEFAULT_NOTIF_PREFS = {
+  hafizlik: true,
+  hazirlik: false,
+  mufredat: false,
+  hadis: false
+};
+
+let notifPrefs = loadNotifPrefs();
+let _swRegCache = null;
+
+function loadNotifPrefs() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.notifPrefs);
+    if (!raw) return { ...DEFAULT_NOTIF_PREFS };
+    const p = JSON.parse(raw);
+    return {
+      hafizlik: p.hafizlik !== false,
+      hazirlik: Boolean(p.hazirlik),
+      mufredat: Boolean(p.mufredat),
+      hadis: Boolean(p.hadis)
+    };
+  } catch (_) {
+    return { ...DEFAULT_NOTIF_PREFS };
+  }
+}
+
+function saveNotifPrefsLocal() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.notifPrefs, JSON.stringify(notifPrefs));
+  } catch (_) {}
+}
+
+function getBangladeshNowInfo() {
+  try {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Dhaka",
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hour12: false,
+      weekday: "short"
+    }).formatToParts(now);
+    const map = {};
+    parts.forEach(p => { map[p.type] = p.value; });
+    const y = Number(map.year) || now.getFullYear();
+    const m = Number(map.month) || (now.getMonth() + 1);
+    const d = Number(map.day) || now.getDate();
+    const hr = Number(map.hour) || 0;
+    const wdMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    const dow = wdMap[map.weekday] !== undefined ? wdMap[map.weekday] : now.getDay();
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const nextMoDt = new Date(y, m, 1);
+    const nextYm = `${nextMoDt.getFullYear()}-${String(nextMoDt.getMonth() + 1).padStart(2, "0")}`;
+    return {
+      iso: `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`,
+      ym: `${y}-${String(m).padStart(2, "0")}`,
+      nextYm,
+      day: d,
+      daysInMonth,
+      hour: hr,
+      dow
+    };
+  } catch (_) {
+    const now = new Date();
+    const bdt = new Date(now.getTime() + 6 * 60 * 60 * 1000);
+    const y = bdt.getUTCFullYear();
+    const m = bdt.getUTCMonth() + 1;
+    const d = bdt.getUTCDate();
+    const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const nextMoDt = new Date(Date.UTC(y, m, 1));
+    const nextYm = `${nextMoDt.getUTCFullYear()}-${String(nextMoDt.getUTCMonth() + 1).padStart(2, "0")}`;
+    return {
+      iso: `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`,
+      ym: `${y}-${String(m).padStart(2, "0")}`,
+      nextYm,
+      day: d,
+      daysInMonth,
+      hour: bdt.getUTCHours(),
+      dow: bdt.getUTCDay()
+    };
+  }
+}
+
+function classifyVermediAlert(vermediCount, verdiCount, activeTarget, sectionLabel = "Hafızlık") {
+  const secTag = sectionLabel === "Hazırlık Ezber" ? "Hazırlık Ezber" : "Hafızlık";
+  const noun = sectionLabel === "Hazırlık Ezber" ? "ezber" : "ders";
+
+  if (vermediCount > 10) {
+    return {
+      severity: "high",
+      levelBadge: "🚨 Yüksek Uyarı",
+      title: `🚨 Yüksek Uyarı • ${secTag} (${vermediCount} Vermedi)`,
+      body: `Bugün tüm ${secTag} yoklamaları tamamlandı. ${activeTarget} talebeden ${vermediCount} kişi ${noun} vermedi (${verdiCount} Verdi).`
+    };
+  }
+  if (vermediCount >= 5) {
+    return {
+      severity: "medium",
+      levelBadge: "⚠️ Orta Uyarı",
+      title: `⚠️ Orta Uyarı • ${secTag} (${vermediCount} Vermedi)`,
+      body: `Bugün tüm ${secTag} yoklamaları tamamlandı. ${activeTarget} talebeden ${vermediCount} kişi ${noun} vermedi (${verdiCount} Verdi).`
+    };
+  }
+  if (vermediCount === 0) {
+    return {
+      severity: "low",
+      levelBadge: "🌟 Elhamdülillah",
+      title: `🌟 Elhamdülillah! ${secTag} Tam Kadro Verdi`,
+      body: `Maşallah! Bugün tüm ${secTag} talebeleri (${verdiCount}/${activeTarget}) ${noun}ini eksiksiz verdi.`
+    };
+  }
+  return {
+    severity: "low",
+    levelBadge: "🤲 Elhamdülillah",
+    title: `🤲 Elhamdülillah • ${secTag} (${vermediCount} Vermedi)`,
+    body: `Bugün tüm ${secTag} yoklamaları tamamlandı. ${activeTarget} talebeden sadece ${vermediCount} kişi ${noun} vermedi (${verdiCount} Verdi).`
+  };
+}
+
+function findPreviousActiveDateFor(section, targetISO) {
+  for (let back = 1; back <= 14; back++) {
+    const dt = shiftISOByDays(targetISO, -back);
+    if (isHolidayISO(dt)) continue;
+    if (section === "hafizlik") {
+      const hasAny = students.some(st => _logByDateSid.has(`${dt}__${st.id}`));
+      if (hasAny) return dt;
+    } else {
+      const hasAny = hazirlikStudents.some(hs => _hzEzberLogByDateSid.has(`${dt}__${hs.id}`));
+      if (hasAny) return dt;
+    }
+  }
+  return "";
+}
+
+function buildTrendText(curVermedi, prevSum, prevDateISO) {
+  if (!prevSum || !prevDateISO || prevSum.eligible === 0) {
+    return "ℹ️ Önceki gün kaydı bulunmadığı için kıyaslama yapılamadı.";
+  }
+  const prevV = prevSum.vermedi;
+  const diff = curVermedi - prevV;
+  const prevDayLbl = DAYS_TR[parseISO(prevDateISO).getDay()] || formatDDMM(prevDateISO);
+
+  if (diff < 0) {
+    return `📈 Önceki güne (${prevDayLbl}) göre gelişme: Vermeyen ${prevV}'den ${curVermedi}'e düştü (${diff} kişi).`;
+  }
+  if (diff > 0) {
+    return `📉 Önceki güne (${prevDayLbl}) göre artış: Vermeyen ${prevV}'den ${curVermedi}'e çıktı (+${diff} kişi).`;
+  }
+  return `➖ Önceki günle (${prevDayLbl}) aynı: ${curVermedi} kişi vermedi.`;
+}
+
+function evaluateDailySectionNotification(section, dateStr) {
+  const isHz = section === "hazirlik";
+  const sum = isHz ? computeTodayHazirlikEzberSummary(dateStr) : computeTodayHafizlikSummary(dateStr);
+  if (!sum || sum.eligible === 0 || sum.pending > 0) {
+    return { complete: false, summary: sum };
+  }
+
+  const prevISO = findPreviousActiveDateFor(section, dateStr);
+  const prevSum = prevISO
+    ? (isHz ? computeTodayHazirlikEzberSummary(prevISO) : computeTodayHafizlikSummary(prevISO))
+    : null;
+
+  const alertInfo = classifyVermediAlert(
+    sum.vermedi,
+    sum.verdi,
+    sum.activeTarget,
+    isHz ? "Hazırlık Ezber" : "Hafızlık"
+  );
+  const trendText = buildTrendText(sum.vermedi, prevSum, prevISO);
+
+  return {
+    complete: true,
+    id: `${isHz ? "hazirlik" : "hafizlik"}_daily_${dateStr}`,
+    notifType: isHz ? "hazirlik_daily" : "hafizlik_daily",
+    notifDate: dateStr,
+    severity: alertInfo.severity,
+    levelBadge: alertInfo.levelBadge,
+    title: alertInfo.title,
+    body: alertInfo.body,
+    trendText,
+    summary: sum,
+    prevISO,
+    prevSum
+  };
+}
+
+function getSaturdayReminderAlerts() {
+  const bdt = getBangladeshNowInfo();
+  const alerts = [];
+  if (bdt.dow !== 6 || bdt.hour < 14) return alerts;
+
+  const satISO = bdt.iso;
+
+  // 1) Cumartesi Müfredat Hatırlatması (sadece henüz girilmeyen ve izinli olmayan bölümler için)
+  if (notifPrefs.mufredat) {
+    const pendingGroups = MUFREDAT_GROUPS.filter(grp => {
+      const plan = getPlanForGroupOnSaturday(grp, satISO);
+      if (plan && plan.isHoliday) return false;
+      return !Boolean(mufredatReports[`${grp}__${satISO}`]);
+    });
+    if (pendingGroups.length > 0) {
+      alerts.push({
+        id: `mufredat_sat_${satISO}`,
+        severity: "info",
+        title: "📋 Cumartesi Müfredat Hatırlatması (14:00)",
+        body: `Bugün henüz müfredat raporu girilmeyen bölümler: ${pendingGroups.join(", ")}.`,
+        trendText: "Daimi → Müfredat Takibi bölümünden hızlıca doldurabilirsiniz.",
+        actionType: "goto_mufredat"
+      });
+    }
+  }
+
+  // 2) Cumartesi Haftalık Hadis & Ay Sonu PDF Hatırlatması
+  if (notifPrefs.hadis) {
+    const isMonthEnd = (bdt.daysInMonth - bdt.day) <= 6;
+    const hasNextMonthPdf = (hadithSchedules || []).some(h => h.monthYm === bdt.nextYm);
+    const missingNextPdf = isMonthEnd && !hasNextMonthPdf;
+    alerts.push({
+      id: `hadis_sat_${satISO}`,
+      severity: "info",
+      title: missingNextPdf ? "🕌 Hadis Takibi & Yeni Ay PDF Hatırlatması" : "🕌 Cumartesi Haftalık Hadis Hatırlatması",
+      body: missingNextPdf
+        ? `Haftalık hadis kontrolünü unutmayın. Ayrıca ${bdt.nextYm} ayı Hadis PDF'i henüz yüklenmemiş.`
+        : "Haftalık Hadis-i Şerif ezber takibini güncellemeyi unutmayın.",
+      trendText: missingNextPdf ? "Yönetici → Hadis sekmesinden yeni ay PDF'ini yükleyebilirsiniz." : "Daimi → Haftalık Hadis sayfasından kontrol edebilirsiniz.",
+      actionType: missingNextPdf ? "goto_yonetici_hadis" : "goto_hadis"
+    });
+  }
+
+  return alerts;
+}
+
+function getLatestRelevantNotifStamp() {
+  const stamps = [];
+  const todayISO = getTodayISO();
+
+  const hafEval = evaluateDailySectionNotification("hafizlik", todayISO);
+  if (hafEval.complete && notifPrefs.hafizlik) stamps.push(hafEval.id);
+
+  if (notifPrefs.hazirlik) {
+    const hzEval = evaluateDailySectionNotification("hazirlik", todayISO);
+    if (hzEval.complete) stamps.push(hzEval.id);
+  }
+
+  const satAlerts = getSaturdayReminderAlerts();
+  satAlerts.forEach(a => stamps.push(a.id));
+
+  if (notificationsLog.length > 0 && notificationsLog[0].id) {
+    stamps.push(notificationsLog[0].id);
+  }
+  return stamps.join("|");
+}
+
+function updateHomeNotifBadge() {
+  const dot = $("homeNotifDot");
+  if (!dot) return;
+  const stamp = getLatestRelevantNotifStamp();
+  if (!stamp) {
+    dot.classList.add("hidden");
+    return;
+  }
+  let lastSeen = "";
+  try { lastSeen = localStorage.getItem(STORAGE_KEYS.notifLastSeen) || ""; } catch (_) {}
+  dot.classList.toggle("hidden", lastSeen === stamp);
+}
+
+function markNotificationsSeen() {
+  const stamp = getLatestRelevantNotifStamp();
+  try {
+    if (stamp) localStorage.setItem(STORAGE_KEYS.notifLastSeen, stamp);
+  } catch (_) {}
+  const dot = $("homeNotifDot");
+  if (dot) dot.classList.add("hidden");
+}
+
+async function maybeTriggerDailyCompletionNotification(section, dateStr) {
+  try {
+    // Önceki ay sınırında (ör. ayın 1'i) önceki gün kıyası için geçen ayı sessizce yükle
+    const prevCheckDay = shiftISOByDays(dateStr, -3);
+    const prevYm = prevCheckDay.slice(0, 7);
+    if (prevYm !== dateStr.slice(0, 7)) {
+      if (section === "hafizlik" && !loadedMonthsSet.has(prevYm)) {
+        await ensureMonthLogsLoaded(prevYm, false).catch(() => {});
+      } else if (section === "hazirlik" && !loadedHzEzberMonthsSet.has(prevYm)) {
+        await ensureHazirlikEzberMonthLoaded(prevYm, false).catch(() => {});
+      }
+    }
+
+    const ev = evaluateDailySectionNotification(section, dateStr);
+    if (!ev.complete) return;
+
+    // Aynı gün için zaten sunucu kaydı varsa tekrar gönderme
+    if (notificationsLog.some(n => n.id === ev.id)) {
+      updateHomeNotifBadge();
+      return;
+    }
+
+    let inserted = false;
+    if (isSupabaseConfigured()) {
+      try {
+        const res = await sbRpc("record_daily_notification", {
+          p_id: ev.id,
+          p_type: ev.notifType,
+          p_date: ev.notifDate,
+          p_severity: ev.severity,
+          p_title: ev.title,
+          p_body: ev.body,
+          p_trend: ev.trendText,
+          p_meta: {
+            verdi: ev.summary.verdi,
+            vermedi: ev.summary.vermedi,
+            activeTarget: ev.summary.activeTarget,
+            prevVermedi: ev.prevSum ? ev.prevSum.vermedi : null,
+            prevDate: ev.prevISO || ""
+          }
+        });
+        inserted = Boolean(res && res.ok && res.inserted);
+      } catch (_) {
+        // RPC henüz kurulmadıysa REST fallback (ignore-duplicates)
+        try {
+          await sbFetch("/notifications_log?on_conflict=id", {
+            method: "POST",
+            headers: { Prefer: "resolution=ignore-duplicates" },
+            body: JSON.stringify([{
+              id: ev.id,
+              notif_type: ev.notifType,
+              notif_date: ev.notifDate,
+              severity: ev.severity,
+              title: ev.title,
+              body: ev.body,
+              trend_text: ev.trendText,
+              meta: {
+                verdi: ev.summary.verdi,
+                vermedi: ev.summary.vermedi,
+                activeTarget: ev.summary.activeTarget
+              }
+            }])
+          });
+          inserted = true;
+        } catch (__) {}
+      }
+    } else {
+      inserted = true;
+    }
+
+    // Yerel listeye ekle & çan noktasını yak
+    notificationsLog = [
+      {
+        id: ev.id,
+        notifType: ev.notifType,
+        notifDate: ev.notifDate,
+        severity: ev.severity,
+        title: ev.title,
+        body: ev.body,
+        trendText: ev.trendText,
+        meta: { verdi: ev.summary.verdi, vermedi: ev.summary.vermedi, activeTarget: ev.summary.activeTarget },
+        createdAt: new Date().toISOString()
+      },
+      ...notificationsLog.filter(n => n.id !== ev.id)
+    ].slice(0, 25);
+    scheduleSaveBootSnapshot();
+    updateHomeNotifBadge();
+
+    if (inserted) {
+      showToast(`🔔 ${ev.title}`);
+      // Web Push (Opsi 1): VAPID + Edge Function yapılandırılmışsa arka planda tüm abonelere gönder
+      if (isSupabaseConfigured() && VAPID_PUBLIC_KEY && PUSH_FUNCTION_URL) {
+        fetch(PUSH_FUNCTION_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({ action: "dispatch_daily", notifId: ev.id })
+        }).catch(() => {});
+      }
+    }
+  } catch (_) {}
+}
+
+// --- WEB PUSH (SERVICE WORKER + VAPID) ---
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+  return outputArray;
+}
+
+function isIosDevice() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+function isStandalonePwa() {
+  return window.matchMedia("(display-mode: standalone)").matches || Boolean(window.navigator.standalone);
+}
+
+async function ensurePushServiceWorker() {
+  if (!("serviceWorker" in navigator)) return null;
+  if (_swRegCache) return _swRegCache;
+  try {
+    _swRegCache = await navigator.serviceWorker.register("sw.js?v=ist29");
+    await navigator.serviceWorker.ready;
+    return _swRegCache;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function getCurrentPushSubscription() {
+  const reg = await ensurePushServiceWorker();
+  if (!reg || !reg.pushManager) return null;
+  try {
+    return await reg.pushManager.getSubscription();
+  } catch (_) {
+    return null;
+  }
+}
+
+function getDeviceLabelShort() {
+  const ua = navigator.userAgent || "";
+  if (/iPhone/i.test(ua)) return "iPhone";
+  if (/iPad/i.test(ua)) return "iPad";
+  if (/Android/i.test(ua)) return "Android";
+  if (/Windows/i.test(ua)) return "Windows";
+  if (/Mac/i.test(ua)) return "Mac";
+  return "Cihaz";
+}
+
+async function syncPushSubscriptionToServer(sub) {
+  if (!sub || !isSupabaseConfigured()) return;
+  const subJson = typeof sub.toJSON === "function" ? sub.toJSON() : {};
+  const endpoint = sub.endpoint || subJson.endpoint || "";
+  const p256dh = (subJson.keys && subJson.keys.p256dh) || "";
+  const auth = (subJson.keys && subJson.keys.auth) || "";
+  if (!endpoint) return;
+
+  try {
+    const res = await sbRpc("upsert_push_subscription", {
+      p_endpoint: endpoint,
+      p_p256dh: p256dh,
+      p_auth: auth,
+      p_device_label: getDeviceLabelShort(),
+      p_topics: notifPrefs
+    });
+    if (!res || !res.ok) throw new Error("RPC hatası");
+  } catch (_) {
+    if (!p256dh || !auth) return;
+    await sbFetch("/push_subscriptions?on_conflict=endpoint", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify([{
+        endpoint,
+        p256dh,
+        auth,
+        device_label: getDeviceLabelShort(),
+        topic_hafizlik: Boolean(notifPrefs.hafizlik),
+        topic_hazirlik: Boolean(notifPrefs.hazirlik),
+        topic_mufredat: Boolean(notifPrefs.mufredat),
+        topic_hadis: Boolean(notifPrefs.hadis),
+        updated_at: new Date().toISOString()
+      }])
+    }).catch(() => {});
+  }
+}
+
+async function updatePushUiState() {
+  const pill = $("pushStatusPill");
+  const toggleBtn = $("togglePushBtn");
+  const testBtn = $("testPushBtn");
+  const hint = $("pushHintLine");
+  if (!pill || !toggleBtn) return;
+
+  if ($("topicHafizlikChk")) $("topicHafizlikChk").checked = Boolean(notifPrefs.hafizlik);
+  if ($("topicHazirlikChk")) $("topicHazirlikChk").checked = Boolean(notifPrefs.hazirlik);
+  if ($("topicMufredatChk")) $("topicMufredatChk").checked = Boolean(notifPrefs.mufredat);
+  if ($("topicHadisChk")) $("topicHadisChk").checked = Boolean(notifPrefs.hadis);
+
+  pill.classList.remove("is-on", "is-warn");
+  if (hint) { hint.classList.add("hidden"); hint.textContent = ""; }
+  if (testBtn) testBtn.classList.add("hidden");
+
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+    if (isIosDevice() && !isStandalonePwa()) {
+      pill.textContent = "📱 Ana Ekran Gerekli";
+      pill.classList.add("is-warn");
+      toggleBtn.textContent = "ℹ️ Nasıl Açılır?";
+      if (hint) {
+        hint.classList.remove("hidden");
+        hint.textContent = "🍏 iPhone/iPad'de kilit ekranı bildirimleri için önce Safari'den Paylaş → Ana Ekrana Ekle yapıp uygulamayı ana ekrandan açmalısınız.";
+      }
+      return;
+    }
+    pill.textContent = "ℹ️ Sadece Uygulama İçi";
+    toggleBtn.disabled = true;
+    toggleBtn.textContent = "Push Desteklenmiyor";
+    return;
+  }
+
+  toggleBtn.disabled = false;
+  if (!VAPID_PUBLIC_KEY) {
+    pill.textContent = "⚙️ Uygulama İçi Aktif";
+    pill.classList.add("is-warn");
+    toggleBtn.textContent = "🔔 Push Kurulumu";
+    if (hint) {
+      hint.classList.remove("hidden");
+      hint.textContent = "ℹ️ Uygulama içi bildirimler aktif. Kilit ekranı (Web Push) için app.js içindeki VAPID_PUBLIC_KEY değerini doldurun (PANDUAN_PASANG_PUSH_NOTIFIKASI.md).";
+    }
+    return;
+  }
+
+  const sub = await getCurrentPushSubscription();
+  if (sub && Notification.permission === "granted") {
+    pill.textContent = "🔔 Push Aktif";
+    pill.classList.add("is-on");
+    toggleBtn.textContent = "🔕 Bildirimleri Kapat";
+    if (testBtn) testBtn.classList.remove("hidden");
+  } else if (Notification.permission === "denied") {
+    pill.textContent = "🚫 İzin Engelli";
+    pill.classList.add("is-warn");
+    toggleBtn.textContent = "İzin Gerekli";
+    if (hint) {
+      hint.classList.remove("hidden");
+      hint.textContent = "⚠️ Tarayıcı bildirim izni engellenmiş. Telefon Ayarları → Bildirimler bölümünden bu siteye izin verin.";
+    }
+  } else {
+    pill.textContent = "🔕 Kapalı";
+    toggleBtn.textContent = "🔔 Bildirimleri Aç";
+  }
+}
+
+function buildDailySummaryWhatsAppMsg(ev) {
+  const lines = [
+    `*Jhenaidah Farukiye*`,
+    `${ev.title}`,
+    `📅 ${formatTurkishDate(ev.notifDate)}`,
+    ``,
+    ev.body,
+    ev.trendText
+  ];
+  return lines.join("\n");
+}
+
+function renderNotifSheetContent() {
+  const todayISO = getTodayISO();
+  const liveBox = $("notifLiveCardsBox");
+  const histBox = $("notifHistoryList");
+
+  if (liveBox) {
+    const cards = [];
+
+    // 1) Bugünkü Hafızlık canlı durumu
+    const hafEval = evaluateDailySectionNotification("hafizlik", todayISO);
+    if (hafEval.complete) {
+      cards.push(`
+        <div class="notif-alert-card sev-${hafEval.severity}">
+          <div class="notif-alert-head">
+            <span class="notif-alert-title">${escHtml(hafEval.title)}</span>
+            <span class="juz-tur-pill">${escHtml(hafEval.levelBadge)}</span>
+          </div>
+          <div class="notif-alert-body">${escHtml(hafEval.body)}</div>
+          <div class="notif-trend-pill">${escHtml(hafEval.trendText)}</div>
+          <div class="notif-alert-actions">
+            <button type="button" class="btn btn-wa btn-sm" data-wa-daily-notif="hafizlik">📲 Özeti WhatsApp'a Gönder</button>
+          </div>
+        </div>`);
+    } else if (hafEval.summary && hafEval.summary.eligible > 0) {
+      cards.push(`
+        <div class="notif-alert-card sev-info">
+          <div class="notif-alert-head">
+            <span class="notif-alert-title">⏳ Bugünkü Hafızlık Yoklaması Devam Ediyor</span>
+            <span class="juz-tur-pill">${hafEval.summary.eligible - hafEval.summary.pending}/${hafEval.summary.eligible} Girildi</span>
+          </div>
+          <div class="notif-alert-body">Tüm gruplar girişini tamamladığında (${hafEval.summary.pending} talebe kaldı) günlük uyarı seviyesi ve dünkü gelişim kıyası otomatik hazırlanacaktır.</div>
+        </div>`);
+    }
+
+    // 2) İsteğe bağlı: Bugünkü Hazırlık Ezber canlı durumu
+    if (notifPrefs.hazirlik) {
+      const hzEval = evaluateDailySectionNotification("hazirlik", todayISO);
+      if (hzEval.complete) {
+        cards.push(`
+          <div class="notif-alert-card sev-${hzEval.severity}">
+            <div class="notif-alert-head">
+              <span class="notif-alert-title">${escHtml(hzEval.title)}</span>
+              <span class="juz-tur-pill">${escHtml(hzEval.levelBadge)}</span>
+            </div>
+            <div class="notif-alert-body">${escHtml(hzEval.body)}</div>
+            <div class="notif-trend-pill">${escHtml(hzEval.trendText)}</div>
+            <div class="notif-alert-actions">
+              <button type="button" class="btn btn-wa btn-sm" data-wa-daily-notif="hazirlik">📲 Hazırlık Özetini WA'ya Gönder</button>
+            </div>
+          </div>`);
+      }
+    }
+
+    // 3) Cumartesi 14:00 BDT Hatırlatmaları (Müfredat & Hadis)
+    const satAlerts = getSaturdayReminderAlerts();
+    satAlerts.forEach(sa => {
+      const btnLbl = sa.actionType === "goto_mufredat"
+        ? "📋 Müfredat Takibine Git →"
+        : (sa.actionType === "goto_yonetici_hadis" ? "🛡️ Yönetici → Hadis PDF →" : "🕌 Haftalık Hadis'e Git →");
+      cards.push(`
+        <div class="notif-alert-card sev-info">
+          <div class="notif-alert-head">
+            <span class="notif-alert-title">${escHtml(sa.title)}</span>
+            <span class="juz-tur-pill">Cumartesi 14:00</span>
+          </div>
+          <div class="notif-alert-body">${escHtml(sa.body)}</div>
+          <div class="notif-trend-pill">${escHtml(sa.trendText)}</div>
+          <div class="notif-alert-actions">
+            <button type="button" class="st-btn" style="min-height:36px; padding:5px 11px; font-size:0.76rem;" data-notif-jump="${sa.actionType}">${btnLbl}</button>
+          </div>
+        </div>`);
+    });
+
+    liveBox.innerHTML = cards.join("");
+  }
+
+  if (histBox) {
+    if (!notificationsLog.length) {
+      histBox.innerHTML = `<div class="field-lbl" style="margin:0;">Henüz kaydedilmiş bildirim geçmişi yok. Tüm Hafızlık grupları bugünkü dersi kaydettiğinde burada otomatik görünecektir.</div>`;
+    } else {
+      histBox.innerHTML = notificationsLog.slice(0, 12).map(n => {
+        const sevCls = ["high", "medium", "low"].includes(n.severity) ? ` sev-${n.severity}` : "";
+        return `<div class="notif-hist-item${sevCls}">
+          <div class="notif-hist-top">
+            <span>${escHtml(n.title)}</span>
+            <span class="notif-hist-date">${escHtml(formatDDMMYYYY(n.notifDate))}</span>
+          </div>
+          <div class="notif-hist-body">${escHtml(n.body)}</div>
+          ${n.trendText ? `<div class="notif-hist-trend">${escHtml(n.trendText)}</div>` : ""}
+        </div>`;
+      }).join("");
+    }
+  }
+}
+
+async function openNotifSheet() {
+  const sheet = $("notifSheetOverlay");
+  if (!sheet) return;
+  sheet.classList.remove("hidden");
+  sheet.setAttribute("aria-hidden", "false");
+  markNotificationsSeen();
+  renderNotifSheetContent();
+  void updatePushUiState();
+
+  // Arka planda Müfredat/Hadis ve son bildirim listesini tazele (Cumartesi kontrolü için)
+  if (isSupabaseConfigured()) {
+    Promise.all([
+      sbFetch("/notifications_log?select=id,notif_type,notif_date,severity,title,body,trend_text,meta,created_at&order=created_at.desc&limit=25").catch(() => null),
+      loadMufredatDataFromServer(false).catch(() => {})
+    ]).then(([rows]) => {
+      if (Array.isArray(rows)) {
+        notificationsLog = rows.map(n => ({
+          id: String(n.id || "").trim(),
+          notifType: String(n.notif_type || "info").trim(),
+          notifDate: String(n.notif_date || "").slice(0, 10),
+          severity: String(n.severity || "info").trim(),
+          title: String(n.title || "").trim(),
+          body: String(n.body || "").trim(),
+          trendText: String(n.trend_text || "").trim(),
+          meta: (n.meta && typeof n.meta === "object") ? n.meta : {},
+          createdAt: String(n.created_at || "")
+        })).filter(n => n.id && n.title);
+      }
+      if (!sheet.classList.contains("hidden")) {
+        renderNotifSheetContent();
+        markNotificationsSeen();
+      }
+    }).catch(() => {});
+  }
+}
+
+function closeNotifSheet() {
+  const sheet = $("notifSheetOverlay");
+  if (!sheet) return;
+  sheet.classList.add("hidden");
+  sheet.setAttribute("aria-hidden", "true");
+}
+
+if ($("openNotifBtn")) $("openNotifBtn").addEventListener("click", openNotifSheet);
+if ($("closeNotifBtn")) $("closeNotifBtn").addEventListener("click", closeNotifSheet);
+if ($("notifSheetOverlay")) {
+  $("notifSheetOverlay").addEventListener("click", (e) => {
+    if (e.target === $("notifSheetOverlay")) closeNotifSheet();
+  });
+}
+
+if ($("refreshNotifBtn")) {
+  $("refreshNotifBtn").addEventListener("click", async () => {
+    if (!isSupabaseConfigured()) return;
+    const rows = await sbFetch("/notifications_log?select=id,notif_type,notif_date,severity,title,body,trend_text,meta,created_at&order=created_at.desc&limit=25").catch(() => null);
+    if (Array.isArray(rows)) {
+      notificationsLog = rows.map(n => ({
+        id: String(n.id || "").trim(),
+        notifType: String(n.notif_type || "info").trim(),
+        notifDate: String(n.notif_date || "").slice(0, 10),
+        severity: String(n.severity || "info").trim(),
+        title: String(n.title || "").trim(),
+        body: String(n.body || "").trim(),
+        trendText: String(n.trend_text || "").trim(),
+        meta: (n.meta && typeof n.meta === "object") ? n.meta : {},
+        createdAt: String(n.created_at || "")
+      })).filter(n => n.id && n.title);
+      renderNotifSheetContent();
+      showToast("🔄 Bildirimler güncellendi");
+    }
+  });
+}
+
+// Topic preference switches
+[
+  ["topicHafizlikChk", "hafizlik"],
+  ["topicHazirlikChk", "hazirlik"],
+  ["topicMufredatChk", "mufredat"],
+  ["topicHadisChk", "hadis"]
+].forEach(([elId, key]) => {
+  const el = $(elId);
+  if (!el) return;
+  el.addEventListener("change", async () => {
+    notifPrefs[key] = Boolean(el.checked);
+    saveNotifPrefsLocal();
+    renderNotifSheetContent();
+    updateHomeNotifBadge();
+    const sub = await getCurrentPushSubscription();
+    if (sub) {
+      await syncPushSubscriptionToServer(sub);
+      showToast("✅ Bildirim tercihleri güncellendi");
+    }
+  });
+});
+
+// Enable / Disable Web Push button
+if ($("togglePushBtn")) {
+  $("togglePushBtn").addEventListener("click", async () => {
+    if (isIosDevice() && !isStandalonePwa()) {
+      showToast("🍏 Önce Safari → Paylaş → Ana Ekrana Ekle yapın!");
+      return;
+    }
+    if (!VAPID_PUBLIC_KEY) {
+      showToast("⚙️ Kilit ekranı push için app.js'de VAPID_PUBLIC_KEY girilmelidir.");
+      return;
+    }
+    const btn = $("togglePushBtn");
+    btn.disabled = true;
+    try {
+      const existing = await getCurrentPushSubscription();
+      if (existing) {
+        const ep = existing.endpoint;
+        await existing.unsubscribe().catch(() => {});
+        if (ep && isSupabaseConfigured()) {
+          await sbFetch(`/push_subscriptions?endpoint=eq.${encodeURIComponent(ep)}`, { method: "DELETE" }).catch(() => {});
+        }
+        showToast("🔕 Bu cihazda bildirimler kapatıldı");
+      } else {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          showToast("⚠️ Bildirim izni verilmedi.");
+          await updatePushUiState();
+          return;
+        }
+        const reg = await ensurePushServiceWorker();
+        if (!reg || !reg.pushManager) throw new Error("Service Worker başlatılamadı.");
+        const sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+        await syncPushSubscriptionToServer(sub);
+        showToast("🔔 Bildirimler başarıyla açıldı!");
+      }
+      await updatePushUiState();
+    } catch (err) {
+      showToast("⚠️ Bildirim hatası: " + (err.message || err));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+// Test Web Push on this device only
+if ($("testPushBtn")) {
+  $("testPushBtn").addEventListener("click", async () => {
+    const sub = await getCurrentPushSubscription();
+    if (!sub || !PUSH_FUNCTION_URL) {
+      showToast("⚠️ Önce bildirimleri açın.");
+      return;
+    }
+    const btn = $("testPushBtn");
+    btn.disabled = true;
+    try {
+      const res = await fetch(PUSH_FUNCTION_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify({ action: "test_single", endpoint: sub.endpoint })
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) throw new Error(json.error || `HTTP ${res.status}`);
+      showToast("✅ Test bildirimi gönderildi!");
+    } catch (err) {
+      showToast("⚠️ Test hatası: " + (err.message || err));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+// Delegate clicks inside live cards (WhatsApp share & quick navigation to Müfredat / Hadis)
+if ($("notifLiveCardsBox")) {
+  $("notifLiveCardsBox").addEventListener("click", async (e) => {
+    const waBtn = e.target.closest("[data-wa-daily-notif]");
+    if (waBtn) {
+      const sec = waBtn.getAttribute("data-wa-daily-notif") || "hafizlik";
+      const ev = evaluateDailySectionNotification(sec, getTodayISO());
+      if (ev.complete) openWhatsAppWithMessage(buildDailySummaryWhatsAppMsg(ev), "");
+      return;
+    }
+    const jumpBtn = e.target.closest("[data-notif-jump]");
+    if (jumpBtn) {
+      const act = jumpBtn.getAttribute("data-notif-jump");
+      closeNotifSheet();
+      if (act === "goto_mufredat") {
+        await openDaimiSection("mufredat");
+      } else if (act === "goto_hadis") {
+        await openDaimiSection("hadis");
+      } else if (act === "goto_yonetici_hadis") {
+        activeYoneticiTab = "hadis";
+        if (yoneticiUnlocked) {
+          populateYoneticiPanelFields();
+          navigateTo(pageYoneticiPanel);
+        } else {
+          resetYoneticiPinEntry(true);
+          navigateTo(pageYoneticiAuth);
+        }
+      }
+    }
+  });
+}
+
+// Escape key closes Notif Sheet too
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && $("notifSheetOverlay") && !$("notifSheetOverlay").classList.contains("hidden")) {
+    closeNotifSheet();
+  }
+});
+
+// Silent non-blocking Service Worker registration on load (zero impact on startup speed)
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    setTimeout(() => { ensurePushServiceWorker().catch(() => {}); }, 1200);
   });
 }

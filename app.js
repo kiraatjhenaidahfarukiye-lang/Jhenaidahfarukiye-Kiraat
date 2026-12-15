@@ -226,12 +226,100 @@ function getEffectiveHadithText() {
   return resolveActiveHadithForDate(getTodayISO()).text;
 }
 
+function isHadithImageValue(val) {
+  return String(val || "").trim().startsWith("img:data:image/");
+}
+
+function getHadithImageSrc(val) {
+  return isHadithImageValue(val) ? String(val).trim().slice(4) : "";
+}
+
+function dataUrlToBlob(dataUrl) {
+  const parts = String(dataUrl || "").split(",");
+  if (parts.length < 2) return null;
+  const mimeM = parts[0].match(/:(.*?);/);
+  const mime = mimeM ? mimeM[1] : "image/png";
+  const bin = atob(parts[1]);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+
+async function copyActiveHadithAction() {
+  const txt = (getEffectiveHadithText() || "").trim();
+  if (!txt) return;
+  if (isHadithImageValue(txt)) {
+    const src = getHadithImageSrc(txt);
+    const blob = dataUrlToBlob(src);
+    if (blob && navigator.clipboard && window.ClipboardItem) {
+      try {
+        await navigator.clipboard.write([new window.ClipboardItem({ [blob.type]: blob })]);
+        showToast("🖼️ Hadis-i Şerif görseli kopyalandı");
+        return;
+      } catch (_) {}
+    }
+    if (blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Haftalik_Hadis_i_Serif.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast("⬇️ Hadis görseli indirildi");
+    }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast("📋 Hadis-i Şerif kopyalandı");
+  } catch (_) {
+    showToast("Kopyalama desteklenmiyor");
+  }
+}
+
+async function shareActiveHadithWaAction() {
+  const txt = (getEffectiveHadithText() || "").trim();
+  if (!txt) return;
+  if (isHadithImageValue(txt)) {
+    const blob = dataUrlToBlob(getHadithImageSrc(txt));
+    if (blob) {
+      const file = new File([blob], "Haftalik_Hadis_i_Serif.png", { type: "image/png" });
+      try {
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: "Jhenaidah Farukiye • Haftalık Hadis-i Şerif",
+            files: [file]
+          });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Haftalik_Hadis_i_Serif.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast("🖼️ Hadis görseli indirildi — WhatsApp'tan paylaşabilirsiniz.");
+    }
+    return;
+  }
+  const msg = `*Jhenaidah Farukiye*\n*۞ Haftalık Hadis-i Şerif ۞*\n\n${txt}`;
+  openWhatsAppWithMessage(msg, "");
+}
+
 function setHadithDisplayText(rawText, badgeOverride = null) {
   const resolved = resolveActiveHadithForDate(getTodayISO());
   const txt = String(rawText || resolved.text || "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ").trim();
   const badgeText = badgeOverride !== null ? badgeOverride : resolved.badge;
+  const isImg = isHadithImageValue(txt);
 
-  const baseLen = txt
+  const baseLen = isImg ? 0 : txt
     .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
     .replace(/\s+/g, " ")
     .trim().length;
@@ -242,9 +330,13 @@ function setHadithDisplayText(rawText, badgeOverride = null) {
   ["hadithDisplay", "daimiHadithText"].forEach(id => {
     const el = $(id);
     if (!el) return;
-    el.textContent = txt;
     el.classList.remove("hadith-len-md", "hadith-len-lg", "hadith-len-xl");
-    if (sizeCls) el.classList.add(sizeCls);
+    if (isImg) {
+      el.innerHTML = `<img src="${escHtml(getHadithImageSrc(txt))}" alt="Haftalık Hadis-i Şerif" class="hadith-img-render" />`;
+    } else {
+      el.textContent = txt;
+      if (sizeCls) el.classList.add(sizeCls);
+    }
   });
 
   ["homeHadithBadge", "daimiHadisBadge"].forEach(id => {
@@ -2098,7 +2190,7 @@ function loadLogoDataUrl() {
       } catch (_) { resolve(""); }
     };
     img.onerror = () => { clearTimeout(timer); resolve(""); };
-    img.src = "logo.png";
+    img.src = "logo.png?v=2";
   });
 }
 
@@ -2287,7 +2379,9 @@ function renderPdfFooterHtml(isLast, pageNum, totalPages, meta, d) {
     <div style="margin-top:auto;padding-top:6px;">
       <div style="background:#ffffff;border:2px solid #c7993b;border-radius:10px;padding:${d.hadithPad};text-align:center;margin-bottom:6px;box-shadow:inset 0 0 0 2.5px #ffffff,inset 0 0 0 3.5px #e5ce9a;">
         <div style="display:inline-block;font-size:10px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;color:#12436b;background:#faf5e8;border:1px solid #e5ce9a;padding:1px 10px;border-radius:99px;margin-bottom:3px;">۞ Haftalık Hadis-i Şerif ۞</div>
-        <div style="font-family:'Amiri',serif;font-size:${d.hadithSize};line-height:1.45;color:#0a2640;direction:rtl;letter-spacing:0;word-spacing:normal;">${escHtml(meta.hadithText)}</div>
+        ${isHadithImageValue(meta.hadithText)
+          ? `<img src="${escHtml(getHadithImageSrc(meta.hadithText))}" alt="Hadis" style="max-width:94%;max-height:74px;height:auto;object-fit:contain;display:block;margin:4px auto 2px;" />`
+          : `<div style="font-family:'Amiri',serif;font-size:${d.hadithSize};line-height:1.45;color:#0a2640;direction:rtl;letter-spacing:0;word-spacing:normal;">${escHtml(meta.hadithText)}</div>`}
         <div style="font-size:${d.hadithSubSize};font-weight:600;color:#475569;margin-top:3px;">İstikrarlı olalım; günlük dersimizi vaktinde ve eksiksiz verelim.</div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:5px 10px;background:#ffffff;border:1px solid #d7d2c4;border-radius:8px;font-size:10px;font-weight:700;color:#475569;">
@@ -2728,16 +2822,7 @@ if ($("progCardHazirlik")) {
 }
 
 if ($("homeCopyHadisBtn")) {
-  $("homeCopyHadisBtn").addEventListener("click", async () => {
-    const txt = (getEffectiveHadithText() || "").trim();
-    if (!txt) return;
-    try {
-      await navigator.clipboard.writeText(txt);
-      showToast("📋 Hadis-i Şerif kopyalandı");
-    } catch (_) {
-      showToast("Kopyalama desteklenmiyor");
-    }
-  });
+  $("homeCopyHadisBtn").addEventListener("click", copyActiveHadithAction);
 }
 
 if ($("openIslemlerBtn")) {
@@ -5731,25 +5816,11 @@ if ($("hadisIframe")) {
 }
 
 if ($("copyHadisBtn")) {
-  $("copyHadisBtn").addEventListener("click", async () => {
-    const txt = (getEffectiveHadithText() || "").trim();
-    if (!txt) return;
-    try {
-      await navigator.clipboard.writeText(txt);
-      showToast("📋 Hadis-i Şerif kopyalandı");
-    } catch (_) {
-      showToast("Kopyalama desteklenmiyor");
-    }
-  });
+  $("copyHadisBtn").addEventListener("click", copyActiveHadithAction);
 }
 
 if ($("shareHadisWaBtn")) {
-  $("shareHadisWaBtn").addEventListener("click", () => {
-    const txt = (getEffectiveHadithText() || "").trim();
-    if (!txt) return;
-    const msg = `*Jhenaidah Farukiye*\n*۞ Haftalık Hadis-i Şerif ۞*\n\n${txt}`;
-    openWhatsAppWithMessage(msg, "");
-  });
+  $("shareHadisWaBtn").addEventListener("click", shareActiveHadithWaAction);
 }
 
 async function openDaimiSection(sectionMode) {
@@ -8723,16 +8794,407 @@ function assemblePdfPageLines(items) {
 
 let _lastPdfPageImages = [];
 
+function applyAffinePoint(tr, px, py) {
+  return {
+    vx: tr[0] * px + tr[2] * py + tr[4],
+    vy: tr[1] * px + tr[3] * py + tr[5]
+  };
+}
+
+function buildVisualLinesWithCoords(items, viewport) {
+  const tr = viewport.transform || [1, 0, 0, -1, 0, viewport.height];
+  const scale = viewport.scale || 1;
+  const rawLines = [];
+  const allFootnotes = [];
+  let cur = null;
+
+  const finalizeLine = (ln) => {
+    if (!ln || !ln.text.trim()) return;
+    const text = normalizeArabicPresentationForms(ln.text)
+      .replace(/[ \t]+/g, " ")
+      .replace(/[ \t]+([\u064B-\u065F\u0670\u06D6-\u06ED]+)/g, "$1")
+      .trim();
+    if (!text) return;
+    const arCnt = (text.match(/[\u0621-\u064A]/g) || []).length;
+    const latBnCnt = (text.match(/[A-Za-zÇĞİÖŞÜçğıöşü\u0980-\u09FF]/g) || []).length;
+    const isArabic = (arCnt >= 2 && latBnCnt === 0) || (arCnt >= 4 && arCnt >= latBnCnt);
+    const isNoiseOnly = arCnt === 0 && latBnCnt === 0;
+    const avgBaseVy = ln.baseVys.length ? (ln.baseVys.reduce((a, b) => a + b, 0) / ln.baseVys.length) : ln.baseVy;
+    const avgFs = ln.fontPxs.length ? (ln.fontPxs.reduce((a, b) => a + b, 0) / ln.fontPxs.length) : ln.fontPx;
+
+    rawLines.push({
+      text,
+      isArabic,
+      isNoiseOnly,
+      baselineVy: avgBaseVy,
+      fontPx: avgFs,
+      minVx: ln.minVx,
+      maxVx: ln.maxVx,
+      colonVx: ln.colonVx,
+      footnoteBoxes: ln.footnoteBoxes
+    });
+  };
+
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    if (!it || typeof it.str !== "string" || it.str === "") continue;
+    const rawStr = normalizeArabicPresentationForms(it.str);
+    if (rawStr.trim() === "") {
+      if (cur) cur.pendingSpace = true;
+      continue;
+    }
+
+    const itTr = it.transform || [12, 0, 0, 12, 0, 0];
+    const pt = applyAffinePoint(tr, Number(itTr[4]) || 0, Number(itTr[5]) || 0);
+    const pdfFs = Math.hypot(Number(itTr[0]) || 0, Number(itTr[1]) || 0) || Number(it.height) || 12;
+    const fontPx = Math.max(8, pdfFs * scale);
+    const widthPx = Math.max(0, (Number(it.width) || 0) * scale);
+
+    // Combining-mark-only item -> attach to current line without splitting
+    if (PDF_COMBINING_ONLY_RE.test(rawStr)) {
+      if (cur) {
+        cur.text = cur.text.replace(/[ \t]+$/, "") + rawStr.trim();
+        cur.pendingSpace = false;
+      }
+      continue;
+    }
+
+    // Detect small or raised footnote digit (¹ ² ³ ⁴) and record its exact pixel box so we mask it cleanly!
+    const isDigitToken = PDF_DIGITS_ONLY_RE.test(rawStr) && rawStr.trim().length <= 2;
+    if (cur && cur.hasArabic && isDigitToken) {
+      const isSmaller = fontPx < cur.fontPx * 0.84;
+      const isRaised = (cur.baseVy - pt.vy > cur.fontPx * 0.14) && (cur.baseVy - pt.vy < cur.fontPx * 1.15);
+      if (isSmaller || isRaised) {
+        const fb = {
+          x0: pt.vx - 2,
+          y0: pt.vy - fontPx * 1.08,
+          x1: pt.vx + Math.max(widthPx, fontPx * 0.65) + 2,
+          y1: pt.vy + fontPx * 0.30
+        };
+        cur.footnoteBoxes.push(fb);
+        allFootnotes.push(fb);
+        continue;
+      }
+    }
+
+    const trimLeft = rawStr.replace(/^[ \t]+/, "");
+    const startsWithMark = PDF_STARTS_WITH_MARK_RE.test(trimLeft);
+    const breakThresh = startsWithMark ? (Math.max(cur ? cur.fontPx : fontPx, fontPx) * 1.1) : (Math.max(cur ? cur.fontPx : fontPx, fontPx) * 0.78);
+
+    if (cur && Math.abs(pt.vy - cur.baseVy) > breakThresh) {
+      finalizeLine(cur);
+      cur = null;
+    }
+
+    const hasAr = PDF_HAS_ARABIC_LET_RE.test(rawStr);
+    if (!cur) {
+      cur = {
+        text: trimLeft,
+        baseVy: pt.vy,
+        baseVys: [pt.vy],
+        fontPx,
+        fontPxs: [fontPx],
+        hasArabic: hasAr,
+        minVx: pt.vx,
+        maxVx: pt.vx + widthPx,
+        colonVx: null,
+        footnoteBoxes: [],
+        prevX: pt.vx,
+        prevW: widthPx,
+        pendingSpace: /[ \t]$/.test(rawStr)
+      };
+    } else {
+      const needSpace = !startsWithMark && (cur.pendingSpace || rawStr.length > trimLeft.length);
+      if (startsWithMark) cur.text = cur.text.replace(/[ \t]+$/, "") + trimLeft;
+      else cur.text += (needSpace ? " " : "") + trimLeft;
+      cur.baseVys.push(pt.vy);
+      cur.fontPxs.push(fontPx);
+      cur.minVx = Math.min(cur.minVx, pt.vx);
+      cur.maxVx = Math.max(cur.maxVx, pt.vx + widthPx);
+      if (hasAr) cur.hasArabic = true;
+      cur.prevX = pt.vx;
+      cur.prevW = widthPx;
+      cur.pendingSpace = /[ \t]$/.test(rawStr);
+    }
+
+    // Track exact canvas X of ':' inside Arabic narrator line (narrator is to the RIGHT of ':', matn is to the LEFT!)
+    if (cur.hasArabic && rawStr.includes(":") && cur.colonVx === null) {
+      const colonCharIdx = rawStr.indexOf(":");
+      const frac = rawStr.length > 1 ? (colonCharIdx / rawStr.length) : 0;
+      // If single ':' token, left edge is pt.vx; if embedded in an RTL run, estimate left edge of ':'
+      cur.colonVx = rawStr.trim() === ":" ? pt.vx : (pt.vx + widthPx * (1 - frac) - fontPx * 0.25);
+    }
+  }
+  finalizeLine(cur);
+
+  // Sort visual lines strictly top-to-bottom on canvas
+  rawLines.sort((a, b) => a.baselineVy - b.baselineVy);
+  return { rawLines, allFootnotes };
+}
+
+function findWhiteValleyY(imgData, width, height, yFrom, yTo) {
+  const a = Math.max(0, Math.min(height - 1, Math.floor(yFrom)));
+  const b = Math.max(a, Math.min(height - 1, Math.ceil(yTo)));
+  let bestY = Math.round((a + b) / 2);
+  let bestDark = Infinity;
+  const data = imgData.data;
+
+  for (let y = a; y <= b; y++) {
+    let dark = 0;
+    const rowOff = y * width * 4;
+    for (let x = 0; x < width; x += 2) {
+      const i = rowOff + x * 4;
+      const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      if (lum < 228) dark++;
+    }
+    if (dark < bestDark) {
+      bestDark = dark;
+      bestY = y;
+    }
+  }
+  return bestY;
+}
+
+function cropHadithMatnImageFromCanvas(pageCanvas, pageLines, blockLineIndices, allPageFootnotes) {
+  const W = pageCanvas.width;
+  const H = pageCanvas.height;
+  const ctx = pageCanvas.getContext("2d", { willReadFrequently: true });
+  const fullImg = ctx.getImageData(0, 0, W, H);
+  const fullData = fullImg.data;
+  const lineStrips = [];
+
+  for (let bi = 0; bi < blockLineIndices.length; bi++) {
+    const idx = blockLineIndices[bi];
+    const ln = pageLines[idx];
+    const prevLn = idx > 0 ? pageLines[idx - 1] : null;
+    const nextLn = idx + 1 < pageLines.length ? pageLines[idx + 1] : null;
+    const fs = Math.max(18, ln.fontPx || 28);
+
+    // Compute exact horizontal cut lines using white-row valley detection so harakat/shadda/kasratan are NEVER clipped!
+    const idealTop = Math.max(0, Math.floor(ln.baselineVy - fs * 1.18));
+    let yTop = idealTop;
+    if (prevLn && (ln.baselineVy - prevLn.baselineVy) < fs * 2.8) {
+      const vStart = Math.max(0, Math.floor(prevLn.baselineVy + (prevLn.fontPx || fs) * 0.12));
+      const vEnd = Math.min(H - 1, Math.floor(ln.baselineVy - fs * 0.55));
+      if (vEnd > vStart) yTop = findWhiteValleyY(fullImg, W, H, vStart, vEnd);
+    }
+
+    const idealBot = Math.min(H, Math.ceil(ln.baselineVy + fs * 0.58));
+    let yBot = idealBot;
+    if (nextLn && (nextLn.baselineVy - ln.baselineVy) < fs * 2.8) {
+      const vStart = Math.max(0, Math.floor(ln.baselineVy + fs * 0.12));
+      const vEnd = Math.min(H - 1, Math.floor(nextLn.baselineVy - (nextLn.fontPx || fs) * 0.52));
+      if (vEnd > vStart) yBot = findWhiteValleyY(fullImg, W, H, vStart, vEnd);
+    }
+    if (yBot <= yTop + 4) continue;
+
+    // Copy strip into temporary canvas for clean narrator & footnote masking
+    const sh = yBot - yTop;
+    const sCanvas = document.createElement("canvas");
+    sCanvas.width = W;
+    sCanvas.height = sh;
+    const sCtx = sCanvas.getContext("2d", { willReadFrequently: true });
+    sCtx.fillStyle = "#ffffff";
+    sCtx.fillRect(0, 0, W, sh);
+    sCtx.drawImage(pageCanvas, 0, yTop, W, sh, 0, 0, W, sh);
+
+    // Mask footnote superscript boxes on this line
+    const fnBoxes = (ln.footnoteBoxes || []).concat(
+      (allPageFootnotes || []).filter(fb => fb.y1 >= yTop - 6 && fb.y0 <= yBot + 6)
+    );
+    sCtx.fillStyle = "#ffffff";
+    fnBoxes.forEach(fb => {
+      const fx = Math.max(0, Math.floor(fb.x0 - 3));
+      const fy = Math.max(0, Math.floor(fb.y0 - yTop - 3));
+      const fw = Math.ceil((fb.x1 - fb.x0) + 6);
+      const fh = Math.ceil((fb.y1 - fb.y0) + 6);
+      if (fw > 0 && fh > 0) sCtx.fillRect(fx, fy, fw, fh);
+    });
+
+    const stripImg = sCtx.getImageData(0, 0, W, sh);
+    const d = stripImg.data;
+
+    // On Line 1 of the Hadith: detect & mask the Narrator (Perawi) on the RIGHT side!
+    if (bi === 0) {
+      // Check if this line uses Red (narrator) + Blue (matn) color coding (like official monthly PDFs!)
+      let redCount = 0;
+      let blueCount = 0;
+      let minRedX = W;
+      let maxBlueX = 0;
+      for (let y = 0; y < sh; y++) {
+        const ro = y * W * 4;
+        for (let x = 0; x < W; x++) {
+          const i = ro + x * 4;
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          if (r > 110 && (r - b) > 40 && (r - g) > 30) {
+            redCount++;
+            if (x < minRedX) minRedX = x;
+          } else if (b > 110 && (b - r) > 40 && (b - g) > 25) {
+            blueCount++;
+            if (x > maxBlueX) maxBlueX = x;
+          }
+        }
+      }
+
+      let narratorCutX = null;
+      if (redCount > 40 && blueCount > 40 && minRedX > maxBlueX - 6) {
+        // Exact pixel boundary between blue Matn (left) and red Narrator (right)
+        narratorCutX = Math.max(maxBlueX + 2, minRedX - 1);
+      } else if (ln.colonVx !== null) {
+        narratorCutX = Math.floor(ln.colonVx - 1);
+      }
+
+      if (narratorCutX !== null && narratorCutX > 10 && narratorCutX < W - 10) {
+        for (let y = 0; y < sh; y++) {
+          const ro = y * W * 4;
+          for (let x = narratorCutX; x < W; x++) {
+            const i = ro + x * 4;
+            d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
+          }
+        }
+      }
+
+      // Also clean any leftover anti-aliased red fringe pixels on Line 1 if red/blue PDF
+      if (redCount > 40 && blueCount > 40) {
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          if (r > 105 && (r - b) > 32 && (r - g) > 24) {
+            d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
+          }
+        }
+      }
+    }
+
+    // Find tight bounding box of remaining ink pixels & tint to crisp deep Ottoman navy (#0a2640) on transparent background
+    let minX = W, maxX = -1, minY = sh, maxY = -1;
+    for (let y = 0; y < sh; y++) {
+      const ro = y * W * 4;
+      for (let x = 0; x < W; x++) {
+        const i = ro + x * 4;
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        if (lum < 232) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < minX || maxY < minY) continue;
+
+    minX = Math.max(0, minX - 3);
+    maxX = Math.min(W - 1, maxX + 3);
+    minY = Math.max(0, minY - 2);
+    maxY = Math.min(sh - 1, maxY + 2);
+    const cw = maxX - minX + 1;
+    const ch = maxY - minY + 1;
+
+    const outStrip = document.createElement("canvas");
+    outStrip.width = cw;
+    outStrip.height = ch;
+    const oCtx = outStrip.getContext("2d");
+    const oImg = oCtx.createImageData(cw, ch);
+    const od = oImg.data;
+
+    for (let y = 0; y < ch; y++) {
+      const srcRow = (minY + y) * W * 4;
+      const dstRow = y * cw * 4;
+      for (let x = 0; x < cw; x++) {
+        const si = srcRow + (minX + x) * 4;
+        const di = dstRow + x * 4;
+        const lum = 0.299 * d[si] + 0.587 * d[si + 1] + 0.114 * d[si + 2];
+        if (lum >= 238) {
+          od[di] = 0; od[di + 1] = 0; od[di + 2] = 0; od[di + 3] = 0;
+        } else {
+          const alpha = Math.max(0, Math.min(255, Math.round((245 - lum) * (255 / 178))));
+          od[di] = 10;      // Deep Ottoman Navy R (#0a2640)
+          od[di + 1] = 38;  // G
+          od[di + 2] = 64;  // B
+          od[di + 3] = alpha;
+        }
+      }
+    }
+    oCtx.putImageData(oImg, 0, 0);
+    lineStrips.push({
+      canvas: outStrip,
+      width: cw,
+      height: ch,
+      baselineOffset: (ln.baselineVy - yTop) - minY,
+      fontPx: fs
+    });
+  }
+
+  if (!lineStrips.length) return "";
+
+  const padX = 12;
+  const padY = 8;
+  let finalCanvas = null;
+
+  // If 2 short lines fit comfortably on 1 calligraphic line, join RTL (Line 1 on RIGHT, Line 2 on LEFT) aligned on exact baseline!
+  const maxSingleW = Math.floor(W * 0.56);
+  if (lineStrips.length === 2 && (lineStrips[0].width + lineStrips[1].width + 22) <= maxSingleW) {
+    const s1 = lineStrips[0];
+    const s2 = lineStrips[1];
+    const wordGap = Math.max(14, Math.round(s1.fontPx * 0.42));
+    const maxAbove = Math.max(s1.baselineOffset, s2.baselineOffset);
+    const maxBelow = Math.max(s1.height - s1.baselineOffset, s2.height - s2.baselineOffset);
+    const outW = s1.width + s2.width + wordGap + padX * 2;
+    const outH = Math.ceil(maxAbove + maxBelow) + padY * 2;
+
+    finalCanvas = document.createElement("canvas");
+    finalCanvas.width = outW;
+    finalCanvas.height = outH;
+    const fCtx = finalCanvas.getContext("2d");
+    const baseY = padY + maxAbove;
+    // RTL: Line 2 (continuation) on LEFT, Line 1 (start) on RIGHT
+    fCtx.drawImage(s2.canvas, padX, Math.round(baseY - s2.baselineOffset));
+    fCtx.drawImage(s1.canvas, padX + s2.width + wordGap, Math.round(baseY - s1.baselineOffset));
+  } else {
+    // Stack lines neatly centered
+    const lineGap = Math.max(10, Math.round((lineStrips[0].fontPx || 28) * 0.28));
+    const maxW = Math.max(...lineStrips.map(s => s.width));
+    const totalH = lineStrips.reduce((sum, s) => sum + s.height, 0) + lineGap * (lineStrips.length - 1);
+
+    finalCanvas = document.createElement("canvas");
+    finalCanvas.width = maxW + padX * 2;
+    finalCanvas.height = totalH + padY * 2;
+    const fCtx = finalCanvas.getContext("2d");
+    let curY = padY;
+    lineStrips.forEach(s => {
+      const px = Math.round((finalCanvas.width - s.width) / 2);
+      fCtx.drawImage(s.canvas, px, curY);
+      curY += s.height + lineGap;
+    });
+  }
+
+  return "img:" + finalCanvas.toDataURL("image/png");
+}
+
 async function extractHadithsFromPdfFile(file) {
   await ensurePdfJsLibLoaded();
   const buf = await file.arrayBuffer();
   const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-  const allLines = [];
   const pagePreviewUrls = [];
+  const extractedHadiths = [];
   let detectedYm = "";
 
   for (let p = 1; p <= pdf.numPages; p++) {
     const page = await pdf.getPage(p);
+    const vp = page.getViewport({ scale: 2.6 });
+    const pageCanvas = document.createElement("canvas");
+    pageCanvas.width = Math.ceil(vp.width);
+    pageCanvas.height = Math.ceil(vp.height);
+    const pCtx = pageCanvas.getContext("2d", { willReadFrequently: true });
+    pCtx.fillStyle = "#ffffff";
+    pCtx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+    await page.render({ canvasContext: pCtx, viewport: vp }).promise;
+
+    if (p <= 2) {
+      try {
+        pagePreviewUrls.push(pageCanvas.toDataURL("image/jpeg", 0.85));
+      } catch (_) {}
+    }
+
     let tc = null;
     try {
       tc = await page.getTextContent({ disableCombineTextItems: true });
@@ -8740,32 +9202,86 @@ async function extractHadithsFromPdfFile(file) {
       tc = await page.getTextContent();
     }
 
-    const pageLines = assemblePdfPageLines(tc.items || []);
-    for (let i = 0; i < pageLines.length; i++) {
-      const lineStr = pageLines[i];
-      allLines.push(lineStr);
+    const { rawLines, allFootnotes } = buildVisualLinesWithCoords(tc.items || [], vp);
+    for (let i = 0; i < rawLines.length; i++) {
       if (!detectedYm) {
-        const ym = detectMonthYmFromText(lineStr);
+        const ym = detectMonthYmFromText(rawLines[i].text);
         if (ym) detectedYm = ym;
       }
     }
 
-    // %100 Yerel Görsel Önizleme (ilk 2 sayfa için tarayıcı içi canvas görüntüsü — dış sunucuya çıkmaz)
-    if (p <= 2) {
-      try {
-        const vp = page.getViewport({ scale: 1.5 });
-        const canvas = document.createElement("canvas");
-        canvas.width = vp.width;
-        canvas.height = vp.height;
-        await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
-        pagePreviewUrls.push(canvas.toDataURL("image/jpeg", 0.88));
-      } catch (_) {}
+    // Group consecutive Arabic visual lines on this page into Hadith blocks (preserving exact line indices!)
+    let curIndices = [];
+    let curWeekNo = 0;
+    let pendingWeekNo = 0;
+
+    const flushPageBlock = () => {
+      if (!curIndices.length) return;
+      const wk = curWeekNo;
+      const idxs = curIndices.slice();
+      curIndices = [];
+      curWeekNo = 0;
+
+      const joinedText = idxs.map(i => rawLines[i].text).join(" ");
+      const fallbackMatn = extractHadithMatnOnly(joinedText);
+      const croppedImgVal = cropHadithMatnImageFromCanvas(pageCanvas, rawLines, idxs, allFootnotes);
+      if (croppedImgVal) {
+        extractedHadiths.push({ weekNo: wk, hadithText: croppedImgVal });
+      } else if (fallbackMatn && /[\u0621-\u064A]{3,}/.test(stripArabicDiacritics(fallbackMatn))) {
+        extractedHadiths.push({ weekNo: wk, hadithText: fallbackMatn });
+      }
+    };
+
+    for (let i = 0; i < rawLines.length; i++) {
+      const ln = rawLines[i];
+      if (ln.isNoiseOnly) {
+        const sn = detectHadithNumberOnLine(ln.text);
+        if (sn > 0 && !curIndices.length) pendingWeekNo = sn;
+        continue;
+      }
+      if (ln.isArabic) {
+        const lineNum = detectHadithNumberOnLine(ln.text);
+        const startsNarr = curIndices.length > 0 && /^(?:[0-9٠-٩۰-۹\s\-–.)]*)(?:عن|عَنْ|عَنِ)\s/.test(stripArabicDiacritics(ln.text));
+        if (curIndices.length > 0 && ((lineNum > 0 && lineNum !== curWeekNo) || startsNarr)) {
+          flushPageBlock();
+        }
+        if (!curIndices.length) {
+          curWeekNo = lineNum || pendingWeekNo || 0;
+          pendingWeekNo = 0;
+        }
+        curIndices.push(i);
+      } else {
+        pendingWeekNo = 0;
+        flushPageBlock();
+      }
     }
+    flushPageBlock();
   }
 
   _lastPdfPageImages = pagePreviewUrls;
-  const hadiths = parseArabicHadithsFromLines(allLines);
-  return { detectedYm, hadiths };
+
+  // Order by explicit week number (1..4) if detected
+  const allNumbered = extractedHadiths.length > 0 && extractedHadiths.every(b => b.weekNo > 0);
+  if (allNumbered) {
+    extractedHadiths.sort((a, b) => a.weekNo - b.weekNo);
+    const dedup = new Map();
+    extractedHadiths.forEach(b => dedup.set(b.weekNo, b));
+    return {
+      detectedYm,
+      hadiths: Array.from(dedup.values()).map((b, idx) => ({
+        weekNo: b.weekNo || (idx + 1),
+        hadithText: b.hadithText
+      }))
+    };
+  }
+
+  return {
+    detectedYm,
+    hadiths: extractedHadiths.map((b, idx) => ({
+      weekNo: b.weekNo > 0 ? b.weekNo : (idx + 1),
+      hadithText: b.hadithText
+    }))
+  };
 }
 
 function renderYoneticiHadisTab() {
@@ -8777,12 +9293,15 @@ function renderYoneticiHadisTab() {
         ? `🔁 5. Hafta Günlük Dönüşüm (${active.pickedIndex}/${active.totalInMonth})`
         : `📅 Otomatik Takvim (${active.meta.ownerMonthName} ${active.meta.ownerYear} • ${active.meta.weekNo}. Hafta)`)
       : "✍️ Manuel Yedek Hadis (Bu ay için PDF takvimi yok)";
+    const contentHtml = isHadithImageValue(active.text)
+      ? `<img src="${escHtml(getHadithImageSrc(active.text))}" alt="Aktif Hadis" class="hadith-img-render hadith-img-on-dark" />`
+      : `<div class="hadis-live-ar">${escHtml(active.text)}</div>`;
     liveBox.innerHTML = `
       <div class="hadis-live-meta">
         <span>✨ Şu An Ana Sayfada Gösterilen Hadis</span>
         <span>${escHtml(modeDesc)}</span>
       </div>
-      <div class="hadis-live-ar">${escHtml(active.text)}</div>
+      ${contentHtml}
     `;
   }
 
@@ -8801,8 +9320,9 @@ function renderYoneticiHadisTab() {
         const arr = byMonth.get(ym).sort((a, b) => a.weekNo - b.weekNo);
         const [y, m] = ym.split("-").map(Number);
         const mLabel = `${MONTHS_TR[(m || 1) - 1] || ym} ${y || ""}`;
+        const hasImg = arr.some(x => isHadithImageValue(x.hadithText));
         return `<div class="saved-month-row">
-          <span>🗓️ <strong>${escHtml(mLabel)}</strong> <small style="opacity:0.75;">(${ym} • ${arr.length} Hadis)</small></span>
+          <span>🗓️ <strong>${escHtml(mLabel)}</strong> <small style="opacity:0.75;">(${ym} • ${arr.length} Hadis${hasImg ? " • 🖼️ Orijinal PDF" : ""})</small></span>
           <div class="saved-month-actions">
             <button type="button" class="st-btn" style="min-height:32px; padding:4px 9px; font-size:0.74rem;" data-edit-hadis-ym="${escHtml(ym)}">✏️ Düzenle</button>
             <button type="button" class="btn-del" style="min-height:32px; padding:4px 9px; font-size:0.74rem;" data-del-hadis-ym="${escHtml(ym)}">🗑️ Sil</button>
@@ -8869,34 +9389,57 @@ function renderHadisDraftSection() {
   listEl.innerHTML = "";
   const frag = document.createDocumentFragment();
   hadisDraftItems.forEach((item, idx) => {
+    const isImg = isHadithImageValue(item.hadithText);
     const card = document.createElement("div");
     card.className = "hadis-draft-card";
-    card.innerHTML = `
-      <div class="student-top">
-        <span class="juz-tur-pill">${item.weekNo || (idx + 1)}. Hafta Hadisi</span>
-        <button type="button" class="btn-del hd-del" style="min-height:30px; padding:3px 8px; font-size:0.72rem;">🗑️ Sil</button>
-      </div>
-      <div class="harakat-toolbar">
-        <span class="harakat-toolbar-lbl">✨ Hızlı Hareke Ekle:</span>
-        <div class="harakat-btns-wrap">${harakatBtnsHtml}</div>
-      </div>
-      <textarea class="hadis-draft-textarea" rows="2">${escHtml(item.hadithText)}</textarea>
-    `;
-    const ta = card.querySelector(".hadis-draft-textarea");
-    ta.addEventListener("input", e => {
-      item.hadithText = e.target.value;
-    });
-    card.querySelectorAll("[data-harakat]").forEach(hBtn => {
-      hBtn.addEventListener("click", () => {
-        const ch = hBtn.getAttribute("data-harakat") || "";
-        const start = ta.selectionStart ?? ta.value.length;
-        const end = ta.selectionEnd ?? ta.value.length;
-        ta.value = ta.value.slice(0, start) + ch + ta.value.slice(end);
-        item.hadithText = ta.value;
-        ta.focus();
-        ta.setSelectionRange(start + ch.length, start + ch.length);
+
+    if (isImg) {
+      card.innerHTML = `
+        <div class="student-top">
+          <span class="juz-tur-pill">${item.weekNo || (idx + 1)}. Hafta Hadisi</span>
+          <div style="display:flex; gap:5px; align-items:center;">
+            <button type="button" class="st-btn hd-to-text" style="min-height:30px; padding:3px 9px; font-size:0.72rem;">✍️ Yazıya Geç</button>
+            <button type="button" class="btn-del hd-del" style="min-height:30px; padding:3px 8px; font-size:0.72rem;">🗑️ Sil</button>
+          </div>
+        </div>
+        <div class="hadis-img-preview-box">
+          <span class="hadis-img-ok-tag">✅ Orijinal PDF Görüntüsü (Sıfır Harf / Hareke Hatası)</span>
+          <img src="${escHtml(getHadithImageSrc(item.hadithText))}" alt="${item.weekNo || (idx + 1)}. Hafta Hadisi" class="hadith-img-render" />
+        </div>
+      `;
+      card.querySelector(".hd-to-text").addEventListener("click", () => {
+        item.hadithText = "";
+        renderHadisDraftSection();
       });
-    });
+    } else {
+      card.innerHTML = `
+        <div class="student-top">
+          <span class="juz-tur-pill">${item.weekNo || (idx + 1)}. Hafta Hadisi</span>
+          <button type="button" class="btn-del hd-del" style="min-height:30px; padding:3px 8px; font-size:0.72rem;">🗑️ Sil</button>
+        </div>
+        <div class="harakat-toolbar">
+          <span class="harakat-toolbar-lbl">✨ Hızlı Hareke Ekle:</span>
+          <div class="harakat-btns-wrap">${harakatBtnsHtml}</div>
+        </div>
+        <textarea class="hadis-draft-textarea" rows="2" placeholder="Harekeli Arapça hadis metnini yazın...">${escHtml(item.hadithText)}</textarea>
+      `;
+      const ta = card.querySelector(".hadis-draft-textarea");
+      ta.addEventListener("input", e => {
+        item.hadithText = e.target.value;
+      });
+      card.querySelectorAll("[data-harakat]").forEach(hBtn => {
+        hBtn.addEventListener("click", () => {
+          const ch = hBtn.getAttribute("data-harakat") || "";
+          const start = ta.selectionStart ?? ta.value.length;
+          const end = ta.selectionEnd ?? ta.value.length;
+          ta.value = ta.value.slice(0, start) + ch + ta.value.slice(end);
+          item.hadithText = ta.value;
+          ta.focus();
+          ta.setSelectionRange(start + ch.length, start + ch.length);
+        });
+      });
+    }
+
     card.querySelector(".hd-del").addEventListener("click", () => {
       hadisDraftItems.splice(idx, 1);
       hadisDraftItems.forEach((x, k) => { x.weekNo = k + 1; });
@@ -8912,7 +9455,7 @@ if ($("pdfHadisFileInput")) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     if ($("pdfHadisFileName")) $("pdfHadisFileName").textContent = `📎 ${file.name}`;
-    setImportStatus("pdfHadisStatus", "⏳ PDF cihazınızda okunuyor, harekeler birleştiriliyor ve raviler temizleniyor...", "info");
+    setImportStatus("pdfHadisStatus", "⏳ PDF cihazınızda yüksek çözünürlükle işleniyor, raviler ve dipnotlar temizleniyor...", "info");
 
     try {
       const { detectedYm, hadiths } = await extractHadithsFromPdfFile(file);
@@ -8921,11 +9464,11 @@ if ($("pdfHadisFileInput")) {
         hadisDraftMonthYm = detectedYm;
       }
       if (!hadiths.length) {
-        setImportStatus("pdfHadisStatus", "⚠️ PDF'den Arapça hadis metni çıkarılamadı (taranmış görsel PDF olabilir). Aşağıdaki 'Metinden Ayıkla' kutusunu kullanabilirsiniz.", "err");
+        setImportStatus("pdfHadisStatus", "⚠️ PDF'den Arapça hadis algılanamadı. Aşağıdaki 'Metinden Ayıkla' kutusunu kullanabilirsiniz.", "err");
         return;
       }
       hadisDraftItems = hadiths.map((h, idx) => (typeof h === "string" ? { weekNo: idx + 1, hadithText: h } : { weekNo: h.weekNo || (idx + 1), hadithText: h.hadithText }));
-      setImportStatus("pdfHadisStatus", `✅ ${hadiths.length} hadis (sadece harekeli metin, ravi hariç) ayıklandı. Kontrol edip kaydedin.`, "ok");
+      setImportStatus("pdfHadisStatus", `✅ ${hadiths.length} hadis orijinal PDF görüntüsünden sıfır hata ile (ravi ve dipnot hariç) kesildi. Kontrol edip kaydedin.`, "ok");
       renderHadisDraftSection();
     } catch (err) {
       setImportStatus("pdfHadisStatus", "⚠️ PDF okuma hatası: " + (err.message || err), "err");

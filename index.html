@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist26">
+  <link rel="stylesheet" href="style.css?v=ist27">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -993,6 +993,7 @@
         <button type="button" class="yonetici-tab-btn" data-ytab="mufredat" role="tab">📊 Müfredat</button>
         <button type="button" class="yonetici-tab-btn" data-ytab="hadis" role="tab">🕌 Hadis</button>
         <button type="button" class="yonetici-tab-btn" data-ytab="tatil" role="tab">🏖️ Tatil</button>
+        <button type="button" class="yonetici-tab-btn" data-ytab="donem" role="tab">🎓 Yeni Dönem</button>
       </div>
 
       <!-- SEKME 1: GENEL & PIN -->
@@ -1201,6 +1202,170 @@
         </div>
       </div>
 
+
+      <!-- SEKME 6: YENİ DÖNEM / EĞİTİM YILI GEÇİŞ SİHİRBAZI (v=ist35) -->
+      <div id="yoneticiTabDonem" class="yonetici-tab-pane hidden">
+
+        <!-- ADIM 1: ARŞİV & EXCEL ŞABLONU -->
+        <div class="student-card import-card-box" style="margin-bottom:10px;">
+          <div class="donem-step-head">
+            <span class="donem-step-badge">ADIM 1</span>
+            <span class="field-lbl" style="margin:0;">📦 Eski Dönemi Yedekle &amp; Excel Şablonunu Al</span>
+          </div>
+          <div class="privacy-mini-note" style="margin-bottom:8px;">
+            🔒 <strong>%100 Yerel &amp; Güvenli:</strong> Excel okuma/yazma işlemleri tarayıcıda yapılır, dış sunucuya gönderilmez.
+          </div>
+          <div class="donem-btn-row">
+            <button id="donemBackupJsonBtn" class="st-btn" type="button">📦 Tam Arşivi İndir (JSON)</button>
+            <button id="donemExportActiveXlsxBtn" class="st-btn" type="button">📥 Mevcut Listeyi Excel İndir</button>
+            <button id="donemExportBlankXlsxBtn" class="st-btn" type="button">📄 Boş Şablon İndir</button>
+          </div>
+          <div id="donemStep1Status" class="notif-hint-line hidden" style="margin-top:7px;"></div>
+        </div>
+
+        <!-- ADIM 2: AKILLI EXCEL YÜKLEME & EŞLEŞTİRME -->
+        <div class="student-card import-card-box" style="margin-bottom:10px;">
+          <div class="donem-step-head">
+            <span class="donem-step-badge">ADIM 2</span>
+            <span class="field-lbl" style="margin:0;">📊 Yeni Grup / Nevi / Talebe Excel Yükle (Akıllı Eşleştirme)</span>
+          </div>
+          <div class="privacy-mini-note" style="margin-bottom:8px;">
+            🛡️ <strong>Cüz &amp; Tur Kilidi Aktif:</strong> Veritabanında zaten bulunan talebelerin <strong>Cüz, Tur, Sayfa ve Mod (Hafız / Haşlama)</strong> bilgileri asla sıfırlanmaz; sadece yeni grubu ve doldurulmuşsa WA numarası güncellenir. Listede olmayan eski talebeler varsayılan olarak <strong>çıkarılacak</strong> işaretlenir.
+          </div>
+
+          <label for="donemExcelInput" class="file-drop-zone" style="cursor:pointer;">
+            <span style="font-size:1.45rem;">📂</span>
+            <span class="file-drop-title">Yeni Dönem Excel Dosyasını Seçin (.xlsx / .xls)</span>
+            <span class="privacy-mini-note" style="margin:0;">2 Sayfa: <strong>Gruplar</strong> &amp; <strong>Talebeler</strong> (Yukarıdaki şablon formatında)</span>
+            <input id="donemExcelInput" type="file" accept=".xlsx,.xls,.csv" style="display:none;" />
+          </label>
+
+          <div id="donemParseStatus" class="notif-hint-line hidden" style="margin-top:8px;"></div>
+
+          <!-- ÖNİZLEME PANELİ (Yükleme Sonrası Görünür) -->
+          <div id="donemPreviewPanel" class="donem-preview-panel hidden">
+            <div class="donem-kpi-grid" id="donemPreviewKpis"></div>
+
+            <div class="donem-preview-sec">
+              <div class="donem-sec-title">👥 Yeni Dönem Grup &amp; Nevi Planı</div>
+              <div id="donemPreviewGroups" class="donem-list-box"></div>
+            </div>
+
+            <div id="donemSecNewWrap" class="donem-preview-sec hidden">
+              <div class="donem-sec-title is-new">🟢 Yeni Eklenecek Talebeler</div>
+              <div id="donemPreviewNew" class="donem-list-box"></div>
+            </div>
+
+            <div id="donemSecKeptWrap" class="donem-preview-sec hidden">
+              <div class="donem-sec-title is-kept">🔵 Mevcut / Grup Değiştirenler (🔒 Cüz &amp; Tur Korunur)</div>
+              <div id="donemPreviewKept" class="donem-list-box"></div>
+            </div>
+
+            <div id="donemSecPromWrap" class="donem-preview-sec hidden">
+              <div class="donem-sec-title is-prom">🟡 Bölüm Değişimi / Terfi (Hazırlık ↔ Hafızlık)</div>
+              <div id="donemPreviewProm" class="donem-list-box"></div>
+            </div>
+
+            <div id="donemSecRemWrap" class="donem-preview-sec hidden">
+              <div class="donem-sec-head-between">
+                <div class="donem-sec-title is-rem" style="margin:0;">🔴 Excel'de Olmayanlar → Çıkarılacak</div>
+                <label class="donem-mini-chk">
+                  <input type="checkbox" id="donemToggleAllRemoveChk" checked />
+                  <span>Tümünü Çıkar</span>
+                </label>
+              </div>
+              <div class="privacy-mini-note" style="margin:3px 0 6px;">ℹ️ İşaretli olanlar aktif listeden çıkarılır (mezun/ayrılan). Yanlışlıkla unutulan varsa işaretini kaldırabilirsiniz.</div>
+              <div id="donemPreviewRem" class="donem-list-box"></div>
+            </div>
+
+            <div id="donemSecRemGrpWrap" class="donem-preview-sec hidden">
+              <label class="donem-mini-chk" style="font-size:0.78rem; font-weight:700;">
+                <input type="checkbox" id="donemRemoveOldGroupsChk" checked />
+                <span id="donemRemoveOldGroupsLabel">Excel'de olmayan eski boş grupları da kaldır</span>
+              </label>
+            </div>
+
+            <div class="donem-apply-bar">
+              <button id="donemApplyMergeBtn" class="btn btn-primary" type="button">✅ Yeni Dönem Listesini Sunucuya Uygula</button>
+              <button id="donemCancelPreviewBtn" class="st-btn" type="button">✕ Önizlemeyi İptal Et</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADIM 2B (EKSTRA): TEKİL HIZLI NAKİL / TERFİ -->
+        <details class="student-card donem-quick-details" style="margin-bottom:10px;">
+          <summary class="donem-details-summary">🔄 Hızlı Tekil Nakil / Hazırlık → Hafızlık Terfi (Excel Olmadan)</summary>
+          <div class="donem-quick-body">
+            <div class="privacy-mini-note" style="margin-bottom:6px;">
+              Dönem içinde tek bir talebenin grubunu değiştirmek veya Hazırlık'tan Hafızlık'a geçirmek için kullanabilirsiniz (Cüz/Tur &amp; WA no korunur).
+            </div>
+            <div class="special-sched-row">
+              <div>
+                <span class="field-lbl">Talebe Seçin</span>
+                <select id="donemQuickStudentSelect" style="width:100%;"></select>
+              </div>
+              <div>
+                <span class="field-lbl">Hedef Grup</span>
+                <select id="donemQuickTargetGroupSelect" style="width:100%;"></select>
+              </div>
+            </div>
+            <button id="donemQuickTransferBtn" class="st-btn" type="button" style="margin-top:8px; width:100%;">🔄 Seçili Talebeyi Hedef Gruba Taşı</button>
+          </div>
+        </details>
+
+        <!-- ADIM 3: ESKİ DÖNEM GÜNLÜK KAYITLARINI TEMİZLE (İSTEĞE BAĞLI) -->
+        <div class="student-card donem-reset-card" style="margin-bottom:10px;">
+          <div class="donem-step-head">
+            <span class="donem-step-badge is-danger">ADIM 3</span>
+            <span class="field-lbl" style="margin:0;">🧹 Eski Dönem Günlük Kayıtlarını Temizle (İsteğe Bağlı)</span>
+          </div>
+          <div class="donem-safe-banner">
+            🔒 <strong>ASLA SİLİNMEYENLER:</strong> Hocaların bildirim abonelikleri (Push), PIN kodları, Gruplar, Talebeler ve Tema ayarları %100 korunur.
+          </div>
+
+          <div class="donem-reset-checks">
+            <label class="donem-chk-item">
+              <input type="checkbox" id="rstChkHafizlikLogs" checked />
+              <span>📖 Hafızlık günlük yoklama, aylık rapor &amp; imtihan notları</span>
+            </label>
+            <label class="donem-chk-item">
+              <input type="checkbox" id="rstChkHazirlikLogs" checked />
+              <span>🌱 Hazırlık ders &amp; ezber günlük kayıtları</span>
+            </label>
+            <label class="donem-chk-item">
+              <input type="checkbox" id="rstChkPrayerLogs" checked />
+              <span>🕌 Namaz 5 vakit yoklama geçmişi</span>
+            </label>
+            <label class="donem-chk-item">
+              <input type="checkbox" id="rstChkMufredat" checked />
+              <span>📊 Eski Müfredat planları &amp; Cumartesi raporları</span>
+            </label>
+            <label class="donem-chk-item">
+              <input type="checkbox" id="rstChkHolidays" checked />
+              <span>🏖️ Eski Tatil &amp; 3 Aylık Kontrol planları</span>
+            </label>
+            <label class="donem-chk-item">
+              <input type="checkbox" id="rstChkNotifLogs" checked />
+              <span>🔔 Eski bildirim geçmişi kayıtları (abonelikler korunur)</span>
+            </label>
+            <label class="donem-chk-item">
+              <input type="checkbox" id="rstChkNamazExtra" />
+              <span>👤 Namaz ekstra (misafir) talebe listesi</span>
+            </label>
+            <label class="donem-chk-item">
+              <input type="checkbox" id="rstChkHadisSched" />
+              <span>📜 Aylık PDF Hadis takvimleri (varsayılan korunur)</span>
+            </label>
+          </div>
+
+          <div class="donem-confirm-row">
+            <input type="text" id="donemResetConfirmInput" placeholder="Onay için SIFIRLA yazın..." autocomplete="off" />
+            <button id="donemExecuteResetBtn" class="btn btn-sm donem-danger-btn" type="button" disabled>🧹 Seçili Eski Kayıtları Temizle</button>
+          </div>
+          <div id="donemResetStatus" class="notif-hint-line hidden" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
       <div id="yoneticiMainSaveBar" class="action-bar" style="grid-template-columns:1fr; margin-bottom:0;">
         <button id="saveYoneticiBtn" class="btn btn-primary" type="button">💾 Genel Ayarları / Grupları / Tatilleri Kaydet</button>
       </div>
@@ -1298,6 +1463,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist34" defer></script>
+  <script src="app.js?v=ist35" defer></script>
 </body>
 </html>

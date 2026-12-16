@@ -1864,7 +1864,7 @@ details.subtle-slip > summary { cursor: pointer; font-weight: 800; color: var(--
 
 .hz-chk-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 5px;
 }
 .hz-chk-btn {
@@ -3438,7 +3438,7 @@ body[data-theme="bogaz"] .bento-hz {
   box-shadow: 0 3px 9px rgba(10, 38, 64, 0.18);
 }
 
-@media (max-width: 560px) {
+@media (max-width: 660px) {
   .yonetici-tabs-bar {
     display: flex;
     overflow-x: auto;
@@ -5956,3 +5956,259 @@ body.no-season-anim[data-season="yaz"] .group-pick-btn::before,
 body.no-season-anim[data-season="yaz"] .subpage-shell::before {
   opacity: 0 !important;
 }
+
+
+/* ==========================================================================
+   YENİ DÖNEM / EĞİTİM YILI GEÇİŞ SİHİRBAZI (v=ist27 — Light & Gece Uyumlu)
+   ========================================================================== */
+.donem-step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.donem-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--emerald);
+  color: #fffdf7;
+  border: 1px solid var(--gold);
+  flex-shrink: 0;
+}
+.donem-step-badge.is-danger {
+  background: var(--tulip-red);
+  border-color: #f87171;
+}
+.donem-btn-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+@media (max-width: 540px) {
+  .donem-btn-row {
+    grid-template-columns: 1fr;
+  }
+}
+.donem-preview-panel {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1.5px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.donem-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+@media (max-width: 480px) {
+  .donem-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.donem-kpi-chip {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 6px;
+  text-align: center;
+}
+.donem-kpi-chip strong {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.donem-kpi-chip small {
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.donem-kpi-chip.k-new { border-left: 3.5px solid #16a34a; }
+.donem-kpi-chip.k-new strong { color: #15803d; }
+.donem-kpi-chip.k-kept { border-left: 3.5px solid #2563eb; }
+.donem-kpi-chip.k-kept strong { color: #1d4ed8; }
+.donem-kpi-chip.k-prom { border-left: 3.5px solid #d97706; }
+.donem-kpi-chip.k-prom strong { color: #b45309; }
+.donem-kpi-chip.k-rem { border-left: 3.5px solid #dc2626; }
+.donem-kpi-chip.k-rem strong { color: #b91c1c; }
+
+.donem-preview-sec {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 9px 10px;
+}
+.donem-sec-head-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.donem-sec-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--emerald-deep);
+  margin-bottom: 6px;
+}
+.donem-sec-title.is-new { color: #15803d; }
+.donem-sec-title.is-kept { color: #1d4ed8; }
+.donem-sec-title.is-prom { color: #b45309; }
+.donem-sec-title.is-rem { color: #b91c1c; }
+
+.donem-list-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.donem-row-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--gold-soft);
+  border: 1px solid var(--border);
+  font-size: 0.77rem;
+  font-weight: 600;
+}
+.donem-row-item.is-rem-row {
+  background: var(--danger-bg);
+  border-color: rgba(220, 38, 38, 0.35);
+}
+.donem-row-main {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+.donem-row-meta {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: right;
+  flex-shrink: 0;
+}
+.donem-mini-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.donem-apply-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 2px;
+}
+.donem-quick-details {
+  border-left: 4px solid var(--emerald-light);
+}
+.donem-details-summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--emerald-deep);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.donem-details-summary::-webkit-details-marker { display: none; }
+.donem-quick-body {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--border);
+}
+.donem-reset-card {
+  border-left: 5px solid var(--tulip-red);
+}
+.donem-safe-banner {
+  background: var(--success-bg);
+  color: var(--success-tx);
+  border: 1px solid rgba(22, 163, 74, 0.45);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 9px;
+}
+.donem-reset-checks {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 10px;
+  margin-bottom: 10px;
+}
+@media (max-width: 540px) {
+  .donem-reset-checks {
+    grid-template-columns: 1fr;
+  }
+}
+.donem-chk-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  padding: 5px 7px;
+  border-radius: 8px;
+  background: var(--gold-soft);
+  border: 1px solid var(--border);
+}
+.donem-chk-item input[type="checkbox"] {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.donem-confirm-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 520px) {
+  .donem-confirm-row {
+    grid-template-columns: 1fr;
+  }
+}
+.donem-danger-btn {
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  color: #ffffff;
+  border: 1px solid #f87171;
+  font-weight: 800;
+}
+.donem-danger-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Gece / Kandil Dark Mode Uyumu (Yeni Dönem) */
+body[data-theme="gece"] .donem-sec-title,
+body[data-theme="gece"] .donem-details-summary { color: #f7eed8; }
+body[data-theme="gece"] .donem-kpi-chip.k-new strong,
+body[data-theme="gece"] .donem-sec-title.is-new { color: #86efac; }
+body[data-theme="gece"] .donem-kpi-chip.k-kept strong,
+body[data-theme="gece"] .donem-sec-title.is-kept { color: #93c5fd; }
+body[data-theme="gece"] .donem-kpi-chip.k-prom strong,
+body[data-theme="gece"] .donem-sec-title.is-prom { color: #fde68a; }
+body[data-theme="gece"] .donem-kpi-chip.k-rem strong,
+body[data-theme="gece"] .donem-sec-title.is-rem { color: #fca5a5; }

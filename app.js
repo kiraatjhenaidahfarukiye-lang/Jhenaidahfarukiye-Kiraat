@@ -6761,7 +6761,8 @@ function setYoneticiTab(tabKey) {
     gruplar: "yoneticiTabGruplar",
     mufredat: "yoneticiTabMufredat",
     hadis: "yoneticiTabHadis",
-    tatil: "yoneticiTabTatil"
+    tatil: "yoneticiTabTatil",
+    donem: "yoneticiTabDonem"
   };
   Object.keys(panes).forEach(k => {
     const el = $(panes[k]);
@@ -6775,10 +6776,13 @@ function setYoneticiTab(tabKey) {
   }
   const mainSaveBar = $("yoneticiMainSaveBar");
   if (mainSaveBar) {
-    mainSaveBar.classList.toggle("hidden", activeYoneticiTab === "mufredat" || activeYoneticiTab === "hadis");
+    mainSaveBar.classList.toggle("hidden", activeYoneticiTab === "mufredat" || activeYoneticiTab === "hadis" || activeYoneticiTab === "donem");
   }
   if (activeYoneticiTab === "hadis") {
     renderYoneticiHadisTab();
+  }
+  if (activeYoneticiTab === "donem") {
+    populateYeniDonemQuickTransferSelects();
   }
 }
 
@@ -11011,4 +11015,1181 @@ if ($("setDeviceAnimSelect")) {
   $("setDeviceAnimSelect").addEventListener("change", (e) => {
     setLocalDeviceAnim(e.target.value);
   });
+}
+
+
+
+// ============================================================================
+// YENİ DÖNEM / EĞİTİM YILI GEÇİŞ SİHİRBAZI (v=ist35 — %100 Yerel Excel + Güvenli Reset)
+// 1) Tek tıkla tam JSON arşivi indirme (tüm dönem kayıtları)
+// 2) 2 sayfalık (Gruplar + Talebeler) mevcut liste veya boş Excel şablonu oluşturma
+// 3) Akıllı Eşleştirme (Smart Merge): Mevcut talebelerin Cüz, Tur, Sayfa & Modu KİLİTLİ KORUNUR!
+//    Excel'de bulunmayan eski talebeler varsayılan olarak "çıkarılacak" (checked) işaretlenir.
+// 4) Tekil hızlı nakil / Hazırlık -> Hafızlık terfi aracı
+// 5) Eski dönem günlük loglarını seçmeli temizleme (Push abonelikleri & PIN %100 korunur!)
+// ============================================================================
+let _donemPreviewState = null;
+
+function setDonemHint(elId, msg, tone = "info") {
+  const el = $(elId);
+  if (!el) return;
+  el.classList.remove("hidden", "is-ok", "is-err", "is-info");
+  if (!msg) {
+    el.classList.add("hidden");
+    el.textContent = "";
+    return;
+  }
+  if (tone === "ok") el.classList.add("is-ok");
+  else if (tone === "err") el.classList.add("is-err");
+  else el.classList.add("is-info");
+  el.textContent = msg;
+}
+
+function normMatchKey(str) {
+  return String(str || "")
+    .trim()
+    .replace(/İ/g, "i").replace(/I/g, "i").replace(/ı/g, "i")
+    .replace(/Ş/g, "s").replace(/ş/g, "s")
+    .replace(/Ğ/g, "g").replace(/ğ/g, "g")
+    .replace(/Ü/g, "u").replace(/ü/g, "u")
+    .replace(/Ö/g, "o").replace(/ö/g, "o")
+    .replace(/Ç/g, "c").replace(/ç/g, "c")
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+}
+
+function normPhoneDigits(str) {
+  return String(str || "").replace(/\D+/g, "");
+}
+
+function triggerLocalFileDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    try { document.body.removeChild(a); } catch (_) {}
+    URL.revokeObjectURL(url);
+  }, 500);
+}
+
+// 1) TAM ARŞİV YEDEĞİ İNDİR (JSON)
+async function downloadFullSemesterArchiveJson() {
+  const btn = $("donemBackupJsonBtn");
+  if (btn) btn.disabled = true;
+  setDonemHint("donemStep1Status", "⏳ Sunucudan tüm dönem kayıtları arşive hazırlanıyor...", "info");
+  try {
+    const tables = [
+      "app_settings", "groups", "students", "holidays",
+      "attendance_logs", "exam_notes", "monthly_history",
+      "hazirlik_students", "hazirlik_logs", "hazirlik_ezber_logs",
+      "namaz_extra_students", "prayer_logs",
+      "mufredat_plans", "mufredat_reports", "hadith_schedules",
+      "notifications_log"
+    ];
+    const archive = {
+      app: "Jhenaidah Farukiye",
+      version: "ist27-ist35",
+      exportedAt: new Date().toISOString(),
+      exportDateBDT: getTodayISO(),
+      tables: {}
+    };
+
+    if (isSupabaseConfigured()) {
+      const results = await Promise.all(
+        tables.map(t => sbFetch(`/${t}?select=*&limit=20000`).catch(() => null))
+      );
+      tables.forEach((t, i) => {
+        archive.tables[t] = Array.isArray(results[i]) ? results[i] : [];
+      });
+      // Push aboneliklerinin gizli anahtarlarını dışa aktarma; sadece cihaz sayısı özeti kaydet
+      const subsMeta = await sbFetch("/push_subscriptions?select=device_label,topic_hafizlik,topic_hazirlik,topic_mufredat,topic_hadis,updated_at").catch(() => []);
+      archive.pushSubscribersCount = Array.isArray(subsMeta) ? subsMeta.length : 0;
+    } else {
+      archive.tables.groups = groups;
+      archive.tables.students = students;
+      archive.tables.hazirlik_students = hazirlikStudents;
+      archive.tables.holidays = holidays;
+    }
+
+    const totalRows = Object.values(archive.tables).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
+    const jsonBlob = new Blob([JSON.stringify(archive, null, 2)], { type: "application/json;charset=utf-8" });
+    const fname = `Farukiye_Tam_Arsiv_${getTodayISO()}.json`;
+    triggerLocalFileDownload(jsonBlob, fname);
+    setDonemHint("donemStep1Status", `✅ Arşiv indirildi: ${fname} (${totalRows} kayıt güvenle yedeklendi)`, "ok");
+    showToast("📦 Dönem arşivi indirildi");
+  } catch (err) {
+    setDonemHint("donemStep1Status", "⚠️ Arşiv indirilemedi: " + (err.message || err), "err");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+// 2) EXCEL ŞABLONU İNDİR (MEVCUT LİSTE veya BOŞ ŞABLON — 100% Yerel SheetJS)
+async function exportYeniDonemExcel(mode = "current") {
+  setDonemHint("donemStep1Status", "⏳ Excel dosyası tarayıcıda hazırlanıyor...", "info");
+  try {
+    await ensureXlsxLibLoaded();
+    if (mode === "current" && isSupabaseConfigured() && !hazirlikStudents.length) {
+      await loadHazirlikForDate(getTodayISO()).catch(() => {});
+    }
+
+    const grpRows = [
+      ["Grup Adı", "Hoca Adı", "Nevi (HAFIZLIK / HAFIZLIK_B / HAZIRLIK)", "Simge", "Sistem Grup ID"]
+    ];
+    const stRows = [
+      ["Talebe Adı", "Grup Adı", "Veli WA No", "Başlangıç Cüz (Sadece Yeni)", "Başlangıç Tur (Sadece Yeni)", "Hazırlık Seviye / Not", "Sistem ID (Dokunmayın)"]
+    ];
+
+    if (mode === "blank") {
+      grpRows.push(["Grup 1 (Örnek)", "Ahmet Hoca", "HAFIZLIK", "🌸", ""]);
+      grpRows.push(["Grup B (Örnek)", "Mehmet Hoca", "HAFIZLIK_B", "🌺", ""]);
+      grpRows.push(["Hazırlık 1 (Örnek)", "Yusuf Hoca", "HAZIRLIK", "🌱", ""]);
+
+      stRows.push(["Abdullah Yılmaz", "Grup 1 (Örnek)", "8801700000001", 1, 1, "", ""]);
+      stRows.push(["Ömer Faruk", "Grup B (Örnek)", "8801700000002", 5, 2, "", ""]);
+      stRows.push(["Bilal Kaya", "Hazırlık 1 (Örnek)", "8801700000003", "", "", "Elif-Ba • Ders 1", ""]);
+    } else {
+      syncGroups();
+      const grpTitleById = {};
+      groups.forEach((g, idx) => {
+        const title = String(g.title || g.id).trim();
+        grpTitleById[g.id] = title;
+        grpRows.push([
+          title,
+          String(g.leader || "").trim(),
+          normalizeGroupNevi(g.nevi),
+          String(g.flower || EMOJI.flowers[idx % EMOJI.flowers.length]).trim(),
+          String(g.id).trim()
+        ]);
+      });
+
+      const hafGrps = getHafizlikGroups();
+      const hzGrps = getHazirlikGroups();
+
+      // Hafızlık & Hafızlık B talebeleri (grup sırasına göre)
+      hafGrps.forEach(g => {
+        getStudentsByGroup(g.id).forEach(st => {
+          stRows.push([
+            st.name,
+            grpTitleById[st.group] || st.group,
+            st.waPhone || "",
+            st.juz || 1,
+            st.tur || 1,
+            "",
+            st.id
+          ]);
+        });
+      });
+
+      // Hazırlık talebeleri
+      const hzGidSet = new Set(hzGrps.map(g => g.id));
+      const defaultHzTitle = hzGrps.length ? String(hzGrps[0].title || hzGrps[0].id).trim() : "Hazırlık";
+      hazirlikStudents.forEach(hs => {
+        const gTitle = (hs.groupId && grpTitleById[hs.groupId])
+          ? grpTitleById[hs.groupId]
+          : (hzGidSet.has(hs.groupId) ? hs.groupId : defaultHzTitle);
+        const noteStr = [hs.level, hs.pageNote].filter(Boolean).join(" • ");
+        stRows.push([
+          hs.name,
+          gTitle,
+          hs.waPhone || "",
+          "",
+          "",
+          noteStr,
+          hs.id
+        ]);
+      });
+    }
+
+    const guideRows = [
+      ["JHENAİDAH FARUKİYE • YENİ DÖNEM EXCEL KULLANIM REHBERİ"],
+      [""],
+      ["1. Gruplar Sayfası:", "Yeni dönemin tüm gruplarını, hocalarını ve Nevi türünü (HAFIZLIK, HAFIZLIK_B veya HAZIRLIK) yazın."],
+      ["2. Talebeler Sayfası:", "Her talebenin adını ve yeni dönemdeki Grup Adını yazın. Grup Adı, Gruplar sayfasındaki ile aynı olmalıdır."],
+      ["3. Mevcut Talebelerin Cüz & Tur Kilidi:", "Veritabanında zaten kayıtlı olan talebelerin Cüz, Tur, Sayfa ve Mod (Hafız/Haşlama) bilgileri ASLA değişmez."],
+      ["4. Grup Değişikliği / Nakil:", "Mevcut bir talebenin sadece 'Grup Adı' sütununu yeni grubuyla değiştirin; Cüz ve Turu otomatik taşınır."],
+      ["5. Hazırlık → Hafızlık Terfi:", "Hazırlık talebesinin Grup Adını bir Hafızlık grubu yapın; WA numarasıyla birlikte Hafızlık listesine terfi eder."],
+      ["6. Yeni Talebe Ekleme:", "En alta yeni satır ekleyin, 'Sistem ID' sütununu BOŞ bırakın, Başlangıç Cüz ve Turunu yazın."],
+      ["7. Mezun / Ayrılan Talebeler:", "Satırını Excel'den silmeniz yeterlidir; yükleme önizlemesinde otomatik olarak 'çıkarılacak' işaretlenir."]
+    ];
+
+    const wb = window.XLSX.utils.book_new();
+    const wsGrp = window.XLSX.utils.aoa_to_sheet(grpRows);
+    wsGrp["!cols"] = [{ wch: 24 }, { wch: 22 }, { wch: 28 }, { wch: 8 }, { wch: 22 }];
+    const wsSt = window.XLSX.utils.aoa_to_sheet(stRows);
+    wsSt["!cols"] = [{ wch: 26 }, { wch: 22 }, { wch: 18 }, { wch: 22 }, { wch: 22 }, { wch: 24 }, { wch: 22 }];
+    const wsGuide = window.XLSX.utils.aoa_to_sheet(guideRows);
+    wsGuide["!cols"] = [{ wch: 36 }, { wch: 84 }];
+
+    window.XLSX.utils.book_append_sheet(wb, wsGrp, "Gruplar");
+    window.XLSX.utils.book_append_sheet(wb, wsSt, "Talebeler");
+    window.XLSX.utils.book_append_sheet(wb, wsGuide, "Kullanim Rehberi");
+
+    const fname = mode === "blank"
+      ? "Farukiye_Yeni_Donem_Bos_Sablon.xlsx"
+      : `Farukiye_Yeni_Donem_Mevcut_${getTodayISO()}.xlsx`;
+    window.XLSX.writeFile(wb, fname);
+
+    const msg = mode === "blank"
+      ? `✅ Boş Excel şablonu indirildi: ${fname}`
+      : `✅ Mevcut aktif liste indirildi: ${fname} (${grpRows.length - 1} grup, ${stRows.length - 1} talebe)`;
+    setDonemHint("donemStep1Status", msg, "ok");
+    showToast("📥 Excel şablonu indirildi");
+  } catch (err) {
+    setDonemHint("donemStep1Status", "⚠️ Excel oluşturulamadı: " + (err.message || err), "err");
+  }
+}
+
+// 3) AKILLI EXCEL OKUYUCU & EŞLEŞTİRME MOTORU (100% YEREL)
+function findColIndexByAliases(headers, aliases) {
+  const normHeaders = headers.map(h => normMatchKey(h));
+  for (let a = 0; a < aliases.length; a++) {
+    const key = normMatchKey(aliases[a]);
+    const exact = normHeaders.findIndex(h => h === key);
+    if (exact !== -1) return exact;
+  }
+  for (let a = 0; a < aliases.length; a++) {
+    const key = normMatchKey(aliases[a]);
+    const partial = normHeaders.findIndex(h => h.includes(key));
+    if (partial !== -1) return partial;
+  }
+  return -1;
+}
+
+function parseExcelNeviFlexible(raw) {
+  const v = normMatchKey(raw).replace(/[\s-]+/g, "_");
+  if (!v) return "HAFIZLIK";
+  if (v.includes("hazirlik") || v.includes("elif") || v.includes("persiapan")) return "HAZIRLIK";
+  if (v.includes("hafizlik_b") || v.includes("hafizlikb") || v === "b" || v.endsWith("_b")) return "HAFIZLIK_B";
+  return "HAFIZLIK";
+}
+
+function splitHazirlikNote(noteStr) {
+  const raw = String(noteStr || "").trim();
+  if (!raw) return { level: "", pageNote: "" };
+  const parts = raw.split(/\s*[•|—-]\s*/).filter(Boolean);
+  if (parts.length >= 2) return { level: parts[0], pageNote: parts.slice(1).join(" • ") };
+  return { level: raw, pageNote: "" };
+}
+
+async function handleYeniDonemExcelUpload(file) {
+  if (!file) return;
+  setDonemHint("donemParseStatus", "⏳ Excel dosyası yerelde analiz ediliyor...", "info");
+  try {
+    await ensureXlsxLibLoaded();
+    if (isSupabaseConfigured()) {
+      await loadHazirlikForDate(getTodayISO()).catch(() => {});
+    }
+
+    const buf = await file.arrayBuffer();
+    const wb = window.XLSX.read(buf, { type: "array" });
+    if (!wb.SheetNames || !wb.SheetNames.length) {
+      throw new Error("Excel dosyasında okunabilir sayfa bulunamadı.");
+    }
+
+    const sheetsData = wb.SheetNames.map(name => ({
+      name,
+      norm: normMatchKey(name),
+      rows: window.XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: "" })
+    })).filter(s => s.rows.length > 0 && !s.norm.includes("rehber") && !s.norm.includes("panduan"));
+
+    let grpSheet = sheetsData.find(s => /grup|group|sinif|kelas/.test(s.norm));
+    let stSheet = sheetsData.find(s => /talebe|ogrenci|santri|student|liste/.test(s.norm));
+
+    if (!stSheet) {
+      // Sütun başlığına göre Talebe sayfasını bul
+      stSheet = sheetsData.find(s => {
+        const hdr = (s.rows[0] || []).map(normMatchKey).join(" ");
+        return /talebe|ogrenci|santri|student|ad soyad/.test(hdr);
+      }) || sheetsData[sheetsData.length - 1];
+    }
+    if (!grpSheet && sheetsData.length >= 2) {
+      grpSheet = sheetsData.find(s => s !== stSheet);
+    }
+
+    // 3A. Grupları Oku
+    const parsedGroups = [];
+    const parsedGrpByNormTitle = new Map();
+    const existingGrpById = new Map(groups.map(g => [String(g.id).trim(), g]));
+    const existingGrpByNorm = new Map();
+    groups.forEach(g => {
+      existingGrpByNorm.set(normMatchKey(g.title || g.id), g);
+      existingGrpByNorm.set(normMatchKey(g.id), g);
+    });
+    const usedGroupIds = new Set();
+
+    function registerParsedGroup(rawTitle, rawLeader, rawNevi, rawFlower, rawSysId) {
+      const title = String(rawTitle || "").trim();
+      if (!title) return null;
+      const nTitle = normMatchKey(title);
+      if (parsedGrpByNormTitle.has(nTitle)) return parsedGrpByNormTitle.get(nTitle);
+
+      let matched = null;
+      const sysId = String(rawSysId || "").trim();
+      if (sysId && existingGrpById.has(sysId) && !usedGroupIds.has(sysId)) {
+        matched = existingGrpById.get(sysId);
+      } else if (existingGrpByNorm.has(nTitle)) {
+        const cand = existingGrpByNorm.get(nTitle);
+        if (!usedGroupIds.has(cand.id)) matched = cand;
+      }
+
+      let finalId = matched ? matched.id : title;
+      let suf = 2;
+      while (usedGroupIds.has(finalId)) {
+        finalId = `${title} ${suf++}`;
+      }
+      usedGroupIds.add(finalId);
+
+      const idx = parsedGroups.length;
+      const nevi = rawNevi ? parseExcelNeviFlexible(rawNevi) : (matched ? normalizeGroupNevi(matched.nevi) : "HAFIZLIK");
+      const leader = String(rawLeader || "").trim() || (matched ? String(matched.leader || "").trim() : `Hoca ${idx + 1}`);
+      const flower = String(rawFlower || "").trim() || (matched ? String(matched.flower || "").trim() : EMOJI.flowers[idx % EMOJI.flowers.length]);
+
+      const obj = {
+        id: finalId,
+        title,
+        leader,
+        nevi,
+        flower,
+        isNew: !matched,
+        oldNevi: matched ? normalizeGroupNevi(matched.nevi) : null
+      };
+      parsedGroups.push(obj);
+      parsedGrpByNormTitle.set(nTitle, obj);
+      parsedGrpByNormTitle.set(normMatchKey(finalId), obj);
+      return obj;
+    }
+
+    if (grpSheet && grpSheet.rows.length > 1) {
+      const hdr = grpSheet.rows[0];
+      const cTitle = findColIndexByAliases(hdr, ["grup adi", "grup", "group", "nama grup", "sinif"]);
+      const cLeader = findColIndexByAliases(hdr, ["hoca adi", "hoca", "ustadz", "guru", "leader"]);
+      const cNevi = findColIndexByAliases(hdr, ["nevi", "program", "tur", "jenis"]);
+      const cFlower = findColIndexByAliases(hdr, ["simge", "ikon", "emoji", "flower"]);
+      const cId = findColIndexByAliases(hdr, ["sistem grup id", "grup id", "id"]);
+
+      for (let r = 1; r < grpSheet.rows.length; r++) {
+        const row = grpSheet.rows[r] || [];
+        const tVal = cTitle !== -1 ? row[cTitle] : row[0];
+        if (!String(tVal || "").trim()) continue;
+        registerParsedGroup(
+          tVal,
+          cLeader !== -1 ? row[cLeader] : "",
+          cNevi !== -1 ? row[cNevi] : "",
+          cFlower !== -1 ? row[cFlower] : "",
+          cId !== -1 ? row[cId] : ""
+        );
+      }
+    }
+
+    // 3B. Talebeleri Oku & 2 Katmanlı Akıllı Eşleştirme Yap
+    if (!stSheet || stSheet.rows.length < 2) {
+      throw new Error("Talebeler sayfasında en az 1 talebe satırı bulunmalıdır.");
+    }
+    const sHdr = stSheet.rows[0];
+    const scName = findColIndexByAliases(sHdr, ["talebe adi", "ad soyad", "talebe", "ogrenci", "nama santri", "santri", "name"]);
+    const scGrp = findColIndexByAliases(sHdr, ["grup adi", "grup", "group", "nama grup", "sinif"]);
+    const scWa = findColIndexByAliases(sHdr, ["veli wa", "wa no", "whatsapp", "telefon", "phone", "no wa"]);
+    const scJuz = findColIndexByAliases(sHdr, ["baslangic cuz", "cuz", "juz"]);
+    const scTur = findColIndexByAliases(sHdr, ["baslangic tur", "tur"]);
+    const scNote = findColIndexByAliases(sHdr, ["hazirlik seviye", "seviye", "not", "ders notu", "level"]);
+    const scId = findColIndexByAliases(sHdr, ["sistem id", "talebe id", "id"]);
+    const scInlineNevi = findColIndexByAliases(sHdr, ["nevi", "program"]);
+    const scInlineLeader = findColIndexByAliases(sHdr, ["hoca adi", "hoca", "leader"]);
+
+    if (scName === -1) {
+      throw new Error("Excel'de 'Talebe Adı' sütunu bulunamadı. Lütfen yukarıdaki şablonu kullanın.");
+    }
+
+    const usedHafIds = new Set();
+    const usedHzIds = new Set();
+    const hafById = new Map(students.map(s => [String(s.id).trim(), s]));
+    const hzById = new Map(hazirlikStudents.map(s => [String(s.id).trim(), s]));
+
+    function findExistingStudent(rawSysId, rawName, rawWa, targetGrpId) {
+      const sid = String(rawSysId || "").trim();
+      if (sid) {
+        if (hafById.has(sid) && !usedHafIds.has(sid)) {
+          usedHafIds.add(sid);
+          return { kind: "HAFIZLIK", rec: hafById.get(sid) };
+        }
+        if (hzById.has(sid) && !usedHzIds.has(sid)) {
+          usedHzIds.add(sid);
+          return { kind: "HAZIRLIK", rec: hzById.get(sid) };
+        }
+      }
+
+      const nName = normMatchKey(rawName);
+      const nWa = normPhoneDigits(rawWa);
+      if (!nName) return null;
+
+      const cands = [];
+      students.forEach(s => {
+        if (!usedHafIds.has(s.id) && normMatchKey(s.name) === nName) {
+          cands.push({ kind: "HAFIZLIK", rec: s });
+        }
+      });
+      hazirlikStudents.forEach(s => {
+        if (!usedHzIds.has(s.id) && normMatchKey(s.name) === nName) {
+          cands.push({ kind: "HAZIRLIK", rec: s });
+        }
+      });
+      if (!cands.length) return null;
+
+      let chosen = cands[0];
+      if (cands.length > 1) {
+        if (nWa) {
+          const waHit = cands.find(c => normPhoneDigits(c.rec.waPhone) === nWa);
+          if (waHit) chosen = waHit;
+        }
+        if (chosen === cands[0] && targetGrpId) {
+          const gHit = cands.find(c => (c.kind === "HAFIZLIK" ? c.rec.group : c.rec.groupId) === targetGrpId);
+          if (gHit) chosen = gHit;
+        }
+      }
+      if (chosen.kind === "HAFIZLIK") usedHafIds.add(chosen.rec.id);
+      else usedHzIds.add(chosen.rec.id);
+      return chosen;
+    }
+
+    const newStudents = [];
+    const keptOrMoved = [];
+    const promotedOrSwitched = [];
+    const nowStamp = Date.now();
+    let seqCounter = 1;
+
+    for (let r = 1; r < stSheet.rows.length; r++) {
+      const row = stSheet.rows[r] || [];
+      const stName = String(row[scName] || "").trim();
+      if (!stName) continue;
+
+      const rawGrpName = scGrp !== -1 ? String(row[scGrp] || "").trim() : "";
+      const inlineNevi = scInlineNevi !== -1 ? row[scInlineNevi] : "";
+      const inlineLeader = scInlineLeader !== -1 ? row[scInlineLeader] : "";
+      let grpObj = rawGrpName
+        ? (parsedGrpByNormTitle.get(normMatchKey(rawGrpName)) || registerParsedGroup(rawGrpName, inlineLeader, inlineNevi, "", ""))
+        : (parsedGroups[0] || registerParsedGroup("Grup 1", "Hoca 1", "HAFIZLIK", "🌸", ""));
+
+      const targetIsHz = normalizeGroupNevi(grpObj.nevi) === "HAZIRLIK";
+      const excelWa = scWa !== -1 ? String(row[scWa] || "").trim() : "";
+      const excelJuzRaw = scJuz !== -1 ? parseInt(row[scJuz], 10) : NaN;
+      const excelTurRaw = scTur !== -1 ? parseInt(row[scTur], 10) : NaN;
+      const initJuz = Number.isFinite(excelJuzRaw) ? Math.min(30, Math.max(1, excelJuzRaw)) : 1;
+      const initTur = Number.isFinite(excelTurRaw) ? Math.max(1, excelTurRaw) : 1;
+      const excelNote = scNote !== -1 ? String(row[scNote] || "").trim() : "";
+      const excelId = scId !== -1 ? String(row[scId] || "").trim() : "";
+
+      const match = findExistingStudent(excelId, stName, excelWa, grpObj.id);
+
+      if (!match) {
+        // YENİ TALEBE
+        if (targetIsHz) {
+          const sp = splitHazirlikNote(excelNote);
+          newStudents.push({
+            targetKind: "HAZIRLIK",
+            groupTitle: grpObj.title,
+            payload: {
+              id: `HS_${nowStamp}_${seqCounter++}`,
+              name: stName,
+              waPhone: excelWa,
+              level: sp.level || "Elif-Ba",
+              pageNote: sp.pageNote || "Ders 1",
+              groupId: grpObj.id
+            }
+          });
+        } else {
+          newStudents.push({
+            targetKind: "HAFIZLIK",
+            groupTitle: grpObj.title,
+            payload: {
+              id: `S_${nowStamp}_${seqCounter++}`,
+              name: stName,
+              group: grpObj.id,
+              waPhone: excelWa,
+              juz: initJuz,
+              tur: initTur,
+              sayfa: 1,
+              hafizPages: 20,
+              dersMode: "YENI_SAYFA",
+              awaitingTurChoice: false
+            }
+          });
+        }
+      } else if (match.kind === "HAFIZLIK" && !targetIsHz) {
+        // MEVCUT HAFIZLIK -> HAFIZLIK / HAFIZLIK B: CÜZ, TUR, SAYFA & MOD %100 KİLİTLİ KORUNUR!
+        const old = match.rec;
+        const moved = old.group !== grpObj.id;
+        keptOrMoved.push({
+          targetKind: "HAFIZLIK",
+          moved,
+          oldGroup: old.group,
+          groupTitle: grpObj.title,
+          payload: {
+            id: old.id,
+            name: stName,
+            group: grpObj.id,
+            waPhone: excelWa || old.waPhone || "",
+            juz: old.juz || 1,
+            tur: old.tur || 1,
+            sayfa: old.sayfa || 1,
+            hafizPages: old.hafizPages || 20,
+            dersMode: old.dersMode || "YENI_SAYFA",
+            awaitingTurChoice: Boolean(old.awaitingTurChoice)
+          }
+        });
+      } else if (match.kind === "HAZIRLIK" && targetIsHz) {
+        // MEVCUT HAZIRLIK -> HAZIRLIK: SEVİYE & NOT KORUNUR!
+        const old = match.rec;
+        const moved = old.groupId !== grpObj.id;
+        const sp = splitHazirlikNote(excelNote);
+        keptOrMoved.push({
+          targetKind: "HAZIRLIK",
+          moved,
+          oldGroup: old.groupId || "Hazırlık",
+          groupTitle: grpObj.title,
+          payload: {
+            id: old.id,
+            name: stName,
+            waPhone: excelWa || old.waPhone || "",
+            level: sp.level || old.level || "Elif-Ba",
+            pageNote: sp.pageNote || old.pageNote || "Ders 1",
+            groupId: grpObj.id
+          }
+        });
+      } else if (match.kind === "HAZIRLIK" && !targetIsHz) {
+        // TERFİ: HAZIRLIK -> HAFIZLIK / HAFIZLIK B!
+        const old = match.rec;
+        promotedOrSwitched.push({
+          direction: "HZ_TO_HAF",
+          targetKind: "HAFIZLIK",
+          deleteOldHzId: old.id,
+          oldGroup: old.groupId || "Hazırlık",
+          groupTitle: grpObj.title,
+          payload: {
+            id: `S_${nowStamp}_${seqCounter++}`,
+            name: stName,
+            group: grpObj.id,
+            waPhone: excelWa || old.waPhone || "",
+            juz: initJuz,
+            tur: initTur,
+            sayfa: 1,
+            hafizPages: 20,
+            dersMode: "YENI_SAYFA",
+            awaitingTurChoice: false
+          }
+        });
+      } else {
+        // BÖLÜM DEĞİŞİMİ: HAFIZLIK -> HAZIRLIK
+        const old = match.rec;
+        const sp = splitHazirlikNote(excelNote);
+        promotedOrSwitched.push({
+          direction: "HAF_TO_HZ",
+          targetKind: "HAZIRLIK",
+          deleteOldHafId: old.id,
+          oldGroup: old.group,
+          groupTitle: grpObj.title,
+          payload: {
+            id: `HS_${nowStamp}_${seqCounter++}`,
+            name: stName,
+            waPhone: excelWa || old.waPhone || "",
+            level: sp.level || "Elif-Ba",
+            pageNote: sp.pageNote || "Ders 1",
+            groupId: grpObj.id
+          }
+        });
+      }
+    }
+
+    if (!parsedGroups.length) {
+      throw new Error("Excel dosyasında geçerli bir grup bulunamadı.");
+    }
+
+    // Excel'de bulunmayan mevcut talebeler -> VARSAYILAN OTOMATİK ÇIKARILACAK (remove: true)!
+    const missingFromExcel = [];
+    students.forEach(s => {
+      if (!usedHafIds.has(s.id)) {
+        missingFromExcel.push({
+          kind: "HAFIZLIK",
+          id: s.id,
+          name: s.name,
+          group: s.group,
+          meta: `Cüz ${s.juz || 1} • Tur ${s.tur || 1}`,
+          remove: true
+        });
+      }
+    });
+    hazirlikStudents.forEach(s => {
+      if (!usedHzIds.has(s.id)) {
+        missingFromExcel.push({
+          kind: "HAZIRLIK",
+          id: s.id,
+          name: s.name,
+          group: s.groupId || "Hazırlık",
+          meta: "Hazırlık",
+          remove: true
+        });
+      }
+    });
+
+    // Excel'de bulunmayan eski gruplar
+    const newGrpIdSet = new Set(parsedGroups.map(g => g.id));
+    const removedGroups = groups.filter(g => !newGrpIdSet.has(g.id));
+
+    _donemPreviewState = {
+      fileName: file.name,
+      parsedGroups,
+      newStudents,
+      keptOrMoved,
+      promotedOrSwitched,
+      missingFromExcel,
+      removedGroups
+    };
+
+    renderYeniDonemPreview();
+    setDonemHint("donemParseStatus", `✅ '${file.name}' yerelde analiz edildi. Aşağıdaki özeti kontrol edip onaylayın.`, "ok");
+  } catch (err) {
+    _donemPreviewState = null;
+    if ($("donemPreviewPanel")) $("donemPreviewPanel").classList.add("hidden");
+    setDonemHint("donemParseStatus", "⚠️ Excel okunamadı: " + (err.message || err), "err");
+  }
+}
+
+function renderYeniDonemPreview() {
+  const panel = $("donemPreviewPanel");
+  const st = _donemPreviewState;
+  if (!panel || !st) return;
+  panel.classList.remove("hidden");
+
+  const remCheckedCount = st.missingFromExcel.filter(m => m.remove).length;
+  $("donemPreviewKpis").innerHTML = `
+    <div class="donem-kpi-chip k-new"><strong>+${st.newStudents.length}</strong><small>Yeni Talebe</small></div>
+    <div class="donem-kpi-chip k-kept"><strong>${st.keptOrMoved.length}</strong><small>Mevcut (🔒 Korunur)</small></div>
+    <div class="donem-kpi-chip k-prom"><strong>${st.promotedOrSwitched.length}</strong><small>Terfi / Geçiş</small></div>
+    <div class="donem-kpi-chip k-rem"><strong>-${remCheckedCount}</strong><small>Çıkarılacak</small></div>
+  `;
+
+  // Gruplar listesi
+  $("donemPreviewGroups").innerHTML = st.parsedGroups.map(g => {
+    const nv = normalizeGroupNevi(g.nevi);
+    const nvCls = nv === "HAZIRLIK" ? "nevi-hazirlik" : "";
+    const tag = g.isNew ? `<span class="group-nevi-pill" style="background:#dcfce7;color:#14532d;border-color:#4ade80;">Yeni</span>` : "";
+    return `<div class="donem-row-item">
+      <div class="donem-row-main"><span>${escHtml(g.flower || "🌸")}</span><strong>${escHtml(g.title)}</strong> ${tag}</div>
+      <div class="donem-row-meta">${escHtml(g.leader)} • <span class="group-nevi-pill ${nvCls}">${escHtml(getGroupNeviLabel(nv))}</span></div>
+    </div>`;
+  }).join("");
+
+  // Yeni Talebeler
+  $("donemSecNewWrap").classList.toggle("hidden", !st.newStudents.length);
+  $("donemPreviewNew").innerHTML = st.newStudents.map(item => {
+    const p = item.payload;
+    const meta = item.targetKind === "HAZIRLIK"
+      ? `${item.groupTitle} • Hazırlık`
+      : `${item.groupTitle} • Başlangıç: Cüz ${p.juz}, Tur ${p.tur}`;
+    return `<div class="donem-row-item">
+      <div class="donem-row-main"><span>🟢</span><strong>${escHtml(p.name)}</strong></div>
+      <div class="donem-row-meta">${escHtml(meta)}</div>
+    </div>`;
+  }).join("");
+
+  // Mevcut / Grup Değiştirenler
+  $("donemSecKeptWrap").classList.toggle("hidden", !st.keptOrMoved.length);
+  $("donemPreviewKept").innerHTML = st.keptOrMoved.map(item => {
+    const p = item.payload;
+    const grpInfo = item.moved ? `${item.oldGroup} → ${item.groupTitle}` : item.groupTitle;
+    const lockInfo = item.targetKind === "HAFIZLIK"
+      ? `🔒 Cüz ${p.juz}, Tur ${p.tur}${p.dersMode === "HAFIZ" ? " (Hafız)" : (p.dersMode === "HASLAMA" ? " (Haşlama)" : "")}`
+      : `🔒 Hazırlık`;
+    return `<div class="donem-row-item">
+      <div class="donem-row-main"><span>${item.moved ? "🔄" : "🔵"}</span><strong>${escHtml(p.name)}</strong></div>
+      <div class="donem-row-meta">${escHtml(grpInfo)} • ${escHtml(lockInfo)}</div>
+    </div>`;
+  }).join("");
+
+  // Terfi / Bölüm Değişimi
+  $("donemSecPromWrap").classList.toggle("hidden", !st.promotedOrSwitched.length);
+  $("donemPreviewProm").innerHTML = st.promotedOrSwitched.map(item => {
+    const p = item.payload;
+    const lbl = item.direction === "HZ_TO_HAF"
+      ? `Hazırlık → ${item.groupTitle} (Cüz ${p.juz}, Tur ${p.tur})`
+      : `${item.oldGroup} → ${item.groupTitle} (Hazırlık)`;
+    return `<div class="donem-row-item">
+      <div class="donem-row-main"><span>🎓</span><strong>${escHtml(p.name)}</strong></div>
+      <div class="donem-row-meta">${escHtml(lbl)}</div>
+    </div>`;
+  }).join("");
+
+  // Listede Olmayanlar (Varsayılan Otomatik Seçili!)
+  $("donemSecRemWrap").classList.toggle("hidden", !st.missingFromExcel.length);
+  if ($("donemToggleAllRemoveChk")) {
+    $("donemToggleAllRemoveChk").checked = st.missingFromExcel.length > 0 && st.missingFromExcel.every(m => m.remove);
+  }
+  $("donemPreviewRem").innerHTML = st.missingFromExcel.map((m, idx) => `
+    <label class="donem-row-item is-rem-row" style="cursor:pointer;">
+      <div class="donem-row-main">
+        <input type="checkbox" class="donem-rem-chk" data-rem-idx="${idx}" ${m.remove ? "checked" : ""} />
+        <strong>${escHtml(m.name)}</strong>
+      </div>
+      <div class="donem-row-meta">${escHtml(m.group)} • ${escHtml(m.meta)}</div>
+    </label>
+  `).join("");
+
+  // Eski gruplar
+  const hasOldGrps = st.removedGroups.length > 0;
+  $("donemSecRemGrpWrap").classList.toggle("hidden", !hasOldGrps);
+  if (hasOldGrps && $("donemRemoveOldGroupsLabel")) {
+    const names = st.removedGroups.map(g => g.title || g.id).join(", ");
+    $("donemRemoveOldGroupsLabel").textContent = `Excel'de olmayan eski grupları da kaldır (${st.removedGroups.length} grup: ${names})`;
+  }
+}
+
+// 4) ÖNİZLEMEYİ SUNUCUYA UYGULA (RPC + REST FALLBACK)
+async function applyYeniDonemMergeToServer() {
+  const st = _donemPreviewState;
+  if (!st) return;
+  if (!isSupabaseConfigured()) {
+    showToast("⚠️ Supabase ayarlanmamış.");
+    return;
+  }
+
+  const removeOldGrps = $("donemRemoveOldGroupsChk") ? $("donemRemoveOldGroupsChk").checked : true;
+  const delHafIds = [];
+  const delHzIds = [];
+
+  const finalHafStudents = [];
+  const finalHzStudents = [];
+
+  st.newStudents.forEach(item => {
+    if (item.targetKind === "HAFIZLIK") finalHafStudents.push(item.payload);
+    else finalHzStudents.push(item.payload);
+  });
+  st.keptOrMoved.forEach(item => {
+    if (item.targetKind === "HAFIZLIK") finalHafStudents.push(item.payload);
+    else finalHzStudents.push(item.payload);
+  });
+  st.promotedOrSwitched.forEach(item => {
+    if (item.deleteOldHzId) delHzIds.push(item.deleteOldHzId);
+    if (item.deleteOldHafId) delHafIds.push(item.deleteOldHafId);
+    if (item.targetKind === "HAFIZLIK") finalHafStudents.push(item.payload);
+    else finalHzStudents.push(item.payload);
+  });
+
+  // Çıkarılacak işaretlenenler silinir; işareti kaldırılanlar korunur
+  const keptOldGrpIds = new Set();
+  st.missingFromExcel.forEach(m => {
+    if (m.remove) {
+      if (m.kind === "HAFIZLIK") delHafIds.push(m.id);
+      else delHzIds.push(m.id);
+    } else if (m.group) {
+      keptOldGrpIds.add(m.group);
+    }
+  });
+
+  // Hâlâ talebesi korunan eski grup varsa silme listesine ekleme
+  const delGroupIds = removeOldGrps
+    ? st.removedGroups.filter(g => !keptOldGrpIds.has(g.id)).map(g => g.id)
+    : [];
+
+  const cleanGroups = st.parsedGroups.map((g, idx) => ({
+    id: g.id,
+    title: g.title,
+    leader: g.leader,
+    flower: g.flower || EMOJI.flowers[idx % EMOJI.flowers.length],
+    nevi: normalizeGroupNevi(g.nevi)
+  }));
+
+  const btn = $("donemApplyMergeBtn");
+  const origTxt = btn ? btn.textContent : "";
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "⏳ Sunucuya uygulanıyor...";
+  }
+  setDonemHint("donemParseStatus", "⏳ Gruplar ve talebeler Supabase'e kaydediliyor...", "info");
+  inFlightWrites++;
+
+  try {
+    // 4A. Gruplar + Hafızlık/Hafızlık B Talebeleri
+    try {
+      const res = await sbRpc("save_config_and_students", {
+        p_groups: cleanGroups,
+        p_students: finalHafStudents,
+        p_holidays: null,
+        p_hadith_text: null,
+        p_app_pin: null,
+        p_yonetici_pin: null,
+        p_deleted_student_ids: delHafIds,
+        p_deleted_group_ids: delGroupIds,
+        p_today: getTodayISO()
+      }, 25000);
+      if (!res || !res.ok) throw new Error((res && res.error) || "RPC hatası");
+    } catch (rpcErr) {
+      console.warn("Yeni Dönem save_config_and_students fallback:", rpcErr);
+      if (cleanGroups.length) {
+        await sbFetch("/groups?on_conflict=id", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates" },
+          body: JSON.stringify(cleanGroups.map((g, i) => ({
+            id: g.id, title: g.title, leader: g.leader, flower: g.flower, nevi: g.nevi, sort_order: i + 1
+          })))
+        });
+      }
+      for (const did of delHafIds) {
+        await sbFetch(`/students?id=eq.${encodeURIComponent(did)}`, { method: "DELETE" }).catch(() => {});
+      }
+      for (const gid of delGroupIds) {
+        await sbFetch(`/groups?id=eq.${encodeURIComponent(gid)}`, { method: "DELETE" }).catch(() => {});
+      }
+      if (finalHafStudents.length) {
+        await sbFetch("/students?on_conflict=id", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates" },
+          body: JSON.stringify(finalHafStudents.map(s => ({
+            id: s.id, name: s.name, group_id: s.group, wa_phone: s.waPhone || "",
+            juz: s.juz || 1, tur: s.tur || 1, sayfa: s.sayfa || 1,
+            hafiz_pages: s.hafizPages || 20, ders_mode: s.dersMode || "YENI_SAYFA",
+            awaiting_tur_choice: Boolean(s.awaitingTurChoice),
+            updated_at: new Date().toISOString()
+          })))
+        });
+      }
+    }
+
+    // 4B. Hazırlık Talebeleri (varsa ekleme/güncelleme veya silme)
+    if (finalHzStudents.length || delHzIds.length) {
+      try {
+        const resHz = await sbRpc("save_hazirlik_students", {
+          p_students: finalHzStudents,
+          p_deleted_ids: delHzIds
+        }, 25000);
+        if (!resHz || !resHz.ok) throw new Error((resHz && resHz.error) || "Hazırlık RPC hatası");
+      } catch (_) {
+        for (const did of delHzIds) {
+          await sbFetch(`/hazirlik_students?id=eq.${encodeURIComponent(did)}`, { method: "DELETE" }).catch(() => {});
+        }
+        if (finalHzStudents.length) {
+          await sbFetch("/hazirlik_students?on_conflict=id", {
+            method: "POST",
+            headers: { Prefer: "resolution=merge-duplicates" },
+            body: JSON.stringify(finalHzStudents.map(s => ({
+              id: s.id, name: s.name, wa_phone: s.waPhone || "",
+              level: s.level || "Elif-Ba", page_note: s.pageNote || "Ders 1",
+              group_id: s.groupId || ""
+            })))
+          });
+        }
+      }
+    }
+
+    // 4C. Sunucudan taze veriyi çek ve ekranı güncelle
+    const [fresh] = await Promise.all([
+      fetchCoreBootData(getTodayISO()),
+      loadHazirlikForDate(getTodayISO()).catch(() => {})
+    ]);
+    if (fresh && fresh.ok) {
+      applyServerPayload(fresh, currentDate, { skipDailyRebuild: false });
+    }
+    _donemPreviewState = null;
+    if ($("donemPreviewPanel")) $("donemPreviewPanel").classList.add("hidden");
+    if ($("donemExcelInput")) $("donemExcelInput").value = "";
+    populateYoneticiPanelFields();
+    populateYeniDonemQuickTransferSelects();
+    renderMissingStudentsHome();
+    playAllahRaziOlsun();
+    setDonemHint("donemParseStatus", "✅ Yeni dönem grup ve talebe listesi başarıyla uygulandı! Mevcut talebelerin Cüz ve Turları korundu.", "ok");
+    showToast("🎓 Yeni dönem listesi uygulandı!");
+  } catch (err) {
+    setDonemHint("donemParseStatus", "⚠️ Sunucuya kaydedilemedi: " + (err.message || err), "err");
+    showToast("⚠️ Kayıt hatası: " + (err.message || err));
+  } finally {
+    inFlightWrites--;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = origTxt || "✅ Yeni Dönem Listesini Sunucuya Uygula";
+    }
+  }
+}
+
+// 5) HIZLI TEKİL NAKİL / HAZIRLIK -> HAFIZLIK TERFİ
+function populateYeniDonemQuickTransferSelects() {
+  const stSel = $("donemQuickStudentSelect");
+  const grpSel = $("donemQuickTargetGroupSelect");
+  if (!stSel || !grpSel) return;
+  syncGroups();
+
+  let stHtml = "";
+  const hafGrps = getHafizlikGroups();
+  hafGrps.forEach(g => {
+    const list = getStudentsByGroup(g.id);
+    if (!list.length) return;
+    stHtml += `<optgroup label="${escHtml(g.title)} (${escHtml(getGroupNeviLabel(g.nevi))})">`;
+    list.forEach(s => {
+      stHtml += `<option value="HAF::${escHtml(s.id)}">${escHtml(s.name)} (Cüz ${s.juz || 1} • Tur ${s.tur || 1})</option>`;
+    });
+    stHtml += `</optgroup>`;
+  });
+  if (hazirlikStudents.length) {
+    stHtml += `<optgroup label="🌱 Hazırlık Talebeleri">`;
+    hazirlikStudents.forEach(hs => {
+      stHtml += `<option value="HZ::${escHtml(hs.id)}">${escHtml(hs.name)} (${escHtml(hs.groupId || "Hazırlık")})</option>`;
+    });
+    stHtml += `</optgroup>`;
+  }
+  stSel.innerHTML = stHtml || `<option value="">Talebe bulunamadı</option>`;
+
+  grpSel.innerHTML = groups.map(g =>
+    `<option value="${escHtml(g.id)}">${escHtml(g.title)} — ${escHtml(getGroupNeviLabel(g.nevi))}</option>`
+  ).join("");
+}
+
+async function runQuickSingleTransfer() {
+  const stVal = $("donemQuickStudentSelect") ? $("donemQuickStudentSelect").value : "";
+  const targetGid = $("donemQuickTargetGroupSelect") ? $("donemQuickTargetGroupSelect").value : "";
+  if (!stVal || !targetGid) return;
+  if (!isSupabaseConfigured()) { showToast("⚠️ Supabase ayarlanmamış."); return; }
+
+  const [srcKind, srcId] = stVal.split("::");
+  const targetGrp = groups.find(g => g.id === targetGid);
+  if (!targetGrp) return;
+  const targetIsHz = normalizeGroupNevi(targetGrp.nevi) === "HAZIRLIK";
+
+  const btn = $("donemQuickTransferBtn");
+  if (btn) btn.disabled = true;
+  inFlightWrites++;
+  try {
+    if (srcKind === "HAF" && !targetIsHz) {
+      const old = students.find(s => s.id === srcId);
+      if (!old) throw new Error("Talebe bulunamadı.");
+      if (old.group === targetGid) { showToast("ℹ️ Talebe zaten bu grupta."); return; }
+      const updated = { ...old, group: targetGid };
+      try {
+        const res = await sbRpc("save_config_and_students", {
+          p_groups: [], p_students: [updated], p_holidays: null, p_hadith_text: null,
+          p_app_pin: null, p_yonetici_pin: null, p_deleted_student_ids: [], p_deleted_group_ids: [], p_today: getTodayISO()
+        });
+        if (!res || !res.ok) throw new Error((res && res.error) || "RPC hatası");
+      } catch (_) {
+        await sbFetch(`/students?id=eq.${encodeURIComponent(old.id)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ group_id: targetGid, updated_at: new Date().toISOString() })
+        });
+      }
+      showToast(`🔄 ${old.name} → ${targetGrp.title} grubuna taşındı (Cüz & Tur korundu)`);
+    } else if (srcKind === "HZ" && targetIsHz) {
+      const old = hazirlikStudents.find(s => s.id === srcId);
+      if (!old) throw new Error("Talebe bulunamadı.");
+      const updated = { ...old, groupId: targetGid };
+      await sbRpc("save_hazirlik_students", { p_students: [updated], p_deleted_ids: [] }).catch(async () => {
+        await sbFetch(`/hazirlik_students?id=eq.${encodeURIComponent(old.id)}`, {
+          method: "PATCH", body: JSON.stringify({ group_id: targetGid })
+        });
+      });
+      showToast(`🔄 ${old.name} → ${targetGrp.title} grubuna taşındı`);
+    } else if (srcKind === "HZ" && !targetIsHz) {
+      // Terfi: Hazırlık -> Hafızlık
+      const old = hazirlikStudents.find(s => s.id === srcId);
+      if (!old) throw new Error("Talebe bulunamadı.");
+      const promoted = {
+        id: `S_${Date.now()}_1`, name: old.name, group: targetGid, waPhone: old.waPhone || "",
+        juz: 1, tur: 1, sayfa: 1, hafizPages: 20, dersMode: "YENI_SAYFA", awaitingTurChoice: false
+      };
+      await sbRpc("save_config_and_students", {
+        p_groups: [], p_students: [promoted], p_holidays: null, p_hadith_text: null,
+        p_app_pin: null, p_yonetici_pin: null, p_deleted_student_ids: [], p_deleted_group_ids: [], p_today: getTodayISO()
+      });
+      await sbRpc("save_hazirlik_students", { p_students: [], p_deleted_ids: [old.id] }).catch(async () => {
+        await sbFetch(`/hazirlik_students?id=eq.${encodeURIComponent(old.id)}`, { method: "DELETE" });
+      });
+      showToast(`🎓 ${old.name} → ${targetGrp.title} (${getGroupNeviLabel(targetGrp.nevi)}) bölümüne terfi etti!`);
+    } else {
+      // Hafızlık -> Hazırlık
+      const old = students.find(s => s.id === srcId);
+      if (!old) throw new Error("Talebe bulunamadı.");
+      const movedHz = {
+        id: `HS_${Date.now()}_1`, name: old.name, waPhone: old.waPhone || "",
+        level: "Elif-Ba", pageNote: "Ders 1", groupId: targetGid
+      };
+      await sbRpc("save_hazirlik_students", { p_students: [movedHz], p_deleted_ids: [] });
+      await sbRpc("save_config_and_students", {
+        p_groups: [], p_students: [], p_holidays: null, p_hadith_text: null,
+        p_app_pin: null, p_yonetici_pin: null, p_deleted_student_ids: [old.id], p_deleted_group_ids: [], p_today: getTodayISO()
+      });
+      showToast(`🔄 ${old.name} → ${targetGrp.title} (Hazırlık) grubuna aktarıldı`);
+    }
+
+    const [fresh] = await Promise.all([
+      fetchCoreBootData(getTodayISO()),
+      loadHazirlikForDate(getTodayISO()).catch(() => {})
+    ]);
+    if (fresh && fresh.ok) applyServerPayload(fresh, currentDate, { skipDailyRebuild: false });
+    populateYoneticiPanelFields();
+    populateYeniDonemQuickTransferSelects();
+  } catch (err) {
+    showToast("⚠️ Nakil başarısız: " + (err.message || err));
+  } finally {
+    inFlightWrites--;
+    if (btn) btn.disabled = false;
+  }
+}
+
+// 6) ESKİ DÖNEM GÜNLÜK KAYITLARINI SEÇMELİ TEMİZLE (PUSH & PIN %100 KORUNUR)
+async function executeSemesterLogsReset() {
+  const inp = $("donemResetConfirmInput");
+  if (!inp || inp.value.trim().toUpperCase() !== "SIFIRLA") {
+    showToast("⚠️ Onay için SIFIRLA yazmalısınız.");
+    return;
+  }
+  if (!isSupabaseConfigured()) {
+    showToast("⚠️ Supabase ayarlanmamış.");
+    return;
+  }
+
+  const opts = {
+    hafizlik_logs: Boolean($("rstChkHafizlikLogs") && $("rstChkHafizlikLogs").checked),
+    hazirlik_logs: Boolean($("rstChkHazirlikLogs") && $("rstChkHazirlikLogs").checked),
+    prayer_logs: Boolean($("rstChkPrayerLogs") && $("rstChkPrayerLogs").checked),
+    mufredat: Boolean($("rstChkMufredat") && $("rstChkMufredat").checked),
+    holidays: Boolean($("rstChkHolidays") && $("rstChkHolidays").checked),
+    notif_logs: Boolean($("rstChkNotifLogs") && $("rstChkNotifLogs").checked),
+    namaz_extra: Boolean($("rstChkNamazExtra") && $("rstChkNamazExtra").checked),
+    hadis_sched: Boolean($("rstChkHadisSched") && $("rstChkHadisSched").checked)
+  };
+  if (!Object.values(opts).some(Boolean)) {
+    showToast("ℹ️ Temizlenecek en az 1 kalem seçin.");
+    return;
+  }
+
+  const btn = $("donemExecuteResetBtn");
+  if (btn) btn.disabled = true;
+  setDonemHint("donemResetStatus", "⏳ Seçili eski dönem günlük kayıtları temizleniyor (Push abonelikleri korunuyor)...", "info");
+  inFlightWrites++;
+
+  try {
+    try {
+      const res = await sbRpc("reset_semester_logs", { p_opts: opts }, 25000);
+      if (!res || !res.ok) throw new Error((res && res.error) || "RPC yok");
+    } catch (rpcErr) {
+      console.warn("reset_semester_logs REST fallback:", rpcErr);
+      const delTasks = [];
+      if (opts.hafizlik_logs) {
+        delTasks.push(sbFetch("/attendance_logs?log_date=gte.1900-01-01", { method: "DELETE" }));
+        delTasks.push(sbFetch("/monthly_history?month_ym=neq.__none__", { method: "DELETE" }));
+        delTasks.push(sbFetch("/exam_notes?log_date=gte.1900-01-01", { method: "DELETE" }));
+      }
+      if (opts.hazirlik_logs) {
+        delTasks.push(sbFetch("/hazirlik_logs?log_date=gte.1900-01-01", { method: "DELETE" }));
+        delTasks.push(sbFetch("/hazirlik_ezber_logs?log_date=gte.1900-01-01", { method: "DELETE" }));
+      }
+      if (opts.prayer_logs) {
+        delTasks.push(sbFetch("/prayer_logs?log_date=gte.1900-01-01", { method: "DELETE" }));
+      }
+      if (opts.mufredat) {
+        delTasks.push(sbFetch("/mufredat_plans?id=neq.__none__", { method: "DELETE" }));
+        delTasks.push(sbFetch("/mufredat_reports?id=neq.__none__", { method: "DELETE" }));
+      }
+      if (opts.holidays) {
+        delTasks.push(sbFetch("/holidays?id=neq.__none__", { method: "DELETE" }));
+      }
+      if (opts.notif_logs) {
+        delTasks.push(sbFetch("/notifications_log?id=neq.__none__", { method: "DELETE" }));
+      }
+      if (opts.namaz_extra) {
+        delTasks.push(sbFetch("/namaz_extra_students?id=neq.__none__", { method: "DELETE" }));
+      }
+      if (opts.hadis_sched) {
+        delTasks.push(sbFetch("/hadith_schedules?id=neq.__none__", { method: "DELETE" }));
+      }
+      await Promise.all(delTasks);
+    }
+
+    // Yerel önbellekleri tazele
+    try {
+      if (opts.mufredat) {
+        mufredatPlans = [];
+        mufredatReports = [];
+        localStorage.removeItem(MUFREDAT_LOCAL_PLANS_KEY);
+        localStorage.removeItem(MUFREDAT_LOCAL_REPORTS_KEY);
+      }
+      localStorage.removeItem(STORAGE_KEYS.bootSnapshot);
+    } catch (_) {}
+
+    const [fresh] = await Promise.all([
+      fetchCoreBootData(getTodayISO()),
+      loadHazirlikForDate(getTodayISO()).catch(() => {})
+    ]);
+    if (fresh && fresh.ok) applyServerPayload(fresh, currentDate, { skipDailyRebuild: false });
+    populateYoneticiPanelFields();
+    renderMissingStudentsHome();
+
+    inp.value = "";
+    setDonemHint("donemResetStatus", "✅ Seçili eski kayıtlar tertemiz sıfırlandı! Hocaların Push bildirimleri, PIN kodları ve talebe listeleri korundu.", "ok");
+    playAllahRaziOlsun();
+    showToast("🧹 Yeni dönem için kayıtlar temizlendi!");
+  } catch (err) {
+    setDonemHint("donemResetStatus", "⚠️ Temizleme hatası: " + (err.message || err), "err");
+  } finally {
+    inFlightWrites--;
+    if (btn) btn.disabled = !inp || inp.value.trim().toUpperCase() !== "SIFIRLA";
+  }
+}
+
+// Event Listeners — Yeni Dönem
+if ($("donemBackupJsonBtn")) {
+  $("donemBackupJsonBtn").addEventListener("click", () => { void downloadFullSemesterArchiveJson(); });
+}
+if ($("donemExportActiveXlsxBtn")) {
+  $("donemExportActiveXlsxBtn").addEventListener("click", () => { void exportYeniDonemExcel("current"); });
+}
+if ($("donemExportBlankXlsxBtn")) {
+  $("donemExportBlankXlsxBtn").addEventListener("click", () => { void exportYeniDonemExcel("blank"); });
+}
+if ($("donemExcelInput")) {
+  $("donemExcelInput").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) void handleYeniDonemExcelUpload(f);
+  });
+}
+if ($("donemToggleAllRemoveChk")) {
+  $("donemToggleAllRemoveChk").addEventListener("change", (e) => {
+    if (!_donemPreviewState) return;
+    const checked = Boolean(e.target.checked);
+    _donemPreviewState.missingFromExcel.forEach(m => { m.remove = checked; });
+    renderYeniDonemPreview();
+  });
+}
+if ($("donemPreviewRem")) {
+  $("donemPreviewRem").addEventListener("change", (e) => {
+    const chk = e.target.closest(".donem-rem-chk");
+    if (!chk || !_donemPreviewState) return;
+    const idx = Number(chk.getAttribute("data-rem-idx"));
+    if (Number.isFinite(idx) && _donemPreviewState.missingFromExcel[idx]) {
+      _donemPreviewState.missingFromExcel[idx].remove = Boolean(chk.checked);
+      renderYeniDonemPreview();
+    }
+  });
+}
+if ($("donemCancelPreviewBtn")) {
+  $("donemCancelPreviewBtn").addEventListener("click", () => {
+    _donemPreviewState = null;
+    if ($("donemPreviewPanel")) $("donemPreviewPanel").classList.add("hidden");
+    if ($("donemExcelInput")) $("donemExcelInput").value = "";
+    setDonemHint("donemParseStatus", "");
+  });
+}
+if ($("donemApplyMergeBtn")) {
+  $("donemApplyMergeBtn").addEventListener("click", () => { void applyYeniDonemMergeToServer(); });
+}
+if ($("donemQuickTransferBtn")) {
+  $("donemQuickTransferBtn").addEventListener("click", () => { void runQuickSingleTransfer(); });
+}
+if ($("donemResetConfirmInput")) {
+  $("donemResetConfirmInput").addEventListener("input", (e) => {
+    const ok = String(e.target.value || "").trim().toUpperCase() === "SIFIRLA";
+    if ($("donemExecuteResetBtn")) $("donemExecuteResetBtn").disabled = !ok;
+  });
+}
+if ($("donemExecuteResetBtn")) {
+  $("donemExecuteResetBtn").addEventListener("click", () => { void executeSemesterLogsReset(); });
 }

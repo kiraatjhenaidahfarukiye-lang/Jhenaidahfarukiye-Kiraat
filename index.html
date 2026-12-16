@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist27">
+  <link rel="stylesheet" href="style.css?v=ist28">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -204,7 +204,7 @@
       <div class="sheet-head">
         <div>
           <div class="sheet-title">🔔 Bildirimler &amp; Özet</div>
-          <div id="notifSheetSub" class="sheet-sub">Günlük takip • Gelişim • Cumartesi 14:00 hatırlatma</div>
+          <div id="notifSheetSub" class="sheet-sub">Sohbet • Aşır-ı Şerif • Bürde • Günlük &amp; Cumartesi takip</div>
         </div>
         <button id="closeNotifBtn" class="sheet-close-btn" type="button" aria-label="Kapat">✕</button>
       </div>
@@ -227,6 +227,13 @@
           <div class="notif-topics-grid">
             <label class="notif-topic-row">
               <span class="notif-topic-text">
+                <strong>🎙️ Manevi Program (Sohbet, Aşır-ı Şerif &amp; Bürde)</strong>
+                <small>Pzt/Çar 09:00 Sohbet • Pzt/Sal/Prş/Cum 14:00 Aşır • Prş 15:00 Bürde</small>
+              </span>
+              <input type="checkbox" id="topicManeviChk" class="notif-switch-inp" checked />
+            </label>
+            <label class="notif-topic-row">
+              <span class="notif-topic-text">
                 <strong>📖 Günlük Hafızlık Özeti</strong>
                 <small>Tüm gruplar bitince uyarı seviyesi + dünkü kıyas</small>
               </span>
@@ -235,23 +242,23 @@
             <label class="notif-topic-row">
               <span class="notif-topic-text">
                 <strong>📗 Günlük Hazırlık Ezber Özeti</strong>
-                <small>İsteğe bağlı: Hazırlık ezber bitince özet bildirimi</small>
+                <small>Hazırlık ezber tamamlandığında günlük özet bildirimi</small>
               </span>
-              <input type="checkbox" id="topicHazirlikChk" class="notif-switch-inp" />
+              <input type="checkbox" id="topicHazirlikChk" class="notif-switch-inp" checked />
             </label>
             <label class="notif-topic-row">
               <span class="notif-topic-text">
                 <strong>📋 Cumartesi Müfredat (14:00)</strong>
-                <small>Sadece görevli hocalar: eksik müfredat hatırlatması</small>
+                <small>Cumartesi 14:00 eksik müfredat raporu hatırlatması</small>
               </span>
-              <input type="checkbox" id="topicMufredatChk" class="notif-switch-inp" />
+              <input type="checkbox" id="topicMufredatChk" class="notif-switch-inp" checked />
             </label>
             <label class="notif-topic-row">
               <span class="notif-topic-text">
-                <strong>🕌 Cumartesi Hadis &amp; PDF (14:00)</strong>
-                <small>Haftalık hadis takibi &amp; ay sonu PDF yükleme uyarısı</small>
+                <strong>🕌 Cumartesi Haftalık Hadis (14:00)</strong>
+                <small>Haftalık Hadis-i Şerif ezber takibi doldurma hatırlatması</small>
               </span>
-              <input type="checkbox" id="topicHadisChk" class="notif-switch-inp" />
+              <input type="checkbox" id="topicHadisChk" class="notif-switch-inp" checked />
             </label>
           </div>
         </div>
@@ -272,6 +279,72 @@
   </div>
 
 
+  <!-- Haftalık Manevi Program Detay & Gelecek Hafta Önizleme Penceresi (v=ist36) -->
+  <div id="maneviDetailSheetOverlay" class="sheet-overlay hidden" aria-hidden="true">
+    <div class="sheet-card manevi-sheet-card" role="dialog" aria-modal="true" aria-label="Haftalık Manevi Program">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-title">🕌 Haftalık Manevi Program</div>
+          <div id="mdSheetSub" class="sheet-sub">Sohbet • Aşır-ı Şerif • Kaside-i Bürde</div>
+        </div>
+        <button id="closeManeviDetailBtn" class="sheet-close-btn" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="md-week-nav">
+          <button id="mdPrevWeekBtn" class="hadis-mini-btn" type="button">‹ Önceki</button>
+          <button id="mdThisWeekBtn" class="md-thisweek-btn active" type="button">📅 Bu Hafta</button>
+          <button id="mdNextWeekBtn" class="hadis-mini-btn" type="button">Gelecek Hafta ›</button>
+        </div>
+
+        <div class="md-hero-sohbet">
+          <div class="md-sohbet-kicker">
+            <span id="mdSohbetWeekTag">22. HAFTA</span>
+            <span>•</span>
+            <span id="mdSohbetDates">14–20 Aralık</span>
+          </div>
+          <div class="md-sohbet-time">🎙️ MANEVİ SOHBET • ÇARŞAMBA AKŞAM NAMAZI SONRASI</div>
+          <div id="mdSohbetMevzu" class="md-sohbet-mevzu">—</div>
+          <div class="md-sohbet-speaker-row">
+            <span id="mdSohbetHoca" class="md-sohbet-speaker">🎙️ —</span>
+          </div>
+        </div>
+
+        <div class="md-duty-list">
+          <div id="mdRowSali" class="md-duty-card">
+            <div class="md-duty-ico">📖</div>
+            <div class="md-duty-info">
+              <div class="md-duty-kicker">SALI • AŞIR-I ŞERİF <small>(Pzt &amp; Salı 14:00 Bildirim)</small></div>
+              <div id="mdSaliHoca" class="md-duty-person">—</div>
+            </div>
+          </div>
+
+          <div id="mdRowBurde" class="md-duty-card">
+            <div class="md-duty-ico">🕌</div>
+            <div class="md-duty-info">
+              <div class="md-duty-kicker">PERŞEMBE • KASİDE-İ BÜRDE <small>(İkindi Sonrası • 15:00 Bildirim)</small></div>
+              <div id="mdBurdeHoca" class="md-duty-person">—</div>
+            </div>
+          </div>
+
+          <div id="mdRowCuma" class="md-duty-card">
+            <div class="md-duty-ico">🎓</div>
+            <div class="md-duty-info">
+              <div class="md-duty-kicker">CUMA • AŞIR-I ŞERİF <small>(Prş &amp; Cuma 14:00 Bildirim)</small></div>
+              <div id="mdCumaStudent" class="md-duty-person">—</div>
+              <div id="mdCumaGroup" class="md-duty-subpill">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="md-actions-bar">
+          <button id="mdShareWaBtn" class="btn btn-wa btn-sm" type="button">📲 WhatsApp'ta Paylaş</button>
+          <button id="mdCopyTextBtn" class="st-btn" type="button" style="min-height:38px;">📋 Programı Kopyala</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Wajib 1-Ketuk Notifikasi (Khusus Mode Ana Ekran / Standalone PWA) — v=ist31 -->
   <div id="mandatoryPushOverlay" class="mandatory-push-overlay hidden" aria-hidden="true">
     <div class="mandatory-push-card" role="dialog" aria-modal="true" aria-label="Bildirimleri Etkinleştir">
@@ -279,7 +352,7 @@
       <div class="mp-kicker">JHENAİDAH FARUKİYE • ANA EKRAN</div>
       <h2 id="mpTitle" class="mp-title">Bildirimleri Etkinleştirin</h2>
       <p id="mpDesc" class="mp-desc">
-        Günlük Hafızlık özetleri, dünkü gelişim kıyası ve Cumartesi 14:00 hatırlatmalarının telefonunuza anında ulaşması için bildirimleri açın.
+        Haftalık Manevi Sohbet, Aşır-ı Şerif, Kaside-i Bürde, günlük Hafızlık özetleri ve Cumartesi hatırlatmalarının telefonunuza otomatik ulaşması için bildirimleri açın.
       </p>
 
       <div id="mpDefaultActions" class="mp-actions">
@@ -445,13 +518,27 @@
         </button>
       </div>
 
-      <!-- 2. HADİS MİNGGUAN (KOMPAKT & ORNAMEN USMANİ) -->
-      <div class="home-hadith-card">
-        <div class="home-hadith-top">
-          <span id="homeHadithBadge" class="home-hadith-badge">۞ Haftalık Hadis-i Şerif ۞</span>
-          <button id="homeCopyHadisBtn" class="home-hadith-copy" type="button" title="Hadis metnini kopyala" aria-label="Kopyala">📋</button>
+      <!-- 2. HAFTALIK MANEVİ PROGRAM KARTI (OPSİ A • KOMPAKT 3 SÜTUN) -->
+      <div id="homeManeviCard" class="home-hadith-card home-manevi-card" role="button" tabindex="0" aria-label="Haftalık Manevi Program Detaylarını Aç">
+        <div class="hmv-top-row">
+          <span id="hmvWeekBadge" class="hmv-week-pill">BU HAFTA • ÇARŞAMBA SOHBET</span>
+          <span id="hmvSpeakerBadge" class="hmv-speaker-pill">🎙️ —</span>
         </div>
-        <div id="hadithDisplay" class="home-hadith-arabic">خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ</div>
+        <div id="hmvMevzuTitle" class="hmv-mevzu-title">Manevi Sohbet Programı</div>
+        <div class="hmv-duties-grid">
+          <div id="hmvTileSali" class="hmv-duty-tile">
+            <span class="hmv-duty-lbl">SALI • Aşır</span>
+            <strong id="hmvSaliName" class="hmv-duty-val">—</strong>
+          </div>
+          <div id="hmvTileBurde" class="hmv-duty-tile">
+            <span class="hmv-duty-lbl">PRŞ • Bürde</span>
+            <strong id="hmvBurdeName" class="hmv-duty-val">—</strong>
+          </div>
+          <div id="hmvTileCuma" class="hmv-duty-tile">
+            <span class="hmv-duty-lbl">CUMA • Aşır</span>
+            <strong id="hmvCumaName" class="hmv-duty-val">—</strong>
+          </div>
+        </div>
       </div>
 
       <!-- 3. BENTO GRİD İNTERAKTİF -->
@@ -991,7 +1078,7 @@
         <button type="button" class="yonetici-tab-btn active" data-ytab="genel" role="tab">🔐 Genel</button>
         <button type="button" class="yonetici-tab-btn" data-ytab="gruplar" role="tab">👥 Gruplar</button>
         <button type="button" class="yonetici-tab-btn" data-ytab="mufredat" role="tab">📊 Müfredat</button>
-        <button type="button" class="yonetici-tab-btn" data-ytab="hadis" role="tab">🕌 Hadis</button>
+        <button type="button" class="yonetici-tab-btn" data-ytab="manevi" role="tab">🎙️ Manevi</button>
         <button type="button" class="yonetici-tab-btn" data-ytab="tatil" role="tab">🏖️ Tatil</button>
         <button type="button" class="yonetici-tab-btn" data-ytab="donem" role="tab">🎓 Yeni Dönem</button>
       </div>
@@ -1103,68 +1190,116 @@
         </div>
       </div>
 
-      <!-- SEKME 4: HADİS PDF YÜKLEME & OTOMATİK PAZARTESİ TAKVİMİ -->
-      <div id="yoneticiTabHadis" class="yonetici-tab-pane hidden">
-        <div id="hadisActiveNowBanner" class="hadis-schedule-live-banner"></div>
+      <!-- SEKME 4: MANEVİ SOHBET EXCEL & AŞIR-I ŞERİF / KASİDE-İ BÜRDE YÖNETİMİ (v=ist36) -->
+      <div id="yoneticiTabManevi" class="yonetici-tab-pane hidden">
+        <div id="maneviActiveNowBanner" class="hadis-schedule-live-banner" style="margin-bottom:10px;"></div>
 
+        <!-- KART 1: SALI AŞIR-I ŞERİF, PERŞEMBE KASİDE-İ BÜRDE & CUMA TALEBE SIRASI -->
         <div class="student-card import-card-box" style="margin-bottom:10px;">
           <div class="student-top">
-            <span class="student-name">🕌 PDF'den Aylık Hadis Yükle</span>
-            <span class="privacy-badge">🔒 %100 Yerel &amp; Gizli</span>
+            <span class="student-name">📖 Görevli Nöbetleri (Salı Aşır • Prş Bürde • Cuma Talebe)</span>
+            <span class="privacy-badge">🔄 Otomatik Dönüşüm</span>
           </div>
-          <div class="privacy-mini-note">
-            PDF dosyanız yalnızca bu cihazda işlenir (dış sunucuya gönderilmez). Sistem her hadisin <strong>ravi ve dipnot kısmını temizleyip yalnızca orijinal harekeli Arapça hadis metnini</strong> sıfır harf/hareke hatasıyla birebir PDF görüntüsünden keser. Her Pazartesi yeni haftaya geçer; ayın 5. haftasında 4 hadis her gün sırayla döner.
+          <div class="privacy-mini-note" style="margin-bottom:8px;">
+            İsimleri değiştirdiğinizde veya sırayı kaydırdığınızda <strong>bu hafta ve sonraki tüm haftalar</strong> yeni isim ve sıraya göre otomatik devam eder.
           </div>
 
-          <div class="special-sched-row" style="margin-top:4px;">
+          <div class="manevi-admin-subbox">
+            <div class="manevi-admin-subhead">
+              <strong>📖 Salı • Aşır-ı Şerif (Pzt &amp; Salı 14:00 Push)</strong>
+              <button id="swapSaliOrderBtn" class="hadis-mini-btn" type="button">⇅ Bu Hafta Sırasını Değiştir</button>
+            </div>
+            <div class="special-sched-row">
+              <div>
+                <span class="field-lbl">1. Hoca İsmi</span>
+                <input type="text" id="maneviSaliHoca1" placeholder="İsrafil Bhuyya He" style="width:100%;" />
+              </div>
+              <div>
+                <span class="field-lbl">2. Hoca İsmi</span>
+                <input type="text" id="maneviSaliHoca2" placeholder="Ahmet Şerif He" style="width:100%;" />
+              </div>
+            </div>
+            <div id="saliOrderPreview" class="manevi-order-preview"></div>
+          </div>
+
+          <div class="manevi-admin-subbox" style="margin-top:8px;">
+            <div class="manevi-admin-subhead">
+              <strong>🕌 Perşembe İkindi Sonrası • Kaside-i Bürde (Prş 15:00 Push)</strong>
+              <button id="swapBurdeOrderBtn" class="hadis-mini-btn" type="button">⇅ Bu Hafta Sırasını Değiştir</button>
+            </div>
+            <div class="special-sched-row">
+              <div>
+                <span class="field-lbl">1. Hoca İsmi</span>
+                <input type="text" id="maneviBurdeHoca1" placeholder="Agus Arya He" style="width:100%;" />
+              </div>
+              <div>
+                <span class="field-lbl">2. Hoca İsmi</span>
+                <input type="text" id="maneviBurdeHoca2" placeholder="Abdul Rasyid He" style="width:100%;" />
+              </div>
+            </div>
+            <div id="burdeOrderPreview" class="manevi-order-preview"></div>
+          </div>
+
+          <!-- CUMA TALEBE GRUP DÖNÜŞÜMÜ -->
+          <div class="manevi-admin-subbox" style="margin-top:8px;">
+            <div class="manevi-admin-subhead">
+              <strong>🎓 Cuma • Aşır-ı Şerif (Prş &amp; Cuma 14:00 Push)</strong>
+              <div style="display:flex; gap:5px;">
+                <button id="cumaPrevStepBtn" class="hadis-mini-btn" type="button" title="Bir önceki talebeye al">⏮️ -1</button>
+                <button id="cumaNextStepBtn" class="hadis-mini-btn" type="button" title="Bir sonraki talebeye geç">⏭️ +1</button>
+              </div>
+            </div>
+            <div class="privacy-mini-note" style="margin:2px 0 6px;">
+              Tüm aktif gruplardan (<strong>Hafızlık, Hafızlık B ve Hazırlık</strong>) her hafta sırayla <strong>gruptan 1 talebe</strong> alınarak tüm talebeler bitene kadar döner.
+            </div>
             <div>
-              <span class="field-lbl">Hedef Ay (Otomatik algılanır veya seçin)</span>
-              <input type="month" id="hadisScheduleMonthInput" style="width:100%;" />
+              <span class="field-lbl">Bu Cuma Okuyacak Talebeyi Seçin (Sonraki haftalar buradan devam eder)</span>
+              <select id="maneviCumaPickSelect" style="width:100%;"></select>
             </div>
-            <div style="display:flex; flex-direction:column; justify-content:flex-end;">
-              <button id="addHadisManualRowBtn" class="st-btn" type="button" style="min-height:38px;">+ Manuel Hadis Satırı</button>
-            </div>
+            <div id="cumaQueuePreviewBox" class="manevi-queue-chips"></div>
           </div>
 
-          <label class="file-drop-zone" for="pdfHadisFileInput">
-            <span class="file-drop-ico">📄</span>
-            <span class="file-drop-title">Hadis PDF Dosyası Seç (.pdf)</span>
-            <span id="pdfHadisFileName" class="file-drop-sub">Arapça harekeli metin (ravi hariç) otomatik ayıklanır</span>
-            <input type="file" id="pdfHadisFileInput" accept=".pdf,application/pdf" class="sr-only" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button id="saveManeviConfigBtn" class="btn btn-primary btn-sm" type="button" style="flex:1;">💾 Hoca &amp; Talebe Sırasını Sunucuya Kaydet</button>
+          </div>
+          <div id="maneviConfigStatus" class="notif-hint-line hidden" style="margin-top:7px;"></div>
+        </div>
+
+        <!-- KART 2: MANEVİ SOHBET EXCEL YÜKLEME & 51 HAFTALIK TAKVİM -->
+        <div class="student-card import-card-box" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">🎙️ Manevi Sohbet Excel Yükle (Çarşamba Akşam)</span>
+            <span class="privacy-badge">🔒 %100 Yerel Excel</span>
+          </div>
+          <div class="privacy-mini-note" style="margin-bottom:8px;">
+            Excel dosyanız tarayıcıda okunur (dış sunucuya gönderilmez). <strong>Pazartesi 09:00</strong> ve <strong>Çarşamba 09:00</strong> saatlerinde haftanın sohbet mevzusu ve hocası otomatik bildirim olarak gönderilir.
+          </div>
+
+          <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:8px;">
+            <button id="exportSohbetExcelBtn" class="st-btn" type="button" style="flex:1; min-height:36px;">📥 Mevcut Sohbet Takvimini Excel İndir</button>
+            <button id="addSohbetRowBtn" class="st-btn" type="button" style="min-height:36px;">+ Hafta Ekle</button>
+          </div>
+
+          <label class="file-drop-zone" for="sohbetExcelInput" style="cursor:pointer;">
+            <span class="file-drop-ico">📊</span>
+            <span class="file-drop-title">Manevi Sohbet Excel Dosyası Seç (.xlsx / .xls)</span>
+            <span id="sohbetExcelFileName" class="file-drop-sub">NO • AY • TARİH (Başlangıç–Bitiş) • MEVZU • Hoca İsmi</span>
+            <input type="file" id="sohbetExcelInput" accept=".xlsx,.xls,.csv" class="sr-only" />
           </label>
 
-          <details class="subtle-slip" style="margin-bottom:0;">
+          <div id="sohbetExcelStatus" class="notif-hint-line hidden" style="margin-top:8px;"></div>
+
+          <details id="sohbetScheduleCollapse" class="subtle-slip" style="margin-top:9px; margin-bottom:0;">
             <summary>
-              <span>📋 Alternatif: Metinden Otomatik Ayıkla (Kopyala-Yapıştır)</span>
+              <span id="sohbetScheduleCountLbl">🗓️ Kayıtlı Yıllık Sohbet Takvimi (51 Hafta • Düzenle)</span>
               <span style="font-size:0.7rem; opacity:0.8;">Aç / Kapat</span>
             </summary>
-            <div style="margin-top:8px; display:flex; flex-direction:column; gap:7px;">
-              <textarea id="hadisPasteExtractInput" rows="4" style="width:100%;" placeholder="PDF veya Word'deki hadis listesini buraya yapıştırın (ravili olsa bile sistem yalnızca harekeli hadis metnini ayırır)..."></textarea>
-              <button id="extractHadisFromTextBtn" class="st-btn" type="button">✨ Raviyi Temizle &amp; Listeye Aktar</button>
+            <div style="margin-top:8px;">
+              <div id="sohbetPlansListWrap" class="manevi-sohbet-edit-list"></div>
             </div>
           </details>
 
-          <div id="pdfHadisStatus" class="import-status-bar hidden"></div>
-        </div>
-
-        <div id="hadisDraftSection" class="student-card hidden" style="margin-bottom:10px;">
-          <div class="controls-bar" style="margin-bottom:8px;">
-            <span id="hadisDraftTitle" class="date-box">📋 Ay Hadis Önizleme &amp; Düzenleme</span>
-            <button id="saveHadisScheduleBtn" class="btn btn-primary btn-sm" type="button">💾 Bu Ayı Sunucuya Kaydet</button>
-          </div>
-          <details id="pdfVisualRefSlip" class="subtle-slip hidden" style="margin-bottom:10px;">
-            <summary>
-              <span>👁️ PDF Orijinal Sayfa Görünümü (Karşılaştırma İçin • %100 Yerel)</span>
-              <span style="font-size:0.7rem; opacity:0.8;">Aç / Kapat</span>
-            </summary>
-            <div id="pdfVisualRefBody" class="pdf-visual-ref-body"></div>
-          </details>
-          <div id="hadisDraftList" class="student-list" style="margin-bottom:0;"></div>
-        </div>
-
-        <div class="student-card" style="margin-bottom:10px;">
-          <span class="field-lbl">🗓️ Sunucuda Kayıtlı Aylık Hadis Takvimleri</span>
-          <div id="savedHadisMonthsList" style="margin-top:6px;"></div>
+          <button id="saveSohbetPlansBtn" class="btn btn-primary btn-sm" type="button" style="width:100%; margin-top:9px;">💾 Sohbet Takvimini Sunucuya Kaydet</button>
         </div>
       </div>
 
@@ -1463,6 +1598,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist35" defer></script>
+  <script src="app.js?v=ist36" defer></script>
 </body>
 </html>

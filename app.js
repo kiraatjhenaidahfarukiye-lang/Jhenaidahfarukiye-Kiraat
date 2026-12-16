@@ -10,8 +10,10 @@ let APP_PIN = "1234";
 let YONETICI_PIN = "1888";
 
 const STORAGE_KEYS = {
-  bootSnapshot: "farukiye_sb_boot_snap_v12",
-  notifPrefs: "farukiye_notif_prefs_v1",
+  bootSnapshot: "farukiye_sb_boot_snap_v13",
+  notifPrefs: "farukiye_notif_prefs_v2",
+  maneviPlansLocal: "farukiye_manevi_plans_v1",
+  maneviCfgLocal: "farukiye_manevi_cfg_v1",
   notifLastSeen: "farukiye_notif_last_seen_v1",
   deviceTheme: "farukiye_device_theme_v1",
   deviceAnim: "farukiye_device_anim_v1"
@@ -334,7 +336,7 @@ function setHadithDisplayText(rawText, badgeOverride = null) {
     ? "hadith-len-xl"
     : (baseLen > 95 ? "hadith-len-lg" : (baseLen > 45 ? "hadith-len-md" : ""));
 
-  ["hadithDisplay", "daimiHadithText"].forEach(id => {
+  ["daimiHadithText"].forEach(id => {
     const el = $(id);
     if (!el) return;
     el.classList.remove("hadith-len-md", "hadith-len-lg", "hadith-len-xl");
@@ -346,7 +348,7 @@ function setHadithDisplayText(rawText, badgeOverride = null) {
     }
   });
 
-  ["homeHadithBadge", "daimiHadisBadge"].forEach(id => {
+  ["daimiHadisBadge"].forEach(id => {
     const el = $(id);
     if (el) el.textContent = badgeText;
   });
@@ -871,7 +873,7 @@ async function fetchCoreBootData(dateStr) {
   const ym = dateStr.slice(0, 7);
   const range = getMonthRange(ym);
 
-  const [settingsRows, groupRows, studentRows, holidayRows, logRows, examNoteRows, hzStudentRows, hzEzberLogRows, hadithSchedRows, notifLogRows] = await Promise.all([
+  const [settingsRows, groupRows, studentRows, holidayRows, logRows, examNoteRows, hzStudentRows, hzEzberLogRows, hadithSchedRows, notifLogRows, maneviPlanRows, maneviCfgRows] = await Promise.all([
     sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin,ui_theme,ui_corner,ui_anim")
       .catch(() => sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin").catch(() => [])),
     sbFetch("/groups?select=id,title,leader,flower,nevi&order=sort_order.asc,id.asc")
@@ -886,7 +888,9 @@ async function fetchCoreBootData(dateStr) {
       .catch(() => sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note&order=id.asc").catch(() => [])),
     sbFetch(`/hazirlik_ezber_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status&order=id.asc&limit=5000`).catch(() => []),
     sbFetch("/hadith_schedules?select=id,month_ym,week_no,hadith_text&order=month_ym.asc,week_no.asc").catch(() => []),
-    sbFetch("/notifications_log?select=id,notif_type,notif_date,severity,title,body,trend_text,meta,created_at&order=created_at.desc&limit=25").catch(() => [])
+    sbFetch("/notifications_log?select=id,notif_type,notif_date,severity,title,body,trend_text,meta,created_at&order=created_at.desc&limit=25").catch(() => []),
+    sbFetch("/manevi_sohbet_plans?select=week_no,month_label,start_date,end_date,mevzu,hoca_name&order=start_date.asc,week_no.asc").catch(() => null),
+    sbFetch("/manevi_program_config?id=eq.main&select=sali_hocas,burde_hocas,sali_offset,burde_offset,cuma_offset,overrides").catch(() => null)
   ]);
 
   const setRow = (settingsRows && settingsRows[0]) || null;
@@ -950,6 +954,8 @@ async function fetchCoreBootData(dateStr) {
     })).filter(h => h.monthYm && h.hadithText),
     appPin: (setRow && setRow.app_pin) ? String(setRow.app_pin).trim() : APP_PIN,
     yoneticiPin: (setRow && setRow.yonetici_pin) ? String(setRow.yonetici_pin).trim() : YONETICI_PIN,
+    maneviPlans: Array.isArray(maneviPlanRows) && maneviPlanRows.length ? maneviPlanRows : null,
+    maneviConfig: (Array.isArray(maneviCfgRows) && maneviCfgRows[0]) ? maneviCfgRows[0] : null,
     notificationsLog: (notifLogRows || []).map(n => ({
       id: String(n.id || "").trim(),
       notifType: String(n.notif_type || n.notifType || "info").trim(),
@@ -1030,6 +1036,8 @@ function scheduleSaveBootSnapshot() {
         examNotes: sinavNotes,
         hadithText: currentHadithText,
         hadithSchedules,
+        maneviPlans: maneviSohbetPlans,
+        maneviConfig: maneviProgramConfig,
         appPin: APP_PIN,
         yoneticiPin: YONETICI_PIN,
         design: currentDesign
@@ -1115,6 +1123,7 @@ function closeIslemlerSheet() {
 function navigateTo(targetPage) {
   closeIslemlerSheet();
   closeNotifSheet();
+  if (typeof closeManeviDetailSheet === "function") closeManeviDetailSheet();
   const subBanner = $("appSubpageBanner");
   if (subBanner) subBanner.classList.toggle("hidden", targetPage === pageHome);
 
@@ -1566,10 +1575,17 @@ function applyServerPayload(data, targetDate, opts = {}) {
   if (data.hadithText) {
     currentHadithText = data.hadithText;
   }
+  if (Array.isArray(data.maneviPlans) && data.maneviPlans.length) {
+    applyIncomingManeviPlans(data.maneviPlans);
+  }
+  if (data.maneviConfig && typeof data.maneviConfig === "object") {
+    applyIncomingManeviConfig(data.maneviConfig);
+  }
   setHadithDisplayText(getEffectiveHadithText());
   updateHomeNotifBadge();
 
   syncGroups();
+  if (typeof renderHomeManeviCard === "function") renderHomeManeviCard();
   if (!opts.skipDailyRebuild) {
     buildDailyEntriesForDate(targetDate);
     buildHazirlikEzberEntriesForDate(currentEzberDate);
@@ -3083,9 +3099,7 @@ if ($("progCardHazirlik")) {
   });
 }
 
-if ($("homeCopyHadisBtn")) {
-  $("homeCopyHadisBtn").addEventListener("click", copyActiveHadithAction);
-}
+// Ana sayfa kartı artık Haftalık Manevi Program Kartı (#homeManeviCard) tarafından yönetilir
 
 if ($("openIslemlerBtn")) {
   $("openIslemlerBtn").addEventListener("click", openIslemlerSheet);
@@ -6760,7 +6774,7 @@ function setYoneticiTab(tabKey) {
     genel: "yoneticiTabGenel",
     gruplar: "yoneticiTabGruplar",
     mufredat: "yoneticiTabMufredat",
-    hadis: "yoneticiTabHadis",
+    manevi: "yoneticiTabManevi",
     tatil: "yoneticiTabTatil",
     donem: "yoneticiTabDonem"
   };
@@ -6776,10 +6790,10 @@ function setYoneticiTab(tabKey) {
   }
   const mainSaveBar = $("yoneticiMainSaveBar");
   if (mainSaveBar) {
-    mainSaveBar.classList.toggle("hidden", activeYoneticiTab === "mufredat" || activeYoneticiTab === "hadis" || activeYoneticiTab === "donem");
+    mainSaveBar.classList.toggle("hidden", activeYoneticiTab === "mufredat" || activeYoneticiTab === "manevi" || activeYoneticiTab === "donem");
   }
-  if (activeYoneticiTab === "hadis") {
-    renderYoneticiHadisTab();
+  if (activeYoneticiTab === "manevi") {
+    renderYoneticiManeviTab();
   }
   if (activeYoneticiTab === "donem") {
     populateYeniDonemQuickTransferSelects();
@@ -6793,11 +6807,9 @@ function populateYoneticiPanelFields() {
   $("hadithEditInput").value = currentHadithText;
   $("editAppPinInput").value = APP_PIN;
   $("editYoneticiPinInput").value = YONETICI_PIN;
-  if ($("hadisScheduleMonthInput") && !$("hadisScheduleMonthInput").value) {
-    $("hadisScheduleMonthInput").value = hadisDraftMonthYm || getTodayISO().slice(0, 7);
-  }
   setYoneticiTab(activeYoneticiTab);
-  renderYoneticiHadisTab();
+  renderYoneticiManeviTab();
+  renderHomeManeviCard();
 }
 
 $("openYoneticiBtn").addEventListener("click", async () => {
@@ -8747,1162 +8759,1413 @@ if ($("saveExcelMufredatBtn")) {
 }
 
 // ============================================================================
-// SMART LOCAL PARSER #2: PDF HADİS (SADECE HAREKELİ ARAPÇA METİN, RAVİ HARİÇ)
-// + PAZARTESİ OTOMATİK DEĞİŞİM & 5. HAFTA GÜNLÜK DÖNÜŞÜM TAKVİMİ
+// HAFTALIK MANEVİ PROGRAM MOTORU (v=ist36 — %100 Yerel Excel + Otomatik Nöbet)
+// 1) Çarşamba Akşam Manevi Sohbet (51 Haftalık Excel Takvimi + Yerel SheetJS Yükleyici)
+// 2) Salı Aşır-ı Şerif (2 Hoca Dönüşümlü — Yönetici'den İsim & Sıra Değiştirilebilir)
+// 3) Perşembe İkindi Sonrası Kaside-i Bürde (2 Hoca Dönüşümlü — Yönetici'den Düzenlenebilir)
+// 4) Cuma Aşır-ı Şerif (Tüm Hafızlık + Hafızlık B + Hazırlık Gruplarından Sırayla 1'er Talebe!)
 // ============================================================================
-const MONTH_NAME_DETECT_LIST = [
-  ["জানুয়ারি", 1], ["জানুয়ারি", 1], ["ফেব্রুয়ারি", 2], ["ফেব্রুয়ারি", 2], ["মার্চ", 3],
-  ["এপ্রিল", 4], ["মে", 5], ["জুন", 6], ["জুলাই", 7], ["আগস্ট", 8],
-  ["সেপ্টেম্বর", 9], ["অক্টোবর", 10], ["নভেম্বর", 11], ["ডিসেম্বর", 12],
-  ["ocak", 1], ["şubat", 2], ["subat", 2], ["mart", 3], ["nisan", 4], ["mayıs", 5], ["mayis", 5],
-  ["haziran", 6], ["temmuz", 7], ["ağustos", 8], ["agustos", 8], ["eylül", 9], ["eylul", 9],
-  ["ekim", 10], ["kasım", 11], ["kasim", 11], ["aralık", 12], ["aralik", 12],
-  ["january", 1], ["february", 2], ["march", 3], ["april", 4], ["may", 5], ["june", 6],
-  ["july", 7], ["august", 8], ["september", 9], ["october", 10], ["november", 11], ["december", 12]
+const MANEVI_EPOCH_MONDAY_ISO = "2026-07-20"; // 1. Hafta Pazartesi Başlangıcı
+
+const DEFAULT_SOHBET_WEEKS = [
+  {
+    "weekNo": 1,
+    "monthLabel": "Temmuz 2026",
+    "startDate": "2026-07-20",
+    "endDate": "2026-07-26",
+    "mevzu": "Hoca - Talebe Münesebetlerin Ehemmiyeti",
+    "hoca": "İSRAFİL BHUYYA HE"
+  },
+  {
+    "weekNo": 2,
+    "monthLabel": "Temmuz 2026",
+    "startDate": "2026-07-27",
+    "endDate": "2026-08-02",
+    "mevzu": "Talebede Bulunması İcap eden Vasıflar",
+    "hoca": "ŞERİF PRODHANİA HE"
+  },
+  {
+    "weekNo": 3,
+    "monthLabel": "Ağustos",
+    "startDate": "2026-08-03",
+    "endDate": "2026-08-09",
+    "mevzu": "Ilmin Fazileti ve Hakiki İlim Ehlinin Vasifları",
+    "hoca": "MASUDURRAHMAN HE"
+  },
+  {
+    "weekNo": 4,
+    "monthLabel": "Ağustos",
+    "startDate": "2026-08-10",
+    "endDate": "2026-08-16",
+    "mevzu": "Ehl-i Sünnet Vel-Cemaat Itikadının Ehemmiyeti Ve Alametleri",
+    "hoca": "HASİB MOLLAH HE"
+  },
+  {
+    "weekNo": 5,
+    "monthLabel": "Ağustos",
+    "startDate": "2026-08-17",
+    "endDate": "2026-08-23",
+    "mevzu": "Peygamber Efendimizin S.A.V Talim ve Terbiye Uslubu",
+    "hoca": "MUSTAFA REAZ HE"
+  },
+  {
+    "weekNo": 6,
+    "monthLabel": "Ağustos",
+    "startDate": "2026-08-24",
+    "endDate": "2026-08-30",
+    "mevzu": "Peygamber Efendimizin Veladeti",
+    "hoca": "İSRAFİL BHUYYA HE"
+  },
+  {
+    "weekNo": 7,
+    "monthLabel": "Eylül",
+    "startDate": "2026-08-31",
+    "endDate": "2026-09-06",
+    "mevzu": "Helal, Haram Ve Şüpheli Şeylere Dikkat Etmek",
+    "hoca": "ŞERİF PRODHANİA HE"
+  },
+  {
+    "weekNo": 8,
+    "monthLabel": "Eylül",
+    "startDate": "2026-09-07",
+    "endDate": "2026-09-13",
+    "mevzu": "Ashab-ı Kiram'ın Allah Yolundaki Fedakarlığı ve Onlara Hürmet",
+    "hoca": "MASUDURRAHMAN HE"
+  },
+  {
+    "weekNo": 9,
+    "monthLabel": "Eylül",
+    "startDate": "2026-09-14",
+    "endDate": "2026-09-20",
+    "mevzu": "Hz. Üstazımızın Hayatı Ve Gayreti Diniyyesi",
+    "hoca": "HASİB MOLLAH HE"
+  },
+  {
+    "weekNo": 10,
+    "monthLabel": "Eylül",
+    "startDate": "2026-09-21",
+    "endDate": "2026-09-27",
+    "mevzu": "Tesettür Ve Mahremiyet (Fetva ve Takva Ciheti)",
+    "hoca": "MUSTAFA REAZ HE"
+  },
+  {
+    "weekNo": 11,
+    "monthLabel": "Eylül",
+    "startDate": "2026-09-28",
+    "endDate": "2026-10-04",
+    "mevzu": "Sigara Beliyyesi-Fetva ve Takva Ciheti",
+    "hoca": "İSRAFİL BHUYYA HE"
+  },
+  {
+    "weekNo": 12,
+    "monthLabel": "Ekim",
+    "startDate": "2026-10-05",
+    "endDate": "2026-10-11",
+    "mevzu": "Namazda Ta’dil-i Erkan Ve Huşu Cemaatle Namaz Kılmanın Fazileti, Fıkhi ve İctimai Ciheti",
+    "hoca": "ŞERİF PRODHANİA HE"
+  },
+  {
+    "weekNo": 13,
+    "monthLabel": "Ekim",
+    "startDate": "2026-10-12",
+    "endDate": "2026-10-18",
+    "mevzu": "İtikadi ve Ameli Mezhepler, Mezhepsizlik Tuzağı ve Tehlikesi",
+    "hoca": "MASUDURRAHMAN HE"
+  },
+  {
+    "weekNo": 14,
+    "monthLabel": "Ekim",
+    "startDate": "2026-10-19",
+    "endDate": "2026-10-25",
+    "mevzu": "Nafile Ibadetlerin Faziletleri (Teheccüd, Duhâ, Evvabin Ve Tesbih Namazı)",
+    "hoca": "HASİB MOLLAH HE"
+  },
+  {
+    "weekNo": 15,
+    "monthLabel": "Ekim",
+    "startDate": "2026-10-26",
+    "endDate": "2026-11-01",
+    "mevzu": "Müziğin Fetva, Takva Ciheti-Müzikli İlahi Zararları",
+    "hoca": "MUSTAFA REAZ HE"
+  },
+  {
+    "weekNo": 16,
+    "monthLabel": "Kasım",
+    "startDate": "2026-11-02",
+    "endDate": "2026-11-08",
+    "mevzu": "Ihlasin Lüzumu, Riya Ve Nifaktan Kaçınmak",
+    "hoca": "İSRAFİL BHUYYA HE"
+  },
+  {
+    "weekNo": 17,
+    "monthLabel": "Kasım",
+    "startDate": "2026-11-09",
+    "endDate": "2026-11-15",
+    "mevzu": "Ergenlik Dönemi, İslamda Numune Alınacak Zatlar, Yanlış Numunelerin Zararları",
+    "hoca": "ŞERİF PRODHANİA HE"
+  },
+  {
+    "weekNo": 18,
+    "monthLabel": "Kasım",
+    "startDate": "2026-11-16",
+    "endDate": "2026-11-22",
+    "mevzu": "İslâm Kardeşliği-Kardeşlik Hakları-Veda Hutbesi",
+    "hoca": "MASUDURRAHMAN HE"
+  },
+  {
+    "weekNo": 19,
+    "monthLabel": "Kasım",
+    "startDate": "2026-11-23",
+    "endDate": "2026-11-29",
+    "mevzu": "Nefis Muhabesebesi Ve Nefsin Mertebeleri",
+    "hoca": "HASİB MOLLAH HE"
+  },
+  {
+    "weekNo": 20,
+    "monthLabel": "Aralık",
+    "startDate": "2026-11-30",
+    "endDate": "2026-12-06",
+    "mevzu": "Kalbî Birlik, Rûhî Âhenk ve Kul Hakkına Riayet",
+    "hoca": "MUSTAFA REAZ HE"
+  },
+  {
+    "weekNo": 21,
+    "monthLabel": "Aralık",
+    "startDate": "2026-12-07",
+    "endDate": "2026-12-13",
+    "mevzu": "Üç Aylar (Recebi Şerif), Regaib Kandili Fazileti Ve Yapılacak Ibadetler",
+    "hoca": "İSRAFİL BHUYYA HE"
+  },
+  {
+    "weekNo": 22,
+    "monthLabel": "Aralık",
+    "startDate": "2026-12-14",
+    "endDate": "2026-12-20",
+    "mevzu": "Itaat, Teslimiyet Ve Büyüklere Muhabbetin Ehemmiyeti",
+    "hoca": "ŞERİF PRODHANİA HE"
+  },
+  {
+    "weekNo": 23,
+    "monthLabel": "Aralık",
+    "startDate": "2026-12-21",
+    "endDate": "2026-12-27",
+    "mevzu": "Hak İle Batıl Mücadelesi",
+    "hoca": "MASUDURRAHMAN HE"
+  },
+  {
+    "weekNo": 24,
+    "monthLabel": "Aralık",
+    "startDate": "2026-12-28",
+    "endDate": "2027-01-03",
+    "mevzu": "Kafirlerin Örf Ve Adetlerinden Kaçınmak",
+    "hoca": "HASİB MOLLAH HE"
+  },
+  {
+    "weekNo": 25,
+    "monthLabel": "Ocak",
+    "startDate": "2027-01-04",
+    "endDate": "2027-01-10",
+    "mevzu": "Miraç Kandili - Peygamber Efendimizin Isra Mirac Yolculuğu Ve Yapılacak Ibadetler",
+    "hoca": "MUSTAFA REAZ HE"
+  },
+  {
+    "weekNo": 26,
+    "monthLabel": "Ocak",
+    "startDate": "2027-01-11",
+    "endDate": "2027-01-17",
+    "mevzu": "Takvâ, Verâ Ve Zühd",
+    "hoca": "İSRAFİL BHUYYA HE"
+  },
+  {
+    "weekNo": 27,
+    "monthLabel": "Ocak",
+    "startDate": "2027-01-18",
+    "endDate": "2027-01-24",
+    "mevzu": "Beraat Kandili Fazileti Ve Yapılacak Ibadetler",
+    "hoca": "ŞERİF PRODHANİA HE"
+  },
+  {
+    "weekNo": 28,
+    "monthLabel": "Ocak",
+    "startDate": "2027-01-25",
+    "endDate": "2027-01-31",
+    "mevzu": "Ramazani Şerif Fazileti, Manevi Ahvalin Tashih ve Muhafazası",
+    "hoca": "MASUDURRAHMAN HE"
+  },
+  {
+    "weekNo": 29,
+    "monthLabel": "Şubat",
+    "startDate": "2027-02-01",
+    "endDate": "2027-02-07",
+    "mevzu": "Ramazani Şerif Orucu Fazilet Ve Fıkhi Hukumleri-Teravih Namazı",
+    "hoca": "HASİB MOLLAH HE"
+  },
+  {
+    "weekNo": 30,
+    "monthLabel": "Şubat",
+    "startDate": "2027-02-08",
+    "endDate": "2027-02-14",
+    "mevzu": "Ramazani Şerif",
+    "hoca": "MUSTAFA REAZ HE"
+  },
+  {
+    "weekNo": 31,
+    "monthLabel": "Şubat",
+    "startDate": "2027-02-15",
+    "endDate": "2027-02-21",
+    "mevzu": "Ramazani Şerif",
+    "hoca": "İSRAFİL BHUYYA HE"
+  },
+  {
+    "weekNo": 32,
+    "monthLabel": "Şubat",
+    "startDate": "2027-02-22",
+    "endDate": "2027-02-28",
+    "mevzu": "Ramazani Şerif",
+    "hoca": "ŞERİF PRODHANİA HE"
+  },
+  {
+    "weekNo": 33,
+    "monthLabel": "Mart",
+    "startDate": "2027-03-01",
+    "endDate": "2027-03-07",
+    "mevzu": "Ramazani Şerif",
+    "hoca": "MASUDURRAHMAN HE"
+  },
+  {
+    "weekNo": 34,
+    "monthLabel": "Mart",
+    "startDate": "2027-03-08",
+    "endDate": "2027-03-14",
+    "mevzu": "Ramazanı Bayramı",
+    "hoca": "HASİB MOLLAH HE"
+  },
+  {
+    "weekNo": 35,
+    "monthLabel": "Mart",
+    "startDate": "2027-03-15",
+    "endDate": "2027-03-21",
+    "mevzu": "Ramazan Bayram-ı İzni",
+    "hoca": "MUSTAFA REAZ HE"
+  },
+  {
+    "weekNo": 36,
+    "monthLabel": "Mart",
+    "startDate": "2027-03-22",
+    "endDate": "2027-03-28",
+    "mevzu": "Tasavvuf Ve Maneviyat (Şeriat, Tarikat, Hakikat)",
+    "hoca": "İSRAFİL BHUYYA HE"
+  },
+  {
+    "weekNo": 37,
+    "monthLabel": "Mart",
+    "startDate": "2027-03-29",
+    "endDate": "2027-04-04",
+    "mevzu": "Sohbet Ve Hatimlerin Ehemmiyeti ve Manevi Ahvalimize Tesiri",
+    "hoca": "ŞERİF PRODHANİA HE"
+  },
+  {
+    "weekNo": 38,
+    "monthLabel": "Nisan",
+    "startDate": "2027-04-05",
+    "endDate": "2027-04-11",
+    "mevzu": "Şeair-i İslam ve Mukaddesata Hürmet",
+    "hoca": "MASUDURRAHMAN HE"
+  },
+  {
+    "weekNo": 39,
+    "monthLabel": "Nisan",
+    "startDate": "2027-04-12",
+    "endDate": "2027-04-18",
+    "mevzu": "Rabitai Şerife, Zikri Kalbi ve Lüzumu",
+    "hoca": "HASİB MOLLAH HE"
+  },
+  {
+    "weekNo": 40,
+    "monthLabel": "Nisan",
+    "startDate": "2027-04-19",
+    "endDate": "2027-04-25",
+    "mevzu": "Vaktin Kiymeti, Malayani Ile Meşguliyetin Zararlari Ve Manevi Tahribatı",
+    "hoca": "MUSTAFA REAZ HE"
+  },
+  {
+    "weekNo": 41,
+    "monthLabel": "Nisan",
+    "startDate": "2027-04-26",
+    "endDate": "2027-05-02",
+    "mevzu": "Allah Yolunda Hizmetin Kiymeti, Mukafatı ve Hzimetten Mahrumiyete Sebep Olacak Hallerden İctinap",
+    "hoca": "İSRAFİL BHUYYA HE"
+  },
+  {
+    "weekNo": 42,
+    "monthLabel": "Mayıs",
+    "startDate": "2027-05-03",
+    "endDate": "2027-05-09",
+    "mevzu": "Haram Aylar Ve Zilhiccenin Ilk 10 Gecesi",
+    "hoca": "ŞERİF PRODHANİA HE"
+  },
+  {
+    "weekNo": 43,
+    "monthLabel": "Mayıs",
+    "startDate": "2027-05-10",
+    "endDate": "2027-05-16",
+    "mevzu": "Kurbanın Fazileti Ve Fikhi Hukmu",
+    "hoca": "MASUDURRAHMAN HE"
+  },
+  {
+    "weekNo": 44,
+    "monthLabel": "Mayıs",
+    "startDate": "2027-05-17",
+    "endDate": "2027-05-23",
+    "mevzu": "Hac Ibadetin Fazileti Ve Fikhi Hükümleri",
+    "hoca": "HASİB MOLLAH HE"
+  },
+  {
+    "weekNo": 45,
+    "monthLabel": "Mayıs",
+    "startDate": "2027-05-24",
+    "endDate": "2027-05-30",
+    "mevzu": "Âdâb-I Muâşeret - İslamı Doğru Temsilin Ehemmiyeti Ve Güzel Ahlâk",
+    "hoca": "MUSTAFA REAZ HE"
+  },
+  {
+    "weekNo": 46,
+    "monthLabel": "Haziran",
+    "startDate": "2027-05-31",
+    "endDate": "2027-06-06",
+    "mevzu": "Doğru Sözlü Olmak Ve Yalanın Kötülüğü",
+    "hoca": "İSRAFİL BHUYYA HE"
+  },
+  {
+    "weekNo": 47,
+    "monthLabel": "Haziran",
+    "startDate": "2027-06-07",
+    "endDate": "2027-06-13",
+    "mevzu": "Ahde Vefa ve Veda Hutbesi",
+    "hoca": "ŞERİF PRODHANİA HE"
+  },
+  {
+    "weekNo": 48,
+    "monthLabel": "Haziran",
+    "startDate": "2027-06-14",
+    "endDate": "2027-06-20",
+    "mevzu": "Aşure Günü Fazileti Ve Aşure Gününde Yapılacak Ibadetler",
+    "hoca": "MASUDURRAHMAN HE"
+  },
+  {
+    "weekNo": 49,
+    "monthLabel": "Haziran",
+    "startDate": "2027-06-21",
+    "endDate": "2027-06-27",
+    "mevzu": "Anne Babaya Hürmet-Aile Hakkı",
+    "hoca": "HASİB MOLLAH HE"
+  },
+  {
+    "weekNo": 50,
+    "monthLabel": "Haziran",
+    "startDate": "2027-06-28",
+    "endDate": "2027-07-04",
+    "mevzu": "Beytü’l-Mâle Riayet, Hassas Davranmak, Israftan Kaçınmak",
+    "hoca": "MUSTAFA REAZ HE"
+  },
+  {
+    "weekNo": 51,
+    "monthLabel": "Temmuz 2027",
+    "startDate": "2027-07-05",
+    "endDate": "2027-07-11",
+    "mevzu": "Gençlikte Hizmet Nimeti-Allah Yolunda Sabır Ehli Olmak",
+    "hoca": "İSRAFİL BHUYYA HE"
+  }
 ];
 
-function detectMonthYmFromText(rawText) {
-  const ascii = toAsciiDigits(rawText || "");
-  const isoM = ascii.match(/\b(202\d|203\d)[-/](0?[1-9]|1[0-2])\b/);
-  if (isoM) return `${isoM[1]}-${String(isoM[2]).padStart(2, "0")}`;
+const DEFAULT_MANEVI_CONFIG = {
+  saliHocas: ["İsrafil Bhuyya He", "Ahmet Şerif He"],
+  burdeHocas: ["Agus Arya He", "Abdul Rasyid He"],
+  saliOffset: 0,
+  burdeOffset: 0,
+  cumaOffset: 0,
+  overrides: {}
+};
 
-  const yrM = ascii.match(/\b(202\d|203\d)\b/);
-  const yr = yrM ? Number(yrM[1]) : new Date().getFullYear();
-  const low = ascii.toLowerCase();
-  for (let i = 0; i < MONTH_NAME_DETECT_LIST.length; i++) {
-    const [name, mNum] = MONTH_NAME_DETECT_LIST[i];
-    if (low.includes(name)) {
-      return `${yr}-${String(mNum).padStart(2, "0")}`;
-    }
+function loadLocalManeviPlans() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.maneviPlansLocal);
+    if (!raw) return null;
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) && arr.length ? arr : null;
+  } catch (_) {
+    return null;
   }
-  return "";
 }
 
-function stripArabicDiacritics(s) {
-  return String(s || "").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "");
+function loadLocalManeviConfig() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.maneviCfgLocal);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    return (obj && typeof obj === "object") ? obj : null;
+  } catch (_) {
+    return null;
+  }
 }
 
-function normalizeArabicPresentationForms(str) {
-  if (!str) return "";
-  // Yalnızca Arapça Presentation Forms-A/B ligatürlerini (ﷲ, ﻻ, ﻷ, ﺔ vb.) standart Unicode harflerine aç
-  let out = String(str).replace(/[\uFB50-\uFDFF\uFE70-\uFEFC]/g, ch => ch.normalize("NFKC"));
-  // Hareke öncesine yanlışlıkla girmiş boşlukları temizle (HarfBuzz noktalı daire ◌ hatasını %100 önler!)
-  out = out.replace(/[ \t]+([\u064B-\u065F\u0670\u06D6-\u06ED]+)/g, "$1");
-  try { out = out.normalize("NFC"); } catch (_) {}
+let maneviSohbetPlans = (loadLocalManeviPlans() || DEFAULT_SOHBET_WEEKS).map(normalizeSohbetPlanRow);
+let maneviProgramConfig = normalizeManeviConfigObj(loadLocalManeviConfig() || DEFAULT_MANEVI_CONFIG);
+let _maneviDetailWeekOffset = 0;
+
+function trLowerClean(str) {
+  const s = String(str || "").replace(/i\u0307/g, "i").replace(/I\u0307/g, "i");
+  let out = "";
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === "İ") out += "i";
+    else if (ch === "I") out += "ı";
+    else out += ch.toLowerCase();
+  }
   return out;
 }
 
-function fixPossibleReversedArabicLine(line) {
-  const normLine = normalizeArabicPresentationForms(line);
-  const stripped = stripArabicDiacritics(normLine);
-  const looksReversed = /(?:هلالا|لوسر|ملسو|هيلع|ىلص|لاق\s|نع\s|ةنجلا)/.test(stripped)
-    && !/(?:الله|رسول|وسلم|عليه|صلى|قال|عن)/.test(stripped);
-  if (!looksReversed) return normLine;
-  const clusters = [];
-  for (let i = 0; i < normLine.length; i++) {
-    const ch = normLine[i];
-    if (/[\u064B-\u065F\u0670\u06D6-\u06ED]/.test(ch) && clusters.length) {
-      clusters[clusters.length - 1] += ch;
+function trUpperFirst(word) {
+  if (!word) return "";
+  const f = word[0];
+  const rest = word.slice(1);
+  if (f === "i") return "İ" + rest;
+  if (f === "ı") return "I" + rest;
+  return f.toUpperCase() + rest;
+}
+
+function formatTrPersonName(raw) {
+  const clean = String(raw || "").replace(/i\u0307/g, "i").trim().replace(/\s+/g, " ");
+  if (!clean) return "—";
+  return clean.split(" ").map(w => trUpperFirst(trLowerClean(w))).join(" ");
+}
+
+function formatShortHocaForTile(raw) {
+  const full = formatTrPersonName(raw);
+  const parts = full.split(" ").filter(Boolean);
+  if (parts.length <= 2) return full;
+  const lastLow = trLowerClean(parts[parts.length - 1]);
+  const hasHe = (lastLow === "he" || lastLow === "hoca" || lastLow === "hc");
+  const core = hasHe ? parts.slice(0, -1) : parts;
+  const suffix = hasHe ? ` ${parts[parts.length - 1]}` : "";
+  if (core.length >= 2) {
+    const firstLow = trLowerClean(core[0]);
+    if (["abdul", "abdül", "muhammed", "muhammad", "ahmet", "ahmed", "md", "md."].includes(firstLow)) {
+      return `${core[0][0]}. ${core[core.length - 1]}${suffix}`;
+    }
+    return `${core[0]}${suffix}`;
+  }
+  return full;
+}
+
+function formatShortStudentForTile(studentName, neviLabel) {
+  const full = formatTrPersonName(studentName);
+  const parts = full.split(" ").filter(Boolean);
+  let shortName = full;
+  if (parts.length >= 2 && full.length > 13) {
+    const firstLow = trLowerClean(parts[0]);
+    if (["muhammed", "muhammad", "abdul", "abdül", "abdullah", "md", "md."].includes(firstLow)) {
+      shortName = `${parts[0][0]}. ${parts.slice(1).join(" ")}`;
     } else {
-      clusters.push(ch);
+      shortName = `${parts[0]} ${parts[parts.length - 1][0]}.`;
     }
   }
-  return clusters.reverse().join("");
+  const nvTag = neviLabel === "Hazırlık" ? "Haz." : (neviLabel === "Hafızlık B" ? "Haf.B" : "Haf.");
+  return `${shortName} (${nvTag})`;
 }
 
-function detectHadithNumberOnLine(line) {
-  const s = toAsciiDigits(String(line || "")).trim();
-  if (!s) return 0;
-  let m = s.match(/^([1-9])\s*[-–.)]\s*/);
-  if (m) return Number(m[1]);
-  m = s.match(/(?:\s|^)[-–.)]\s*([1-9])$/);
-  if (m) return Number(m[1]);
-  m = s.match(/(?:\s|^)([1-9])\s*[-–.]$/);
-  if (m) return Number(m[1]);
-  return 0;
-}
-
-function extractHadithMatnOnly(rawArabicBlock) {
-  let txt = normalizeArabicPresentationForms(rawArabicBlock)
-    .replace(/[\u200c-\u200f\ufeff]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (!txt) return "";
-
-  txt = txt.replace(/^[\s0-9٠-٩۰-۹০-৯.\-–—)()]+\s*/, "").trim();
-  txt = txt.replace(/\s*[-–.)]\s*[0-9٠-٩۰-۹]+\s*$/, "").trim();
-  txt = txt.replace(/\s+[0-9٠-٩۰-۹]+\s*[-–.]\s*$/, "").trim();
-
-  // 1) İki nokta üst üste (:) varsa ve öncesinde ravi/sened ifadesi geçiyorsa ':' sonrasını al
-  const colonIdx = txt.indexOf(":");
-  if (colonIdx > 3 && colonIdx < txt.length - 4) {
-    const before = stripArabicDiacritics(txt.slice(0, colonIdx));
-    if (/(?:عن|قال|رسول|النبي|صلى|سلم|رضي|الله|عنه|عليه)/.test(before)) {
-      txt = txt.slice(colonIdx + 1).trim();
-    }
-  } else {
-    // 2) ':' yoksa "صلى الله عليه وسلم" sonrasını bul
-    const cleanChars = [];
-    const origIndices = [];
-    for (let i = 0; i < txt.length; i++) {
-      const ch = txt[i];
-      if (!/[\u064B-\u065F\u0670\u0640]/.test(ch)) {
-        cleanChars.push(ch);
-        origIndices.push(i);
-      }
-    }
-    const plain = cleanChars.join("");
-    const mSanad = plain.match(/(?:صلى\s+الله\s+عليه\s+و\s*سلم|عليه\s+و\s*سلم|قال\s+رسول\s+الله|قال\s+النبي)/);
-    if (mSanad) {
-      const endCleanIdx = mSanad.index + mSanad[0].length;
-      const cutOrig = endCleanIdx < origIndices.length ? origIndices[endCleanIdx] : txt.length;
-      const after = txt.slice(cutOrig).replace(/^[\s:،,"'«»\-–—]+/, "").trim();
-      if (after.length >= 6) txt = after;
-    }
-  }
-
-  txt = txt
-    .replace(/^[\s:،,"'“”«»\-–—0-9٠-٩۰-۹০-৯¹²³⁴⁵⁶⁷⁸⁹⁰]+/, "")
-    .replace(/[\s"'“”«»0-9٠-٩۰-۹০-৯¹²³⁴⁵⁶⁷⁸⁹⁰]+$/g, "")
-    .replace(/[ \t]+([\u064B-\u065F\u0670\u06D6-\u06ED]+)/g, "$1")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  return txt;
-}
-
-function parseArabicHadithsFromLines(lines) {
-  const blocks = [];
-  let curArabicLines = [];
-  let curWeekNo = 0;
-  let pendingWeekNo = 0;
-
-  const flushBlock = () => {
-    if (!curArabicLines.length) return;
-    const joined = curArabicLines.join(" ").replace(/\s+/g, " ").trim();
-    const wk = curWeekNo;
-    curArabicLines = [];
-    curWeekNo = 0;
-    const matn = extractHadithMatnOnly(joined);
-    if (matn && /[\u0621-\u064A]{3,}/.test(stripArabicDiacritics(matn))) {
-      blocks.push({ weekNo: wk, hadithText: matn });
-    }
-  };
-
-  for (let i = 0; i < lines.length; i++) {
-    const rawLine = fixPossibleReversedArabicLine(String(lines[i] || "").trim());
-    if (!rawLine) continue;
-
-    const arabicCount = (rawLine.match(/[\u0621-\u064A]/g) || []).length;
-    const latinBnCount = (rawLine.match(/[A-Za-zÇĞİÖŞÜçğıöşü\u0980-\u09FF]/g) || []).length;
-
-    if (arabicCount === 0 && latinBnCount === 0) {
-      const standAloneNum = detectHadithNumberOnLine(rawLine);
-      if (standAloneNum > 0 && !curArabicLines.length) pendingWeekNo = standAloneNum;
-      continue;
-    }
-
-    const isArabicLine = (arabicCount >= 2 && latinBnCount === 0) || (arabicCount >= 4 && arabicCount >= latinBnCount);
-    if (isArabicLine) {
-      const lineNum = detectHadithNumberOnLine(rawLine);
-      const startsNewNarr = curArabicLines.length > 0 && /^(?:[0-9٠-٩۰-۹\s\-–.)]*)(?:عن|عَنْ|عَنِ)\s/.test(stripArabicDiacritics(rawLine));
-      if (curArabicLines.length > 0 && ((lineNum > 0 && lineNum !== curWeekNo) || startsNewNarr)) {
-        flushBlock();
-      }
-      if (!curArabicLines.length) {
-        curWeekNo = lineNum || pendingWeekNo || 0;
-        pendingWeekNo = 0;
-      }
-      curArabicLines.push(rawLine);
-    } else {
-      pendingWeekNo = 0;
-      flushBlock();
-    }
-  }
-  flushBlock();
-
-  const allNumbered = blocks.length > 0 && blocks.every(b => b.weekNo > 0);
-  if (allNumbered) {
-    blocks.sort((a, b) => a.weekNo - b.weekNo);
-    const dedup = new Map();
-    blocks.forEach(b => dedup.set(b.weekNo, b));
-    return Array.from(dedup.values()).map((b, idx) => ({
-      weekNo: b.weekNo || (idx + 1),
-      hadithText: b.hadithText
-    }));
-  }
-
-  return blocks.map((b, idx) => ({
-    weekNo: b.weekNo > 0 ? b.weekNo : (idx + 1),
-    hadithText: b.hadithText
-  }));
-}
-
-// Mantıksal Akış & RTL Geometri Tabanlı PDF Satır Birleştirici:
-// X koordinatına göre harf/hareke sırasını ASLA bozmaz, hareke öncesine boşluk koymaz,
-// ±8pt dikey kaymalı şedde (ّ) ve tenvinleri (ٍ) harfine yapıştırır!
-const PDF_COMBINING_ONLY_RE = /^[\s\u064B-\u065F\u0670\u06D6-\u06ED\u200c-\u200f\ufeff]+$/;
-const PDF_STARTS_WITH_MARK_RE = /^[\u064B-\u065F\u0670\u06D6-\u06ED]/;
-const PDF_DIGITS_ONLY_RE = /^[\s0-9٠-٩۰-۹০-৯¹²³⁴⁵⁶⁷⁸⁹⁰]+$/;
-const PDF_HAS_ARABIC_LET_RE = /[\u0621-\u064A]/;
-
-function assemblePdfPageLines(items) {
-  const lines = [];
-  let curText = "";
-  let curBaseY = null;
-  let curFs = 12;
-  let curHasArabic = false;
-  let prevBase = null;
-  let pendingSpace = false;
-
-  const flushLine = () => {
-    let cleaned = normalizeArabicPresentationForms(curText)
-      .replace(/[ \t]+/g, " ")
-      .replace(/[ \t]+([\u064B-\u065F\u0670\u06D6-\u06ED]+)/g, "$1")
-      .trim();
-    if (cleaned) lines.push(cleaned);
-    curText = "";
-    curBaseY = null;
-    curFs = 12;
-    curHasArabic = false;
-    prevBase = null;
-    pendingSpace = false;
-  };
-
-  for (let i = 0; i < items.length; i++) {
-    const it = items[i];
-    if (!it || typeof it.str !== "string" || it.str === "") continue;
-
-    const rawStr = normalizeArabicPresentationForms(it.str);
-    if (rawStr.trim() === "") {
-      if (curText) pendingSpace = true;
-      continue;
-    }
-
-    // 1) Yalnızca hareke / şedde / tenvin içeren öğe: önceki harfe boşluksuz yapıştır (y farkına bakma!)
-    if (PDF_COMBINING_ONLY_RE.test(rawStr)) {
-      const markStr = rawStr.trim();
-      if (curText) {
-        curText = curText.replace(/[ \t]+$/, "") + markStr;
-      } else {
-        curText = markStr;
-      }
-      pendingSpace = false;
-      continue;
-    }
-
-    const tx = it.transform || [12, 0, 0, 12, 0, 0];
-    const x = Number(tx[4]) || 0;
-    const y = Number(tx[5]) || 0;
-    const w = Number(it.width) || 0;
-    const fs = Math.hypot(Number(tx[0]) || 0, Number(tx[1]) || 0) || Number(it.height) || 12;
-
-    // 2) Arapça satır içindeki üst simge dipnot numarasını (¹ ² ³ ⁴) atla; satırı bölmesine izin verme!
-    if (curHasArabic && PDF_DIGITS_ONLY_RE.test(rawStr)) {
-      const isSmaller = fs < curFs * 0.80;
-      const isRaised = curBaseY !== null && (y - curBaseY > curFs * 0.15) && (y - curBaseY < curFs * 0.98);
-      if (isSmaller || isRaised) continue;
-    }
-
-    const trimLeft = rawStr.replace(/^[ \t]+/, "");
-    const startsWithMark = PDF_STARTS_WITH_MARK_RE.test(trimLeft);
-
-    // 3) Yeni görsel satır kontrolü (yalnızca ana karakter öğelerinde!)
-    const lineBreakThresh = startsWithMark ? (Math.max(curFs, fs) * 1.08) : (Math.max(curFs, fs) * 0.80);
-    if (curBaseY !== null && Math.abs(y - curBaseY) > lineBreakThresh) {
-      flushLine();
-    }
-
-    const hasAr = PDF_HAS_ARABIC_LET_RE.test(rawStr);
-
-    if (curBaseY === null) {
-      curBaseY = y;
-      curFs = fs;
-      curHasArabic = hasAr;
-      curText = trimLeft;
-      prevBase = { x, w, right: x + w, fs, hasAr };
-      pendingSpace = /[ \t]$/.test(rawStr);
-      continue;
-    }
-
-    let needSpace = false;
-    const hadLeadingWs = rawStr.length > trimLeft.length;
-    const prevEndsWs = /[ \t]$/.test(curText);
-
-    if (startsWithMark) {
-      needSpace = false;
-      curText = curText.replace(/[ \t]+$/, "");
-    } else if (pendingSpace || hadLeadingWs || prevEndsWs) {
-      needSpace = !prevEndsWs;
-    } else if (prevBase) {
-      const refFs = Math.max(prevBase.fs, fs, 8);
-      if (curHasArabic || hasAr) {
-        const gapRtl = prevBase.x - (x + w);
-        const gapLtr = x - prevBase.right;
-        if (prevBase.w > 0 && w > 0) {
-          if (gapRtl > refFs * 0.13 || gapLtr > refFs * 0.20) needSpace = true;
-        }
-      } else {
-        const gapLtr = x - prevBase.right;
-        if (prevBase.w > 0 && w > 0 && gapLtr > refFs * 0.14) needSpace = true;
-      }
-    }
-
-    if (needSpace) {
-      curText += " " + trimLeft;
-      prevBase = { x, w, right: x + w, fs, hasAr };
-    } else {
-      curText += trimLeft;
-      if (prevBase) {
-        const nx = Math.min(prevBase.x, x);
-        const nr = Math.max(prevBase.right, x + w);
-        prevBase = { x: nx, w: nr - nx, right: nr, fs: Math.max(prevBase.fs, fs), hasAr: prevBase.hasAr || hasAr };
-      } else {
-        prevBase = { x, w, right: x + w, fs, hasAr };
-      }
-    }
-
-    if (hasAr) curHasArabic = true;
-    pendingSpace = /[ \t]$/.test(rawStr);
-  }
-
-  flushLine();
-  return lines;
-}
-
-let _lastPdfPageImages = [];
-
-function applyAffinePoint(tr, px, py) {
+function normalizeSohbetPlanRow(r, idx = 0) {
+  const wNo = Math.max(1, Number(r.weekNo ?? r.week_no ?? (idx + 1)) || (idx + 1));
+  const sDate = String(r.startDate ?? r.start_date ?? "").slice(0, 10);
+  const eDate = String(r.endDate ?? r.end_date ?? sDate).slice(0, 10);
+  const mLbl = String(r.monthLabel ?? r.month_label ?? "").trim();
+  const mevzu = String(r.mevzu ?? "").replace(/i\u0307/g, "i").trim().replace(/\s+/g, " ");
+  const hoca = String(r.hoca ?? r.hoca_name ?? r.hocaName ?? "").replace(/i\u0307/g, "i").trim().replace(/\s+/g, " ");
   return {
-    vx: tr[0] * px + tr[2] * py + tr[4],
-    vy: tr[1] * px + tr[3] * py + tr[5]
+    weekNo: wNo,
+    monthLabel: mLbl,
+    startDate: sDate,
+    endDate: eDate,
+    mevzu,
+    hoca
   };
 }
 
-function buildVisualLinesWithCoords(items, viewport) {
-  const tr = viewport.transform || [1, 0, 0, -1, 0, viewport.height];
-  const scale = viewport.scale || 1;
-  const rawLines = [];
-  const allFootnotes = [];
-  let cur = null;
-
-  const finalizeLine = (ln) => {
-    if (!ln || !ln.text.trim()) return;
-    const text = normalizeArabicPresentationForms(ln.text)
-      .replace(/[ \t]+/g, " ")
-      .replace(/[ \t]+([\u064B-\u065F\u0670\u06D6-\u06ED]+)/g, "$1")
-      .trim();
-    if (!text) return;
-    const arCnt = (text.match(/[\u0621-\u064A]/g) || []).length;
-    const latBnCnt = (text.match(/[A-Za-zÇĞİÖŞÜçğıöşü\u0980-\u09FF]/g) || []).length;
-    const isArabic = (arCnt >= 2 && latBnCnt === 0) || (arCnt >= 4 && arCnt >= latBnCnt);
-    const isNoiseOnly = arCnt === 0 && latBnCnt === 0;
-    const avgBaseVy = ln.baseVys.length ? (ln.baseVys.reduce((a, b) => a + b, 0) / ln.baseVys.length) : ln.baseVy;
-    const avgFs = ln.fontPxs.length ? (ln.fontPxs.reduce((a, b) => a + b, 0) / ln.fontPxs.length) : ln.fontPx;
-
-    rawLines.push({
-      text,
-      isArabic,
-      isNoiseOnly,
-      baselineVy: avgBaseVy,
-      fontPx: avgFs,
-      minVx: ln.minVx,
-      maxVx: ln.maxVx,
-      colonVx: ln.colonVx,
-      footnoteBoxes: ln.footnoteBoxes
-    });
+function normalizeManeviConfigObj(raw) {
+  const c = (raw && typeof raw === "object") ? raw : {};
+  const sArr = Array.isArray(c.saliHocas ?? c.sali_hocas) ? (c.saliHocas ?? c.sali_hocas) : DEFAULT_MANEVI_CONFIG.saliHocas;
+  const bArr = Array.isArray(c.burdeHocas ?? c.burde_hocas) ? (c.burdeHocas ?? c.burde_hocas) : DEFAULT_MANEVI_CONFIG.burdeHocas;
+  const cleanSali = sArr.map(x => String(x || "").trim()).filter(Boolean);
+  const cleanBurde = bArr.map(x => String(x || "").trim()).filter(Boolean);
+  return {
+    saliHocas: cleanSali.length >= 2 ? cleanSali.slice(0, 2) : [cleanSali[0] || "İsrafil Bhuyya He", "Ahmet Şerif He"],
+    burdeHocas: cleanBurde.length >= 2 ? cleanBurde.slice(0, 2) : [cleanBurde[0] || "Agus Arya He", "Abdul Rasyid He"],
+    saliOffset: Number(c.saliOffset ?? c.sali_offset) || 0,
+    burdeOffset: Number(c.burdeOffset ?? c.burde_offset) || 0,
+    cumaOffset: Number(c.cumaOffset ?? c.cuma_offset) || 0,
+    overrides: (c.overrides && typeof c.overrides === "object") ? c.overrides : {}
   };
+}
 
-  for (let i = 0; i < items.length; i++) {
-    const it = items[i];
-    if (!it || typeof it.str !== "string" || it.str === "") continue;
-    const rawStr = normalizeArabicPresentationForms(it.str);
-    if (rawStr.trim() === "") {
-      if (cur) cur.pendingSpace = true;
-      continue;
-    }
+function applyIncomingManeviPlans(rows) {
+  const cleaned = (rows || []).map(normalizeSohbetPlanRow).filter(r => r.startDate && r.mevzu);
+  if (cleaned.length > 0) {
+    cleaned.sort((a, b) => a.startDate.localeCompare(b.startDate) || (a.weekNo - b.weekNo));
+    maneviSohbetPlans = cleaned;
+    try { localStorage.setItem(STORAGE_KEYS.maneviPlansLocal, JSON.stringify(maneviSohbetPlans)); } catch (_) {}
+  }
+}
 
-    const itTr = it.transform || [12, 0, 0, 12, 0, 0];
-    const pt = applyAffinePoint(tr, Number(itTr[4]) || 0, Number(itTr[5]) || 0);
-    const pdfFs = Math.hypot(Number(itTr[0]) || 0, Number(itTr[1]) || 0) || Number(it.height) || 12;
-    const fontPx = Math.max(8, pdfFs * scale);
-    const widthPx = Math.max(0, (Number(it.width) || 0) * scale);
+function applyIncomingManeviConfig(cfg) {
+  maneviProgramConfig = normalizeManeviConfigObj(cfg);
+  try { localStorage.setItem(STORAGE_KEYS.maneviCfgLocal, JSON.stringify(maneviProgramConfig)); } catch (_) {}
+}
 
-    // Combining-mark-only item -> attach to current line without splitting
-    if (PDF_COMBINING_ONLY_RE.test(rawStr)) {
-      if (cur) {
-        cur.text = cur.text.replace(/[ \t]+$/, "") + rawStr.trim();
-        cur.pendingSpace = false;
+function getMondayISOForDate(isoStr) {
+  const dt = parseISO(isoStr || getTodayISO());
+  dt.setHours(0, 0, 0, 0);
+  const dow = dt.getDay();
+  const diffToMon = dow === 0 ? 6 : (dow - 1);
+  const mon = new Date(dt);
+  mon.setDate(dt.getDate() - diffToMon);
+  return `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, "0")}-${String(mon.getDate()).padStart(2, "0")}`;
+}
+
+function addDaysToISO(isoStr, addDays) {
+  const dt = parseISO(isoStr);
+  dt.setDate(dt.getDate() + addDays);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+}
+
+function getWeekIndexFromEpoch(mondayISO) {
+  const [y1, m1, d1] = MANEVI_EPOCH_MONDAY_ISO.split("-").map(Number);
+  const [y2, m2, d2] = mondayISO.split("-").map(Number);
+  const utc1 = Date.UTC(y1, m1 - 1, d1);
+  const utc2 = Date.UTC(y2, m2 - 1, d2);
+  return Math.round((utc2 - utc1) / (7 * 86400000));
+}
+
+function formatShortDateRangeTr(startISO, endISO) {
+  if (!startISO || !endISO) return "";
+  const d1 = parseISO(startISO);
+  const d2 = parseISO(endISO);
+  const m1 = MONTHS_TR[d1.getMonth()] || "";
+  const m2 = MONTHS_TR[d2.getMonth()] || "";
+  if (d1.getMonth() === d2.getMonth()) {
+    return `${d1.getDate()}–${d2.getDate()} ${m1}`;
+  }
+  return `${d1.getDate()} ${m1} – ${d2.getDate()} ${m2}`;
+}
+
+// Tüm Aktif Gruplardan (Hafızlık + Hafızlık B + Hazırlık) Sırayla 1'er Talebe Alan Round-Robin Listesi
+function buildCumaStudentRoundRobinQueue() {
+  const activeGroups = (groups && groups.length) ? groups : DEFAULT_GROUPS;
+  const buckets = [];
+  const assignedHzIds = new Set();
+
+  activeGroups.forEach(g => {
+    const nv = normalizeGroupNevi(g.nevi);
+    const nvLbl = getGroupNeviLabel(nv);
+    const gTitle = String(g.title || g.id).trim();
+    const gLeader = String(g.leader || "").trim();
+
+    if (nv === "HAZIRLIK") {
+      const list = (hazirlikStudents || [])
+        .filter(hs => String(hs.groupId || "").trim() === g.id)
+        .slice()
+        .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      list.forEach(hs => assignedHzIds.add(hs.id));
+      if (list.length > 0) {
+        buckets.push({ groupId: g.id, groupTitle: gTitle, groupLeader: gLeader, neviLabel: nvLbl, list });
       }
-      continue;
-    }
-
-    // Detect small or raised footnote digit (¹ ² ³ ⁴) and record its exact pixel box so we mask it cleanly!
-    const isDigitToken = PDF_DIGITS_ONLY_RE.test(rawStr) && rawStr.trim().length <= 2;
-    if (cur && cur.hasArabic && isDigitToken) {
-      const isSmaller = fontPx < cur.fontPx * 0.84;
-      const isRaised = (cur.baseVy - pt.vy > cur.fontPx * 0.14) && (cur.baseVy - pt.vy < cur.fontPx * 1.15);
-      if (isSmaller || isRaised) {
-        const fb = {
-          x0: pt.vx - 2,
-          y0: pt.vy - fontPx * 1.08,
-          x1: pt.vx + Math.max(widthPx, fontPx * 0.65) + 2,
-          y1: pt.vy + fontPx * 0.30
-        };
-        cur.footnoteBoxes.push(fb);
-        allFootnotes.push(fb);
-        continue;
-      }
-    }
-
-    const trimLeft = rawStr.replace(/^[ \t]+/, "");
-    const startsWithMark = PDF_STARTS_WITH_MARK_RE.test(trimLeft);
-    const breakThresh = startsWithMark ? (Math.max(cur ? cur.fontPx : fontPx, fontPx) * 1.1) : (Math.max(cur ? cur.fontPx : fontPx, fontPx) * 0.78);
-
-    if (cur && Math.abs(pt.vy - cur.baseVy) > breakThresh) {
-      finalizeLine(cur);
-      cur = null;
-    }
-
-    const hasAr = PDF_HAS_ARABIC_LET_RE.test(rawStr);
-    if (!cur) {
-      cur = {
-        text: trimLeft,
-        baseVy: pt.vy,
-        baseVys: [pt.vy],
-        fontPx,
-        fontPxs: [fontPx],
-        hasArabic: hasAr,
-        minVx: pt.vx,
-        maxVx: pt.vx + widthPx,
-        colonVx: null,
-        footnoteBoxes: [],
-        prevX: pt.vx,
-        prevW: widthPx,
-        pendingSpace: /[ \t]$/.test(rawStr)
-      };
     } else {
-      const needSpace = !startsWithMark && (cur.pendingSpace || rawStr.length > trimLeft.length);
-      if (startsWithMark) cur.text = cur.text.replace(/[ \t]+$/, "") + trimLeft;
-      else cur.text += (needSpace ? " " : "") + trimLeft;
-      cur.baseVys.push(pt.vy);
-      cur.fontPxs.push(fontPx);
-      cur.minVx = Math.min(cur.minVx, pt.vx);
-      cur.maxVx = Math.max(cur.maxVx, pt.vx + widthPx);
-      if (hasAr) cur.hasArabic = true;
-      cur.prevX = pt.vx;
-      cur.prevW = widthPx;
-      cur.pendingSpace = /[ \t]$/.test(rawStr);
+      const list = sortStudentsList((students || []).filter(s => String(s.group || "").trim() === g.id).slice());
+      if (list.length > 0) {
+        buckets.push({ groupId: g.id, groupTitle: gTitle, groupLeader: gLeader, neviLabel: nvLbl, list });
+      }
     }
+  });
 
-    // Track exact canvas X of ':' inside Arabic narrator line (narrator is to the RIGHT of ':', matn is to the LEFT!)
-    if (cur.hasArabic && rawStr.includes(":") && cur.colonVx === null) {
-      const colonCharIdx = rawStr.indexOf(":");
-      const frac = rawStr.length > 1 ? (colonCharIdx / rawStr.length) : 0;
-      // If single ':' token, left edge is pt.vx; if embedded in an RTL run, estimate left edge of ':'
-      cur.colonVx = rawStr.trim() === ":" ? pt.vx : (pt.vx + widthPx * (1 - frac) - fontPx * 0.25);
+  const leftoverHz = (hazirlikStudents || [])
+    .filter(hs => !assignedHzIds.has(hs.id) && String(hs.name || "").trim() !== "")
+    .slice()
+    .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+
+  if (leftoverHz.length > 0) {
+    const firstHzBucket = buckets.find(b => b.neviLabel === "Hazırlık");
+    if (firstHzBucket) {
+      firstHzBucket.list.push(...leftoverHz);
+    } else {
+      const hzGrp = activeGroups.find(g => normalizeGroupNevi(g.nevi) === "HAZIRLIK");
+      buckets.push({
+        groupId: hzGrp ? hzGrp.id : "HAZIRLIK",
+        groupTitle: hzGrp ? String(hzGrp.title || hzGrp.id).trim() : "Hazırlık Grubu",
+        groupLeader: hzGrp ? String(hzGrp.leader || "").trim() : "",
+        neviLabel: "Hazırlık",
+        list: leftoverHz
+      });
     }
   }
-  finalizeLine(cur);
 
-  // Sort visual lines strictly top-to-bottom on canvas
-  rawLines.sort((a, b) => a.baselineVy - b.baselineVy);
-  return { rawLines, allFootnotes };
+  if (!buckets.length) return [];
+
+  const maxLen = Math.max(...buckets.map(b => b.list.length));
+  const queue = [];
+  for (let round = 0; round < maxLen; round++) {
+    for (let gi = 0; gi < buckets.length; gi++) {
+      const b = buckets[gi];
+      if (round < b.list.length) {
+        const st = b.list[round];
+        const groupDesc = b.groupLeader && !trLowerClean(b.groupTitle).includes(trLowerClean(b.groupLeader))
+          ? `${b.neviLabel} • ${b.groupTitle} (${b.groupLeader})`
+          : `${b.neviLabel} • ${b.groupTitle}`;
+        queue.push({
+          seqIndex: queue.length,
+          studentId: st.id,
+          studentName: st.name,
+          groupId: b.groupId,
+          groupTitle: b.groupTitle,
+          groupLeader: b.groupLeader,
+          neviLabel: b.neviLabel,
+          groupDesc
+        });
+      }
+    }
+  }
+  return queue;
 }
 
-function findWhiteValleyY(imgData, width, height, yFrom, yTo) {
-  const a = Math.max(0, Math.min(height - 1, Math.floor(yFrom)));
-  const b = Math.max(a, Math.min(height - 1, Math.ceil(yTo)));
-  let bestY = Math.round((a + b) / 2);
-  let bestDark = Infinity;
-  const data = imgData.data;
+function resolveWeeklyManeviProgram(targetDateISO) {
+  const baseISO = targetDateISO || getTodayISO();
+  const mondayISO = getMondayISOForDate(baseISO);
+  const sundayISO = addDaysToISO(mondayISO, 6);
+  const weekIdx = getWeekIndexFromEpoch(mondayISO);
 
-  for (let y = a; y <= b; y++) {
-    let dark = 0;
-    const rowOff = y * width * 4;
-    for (let x = 0; x < width; x += 2) {
-      const i = rowOff + x * 4;
-      const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-      if (lum < 228) dark++;
-    }
-    if (dark < bestDark) {
-      bestDark = dark;
-      bestY = y;
-    }
+  const plans = (maneviSohbetPlans && maneviSohbetPlans.length) ? maneviSohbetPlans : DEFAULT_SOHBET_WEEKS;
+  let sohbet = plans.find(p => p.startDate <= baseISO && baseISO <= p.endDate)
+    || plans.find(p => p.startDate === mondayISO);
+
+  if (!sohbet && plans.length > 0) {
+    const modIdx = ((weekIdx % plans.length) + plans.length) % plans.length;
+    sohbet = plans[modIdx];
   }
-  return bestY;
+
+  const weekNo = sohbet ? sohbet.weekNo : Math.max(1, weekIdx + 1);
+  const startISO = (sohbet && sohbet.startDate && sohbet.startDate <= baseISO && baseISO <= sohbet.endDate)
+    ? sohbet.startDate
+    : mondayISO;
+  const endISO = (sohbet && sohbet.endDate && sohbet.startDate <= baseISO && baseISO <= sohbet.endDate)
+    ? sohbet.endDate
+    : sundayISO;
+
+  const sList = maneviProgramConfig.saliHocas.length ? maneviProgramConfig.saliHocas : DEFAULT_MANEVI_CONFIG.saliHocas;
+  const sIdx = (((weekIdx + maneviProgramConfig.saliOffset) % sList.length) + sList.length) % sList.length;
+  const saliHocaFull = formatTrPersonName(sList[sIdx]);
+
+  const bList = maneviProgramConfig.burdeHocas.length ? maneviProgramConfig.burdeHocas : DEFAULT_MANEVI_CONFIG.burdeHocas;
+  const bIdx = (((weekIdx + maneviProgramConfig.burdeOffset) % bList.length) + bList.length) % bList.length;
+  const burdeHocaFull = formatTrPersonName(bList[bIdx]);
+
+  const queue = buildCumaStudentRoundRobinQueue();
+  let cumaEntry = null;
+  let cumaIdx = 0;
+  if (queue.length > 0) {
+    cumaIdx = (((weekIdx + maneviProgramConfig.cumaOffset) % queue.length) + queue.length) % queue.length;
+    cumaEntry = queue[cumaIdx];
+  }
+
+  return {
+    mondayISO,
+    sundayISO,
+    weekIdx,
+    weekNo,
+    dateRangeLabel: formatShortDateRangeTr(startISO, endISO),
+    sohbetMevzu: sohbet ? sohbet.mevzu : "Manevi Sohbet Programı",
+    sohbetHocaFull: sohbet ? formatTrPersonName(sohbet.hoca) : "—",
+    sohbetHocaRaw: sohbet ? sohbet.hoca : "",
+    saliHocaFull,
+    saliHocaShort: formatShortHocaForTile(saliHocaFull),
+    burdeHocaFull,
+    burdeHocaShort: formatShortHocaForTile(burdeHocaFull),
+    cumaStudentFull: cumaEntry ? formatTrPersonName(cumaEntry.studentName) : "Talebe Bekleniyor",
+    cumaStudentShort: cumaEntry ? formatShortStudentForTile(cumaEntry.studentName, cumaEntry.neviLabel) : "—",
+    cumaGroupDesc: cumaEntry ? cumaEntry.groupDesc : "Grup listesi boş",
+    cumaQueueLen: queue.length,
+    cumaQueueIdx: cumaIdx
+  };
 }
 
-function cropHadithMatnImageFromCanvas(pageCanvas, pageLines, blockLineIndices, allPageFootnotes) {
-  const W = pageCanvas.width;
-  const H = pageCanvas.height;
-  const ctx = pageCanvas.getContext("2d", { willReadFrequently: true });
-  const fullImg = ctx.getImageData(0, 0, W, H);
-  const fullData = fullImg.data;
-  const lineStrips = [];
+function renderHomeManeviCard() {
+  const card = $("homeManeviCard");
+  if (!card) return;
+  const bdt = getBangladeshNowInfo();
+  const info = resolveWeeklyManeviProgram(bdt.iso);
+  const dow = bdt.dow; // 0=Paz, 1=Pzt, 2=Sal, 3=Çar, 4=Prş, 5=Cum, 6=Cmt
 
-  for (let bi = 0; bi < blockLineIndices.length; bi++) {
-    const idx = blockLineIndices[bi];
-    const ln = pageLines[idx];
-    const prevLn = idx > 0 ? pageLines[idx - 1] : null;
-    const nextLn = idx + 1 < pageLines.length ? pageLines[idx + 1] : null;
-    const fs = Math.max(18, ln.fontPx || 28);
-
-    // Compute exact horizontal cut lines using white-row valley detection so harakat/shadda/kasratan are NEVER clipped!
-    const idealTop = Math.max(0, Math.floor(ln.baselineVy - fs * 1.18));
-    let yTop = idealTop;
-    if (prevLn && (ln.baselineVy - prevLn.baselineVy) < fs * 2.8) {
-      const vStart = Math.max(0, Math.floor(prevLn.baselineVy + (prevLn.fontPx || fs) * 0.12));
-      const vEnd = Math.min(H - 1, Math.floor(ln.baselineVy - fs * 0.55));
-      if (vEnd > vStart) yTop = findWhiteValleyY(fullImg, W, H, vStart, vEnd);
-    }
-
-    const idealBot = Math.min(H, Math.ceil(ln.baselineVy + fs * 0.58));
-    let yBot = idealBot;
-    if (nextLn && (nextLn.baselineVy - ln.baselineVy) < fs * 2.8) {
-      const vStart = Math.max(0, Math.floor(ln.baselineVy + fs * 0.12));
-      const vEnd = Math.min(H - 1, Math.floor(nextLn.baselineVy - (nextLn.fontPx || fs) * 0.52));
-      if (vEnd > vStart) yBot = findWhiteValleyY(fullImg, W, H, vStart, vEnd);
-    }
-    if (yBot <= yTop + 4) continue;
-
-    // Copy strip into temporary canvas for clean narrator & footnote masking
-    const sh = yBot - yTop;
-    const sCanvas = document.createElement("canvas");
-    sCanvas.width = W;
-    sCanvas.height = sh;
-    const sCtx = sCanvas.getContext("2d", { willReadFrequently: true });
-    sCtx.fillStyle = "#ffffff";
-    sCtx.fillRect(0, 0, W, sh);
-    sCtx.drawImage(pageCanvas, 0, yTop, W, sh, 0, 0, W, sh);
-
-    // Mask footnote superscript boxes on this line
-    const fnBoxes = (ln.footnoteBoxes || []).concat(
-      (allPageFootnotes || []).filter(fb => fb.y1 >= yTop - 6 && fb.y0 <= yBot + 6)
-    );
-    sCtx.fillStyle = "#ffffff";
-    fnBoxes.forEach(fb => {
-      const fx = Math.max(0, Math.floor(fb.x0 - 3));
-      const fy = Math.max(0, Math.floor(fb.y0 - yTop - 3));
-      const fw = Math.ceil((fb.x1 - fb.x0) + 6);
-      const fh = Math.ceil((fb.y1 - fb.y0) + 6);
-      if (fw > 0 && fh > 0) sCtx.fillRect(fx, fy, fw, fh);
-    });
-
-    const stripImg = sCtx.getImageData(0, 0, W, sh);
-    const d = stripImg.data;
-
-    // On Line 1 of the Hadith: detect & mask the Narrator (Perawi) on the RIGHT side!
-    if (bi === 0) {
-      // Check if this line uses Red (narrator) + Blue (matn) color coding (like official monthly PDFs!)
-      let redCount = 0;
-      let blueCount = 0;
-      let minRedX = W;
-      let maxBlueX = 0;
-      for (let y = 0; y < sh; y++) {
-        const ro = y * W * 4;
-        for (let x = 0; x < W; x++) {
-          const i = ro + x * 4;
-          const r = d[i], g = d[i + 1], b = d[i + 2];
-          if (r > 110 && (r - b) > 40 && (r - g) > 30) {
-            redCount++;
-            if (x < minRedX) minRedX = x;
-          } else if (b > 110 && (b - r) > 40 && (b - g) > 25) {
-            blueCount++;
-            if (x > maxBlueX) maxBlueX = x;
-          }
-        }
-      }
-
-      let narratorCutX = null;
-      if (redCount > 40 && blueCount > 40 && minRedX > maxBlueX - 6) {
-        // Exact pixel boundary between blue Matn (left) and red Narrator (right)
-        narratorCutX = Math.max(maxBlueX + 2, minRedX - 1);
-      } else if (ln.colonVx !== null) {
-        narratorCutX = Math.floor(ln.colonVx - 1);
-      }
-
-      if (narratorCutX !== null && narratorCutX > 10 && narratorCutX < W - 10) {
-        for (let y = 0; y < sh; y++) {
-          const ro = y * W * 4;
-          for (let x = narratorCutX; x < W; x++) {
-            const i = ro + x * 4;
-            d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
-          }
-        }
-      }
-
-      // Also clean any leftover anti-aliased red fringe pixels on Line 1 if red/blue PDF
-      if (redCount > 40 && blueCount > 40) {
-        for (let i = 0; i < d.length; i += 4) {
-          const r = d[i], g = d[i + 1], b = d[i + 2];
-          if (r > 105 && (r - b) > 32 && (r - g) > 24) {
-            d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
-          }
-        }
-      }
-    }
-
-    // Find tight bounding box of remaining ink pixels & tint to crisp deep Ottoman navy (#0a2640) on transparent background
-    let minX = W, maxX = -1, minY = sh, maxY = -1;
-    for (let y = 0; y < sh; y++) {
-      const ro = y * W * 4;
-      for (let x = 0; x < W; x++) {
-        const i = ro + x * 4;
-        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        if (lum < 232) {
-          if (x < minX) minX = x;
-          if (x > maxX) maxX = x;
-          if (y < minY) minY = y;
-          if (y > maxY) maxY = y;
-        }
-      }
-    }
-    if (maxX < minX || maxY < minY) continue;
-
-    minX = Math.max(0, minX - 3);
-    maxX = Math.min(W - 1, maxX + 3);
-    minY = Math.max(0, minY - 2);
-    maxY = Math.min(sh - 1, maxY + 2);
-    const cw = maxX - minX + 1;
-    const ch = maxY - minY + 1;
-
-    const outStrip = document.createElement("canvas");
-    outStrip.width = cw;
-    outStrip.height = ch;
-    const oCtx = outStrip.getContext("2d");
-    const oImg = oCtx.createImageData(cw, ch);
-    const od = oImg.data;
-
-    for (let y = 0; y < ch; y++) {
-      const srcRow = (minY + y) * W * 4;
-      const dstRow = y * cw * 4;
-      for (let x = 0; x < cw; x++) {
-        const si = srcRow + (minX + x) * 4;
-        const di = dstRow + x * 4;
-        const lum = 0.299 * d[si] + 0.587 * d[si + 1] + 0.114 * d[si + 2];
-        if (lum >= 238) {
-          od[di] = 0; od[di + 1] = 0; od[di + 2] = 0; od[di + 3] = 0;
-        } else {
-          const alpha = Math.max(0, Math.min(255, Math.round((245 - lum) * (255 / 178))));
-          od[di] = 10;      // Deep Ottoman Navy R (#0a2640)
-          od[di + 1] = 38;  // G
-          od[di + 2] = 64;  // B
-          od[di + 3] = alpha;
-        }
-      }
-    }
-    oCtx.putImageData(oImg, 0, 0);
-    lineStrips.push({
-      canvas: outStrip,
-      width: cw,
-      height: ch,
-      baselineOffset: (ln.baselineVy - yTop) - minY,
-      fontPx: fs
-    });
+  const weekBadge = $("hmvWeekBadge");
+  if (weekBadge) {
+    const isWed = dow === 3;
+    weekBadge.classList.toggle("is-today-sohbet", isWed);
+    weekBadge.textContent = isWed
+      ? `BUGÜN AKŞAM • ${info.weekNo}. HAFTA SOHBET`
+      : `${info.weekNo}. HAFTA • ÇARŞAMBA SOHBET`;
+  }
+  if ($("hmvSpeakerBadge")) {
+    $("hmvSpeakerBadge").textContent = `🎙️ ${info.sohbetHocaFull}`;
+    $("hmvSpeakerBadge").title = info.sohbetHocaFull;
+  }
+  if ($("hmvMevzuTitle")) {
+    $("hmvMevzuTitle").textContent = info.sohbetMevzu;
+    $("hmvMevzuTitle").title = info.sohbetMevzu;
+  }
+  if ($("hmvSaliName")) {
+    $("hmvSaliName").textContent = info.saliHocaShort;
+    $("hmvSaliName").title = `Salı Aşır-ı Şerif: ${info.saliHocaFull}`;
+  }
+  if ($("hmvBurdeName")) {
+    $("hmvBurdeName").textContent = info.burdeHocaShort;
+    $("hmvBurdeName").title = `Perşembe Kaside-i Bürde: ${info.burdeHocaFull}`;
+  }
+  if ($("hmvCumaName")) {
+    $("hmvCumaName").textContent = info.cumaStudentShort;
+    $("hmvCumaName").title = `Cuma Aşır-ı Şerif: ${info.cumaStudentFull} (${info.cumaGroupDesc})`;
   }
 
-  if (!lineStrips.length) return "";
+  const highlightSali = (dow === 0 || dow === 1 || dow === 2 || dow === 6);
+  const highlightBurde = (dow === 3 || dow === 4);
+  const highlightCuma = (dow === 5);
 
-  const padX = 12;
-  const padY = 8;
-  let finalCanvas = null;
-
-  // If 2 short lines fit comfortably on 1 calligraphic line, join RTL (Line 1 on RIGHT, Line 2 on LEFT) aligned on exact baseline!
-  const maxSingleW = Math.floor(W * 0.56);
-  if (lineStrips.length === 2 && (lineStrips[0].width + lineStrips[1].width + 22) <= maxSingleW) {
-    const s1 = lineStrips[0];
-    const s2 = lineStrips[1];
-    const wordGap = Math.max(14, Math.round(s1.fontPx * 0.42));
-    const maxAbove = Math.max(s1.baselineOffset, s2.baselineOffset);
-    const maxBelow = Math.max(s1.height - s1.baselineOffset, s2.height - s2.baselineOffset);
-    const outW = s1.width + s2.width + wordGap + padX * 2;
-    const outH = Math.ceil(maxAbove + maxBelow) + padY * 2;
-
-    finalCanvas = document.createElement("canvas");
-    finalCanvas.width = outW;
-    finalCanvas.height = outH;
-    const fCtx = finalCanvas.getContext("2d");
-    const baseY = padY + maxAbove;
-    // RTL: Line 2 (continuation) on LEFT, Line 1 (start) on RIGHT
-    fCtx.drawImage(s2.canvas, padX, Math.round(baseY - s2.baselineOffset));
-    fCtx.drawImage(s1.canvas, padX + s2.width + wordGap, Math.round(baseY - s1.baselineOffset));
-  } else {
-    // Stack lines neatly centered
-    const lineGap = Math.max(10, Math.round((lineStrips[0].fontPx || 28) * 0.28));
-    const maxW = Math.max(...lineStrips.map(s => s.width));
-    const totalH = lineStrips.reduce((sum, s) => sum + s.height, 0) + lineGap * (lineStrips.length - 1);
-
-    finalCanvas = document.createElement("canvas");
-    finalCanvas.width = maxW + padX * 2;
-    finalCanvas.height = totalH + padY * 2;
-    const fCtx = finalCanvas.getContext("2d");
-    let curY = padY;
-    lineStrips.forEach(s => {
-      const px = Math.round((finalCanvas.width - s.width) / 2);
-      fCtx.drawImage(s.canvas, px, curY);
-      curY += s.height + lineGap;
-    });
-  }
-
-  return "img:" + finalCanvas.toDataURL("image/png");
+  if ($("hmvTileSali")) $("hmvTileSali").classList.toggle("is-next-duty", highlightSali);
+  if ($("hmvTileBurde")) $("hmvTileBurde").classList.toggle("is-next-duty", highlightBurde);
+  if ($("hmvTileCuma")) $("hmvTileCuma").classList.toggle("is-next-duty", highlightCuma);
 }
 
-async function extractHadithsFromPdfFile(file) {
-  await ensurePdfJsLibLoaded();
-  const buf = await file.arrayBuffer();
-  const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-  const pagePreviewUrls = [];
-  const extractedHadiths = [];
-  let detectedYm = "";
+function buildManeviWhatsAppMessage(info, isNextWeek = false) {
+  const headTag = isNextWeek ? "GELECEK HAFTA MANEVİ PROGRAMI" : "BU HAFTA MANEVİ PROGRAMI";
+  return [
+    `*🕌 JHENAİDAH FARUKİYE • ${headTag}*`,
+    `📅 *${info.weekNo}. Hafta (${info.dateRangeLabel})*`,
+    ``,
+    `🎙️ *Manevi Sohbet (Çarşamba Akşam Namazı Sonrası):*`,
+    `• Mevzu: _${info.sohbetMevzu}_`,
+    `• Hoca: *${info.sohbetHocaFull}*`,
+    ``,
+    `📖 *Salı • Aşır-ı Şerif:* ${info.saliHocaFull}`,
+    `🕌 *Perşembe • Kaside-i Bürde (İkindi Sonrası):* ${info.burdeHocaFull}`,
+    `🎓 *Cuma • Aşır-ı Şerif:* ${info.cumaStudentFull} _(${info.cumaGroupDesc})_`
+  ].join("\n");
+}
 
-  for (let p = 1; p <= pdf.numPages; p++) {
-    const page = await pdf.getPage(p);
-    const vp = page.getViewport({ scale: 2.6 });
-    const pageCanvas = document.createElement("canvas");
-    pageCanvas.width = Math.ceil(vp.width);
-    pageCanvas.height = Math.ceil(vp.height);
-    const pCtx = pageCanvas.getContext("2d", { willReadFrequently: true });
-    pCtx.fillStyle = "#ffffff";
-    pCtx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
-    await page.render({ canvasContext: pCtx, viewport: vp }).promise;
+function renderManeviDetailSheet() {
+  const bdt = getBangladeshNowInfo();
+  const targetISO = addDaysToISO(bdt.iso, _maneviDetailWeekOffset * 7);
+  const info = resolveWeeklyManeviProgram(targetISO);
 
-    if (p <= 2) {
-      try {
-        pagePreviewUrls.push(pageCanvas.toDataURL("image/jpeg", 0.85));
-      } catch (_) {}
+  if ($("mdSheetSub")) {
+    const prefix = _maneviDetailWeekOffset === 0
+      ? "Bu Hafta"
+      : (_maneviDetailWeekOffset === 1 ? "Gelecek Hafta" : `${_maneviDetailWeekOffset > 0 ? "+" : ""}${_maneviDetailWeekOffset} Hafta`);
+    $("mdSheetSub").textContent = `${prefix} • ${info.weekNo}. Hafta (${info.dateRangeLabel})`;
+  }
+  if ($("mdThisWeekBtn")) {
+    $("mdThisWeekBtn").classList.toggle("active", _maneviDetailWeekOffset === 0);
+    $("mdThisWeekBtn").textContent = _maneviDetailWeekOffset === 0
+      ? "📅 Bu Hafta"
+      : (_maneviDetailWeekOffset === 1 ? "⏭️ Gelecek Hafta (Bu Haftaya Dön)" : "📅 Bu Haftaya Dön");
+  }
+  if ($("mdSohbetWeekTag")) $("mdSohbetWeekTag").textContent = `${info.weekNo}. HAFTA`;
+  if ($("mdSohbetDates")) $("mdSohbetDates").textContent = info.dateRangeLabel;
+  if ($("mdSohbetMevzu")) $("mdSohbetMevzu").textContent = info.sohbetMevzu;
+  if ($("mdSohbetHoca")) $("mdSohbetHoca").textContent = `🎙️ ${info.sohbetHocaFull}`;
+  if ($("mdSaliHoca")) $("mdSaliHoca").textContent = info.saliHocaFull;
+  if ($("mdBurdeHoca")) $("mdBurdeHoca").textContent = info.burdeHocaFull;
+  if ($("mdCumaStudent")) $("mdCumaStudent").textContent = info.cumaStudentFull;
+  if ($("mdCumaGroup")) $("mdCumaGroup").textContent = info.cumaGroupDesc;
+
+  const dow = bdt.dow;
+  const isCurrent = _maneviDetailWeekOffset === 0;
+  if ($("mdRowSali")) $("mdRowSali").classList.toggle("is-active-duty", isCurrent && (dow === 1 || dow === 2));
+  if ($("mdRowBurde")) $("mdRowBurde").classList.toggle("is-active-duty", isCurrent && (dow === 3 || dow === 4));
+  if ($("mdRowCuma")) $("mdRowCuma").classList.toggle("is-active-duty", isCurrent && dow === 5);
+}
+
+function openManeviDetailSheet(weekOffset = 0) {
+  _maneviDetailWeekOffset = weekOffset;
+  const ov = $("maneviDetailSheetOverlay");
+  if (!ov) return;
+  renderManeviDetailSheet();
+  ov.classList.remove("hidden");
+  ov.setAttribute("aria-hidden", "false");
+}
+
+function closeManeviDetailSheet() {
+  const ov = $("maneviDetailSheetOverlay");
+  if (!ov) return;
+  ov.classList.add("hidden");
+  ov.setAttribute("aria-hidden", "true");
+}
+
+if ($("homeManeviCard")) {
+  $("homeManeviCard").addEventListener("click", () => openManeviDetailSheet(0));
+  $("homeManeviCard").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openManeviDetailSheet(0);
     }
-
-    let tc = null;
+  });
+}
+if ($("closeManeviDetailBtn")) $("closeManeviDetailBtn").addEventListener("click", closeManeviDetailSheet);
+if ($("maneviDetailSheetOverlay")) {
+  $("maneviDetailSheetOverlay").addEventListener("click", (e) => {
+    if (e.target === $("maneviDetailSheetOverlay")) closeManeviDetailSheet();
+  });
+}
+if ($("mdPrevWeekBtn")) {
+  $("mdPrevWeekBtn").addEventListener("click", () => {
+    _maneviDetailWeekOffset -= 1;
+    renderManeviDetailSheet();
+  });
+}
+if ($("mdNextWeekBtn")) {
+  $("mdNextWeekBtn").addEventListener("click", () => {
+    _maneviDetailWeekOffset += 1;
+    renderManeviDetailSheet();
+  });
+}
+if ($("mdThisWeekBtn")) {
+  $("mdThisWeekBtn").addEventListener("click", () => {
+    _maneviDetailWeekOffset = 0;
+    renderManeviDetailSheet();
+  });
+}
+if ($("mdShareWaBtn")) {
+  $("mdShareWaBtn").addEventListener("click", () => {
+    const targetISO = addDaysToISO(getBangladeshNowInfo().iso, _maneviDetailWeekOffset * 7);
+    const info = resolveWeeklyManeviProgram(targetISO);
+    openWhatsAppWithMessage(buildManeviWhatsAppMessage(info, _maneviDetailWeekOffset === 1), "");
+  });
+}
+if ($("mdCopyTextBtn")) {
+  $("mdCopyTextBtn").addEventListener("click", async () => {
+    const targetISO = addDaysToISO(getBangladeshNowInfo().iso, _maneviDetailWeekOffset * 7);
+    const info = resolveWeeklyManeviProgram(targetISO);
+    const msg = buildManeviWhatsAppMessage(info, _maneviDetailWeekOffset === 1);
     try {
-      tc = await page.getTextContent({ disableCombineTextItems: true });
+      await navigator.clipboard.writeText(msg);
+      showToast("📋 Haftalık Manevi Program kopyalandı");
     } catch (_) {
-      tc = await page.getTextContent();
+      showToast("Kopyalama desteklenmiyor");
     }
-
-    const { rawLines, allFootnotes } = buildVisualLinesWithCoords(tc.items || [], vp);
-    for (let i = 0; i < rawLines.length; i++) {
-      if (!detectedYm) {
-        const ym = detectMonthYmFromText(rawLines[i].text);
-        if (ym) detectedYm = ym;
-      }
-    }
-
-    // Group consecutive Arabic visual lines on this page into Hadith blocks (preserving exact line indices!)
-    let curIndices = [];
-    let curWeekNo = 0;
-    let pendingWeekNo = 0;
-
-    const flushPageBlock = () => {
-      if (!curIndices.length) return;
-      const wk = curWeekNo;
-      const idxs = curIndices.slice();
-      curIndices = [];
-      curWeekNo = 0;
-
-      const joinedText = idxs.map(i => rawLines[i].text).join(" ");
-      const fallbackMatn = extractHadithMatnOnly(joinedText);
-      const croppedImgVal = cropHadithMatnImageFromCanvas(pageCanvas, rawLines, idxs, allFootnotes);
-      if (croppedImgVal) {
-        extractedHadiths.push({ weekNo: wk, hadithText: croppedImgVal });
-      } else if (fallbackMatn && /[\u0621-\u064A]{3,}/.test(stripArabicDiacritics(fallbackMatn))) {
-        extractedHadiths.push({ weekNo: wk, hadithText: fallbackMatn });
-      }
-    };
-
-    for (let i = 0; i < rawLines.length; i++) {
-      const ln = rawLines[i];
-      if (ln.isNoiseOnly) {
-        const sn = detectHadithNumberOnLine(ln.text);
-        if (sn > 0 && !curIndices.length) pendingWeekNo = sn;
-        continue;
-      }
-      if (ln.isArabic) {
-        const lineNum = detectHadithNumberOnLine(ln.text);
-        const startsNarr = curIndices.length > 0 && /^(?:[0-9٠-٩۰-۹\s\-–.)]*)(?:عن|عَنْ|عَنِ)\s/.test(stripArabicDiacritics(ln.text));
-        if (curIndices.length > 0 && ((lineNum > 0 && lineNum !== curWeekNo) || startsNarr)) {
-          flushPageBlock();
-        }
-        if (!curIndices.length) {
-          curWeekNo = lineNum || pendingWeekNo || 0;
-          pendingWeekNo = 0;
-        }
-        curIndices.push(i);
-      } else {
-        pendingWeekNo = 0;
-        flushPageBlock();
-      }
-    }
-    flushPageBlock();
-  }
-
-  _lastPdfPageImages = pagePreviewUrls;
-
-  // Order by explicit week number (1..4) if detected
-  const allNumbered = extractedHadiths.length > 0 && extractedHadiths.every(b => b.weekNo > 0);
-  if (allNumbered) {
-    extractedHadiths.sort((a, b) => a.weekNo - b.weekNo);
-    const dedup = new Map();
-    extractedHadiths.forEach(b => dedup.set(b.weekNo, b));
-    return {
-      detectedYm,
-      hadiths: Array.from(dedup.values()).map((b, idx) => ({
-        weekNo: b.weekNo || (idx + 1),
-        hadithText: b.hadithText
-      }))
-    };
-  }
-
-  return {
-    detectedYm,
-    hadiths: extractedHadiths.map((b, idx) => ({
-      weekNo: b.weekNo > 0 ? b.weekNo : (idx + 1),
-      hadithText: b.hadithText
-    }))
-  };
+  });
 }
 
-function renderYoneticiHadisTab() {
-  const liveBox = $("hadisActiveNowBanner");
+// ============================================================================
+// YÖNETİCİ PANELİ: 🎙️ MANEVİ PROGRAM SEKMESİ & %100 YEREL SOHBET EXCEL PARSER
+// ============================================================================
+function setManeviAdminHint(elId, msg, tone = "info") {
+  const el = $(elId);
+  if (!el) return;
+  el.classList.remove("hidden", "is-ok", "is-err", "is-info");
+  if (!msg) {
+    el.classList.add("hidden");
+    el.textContent = "";
+    return;
+  }
+  if (tone === "ok") el.classList.add("is-ok");
+  else if (tone === "err") el.classList.add("is-err");
+  else el.classList.add("is-info");
+  el.textContent = msg;
+}
+
+function renderYoneticiManeviLivePreviews() {
+  const todayISO = getTodayISO();
+  const nextWeekISO = addDaysToISO(todayISO, 7);
+  const cur = resolveWeeklyManeviProgram(todayISO);
+  const nxt = resolveWeeklyManeviProgram(nextWeekISO);
+
+  const liveBox = $("maneviActiveNowBanner");
   if (liveBox) {
-    const active = resolveActiveHadithForDate(getTodayISO());
-    const modeDesc = active.source === "schedule"
-      ? (active.mode === "daily_rotate"
-        ? `🔁 5. Hafta Günlük Dönüşüm (${active.pickedIndex}/${active.totalInMonth})`
-        : `📅 Otomatik Takvim (${active.meta.ownerMonthName} ${active.meta.ownerYear} • ${active.meta.weekNo}. Hafta)`)
-      : "✍️ Manuel Yedek Hadis (Bu ay için PDF takvimi yok)";
-    const contentHtml = isHadithImageValue(active.text)
-      ? `<img src="${escHtml(getHadithImageSrc(active.text))}" alt="Aktif Hadis" class="hadith-img-render hadith-img-on-dark" />`
-      : `<div class="hadis-live-ar">${escHtml(active.text)}</div>`;
     liveBox.innerHTML = `
-      <div class="hadis-live-meta">
-        <span>✨ Şu An Ana Sayfada Gösterilen Hadis</span>
-        <span>${escHtml(modeDesc)}</span>
+      <div style="font-size:0.72rem; font-weight:800; letter-spacing:0.6px; color:var(--gold-light); text-transform:uppercase;">
+        🟢 AKTİF HAFTA • ${cur.weekNo}. HAFTA (${escHtml(cur.dateRangeLabel)})
       </div>
-      ${contentHtml}
+      <div style="font-family:var(--font-display); font-size:1.08rem; font-weight:700; margin:3px 0 6px; color:#ffffff;">
+        🎙️ ${escHtml(cur.sohbetMevzu)} <span style="font-size:0.82rem; font-weight:700; color:var(--gold-light);">— ${escHtml(cur.sohbetHocaFull)}</span>
+      </div>
+      <div style="font-size:0.76rem; font-weight:700; color:rgba(255,253,247,0.92); display:flex; flex-wrap:wrap; gap:6px 14px;">
+        <span>📖 Salı Aşır: <strong>${escHtml(cur.saliHocaFull)}</strong></span>
+        <span>🕌 Prş Bürde: <strong>${escHtml(cur.burdeHocaFull)}</strong></span>
+        <span>🎓 Cuma Aşır: <strong>${escHtml(cur.cumaStudentFull)}</strong> (${escHtml(cur.cumaGroupDesc)})</span>
+      </div>
     `;
   }
 
-  const savedBox = $("savedHadisMonthsList");
-  if (savedBox) {
-    const byMonth = new Map();
-    (hadithSchedules || []).forEach(h => {
-      if (!byMonth.has(h.monthYm)) byMonth.set(h.monthYm, []);
-      byMonth.get(h.monthYm).push(h);
-    });
-    const months = Array.from(byMonth.keys()).sort();
-    if (!months.length) {
-      savedBox.innerHTML = `<div class="field-lbl" style="margin:0;">Henüz aylık PDF hadis takvimi kaydedilmedi. Yukarıdan PDF yükleyip kaydedin.</div>`;
+  if ($("saliOrderPreview")) {
+    $("saliOrderPreview").textContent = `👉 Bu Hafta Salı: ${cur.saliHocaFull}  •  Gelecek Hafta: ${nxt.saliHocaFull}`;
+  }
+  if ($("burdeOrderPreview")) {
+    $("burdeOrderPreview").textContent = `👉 Bu Hafta Perşembe: ${cur.burdeHocaFull}  •  Gelecek Hafta: ${nxt.burdeHocaFull}`;
+  }
+
+  const queue = buildCumaStudentRoundRobinQueue();
+  const sel = $("maneviCumaPickSelect");
+  if (sel) {
+    if (!queue.length) {
+      sel.innerHTML = `<option value="0">Henüz kayıtlı talebe yok</option>`;
     } else {
-      savedBox.innerHTML = months.map(ym => {
-        const arr = byMonth.get(ym).sort((a, b) => a.weekNo - b.weekNo);
-        const [y, m] = ym.split("-").map(Number);
-        const mLabel = `${MONTHS_TR[(m || 1) - 1] || ym} ${y || ""}`;
-        const hasImg = arr.some(x => isHadithImageValue(x.hadithText));
-        return `<div class="saved-month-row">
-          <span>🗓️ <strong>${escHtml(mLabel)}</strong> <small style="opacity:0.75;">(${ym} • ${arr.length} Hadis${hasImg ? " • 🖼️ Orijinal PDF" : ""})</small></span>
-          <div class="saved-month-actions">
-            <button type="button" class="st-btn" style="min-height:32px; padding:4px 9px; font-size:0.74rem;" data-edit-hadis-ym="${escHtml(ym)}">✏️ Düzenle</button>
-            <button type="button" class="btn-del" style="min-height:32px; padding:4px 9px; font-size:0.74rem;" data-del-hadis-ym="${escHtml(ym)}">🗑️ Sil</button>
-          </div>
-        </div>`;
+      sel.innerHTML = queue.map((q, idx) => {
+        const selected = idx === cur.cumaQueueIdx ? "selected" : "";
+        return `<option value="${idx}" ${selected}>#${idx + 1} — ${escHtml(formatTrPersonName(q.studentName))} (${escHtml(q.groupDesc)})</option>`;
       }).join("");
     }
   }
 
-  renderHadisDraftSection();
+  const chipsBox = $("cumaQueuePreviewBox");
+  if (chipsBox) {
+    if (!queue.length) {
+      chipsBox.innerHTML = `<span class="privacy-mini-note">Gruplara talebe eklendiğinde Cuma sırası otomatik oluşur.</span>`;
+    } else {
+      const maxPreview = Math.min(6, queue.length);
+      const chips = [];
+      for (let step = 0; step < maxPreview; step++) {
+        const qIdx = (cur.cumaQueueIdx + step) % queue.length;
+        const q = queue[qIdx];
+        const tag = step === 0 ? "Bu Cuma" : (step === 1 ? "Gelecek Cuma" : `+${step}. Hafta`);
+        chips.push(`<span class="manevi-q-chip ${step === 0 ? "is-current" : ""}">${tag}: ${escHtml(formatTrPersonName(q.studentName))} (${escHtml(q.groupTitle)})</span>`);
+      }
+      chipsBox.innerHTML = chips.join("");
+    }
+  }
 }
 
-const HARAKAT_KEYS = [
-  { ch: "\u064E", lbl: "ـَ", title: "Fetha" },
-  { ch: "\u0650", lbl: "ـِ", title: "Kesra" },
-  { ch: "\u064F", lbl: "ـُ", title: "Damme" },
-  { ch: "\u0652", lbl: "ـْ", title: "Sükun" },
-  { ch: "\u0651", lbl: "ـّ", title: "Şedde" },
-  { ch: "\u064B", lbl: "ـً", title: "Tenvin Fetha" },
-  { ch: "\u064D", lbl: "ـٍ", title: "Tenvin Kesra" },
-  { ch: "\u064C", lbl: "ـٌ", title: "Tenvin Damme" },
-  { ch: "\u0670", lbl: "ـٰ", title: "Med Elif" }
-];
+function renderSohbetScheduleEditorList() {
+  const wrap = $("sohbetPlansListWrap");
+  const countLbl = $("sohbetScheduleCountLbl");
+  if (!wrap) return;
 
-function renderHadisDraftSection() {
-  const sec = $("hadisDraftSection");
-  const listEl = $("hadisDraftList");
-  const titleEl = $("hadisDraftTitle");
-  const refSlip = $("pdfVisualRefSlip");
-  const refBody = $("pdfVisualRefBody");
-  if (!sec || !listEl) return;
+  const todayISO = getTodayISO();
+  if (countLbl) {
+    countLbl.textContent = `🗓️ Kayıtlı Yıllık Sohbet Takvimi (${maneviSohbetPlans.length} Hafta • İncele / Düzenle)`;
+  }
 
-  if (!hadisDraftItems.length) {
-    sec.classList.add("hidden");
-    listEl.innerHTML = "";
-    if (refSlip) refSlip.classList.add("hidden");
+  wrap.innerHTML = maneviSohbetPlans.map((p, idx) => {
+    const isNow = p.startDate <= todayISO && todayISO <= p.endDate;
+    return `
+      <div class="sohbet-edit-row ${isNow ? "is-active-week" : ""}" data-sohbet-idx="${idx}">
+        <div class="sohbet-edit-top">
+          <span>${isNow ? "🟢 " : ""}#${p.weekNo} • ${escHtml(formatShortDateRangeTr(p.startDate, p.endDate))} (${escHtml(p.startDate.slice(0, 4))})</span>
+          <div style="display:flex; gap:5px; align-items:center;">
+            <input type="date" class="sh-start-inp" value="${escHtml(p.startDate)}" title="Başlangıç (Pazartesi)" style="padding:2px 5px; font-size:0.7rem; min-height:26px; height:26px;" />
+            <input type="date" class="sh-end-inp" value="${escHtml(p.endDate)}" title="Bitiş (Pazar)" style="padding:2px 5px; font-size:0.7rem; min-height:26px; height:26px;" />
+            <button type="button" class="hadis-mini-btn sh-del-btn" title="Bu haftayı sil">🗑️</button>
+          </div>
+        </div>
+        <div class="sohbet-edit-inputs">
+          <input type="text" class="sh-mevzu-inp" value="${escHtml(p.mevzu)}" placeholder="Sohbet Mevzusu" />
+          <input type="text" class="sh-hoca-inp" value="${escHtml(p.hoca)}" placeholder="Hoca İsmi" />
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderYoneticiManeviTab() {
+  if ($("maneviSaliHoca1")) $("maneviSaliHoca1").value = maneviProgramConfig.saliHocas[0] || "İsrafil Bhuyya He";
+  if ($("maneviSaliHoca2")) $("maneviSaliHoca2").value = maneviProgramConfig.saliHocas[1] || "Ahmet Şerif He";
+  if ($("maneviBurdeHoca1")) $("maneviBurdeHoca1").value = maneviProgramConfig.burdeHocas[0] || "Agus Arya He";
+  if ($("maneviBurdeHoca2")) $("maneviBurdeHoca2").value = maneviProgramConfig.burdeHocas[1] || "Abdul Rasyid He";
+  renderYoneticiManeviLivePreviews();
+  renderSohbetScheduleEditorList();
+}
+
+function syncDraftHocaInputsIntoConfig() {
+  if ($("maneviSaliHoca1") && $("maneviSaliHoca2")) {
+    const h1 = $("maneviSaliHoca1").value.trim() || "İsrafil Bhuyya He";
+    const h2 = $("maneviSaliHoca2").value.trim() || "Ahmet Şerif He";
+    maneviProgramConfig.saliHocas = [h1, h2];
+  }
+  if ($("maneviBurdeHoca1") && $("maneviBurdeHoca2")) {
+    const b1 = $("maneviBurdeHoca1").value.trim() || "Agus Arya He";
+    const b2 = $("maneviBurdeHoca2").value.trim() || "Abdul Rasyid He";
+    maneviProgramConfig.burdeHocas = [b1, b2];
+  }
+}
+
+["maneviSaliHoca1", "maneviSaliHoca2", "maneviBurdeHoca1", "maneviBurdeHoca2"].forEach(id => {
+  const el = $(id);
+  if (el) {
+    el.addEventListener("input", () => {
+      syncDraftHocaInputsIntoConfig();
+      renderYoneticiManeviLivePreviews();
+      renderHomeManeviCard();
+    });
+  }
+});
+
+if ($("swapSaliOrderBtn")) {
+  $("swapSaliOrderBtn").addEventListener("click", () => {
+    syncDraftHocaInputsIntoConfig();
+    maneviProgramConfig.saliOffset = (maneviProgramConfig.saliOffset + 1) % 2;
+    renderYoneticiManeviLivePreviews();
+    renderHomeManeviCard();
+  });
+}
+
+if ($("swapBurdeOrderBtn")) {
+  $("swapBurdeOrderBtn").addEventListener("click", () => {
+    syncDraftHocaInputsIntoConfig();
+    maneviProgramConfig.burdeOffset = (maneviProgramConfig.burdeOffset + 1) % 2;
+    renderYoneticiManeviLivePreviews();
+    renderHomeManeviCard();
+  });
+}
+
+if ($("maneviCumaPickSelect")) {
+  $("maneviCumaPickSelect").addEventListener("change", (e) => {
+    const desiredIdx = Number(e.target.value);
+    const queue = buildCumaStudentRoundRobinQueue();
+    if (!queue.length || !Number.isFinite(desiredIdx)) return;
+    const weekIdx = getWeekIndexFromEpoch(getMondayISOForDate(getTodayISO()));
+    maneviProgramConfig.cumaOffset = (((desiredIdx - weekIdx) % queue.length) + queue.length) % queue.length;
+    renderYoneticiManeviLivePreviews();
+    renderHomeManeviCard();
+  });
+}
+
+if ($("cumaPrevStepBtn")) {
+  $("cumaPrevStepBtn").addEventListener("click", () => {
+    const queue = buildCumaStudentRoundRobinQueue();
+    if (!queue.length) return;
+    maneviProgramConfig.cumaOffset = (((maneviProgramConfig.cumaOffset - 1) % queue.length) + queue.length) % queue.length;
+    renderYoneticiManeviLivePreviews();
+    renderHomeManeviCard();
+  });
+}
+
+if ($("cumaNextStepBtn")) {
+  $("cumaNextStepBtn").addEventListener("click", () => {
+    const queue = buildCumaStudentRoundRobinQueue();
+    if (!queue.length) return;
+    maneviProgramConfig.cumaOffset = (maneviProgramConfig.cumaOffset + 1) % queue.length;
+    renderYoneticiManeviLivePreviews();
+    renderHomeManeviCard();
+  });
+}
+
+async function persistManeviConfigToServer() {
+  syncDraftHocaInputsIntoConfig();
+  applyIncomingManeviConfig(maneviProgramConfig);
+  scheduleSaveBootSnapshot();
+  renderHomeManeviCard();
+
+  if (!isSupabaseConfigured()) {
+    showToast("✅ Yerel olarak kaydedildi");
     return;
   }
 
-  const ym = ($("hadisScheduleMonthInput") && $("hadisScheduleMonthInput").value) || hadisDraftMonthYm || getTodayISO().slice(0, 7);
-  hadisDraftMonthYm = ym;
-  const [y, m] = ym.split("-").map(Number);
-  const mLabel = `${MONTHS_TR[(m || 1) - 1] || ym} ${y || ""}`;
-
-  sec.classList.remove("hidden");
-  if (titleEl) titleEl.textContent = `📋 ${mLabel} • ${hadisDraftItems.length} Hadis (Sadece Metin, Ravi Hariç)`;
-
-  if (refSlip && refBody) {
-    if (_lastPdfPageImages && _lastPdfPageImages.length > 0) {
-      refSlip.classList.remove("hidden");
-      refBody.innerHTML = _lastPdfPageImages.map((src, i) =>
-        `<img src="${src}" alt="PDF Sayfa ${i + 1}" class="pdf-visual-ref-img" />`
-      ).join("");
-    } else {
-      refSlip.classList.add("hidden");
-      refBody.innerHTML = "";
-    }
-  }
-
-  const harakatBtnsHtml = HARAKAT_KEYS.map(hk =>
-    `<button type="button" class="harakat-key-btn" data-harakat="${hk.ch}" title="${hk.title}">${hk.lbl}</button>`
-  ).join("");
-
-  listEl.innerHTML = "";
-  const frag = document.createDocumentFragment();
-  hadisDraftItems.forEach((item, idx) => {
-    const isImg = isHadithImageValue(item.hadithText);
-    const card = document.createElement("div");
-    card.className = "hadis-draft-card";
-
-    if (isImg) {
-      card.innerHTML = `
-        <div class="student-top">
-          <span class="juz-tur-pill">${item.weekNo || (idx + 1)}. Hafta Hadisi</span>
-          <div style="display:flex; gap:5px; align-items:center;">
-            <button type="button" class="st-btn hd-to-text" style="min-height:30px; padding:3px 9px; font-size:0.72rem;">✍️ Yazıya Geç</button>
-            <button type="button" class="btn-del hd-del" style="min-height:30px; padding:3px 8px; font-size:0.72rem;">🗑️ Sil</button>
-          </div>
-        </div>
-        <div class="hadis-img-preview-box">
-          <span class="hadis-img-ok-tag">✅ Orijinal PDF Görüntüsü (Sıfır Harf / Hareke Hatası)</span>
-          <img src="${escHtml(getHadithImageSrc(item.hadithText))}" alt="${item.weekNo || (idx + 1)}. Hafta Hadisi" class="hadith-img-render" />
-        </div>
-      `;
-      card.querySelector(".hd-to-text").addEventListener("click", () => {
-        item.hadithText = "";
-        renderHadisDraftSection();
-      });
-    } else {
-      card.innerHTML = `
-        <div class="student-top">
-          <span class="juz-tur-pill">${item.weekNo || (idx + 1)}. Hafta Hadisi</span>
-          <button type="button" class="btn-del hd-del" style="min-height:30px; padding:3px 8px; font-size:0.72rem;">🗑️ Sil</button>
-        </div>
-        <div class="harakat-toolbar">
-          <span class="harakat-toolbar-lbl">✨ Hızlı Hareke Ekle:</span>
-          <div class="harakat-btns-wrap">${harakatBtnsHtml}</div>
-        </div>
-        <textarea class="hadis-draft-textarea" rows="2" placeholder="Harekeli Arapça hadis metnini yazın...">${escHtml(item.hadithText)}</textarea>
-      `;
-      const ta = card.querySelector(".hadis-draft-textarea");
-      ta.addEventListener("input", e => {
-        item.hadithText = e.target.value;
-      });
-      card.querySelectorAll("[data-harakat]").forEach(hBtn => {
-        hBtn.addEventListener("click", () => {
-          const ch = hBtn.getAttribute("data-harakat") || "";
-          const start = ta.selectionStart ?? ta.value.length;
-          const end = ta.selectionEnd ?? ta.value.length;
-          ta.value = ta.value.slice(0, start) + ch + ta.value.slice(end);
-          item.hadithText = ta.value;
-          ta.focus();
-          ta.setSelectionRange(start + ch.length, start + ch.length);
-        });
-      });
-    }
-
-    card.querySelector(".hd-del").addEventListener("click", () => {
-      hadisDraftItems.splice(idx, 1);
-      hadisDraftItems.forEach((x, k) => { x.weekNo = k + 1; });
-      renderHadisDraftSection();
-    });
-    frag.appendChild(card);
-  });
-  listEl.appendChild(frag);
-}
-
-if ($("pdfHadisFileInput")) {
-  $("pdfHadisFileInput").addEventListener("change", async (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    if ($("pdfHadisFileName")) $("pdfHadisFileName").textContent = `📎 ${file.name}`;
-    setImportStatus("pdfHadisStatus", "⏳ PDF cihazınızda yüksek çözünürlükle işleniyor, raviler ve dipnotlar temizleniyor...", "info");
-
-    try {
-      const { detectedYm, hadiths } = await extractHadithsFromPdfFile(file);
-      if (detectedYm && $("hadisScheduleMonthInput")) {
-        $("hadisScheduleMonthInput").value = detectedYm;
-        hadisDraftMonthYm = detectedYm;
-      }
-      if (!hadiths.length) {
-        setImportStatus("pdfHadisStatus", "⚠️ PDF'den Arapça hadis algılanamadı. Aşağıdaki 'Metinden Ayıkla' kutusunu kullanabilirsiniz.", "err");
-        return;
-      }
-      hadisDraftItems = hadiths.map((h, idx) => (typeof h === "string" ? { weekNo: idx + 1, hadithText: h } : { weekNo: h.weekNo || (idx + 1), hadithText: h.hadithText }));
-      setImportStatus("pdfHadisStatus", `✅ ${hadiths.length} hadis orijinal PDF görüntüsünden sıfır hata ile (ravi ve dipnot hariç) kesildi. Kontrol edip kaydedin.`, "ok");
-      renderHadisDraftSection();
-    } catch (err) {
-      setImportStatus("pdfHadisStatus", "⚠️ PDF okuma hatası: " + (err.message || err), "err");
-    } finally {
-      e.target.value = "";
-    }
-  });
-}
-
-if ($("extractHadisFromTextBtn")) {
-  $("extractHadisFromTextBtn").addEventListener("click", () => {
-    const raw = ($("hadisPasteExtractInput") && $("hadisPasteExtractInput").value) || "";
-    if (!raw.trim()) { showToast("⚠️ Lütfen önce hadis metnini yapıştırın."); return; }
-    const detYm = detectMonthYmFromText(raw);
-    if (detYm && $("hadisScheduleMonthInput")) {
-      $("hadisScheduleMonthInput").value = detYm;
-      hadisDraftMonthYm = detYm;
-    }
-    _lastPdfPageImages = [];
-    const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    const hadiths = parseArabicHadithsFromLines(lines);
-    if (!hadiths.length) {
-      setImportStatus("pdfHadisStatus", "⚠️ Yapıştırılan metinde Arapça hadis bulunamadı.", "err");
-      return;
-    }
-    hadisDraftItems = hadiths.map((h, idx) => (typeof h === "string" ? { weekNo: idx + 1, hadithText: h } : { weekNo: h.weekNo || (idx + 1), hadithText: h.hadithText }));
-    $("hadisPasteExtractInput").value = "";
-    setImportStatus("pdfHadisStatus", `✅ ${hadiths.length} hadis raviden temizlendi. Kontrol edip kaydedin.`, "ok");
-    renderHadisDraftSection();
-  });
-}
-
-if ($("addHadisManualRowBtn")) {
-  $("addHadisManualRowBtn").addEventListener("click", () => {
-    hadisDraftItems.push({ weekNo: hadisDraftItems.length + 1, hadithText: "" });
-    renderHadisDraftSection();
-  });
-}
-
-if ($("hadisScheduleMonthInput")) {
-  $("hadisScheduleMonthInput").addEventListener("change", (e) => {
-    hadisDraftMonthYm = e.target.value || getTodayISO().slice(0, 7);
-    renderHadisDraftSection();
-  });
-}
-
-async function persistHadisScheduleMonthToServer(monthYm, cleanItems) {
-  if (!isSupabaseConfigured()) return;
+  const btn = $("saveManeviConfigBtn");
+  if (btn) btn.disabled = true;
+  setManeviAdminHint("maneviConfigStatus", "⏳ Hoca ve talebe nöbet sırası sunucuya kaydediliyor...", "info");
+  inFlightWrites++;
   try {
-    const res = await sbRpc("save_hadith_schedule_month", {
-      p_month_ym: monthYm,
-      p_items: cleanItems
-    });
-    if (!res || !res.ok) throw new Error((res && res.error) || "RPC hatası");
-    if (Array.isArray(res.schedules)) {
-      hadithSchedules = res.schedules.map(h => ({
-        id: String(h.id || "").trim(),
-        monthYm: String(h.month_ym ?? h.monthYm ?? "").trim(),
-        weekNo: Math.max(1, Number(h.week_no ?? h.weekNo) || 1),
-        hadithText: String(h.hadith_text ?? h.hadithText ?? "").trim()
-      })).filter(h => h.monthYm && h.hadithText);
-    }
-  } catch (_) {
-    await sbFetch(`/hadith_schedules?month_ym=eq.${encodeURIComponent(monthYm)}`, { method: "DELETE" });
-    if (cleanItems.length > 0) {
-      await sbFetch("/hadith_schedules?on_conflict=month_ym,week_no", {
+    const payloadRow = {
+      id: "main",
+      sali_hocas: maneviProgramConfig.saliHocas,
+      burde_hocas: maneviProgramConfig.burdeHocas,
+      sali_offset: maneviProgramConfig.saliOffset,
+      burde_offset: maneviProgramConfig.burdeOffset,
+      cuma_offset: maneviProgramConfig.cumaOffset,
+      overrides: maneviProgramConfig.overrides || {},
+      updated_at: new Date().toISOString()
+    };
+    try {
+      const res = await sbRpc("save_manevi_program_config", { p_config: payloadRow });
+      if (!res || !res.ok) throw new Error((res && res.error) || "RPC yok");
+    } catch (_) {
+      await sbFetch("/manevi_program_config?on_conflict=id", {
         method: "POST",
         headers: { Prefer: "resolution=merge-duplicates" },
-        body: JSON.stringify(cleanItems.map((it, idx) => ({
-          id: `hs_${monthYm}_w${idx + 1}`,
-          month_ym: monthYm,
-          week_no: idx + 1,
-          hadith_text: it.hadithText,
-          updated_at: new Date().toISOString()
-        })))
+        body: JSON.stringify([payloadRow])
       });
     }
+    setManeviAdminHint("maneviConfigStatus", "✅ Görevli isimleri ve nöbet sırası sunucuya kaydedildi (tüm cihazlara ve otomatik Push sistemine uygulandı).", "ok");
+    playAllahRaziOlsun();
+    showToast("✅ Manevi nöbet sırası kaydedildi");
+  } catch (err) {
+    setManeviAdminHint("maneviConfigStatus", "⚠️ Sunucuya kaydedilemedi (SQL patch ist36 çalıştırıldı mı?): " + (err.message || err), "err");
+  } finally {
+    inFlightWrites--;
+    if (btn) btn.disabled = false;
   }
 }
 
-if ($("saveHadisScheduleBtn")) {
-  $("saveHadisScheduleBtn").addEventListener("click", async () => {
-    const ym = ($("hadisScheduleMonthInput") && $("hadisScheduleMonthInput").value) || hadisDraftMonthYm || getTodayISO().slice(0, 7);
-    if (!/^\d{4}-\d{2}$/.test(ym)) { showToast("⚠️ Lütfen geçerli bir ay seçin!"); return; }
-    const cleanItems = hadisDraftItems
-      .map(x => String(x.hadithText || "").trim())
-      .filter(Boolean)
-      .map((txt, idx) => ({ weekNo: idx + 1, hadithText: txt }));
-    if (!cleanItems.length) { showToast("⚠️ En az 1 hadis metni olmalıdır!"); return; }
-
-    const btn = $("saveHadisScheduleBtn");
-    btn.disabled = true;
-    const origTxt = btn.textContent;
-    btn.textContent = "⏳ Kaydediliyor...";
-    inFlightWrites++;
-
-    try {
-      hadithSchedules = hadithSchedules
-        .filter(h => h.monthYm !== ym)
-        .concat(cleanItems.map(it => ({ id: `hs_${ym}_w${it.weekNo}`, monthYm: ym, weekNo: it.weekNo, hadithText: it.hadithText })));
-      await persistHadisScheduleMonthToServer(ym, cleanItems);
-      scheduleSaveBootSnapshot();
-      setHadithDisplayText(getEffectiveHadithText());
-      hadisDraftItems = [];
-      _lastPdfPageImages = [];
-      renderYoneticiHadisTab();
-      playAllahRaziOlsun();
-      setImportStatus("pdfHadisStatus", `✅ ${ym} ayı için ${cleanItems.length} hadis kaydedildi! Pazartesi otomatik değişecektir.`, "ok");
-      showToast(`✅ ${ym} hadis takvimi kaydedildi`);
-    } catch (err) {
-      setImportStatus("pdfHadisStatus", "⚠️ Sunucuya kaydedilemedi (SQL patch çalıştırıldı mı?): " + err.message, "err");
-    } finally {
-      inFlightWrites--;
-      btn.disabled = false;
-      btn.textContent = origTxt;
-    }
-  });
+if ($("saveManeviConfigBtn")) {
+  $("saveManeviConfigBtn").addEventListener("click", () => { void persistManeviConfigToServer(); });
 }
 
-if ($("savedHadisMonthsList")) {
-  $("savedHadisMonthsList").addEventListener("click", async (e) => {
-    const editBtn = e.target.closest("[data-edit-hadis-ym]");
-    if (editBtn) {
-      _lastPdfPageImages = [];
-      const ym = editBtn.getAttribute("data-edit-hadis-ym");
-      hadisDraftMonthYm = ym;
-      if ($("hadisScheduleMonthInput")) $("hadisScheduleMonthInput").value = ym;
-      hadisDraftItems = hadithSchedules
-        .filter(h => h.monthYm === ym)
-        .sort((a, b) => a.weekNo - b.weekNo)
-        .map((h, i) => ({ weekNo: i + 1, hadithText: h.hadithText }));
-      renderHadisDraftSection();
-      showToast(`✏️ ${ym} hadisleri düzenleme için açıldı`);
-      return;
-    }
-    const delBtn = e.target.closest("[data-del-hadis-ym]");
-    if (delBtn) {
-      const ym = delBtn.getAttribute("data-del-hadis-ym");
-      if (!confirm(`${ym} ayının tüm hadis takvimi silinsin mi?`)) return;
-      inFlightWrites++;
-      try {
-        hadithSchedules = hadithSchedules.filter(h => h.monthYm !== ym);
-        await persistHadisScheduleMonthToServer(ym, []);
-        scheduleSaveBootSnapshot();
-        setHadithDisplayText(getEffectiveHadithText());
-        renderYoneticiHadisTab();
-        showToast(`🗑️ ${ym} hadis takvimi silindi`);
-      } catch (err) {
-        showToast("⚠️ Silme hatası: " + err.message);
-      } finally {
-        inFlightWrites--;
+function parseExcelCellToISO(val) {
+  if (!val && val !== 0) return "";
+  if (val instanceof Date && !isNaN(val.getTime())) {
+    const y = val.getFullYear();
+    const m = String(val.getMonth() + 1).padStart(2, "0");
+    const d = String(val.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+  if (typeof val === "number" && val > 35000 && val < 80000) {
+    const utcDays = Math.floor(val - 25569);
+    const dt = new Date(utcDays * 86400 * 1000);
+    return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+  }
+  const s = String(val).trim();
+  const isoM = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+  if (isoM) {
+    return `${isoM[1]}-${String(isoM[2]).padStart(2, "0")}-${String(isoM[3]).padStart(2, "0")}`;
+  }
+  const dmyM = s.match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})/);
+  if (dmyM) {
+    return `${dmyM[3]}-${String(dmyM[2]).padStart(2, "0")}-${String(dmyM[1]).padStart(2, "0")}`;
+  }
+  return "";
+}
+
+async function handleSohbetExcelFileUpload(file) {
+  if (!file) return;
+  if ($("sohbetExcelFileName")) $("sohbetExcelFileName").textContent = `📎 ${file.name}`;
+  setManeviAdminHint("sohbetExcelStatus", "⏳ Sohbet Excel dosyası yerelde okunuyor...", "info");
+  try {
+    await ensureXlsxLibLoaded();
+    const buf = await file.arrayBuffer();
+    const wb = window.XLSX.read(buf, { type: "array", cellDates: true });
+    if (!wb.SheetNames || !wb.SheetNames.length) throw new Error("Excel sayfası bulunamadı.");
+
+    const sheetName = wb.SheetNames.find(n => /sohbet|mevzu|manevi/i.test(n)) || wb.SheetNames[0];
+    const rows = window.XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "", raw: true });
+    if (!rows.length) throw new Error("Excel sayfası boş.");
+
+    let headerIdx = -1;
+    let colNo = 0, colAy = 1, colStart = 2, colEnd = 3, colMevzu = 4, colHoca = 5;
+    for (let r = 0; r < Math.min(12, rows.length); r++) {
+      const normRow = (rows[r] || []).map(c => trLowerClean(String(c || "")).trim());
+      const mIdx = normRow.findIndex(c => c.includes("mevzu") || c.includes("konu"));
+      const hIdx = normRow.findIndex(c => c.includes("hoca") || c.includes("hatip") || c.includes("konusmaci"));
+      if (mIdx !== -1) {
+        headerIdx = r;
+        colMevzu = mIdx;
+        if (hIdx !== -1) colHoca = hIdx;
+        const tIdx = normRow.findIndex(c => c.includes("tarih") || c.includes("baslangic"));
+        const aIdx = normRow.findIndex(c => c === "ay" || c.includes("ay "));
+        const nIdx = normRow.findIndex(c => c === "no" || c.includes("hafta"));
+        if (nIdx !== -1) colNo = nIdx;
+        if (aIdx !== -1) colAy = aIdx;
+        if (tIdx !== -1) {
+          colStart = tIdx;
+          colEnd = (mIdx > tIdx + 1) ? (tIdx + 1) : tIdx;
+        }
+        break;
       }
     }
-  });
+
+    const parsed = [];
+    const startRow = headerIdx !== -1 ? headerIdx + 1 : 0;
+    for (let r = startRow; r < rows.length; r++) {
+      const row = rows[r] || [];
+      const mevzuRaw = String(row[colMevzu] || "").replace(/i\u0307/g, "i").trim().replace(/\s+/g, " ");
+      if (!mevzuRaw || trLowerClean(mevzuRaw) === "mevzu") continue;
+
+      let sISO = parseExcelCellToISO(row[colStart]);
+      let eISO = colEnd !== colStart ? parseExcelCellToISO(row[colEnd]) : "";
+
+      if (!sISO && typeof row[colStart] === "string" && row[colStart].includes("-")) {
+        const parts = row[colStart].split(/\s*-\s*/);
+        sISO = parseExcelCellToISO(parts[0]);
+        eISO = parseExcelCellToISO(parts[1] || "");
+      }
+      if (!sISO) continue;
+      if (!eISO) eISO = addDaysToISO(sISO, 6);
+
+      const wNo = parseInt(row[colNo], 10) || (parsed.length + 1);
+      const ayLbl = colAy >= 0 ? String(row[colAy] || "").trim() : "";
+      const hocaRaw = String(row[colHoca] || "").replace(/i\u0307/g, "i").trim().replace(/\s+/g, " ");
+
+      parsed.push(normalizeSohbetPlanRow({
+        weekNo: wNo,
+        monthLabel: ayLbl,
+        startDate: sISO,
+        endDate: eISO,
+        mevzu: mevzuRaw,
+        hoca: hocaRaw
+      }, parsed.length));
+    }
+
+    if (!parsed.length) {
+      throw new Error("Geçerli tarih ve mevzu satırı bulunamadı. Lütfen şablon formatını kontrol edin.");
+    }
+
+    applyIncomingManeviPlans(parsed);
+    renderYoneticiManeviTab();
+    renderHomeManeviCard();
+    if ($("sohbetScheduleCollapse")) $("sohbetScheduleCollapse").open = true;
+    setManeviAdminHint("sohbetExcelStatus", `✅ ${parsed.length} haftalık Manevi Sohbet programı başarıyla okundu! Şimdi '💾 Sohbet Takvimini Sunucuya Kaydet' butonuna basın.`, "ok");
+    showToast(`📊 ${parsed.length} haftalık sohbet okundu`);
+  } catch (err) {
+    setManeviAdminHint("sohbetExcelStatus", "⚠️ Excel okuma hatası: " + (err.message || err), "err");
+  }
 }
 
+async function exportCurrentSohbetScheduleExcel() {
+  try {
+    await ensureXlsxLibLoaded();
+    const aoa = [
+      ["JHENAİDAH FARUKİYE • YILLIK MANEVİ SOHBET MEVZULARI"],
+      ["NO", "AY", "BAŞLANGIÇ TARİHİ", "BİTİŞ TARİHİ", "MEVZU", "Hoca İsmi"]
+    ];
+    maneviSohbetPlans.forEach((p, i) => {
+      aoa.push([
+        p.weekNo || (i + 1),
+        p.monthLabel || "",
+        p.startDate,
+        p.endDate,
+        p.mevzu,
+        p.hoca
+      ]);
+    });
+    const wb = window.XLSX.utils.book_new();
+    const ws = window.XLSX.utils.aoa_to_sheet(aoa);
+    ws["!cols"] = [{ wch: 6 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 58 }, { wch: 24 }];
+    window.XLSX.utils.book_append_sheet(wb, ws, "Sohbet Mevzulari");
+    const fname = `Farukiye_Manevi_Sohbet_Takvimi_${getTodayISO()}.xlsx`;
+    window.XLSX.writeFile(wb, fname);
+    showToast("📥 Sohbet Excel takvimi indirildi");
+  } catch (err) {
+    showToast("⚠️ Excel indirilemedi: " + (err.message || err));
+  }
+}
+
+function collectEditedSohbetRowsFromDom() {
+  const wrap = $("sohbetPlansListWrap");
+  if (!wrap) return maneviSohbetPlans;
+  const rowEls = wrap.querySelectorAll(".sohbet-edit-row");
+  if (!rowEls.length) return maneviSohbetPlans;
+  const next = [];
+  rowEls.forEach((el, idx) => {
+    const orig = maneviSohbetPlans[idx] || {};
+    const sDate = (el.querySelector(".sh-start-inp") && el.querySelector(".sh-start-inp").value) || orig.startDate || "";
+    const eDate = (el.querySelector(".sh-end-inp") && el.querySelector(".sh-end-inp").value) || orig.endDate || sDate;
+    const mevzu = (el.querySelector(".sh-mevzu-inp") && el.querySelector(".sh-mevzu-inp").value.trim()) || "";
+    const hoca = (el.querySelector(".sh-hoca-inp") && el.querySelector(".sh-hoca-inp").value.trim()) || "";
+    if (sDate && mevzu) {
+      next.push(normalizeSohbetPlanRow({
+        weekNo: idx + 1,
+        monthLabel: orig.monthLabel || "",
+        startDate: sDate,
+        endDate: eDate || addDaysToISO(sDate, 6),
+        mevzu,
+        hoca
+      }, idx));
+    }
+  });
+  return next;
+}
+
+async function persistSohbetPlansToServer() {
+  const cleaned = collectEditedSohbetRowsFromDom();
+  if (!cleaned.length) {
+    showToast("⚠️ Kaydedilecek en az 1 sohbet haftası olmalıdır.");
+    return;
+  }
+  applyIncomingManeviPlans(cleaned);
+  scheduleSaveBootSnapshot();
+  renderYoneticiManeviTab();
+  renderHomeManeviCard();
+
+  if (!isSupabaseConfigured()) {
+    showToast("✅ Sohbet takvimi yerelde kaydedildi");
+    return;
+  }
+
+  const btn = $("saveSohbetPlansBtn");
+  if (btn) btn.disabled = true;
+  setManeviAdminHint("sohbetExcelStatus", `⏳ ${cleaned.length} haftalık sohbet takvimi sunucuya kaydediliyor...`, "info");
+  inFlightWrites++;
+  try {
+    const dbRows = cleaned.map((p, i) => ({
+      week_no: i + 1,
+      month_label: p.monthLabel || "",
+      start_date: p.startDate,
+      end_date: p.endDate,
+      mevzu: p.mevzu,
+      hoca_name: p.hoca,
+      updated_at: new Date().toISOString()
+    }));
+    try {
+      const res = await sbRpc("save_manevi_sohbet_plans", { p_plans: dbRows }, 25000);
+      if (!res || !res.ok) throw new Error((res && res.error) || "RPC yok");
+    } catch (_) {
+      await sbFetch("/manevi_sohbet_plans?week_no=gte.0", { method: "DELETE" }).catch(() => {});
+      await sbFetch("/manevi_sohbet_plans?on_conflict=week_no", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify(dbRows)
+      });
+    }
+    setManeviAdminHint("sohbetExcelStatus", `✅ ${cleaned.length} haftalık Manevi Sohbet takvimi sunucuya kaydedildi! Tüm cihazlar ve otomatik Pazartesi/Çarşamba 09:00 bildirimleri güncellendi.`, "ok");
+    playAllahRaziOlsun();
+    showToast("✅ Sohbet takvimi sunucuya kaydedildi");
+  } catch (err) {
+    setManeviAdminHint("sohbetExcelStatus", "⚠️ Sunucuya kaydedilemedi (SQL patch ist36 çalıştırıldı mı?): " + (err.message || err), "err");
+  } finally {
+    inFlightWrites--;
+    if (btn) btn.disabled = false;
+  }
+}
+
+if ($("sohbetExcelInput")) {
+  $("sohbetExcelInput").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) void handleSohbetExcelFileUpload(f);
+  });
+}
+if ($("exportSohbetExcelBtn")) {
+  $("exportSohbetExcelBtn").addEventListener("click", () => { void exportCurrentSohbetScheduleExcel(); });
+}
+if ($("addSohbetRowBtn")) {
+  $("addSohbetRowBtn").addEventListener("click", () => {
+    maneviSohbetPlans = collectEditedSohbetRowsFromDom();
+    const last = maneviSohbetPlans[maneviSohbetPlans.length - 1];
+    const nextStart = last ? addDaysToISO(last.endDate, 1) : getMondayISOForDate(getTodayISO());
+    const nextEnd = addDaysToISO(nextStart, 6);
+    maneviSohbetPlans.push({
+      weekNo: maneviSohbetPlans.length + 1,
+      monthLabel: "",
+      startDate: nextStart,
+      endDate: nextEnd,
+      mevzu: "Yeni Sohbet Mevzusu",
+      hoca: "İsrafil Bhuyya He"
+    });
+    renderSohbetScheduleEditorList();
+    if ($("sohbetScheduleCollapse")) $("sohbetScheduleCollapse").open = true;
+  });
+}
+if ($("sohbetPlansListWrap")) {
+  $("sohbetPlansListWrap").addEventListener("click", (e) => {
+    const delBtn = e.target.closest(".sh-del-btn");
+    if (!delBtn) return;
+    const rowEl = delBtn.closest(".sohbet-edit-row");
+    if (!rowEl) return;
+    maneviSohbetPlans = collectEditedSohbetRowsFromDom();
+    const idx = Number(rowEl.getAttribute("data-sohbet-idx"));
+    if (Number.isFinite(idx) && maneviSohbetPlans.length > 1) {
+      maneviSohbetPlans.splice(idx, 1);
+      maneviSohbetPlans.forEach((p, i) => { p.weekNo = i + 1; });
+      renderSohbetScheduleEditorList();
+    }
+  });
+}
+if ($("saveSohbetPlansBtn")) {
+  $("saveSohbetPlansBtn").addEventListener("click", () => { void persistSohbetPlansToServer(); });
+}
+
+setTimeout(() => { try { renderHomeManeviCard(); } catch (_) {} }, 0);
 
 
 // ============================================================================
@@ -9910,10 +10173,11 @@ if ($("savedHadisMonthsList")) {
 // 0ms Kayıt Hızı • 3 Seviyeli Vermedi Uyarısı • Dünkü Gelişim Kıyası • Cmt 14:00 BDT
 // ============================================================================
 const DEFAULT_NOTIF_PREFS = {
+  manevi: true,
   hafizlik: true,
-  hazirlik: false,
-  mufredat: false,
-  hadis: false
+  hazirlik: true,
+  mufredat: true,
+  hadis: true
 };
 
 let notifPrefs = loadNotifPrefs();
@@ -9925,10 +10189,11 @@ function loadNotifPrefs() {
     if (!raw) return { ...DEFAULT_NOTIF_PREFS };
     const p = JSON.parse(raw);
     return {
+      manevi: p.manevi !== false,
       hafizlik: p.hafizlik !== false,
-      hazirlik: Boolean(p.hazirlik),
-      mufredat: Boolean(p.mufredat),
-      hadis: Boolean(p.hadis)
+      hazirlik: p.hazirlik !== false,
+      mufredat: p.mufredat !== false,
+      hadis: p.hadis !== false
     };
   } catch (_) {
     return { ...DEFAULT_NOTIF_PREFS };
@@ -10121,20 +10386,15 @@ function getSaturdayReminderAlerts() {
     }
   }
 
-  // 2) Cumartesi Haftalık Hadis & Ay Sonu PDF Hatırlatması
+  // 2) Cumartesi Haftalık Hadis Ezber Takibi Hatırlatması
   if (notifPrefs.hadis) {
-    const isMonthEnd = (bdt.daysInMonth - bdt.day) <= 6;
-    const hasNextMonthPdf = (hadithSchedules || []).some(h => h.monthYm === bdt.nextYm);
-    const missingNextPdf = isMonthEnd && !hasNextMonthPdf;
     alerts.push({
       id: `hadis_sat_${satISO}`,
       severity: "info",
-      title: missingNextPdf ? "🕌 Hadis Takibi & Yeni Ay PDF Hatırlatması" : "🕌 Cumartesi Haftalık Hadis Hatırlatması",
-      body: missingNextPdf
-        ? `Haftalık hadis kontrolünü unutmayın. Ayrıca ${bdt.nextYm} ayı Hadis PDF'i henüz yüklenmemiş.`
-        : "Haftalık Hadis-i Şerif ezber takibini güncellemeyi unutmayın.",
-      trendText: missingNextPdf ? "Yönetici → Hadis sekmesinden yeni ay PDF'ini yükleyebilirsiniz." : "Daimi → Haftalık Hadis sayfasından kontrol edebilirsiniz.",
-      actionType: missingNextPdf ? "goto_yonetici_hadis" : "goto_hadis"
+      title: "🕌 Cumartesi Haftalık Hadis Hatırlatması (14:00)",
+      body: "Bu haftanın Hadis-i Şerif ezber takibini (kimler verdi / vermedi) doldurmayı unutmayın.",
+      trendText: "Daimi → Haftalık Hadis sayfasından tabloyu güncelleyebilirsiniz.",
+      actionType: "goto_hadis"
     });
   }
 
@@ -10387,10 +10647,11 @@ async function syncPushSubscriptionToServer(sub, throwOnFail = false) {
           p256dh,
           auth,
           device_label: getDeviceLabelShort(),
-          topic_hafizlik: Boolean(notifPrefs.hafizlik),
-          topic_hazirlik: Boolean(notifPrefs.hazirlik),
-          topic_mufredat: Boolean(notifPrefs.mufredat),
-          topic_hadis: Boolean(notifPrefs.hadis),
+          topic_manevi: notifPrefs.manevi !== false,
+          topic_hafizlik: notifPrefs.hafizlik !== false,
+          topic_hazirlik: notifPrefs.hazirlik !== false,
+          topic_mufredat: notifPrefs.mufredat !== false,
+          topic_hadis: notifPrefs.hadis !== false,
           updated_at: new Date().toISOString()
         }])
       });
@@ -10409,10 +10670,11 @@ async function updatePushUiState() {
   const hint = $("pushHintLine");
   if (!pill || !toggleBtn) return;
 
-  if ($("topicHafizlikChk")) $("topicHafizlikChk").checked = Boolean(notifPrefs.hafizlik);
-  if ($("topicHazirlikChk")) $("topicHazirlikChk").checked = Boolean(notifPrefs.hazirlik);
-  if ($("topicMufredatChk")) $("topicMufredatChk").checked = Boolean(notifPrefs.mufredat);
-  if ($("topicHadisChk")) $("topicHadisChk").checked = Boolean(notifPrefs.hadis);
+  if ($("topicManeviChk")) $("topicManeviChk").checked = notifPrefs.manevi !== false;
+  if ($("topicHafizlikChk")) $("topicHafizlikChk").checked = notifPrefs.hafizlik !== false;
+  if ($("topicHazirlikChk")) $("topicHazirlikChk").checked = notifPrefs.hazirlik !== false;
+  if ($("topicMufredatChk")) $("topicMufredatChk").checked = notifPrefs.mufredat !== false;
+  if ($("topicHadisChk")) $("topicHadisChk").checked = notifPrefs.hadis !== false;
 
   pill.classList.remove("is-on", "is-warn");
   if (hint) { hint.classList.add("hidden"); hint.textContent = ""; }
@@ -10537,7 +10799,7 @@ function renderNotifSheetContent() {
     satAlerts.forEach(sa => {
       const btnLbl = sa.actionType === "goto_mufredat"
         ? "📋 Müfredat Takibine Git →"
-        : (sa.actionType === "goto_yonetici_hadis" ? "🛡️ Yönetici → Hadis PDF →" : "🕌 Haftalık Hadis'e Git →");
+        : ("🕌 Haftalık Hadis'e Git →");
       cards.push(`
         <div class="notif-alert-card sev-info">
           <div class="notif-alert-head">
@@ -10649,6 +10911,7 @@ if ($("refreshNotifBtn")) {
 
 // Topic preference switches
 [
+  ["topicManeviChk", "manevi"],
   ["topicHafizlikChk", "hafizlik"],
   ["topicHazirlikChk", "hazirlik"],
   ["topicMufredatChk", "mufredat"],
@@ -10790,8 +11053,8 @@ if ($("notifLiveCardsBox")) {
         await openDaimiSection("mufredat");
       } else if (act === "goto_hadis") {
         await openDaimiSection("hadis");
-      } else if (act === "goto_yonetici_hadis") {
-        activeYoneticiTab = "hadis";
+      } else if (act === "goto_yonetici_manevi") {
+        activeYoneticiTab = "manevi";
         if (yoneticiUnlocked) {
           populateYoneticiPanelFields();
           navigateTo(pageYoneticiPanel);
@@ -10806,15 +11069,24 @@ if ($("notifLiveCardsBox")) {
 
 // Escape key closes Notif Sheet too
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && $("notifSheetOverlay") && !$("notifSheetOverlay").classList.contains("hidden")) {
-    closeNotifSheet();
+  if (e.key === "Escape") {
+    if ($("notifSheetOverlay") && !$("notifSheetOverlay").classList.contains("hidden")) closeNotifSheet();
+    if ($("maneviDetailSheetOverlay") && !$("maneviDetailSheetOverlay").classList.contains("hidden")) closeManeviDetailSheet();
   }
 });
 
-// Silent non-blocking Service Worker registration on load (zero impact on startup speed)
+// Silent non-blocking Service Worker registration & auto-topic sync on load (0ms startup impact)
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    setTimeout(() => { ensurePushServiceWorker().catch(() => {}); }, 1200);
+    setTimeout(async () => {
+      try {
+        await ensurePushServiceWorker();
+        if (VAPID_PUBLIC_KEY && isSupabaseConfigured() && "Notification" in window && Notification.permission === "granted") {
+          const existingSub = await getCurrentPushSubscription();
+          if (existingSub) await syncPushSubscriptionToServer(existingSub, false);
+        }
+      } catch (_) {}
+    }, 1200);
   });
 }
 
@@ -10897,6 +11169,8 @@ async function subscribeAndSyncCurrentDevice() {
       applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
     });
   }
+  notifPrefs = { ...DEFAULT_NOTIF_PREFS, ...notifPrefs };
+  saveNotifPrefsLocal();
   await syncPushSubscriptionToServer(sub, true);
   return sub;
 }
@@ -11087,7 +11361,7 @@ async function downloadFullSemesterArchiveJson() {
       "hazirlik_students", "hazirlik_logs", "hazirlik_ezber_logs",
       "namaz_extra_students", "prayer_logs",
       "mufredat_plans", "mufredat_reports", "hadith_schedules",
-      "notifications_log"
+      "manevi_sohbet_plans", "manevi_program_config", "notifications_log"
     ];
     const archive = {
       app: "Jhenaidah Farukiye",

@@ -1,17 +1,17 @@
-// Jhenaidah Farukiye - Offline-First App Shell + Enhanced Android/iOS Web Push SW (v=ist41)
+// Jhenaidah Farukiye - Offline-First App Shell + Enhanced Android/iOS Web Push SW (v=ist43)
 // 1) Network-First + Cache Fallback: İnternet varken taze sürüm, internet koptuğunda 0ms çevrimdışı açılış.
 // 2) Android Durum Çubuğu Düzeltmesi: Orijinal logodan türetilen şeffaf beyaz DAİMİ silueti (notif-badge.png?v=2).
 // 3) Uygulama Açıkken Canlı Kayan Banner: Açık pencerelere FARUKIYE_PUSH_RECEIVED mesajı iletir.
 
-const SHELL_CACHE = "farukiye-shell-ist41";
+const SHELL_CACHE = "farukiye-shell-ist43";
 const PRECACHE_ASSETS = [
   "./",
   "index.html",
-  "style.css?v=ist32",
-  "app.js?v=ist41",
+  "style.css?v=ist33",
+  "app.js?v=ist43",
   "tv.html",
-  "tv.css?v=ist41",
-  "tv.js?v=ist41",
+  "tv.css?v=ist43",
+  "tv.js?v=ist43",
   "manifest.json?v=3",
   "favicon-192x192.png?v=2",
   "favicon-32x32.png?v=2",

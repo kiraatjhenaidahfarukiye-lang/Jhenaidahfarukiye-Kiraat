@@ -10655,7 +10655,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist39", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist40", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12788,6 +12788,16 @@ async function recordWeeklyMissMarkerAtomic(markerId, saveDate, meta) {
   return false;
 }
 
+function isStatusVermedi(st) {
+  const v = String(st || "").trim();
+  return v === "Tidak Setor" || v === "Vermedi" || v === "Vermeyen";
+}
+
+function isStatusVerdi(st) {
+  const v = String(st || "").trim();
+  return v === "Setor" || v === "Verdi";
+}
+
 async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, records) {
   try {
     if (!isSupabaseConfigured() || !Array.isArray(records) || !records.length) return;
@@ -12801,8 +12811,19 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    const vermeyenRecs = records.filter(r => r && r.status === "Vermeyen");
+    // DÜZELTME (v=ist40): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
+
+    // Ay başı haftalarında geçen Cumartesi (prevSat) önceki aya düşüyorsa o ayı da sessizce yükle
+    const prevSatYm = prevSat.slice(0, 7);
+    if (prevSatYm !== saveDate.slice(0, 7)) {
+      if (!isHz && !loadedMonthsSet.has(prevSatYm)) {
+        await ensureMonthLogsLoaded(prevSatYm, false).catch(() => {});
+      } else if (isHz && !loadedHzEzberMonthsSet.has(prevSatYm)) {
+        await ensureHazirlikEzberMonthLoaded(prevSatYm, false).catch(() => {});
+      }
+    }
 
     const logsSrc = isHz ? allHazirlikEzberLogs : allLogs;
     const newlyTriggered = [];
@@ -12820,37 +12841,49 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
           statusByDate[lg.date] = lg.status;
         }
       }
-      statusByDate[saveDate] = "Vermeyen";
+      statusByDate[saveDate] = rec.status || "Tidak Setor";
 
       // 1) Haftalık toplam Vermedi sayısı (SADECE Pzt..Cmt — her Pazartesi sıfırlanır)
       let weeklyTotal = 0;
       let dScan = weekMon;
       while (dScan <= weekSat) {
-        if (statusByDate[dScan] === "Vermeyen") weeklyTotal++;
+        if (isStatusVermedi(statusByDate[dScan])) weeklyTotal++;
         dScan = addDaysToISO(dScan, 1);
       }
 
-      // 2) Kesintisiz üst üste Vermedi sayısı (saveDate'ten geriye weekMon'a kadar)
+      // 2) Kesintisiz üst üste Vermedi sayısı (saveDate'ten geriye weekMon'a VE ileriye weekSat'a)
       //    - Setor (Verdi): zinciri KIRAR
-      //    - Izin / Hasta / tatil / Pazar / boş gün: GEÇİLİR (dilewati saja)
+      //    - Izin / Sakit (Hasta) / tatil / Pazar / boş gün: GEÇİLİR (dilewati saja)
       let streak = 0;
-      let broken = false;
+      let brokenBack = false;
       let curIso = saveDate;
       while (curIso >= weekMon) {
         const st = statusByDate[curIso];
-        if (st === "Vermeyen") {
+        if (isStatusVermedi(st)) {
           streak++;
-        } else if (st === "Setor") {
-          broken = true;
+        } else if (isStatusVerdi(st)) {
+          brokenBack = true;
           break;
         }
         curIso = addDaysToISO(curIso, -1);
       }
 
+      // Geriye dönük düzeltmelerde (ör. Perşembe girildikten sonra Çarşamba girilirse) ileri zinciri de say
+      let fwdIso = addDaysToISO(saveDate, 1);
+      while (fwdIso <= weekSat) {
+        const st = statusByDate[fwdIso];
+        if (isStatusVermedi(st)) {
+          streak++;
+        } else if (isStatusVerdi(st)) {
+          break;
+        }
+        fwdIso = addDaysToISO(fwdIso, 1);
+      }
+
       // 3) Haftalar arası geçiş KURALI:
-      //    Yalnızca geçen Cumartesi (prevSat) VE bu Pazartesi (weekMon) İKİSİ BİRDEN Vermeyen ise
+      //    Yalnızca geçen Cumartesi (prevSat) VE bu Pazartesi (weekMon) İKİSİ BİRDEN Vermedi ise
       //    Cumartesi 1 gün köprü olarak eklenir; Cuma ve öncesi her hafta sıfırlanır.
-      if (!broken && statusByDate[weekMon] === "Vermeyen" && statusByDate[prevSat] === "Vermeyen") {
+      if (!brokenBack && isStatusVermedi(statusByDate[weekMon]) && isStatusVermedi(statusByDate[prevSat])) {
         streak += 1;
       }
 
@@ -12885,7 +12918,6 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
       });
 
       if (isFresh) {
-        // Aynı gün içinde üst üste uyarısı gittiğinde haftalık toplam uyarısı da işaretlensin (çift bildirim önleme)
         if ((trigKind === "S" || trigKind === "E") && weeklyTotal >= 3) {
           void recordWeeklyMissMarkerAtomic(`${prefix}_W${weeklyTotal}`, saveDate, {
             section, weekMon, studentId: sid, syncedWith: markerId
@@ -12909,7 +12941,6 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 
     if (!newlyTriggered.length) return;
 
-    // Öncelik sırası: ACİL DURUM (E) > 3 Gün Üst Üste (S3) > Haftalık 3x+ (W) > 2 Gün Üst Üste (S2)
     const prio = (x) => (x.trigKind === "E" ? 400 + x.trigVal : (x.trigKind === "S" && x.trigVal >= 3 ? 300 : (x.trigKind === "W" ? 200 + x.trigVal : 100)));
     newlyTriggered.sort((a, b) => prio(b) - prio(a) || a.name.localeCompare(b.name));
 
@@ -13027,13 +13058,17 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
           Authorization: `Bearer ${SUPABASE_ANON_KEY}`
         },
         body: JSON.stringify({ action: "dispatch_daily", notifId: pushId })
-      }).catch(() => {});
+      }).catch(err => {
+        console.warn("Weekly miss push dispatch error:", err);
+      });
     }
-  } catch (_) {}
+  } catch (err) {
+    console.warn("maybeTriggerWeeklyMissNotification error:", err);
+  }
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist39)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist40)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13091,7 +13126,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist39) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist40) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");

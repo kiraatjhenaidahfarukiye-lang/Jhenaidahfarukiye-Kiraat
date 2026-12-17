@@ -874,7 +874,8 @@ async function fetchCoreBootData(dateStr) {
   const ym = dateStr.slice(0, 7);
   const range = getMonthRange(ym);
   const firstMon = (typeof getMondayISOForDate === "function") ? getMondayISOForDate(range.start) : range.start;
-  const logStart = firstMon < range.start ? firstMon : range.start;
+  const firstPrevSat = (typeof addDaysToISO === "function") ? addDaysToISO(firstMon, -2) : firstMon;
+  const logStart = firstPrevSat < range.start ? firstPrevSat : range.start;
 
   const [settingsRows, groupRows, studentRows, holidayRows, logRows, examNoteRows, hzStudentRows, hzEzberLogRows, hadithSchedRows, notifLogRows, maneviPlanRows, maneviCfgRows] = await Promise.all([
     sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin,ui_theme,ui_corner,ui_anim")
@@ -10650,11 +10651,16 @@ function isStandalonePwa() {
   return window.matchMedia("(display-mode: standalone)").matches || Boolean(window.navigator.standalone);
 }
 
-async function ensurePushServiceWorker() {
+async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
-  if (_swRegCache) return _swRegCache;
+  if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    _swRegCache = await navigator.serviceWorker.register("sw.js?v=ist37");
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist38", { updateViaCache: "none" });
+    _swRegCache = reg;
+    try { await reg.update(); } catch (_) {}
+    if (reg.waiting) {
+      try { reg.waiting.postMessage({ type: "SKIP_WAITING" }); } catch (_) {}
+    }
     await navigator.serviceWorker.ready;
     return _swRegCache;
   } catch (_) {
@@ -12790,7 +12796,9 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     const isHz = section === "hazirlik";
     const weekMon = getMondayISOForDate(saveDate);
     const weekSat = addDaysToISO(weekMon, 5);
+    const prevSat = addDaysToISO(weekMon, -2);
     const curWeekMon = getMondayISOForDate(getTodayISO());
+    // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
     const vermeyenRecs = records.filter(r => r && r.status === "Vermeyen");
@@ -12803,26 +12811,87 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
       const sid = String(rec.id || "").trim();
       if (!sid) continue;
 
-      const missedDates = new Set();
+      // Bu talebenin [prevSat .. weekSat] tarihlerindeki kayıtlarını haritala
+      const statusByDate = {};
       for (let i = 0; i < logsSrc.length; i++) {
         const lg = logsSrc[i];
         if (!lg || String(lg.studentId) !== sid) continue;
-        if (lg.status === "Vermeyen" && lg.date >= weekMon && lg.date <= weekSat) {
-          missedDates.add(lg.date);
+        if (lg.date >= prevSat && lg.date <= weekSat && lg.status) {
+          statusByDate[lg.date] = lg.status;
         }
       }
-      missedDates.add(saveDate);
+      statusByDate[saveDate] = "Vermeyen";
 
-      const count = missedDates.size;
-      if (count < 2) continue;
+      // 1) Haftalık toplam Vermedi sayısı (SADECE Pzt..Cmt — her Pazartesi sıfırlanır)
+      let weeklyTotal = 0;
+      let dScan = weekMon;
+      while (dScan <= weekSat) {
+        if (statusByDate[dScan] === "Vermeyen") weeklyTotal++;
+        dScan = addDaysToISO(dScan, 1);
+      }
 
-      const lvl = count >= 4 ? 4 : count;
-      const markerId = `wmiss_m_${isHz ? "hz" : "haf"}_${weekMon}_${sid}_L${lvl}`;
+      // 2) Kesintisiz üst üste Vermedi sayısı (saveDate'ten geriye weekMon'a kadar)
+      //    - Setor (Verdi): zinciri KIRAR
+      //    - Izin / Hasta / tatil / Pazar / boş gün: GEÇİLİR (dilewati saja)
+      let streak = 0;
+      let broken = false;
+      let curIso = saveDate;
+      while (curIso >= weekMon) {
+        const st = statusByDate[curIso];
+        if (st === "Vermeyen") {
+          streak++;
+        } else if (st === "Setor") {
+          broken = true;
+          break;
+        }
+        curIso = addDaysToISO(curIso, -1);
+      }
+
+      // 3) Haftalar arası geçiş KURALI:
+      //    Yalnızca geçen Cumartesi (prevSat) VE bu Pazartesi (weekMon) İKİSİ BİRDEN Vermeyen ise
+      //    Cumartesi 1 gün köprü olarak eklenir; Cuma ve öncesi her hafta sıfırlanır.
+      if (!broken && statusByDate[weekMon] === "Vermeyen" && statusByDate[prevSat] === "Vermeyen") {
+        streak += 1;
+      }
+
+      // 4) Hangi seviye tetiklenecek?
+      //    - 4+ gün üst üste          -> 🆘 ACİL DURUM (E4, E5, ...)
+      //    - 3 gün üst üste           -> 🚨 3 Gün Üst Üste (S3)
+      //    - Haftada toplam 3x+       -> 🚨 Bu Hafta 3x/4x+ Vermedi (W3, W4, ...)
+      //    - 2 gün üst üste           -> ⚠️ 2 Gün Üst Üste (S2)
+      //    - (Aralıklı 2x -> BİLDİRİM YOK)
+      let trigKind = null;
+      let trigVal = 0;
+      if (streak >= 4) {
+        trigKind = "E";
+        trigVal = streak;
+      } else if (streak === 3) {
+        trigKind = "S";
+        trigVal = 3;
+      } else if (weeklyTotal >= 3) {
+        trigKind = "W";
+        trigVal = weeklyTotal;
+      } else if (streak === 2) {
+        trigKind = "S";
+        trigVal = 2;
+      } else {
+        continue;
+      }
+
+      const prefix = `wmiss_m_${isHz ? "hz" : "haf"}_${weekMon}_${sid}`;
+      const markerId = `${prefix}_${trigKind}${trigVal}`;
       const isFresh = await recordWeeklyMissMarkerAtomic(markerId, saveDate, {
-        section, weekMon, studentId: sid, count, lvl
+        section, weekMon, studentId: sid, streak, weeklyTotal, trigKind, trigVal
       });
 
       if (isFresh) {
+        // Aynı gün içinde üst üste uyarısı gittiğinde haftalık toplam uyarısı da işaretlensin (çift bildirim önleme)
+        if ((trigKind === "S" || trigKind === "E") && weeklyTotal >= 3) {
+          void recordWeeklyMissMarkerAtomic(`${prefix}_W${weeklyTotal}`, saveDate, {
+            section, weekMon, studentId: sid, syncedWith: markerId
+          });
+        }
+
         const gId = isHz ? (rec.groupId || groupId || "Hazırlık") : (groupId || "");
         const gObj = groups.find(g => g.id === gId);
         const gTitle = gObj ? (gObj.title || gObj.id) : (isHz ? "Hazırlık" : gId);
@@ -12830,49 +12899,80 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
           id: sid,
           name: String(rec.name || sid).trim(),
           groupTitle: gTitle,
-          count,
-          lvl
+          streak,
+          weeklyTotal,
+          trigKind,
+          trigVal
         });
       }
     }
 
     if (!newlyTriggered.length) return;
 
-    newlyTriggered.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-    const maxLvl = newlyTriggered[0].lvl;
+    // Öncelik sırası: ACİL DURUM (E) > 3 Gün Üst Üste (S3) > Haftalık 3x+ (W) > 2 Gün Üst Üste (S2)
+    const prio = (x) => (x.trigKind === "E" ? 400 + x.trigVal : (x.trigKind === "S" && x.trigVal >= 3 ? 300 : (x.trigKind === "W" ? 200 + x.trigVal : 100)));
+    newlyTriggered.sort((a, b) => prio(b) - prio(a) || a.name.localeCompare(b.name));
+
+    const top = newlyTriggered[0];
+    const isEmergency = top.trigKind === "E";
     const noun = isHz ? "ezber" : "ders";
+    const nounCap = isHz ? "Ezber" : "Ders";
     const secLabel = isHz ? "Hazırlık Ezber" : "Hafızlık";
     const grpSet = Array.from(new Set(newlyTriggered.map(x => x.groupTitle).filter(Boolean)));
     const grpLabel = grpSet.length === 1 ? grpSet[0] : secLabel;
 
     let sev = "medium";
-    let icon = "⚠️";
-    let lvlTxt = "2x";
-    if (maxLvl >= 4) {
+    let title = "";
+    let body = "";
+    let trendText = "";
+
+    const fmtOneItem = (x) => {
+      if (x.trigKind === "E") return `${x.name} (${x.streak} gün üst üste - ACİL)`;
+      if (x.trigKind === "S") return `${x.name} (${x.streak} gün üst üste)`;
+      return `${x.name} (bu hafta ${x.weeklyTotal}x)`;
+    };
+
+    if (isEmergency) {
       sev = "high";
-      icon = "🔴";
-      lvlTxt = "4x+ Kritik";
-    } else if (maxLvl === 3) {
+      title = newlyTriggered.length === 1
+        ? `🆘 ACİL DURUM • ${top.streak} Gün Üst Üste ${nounCap} Vermedi (${grpLabel})`
+        : `🆘 ACİL DURUM • Üst Üste ${nounCap} Vermeyenler (${newlyTriggered.length} Kişi • ${grpLabel})`;
+      body = newlyTriggered.length === 1
+        ? `ACİL TAKİP: ${top.name} tam ${top.streak} gündür üst üste ${noun} vermedi! (${grpLabel})`
+        : `ACİL TAKİP (${grpLabel}): ${newlyTriggered.map(fmtOneItem).join(", ")}.`;
+      trendText = `🆘 Acil durum uyarısı • ${formatShortDateRangeTr(weekMon, addDaysToISO(weekMon, 6))}`;
+    } else if (top.trigKind === "S" && top.trigVal === 3) {
       sev = "high";
-      icon = "🚨";
-      lvlTxt = "3x";
+      title = newlyTriggered.length === 1
+        ? `🚨 3 Gün Üst Üste ${nounCap} Vermedi • ${grpLabel}`
+        : `🚨 3 Gün Üst Üste ${nounCap} Vermeyenler (${newlyTriggered.length} Kişi) • ${grpLabel}`;
+      body = newlyTriggered.length === 1
+        ? `${top.name} 3 gün üst üste ${noun} vermedi! (${grpLabel})`
+        : `Üst üste ${noun} vermeyenler (${grpLabel}): ${newlyTriggered.map(fmtOneItem).join(", ")}.`;
+      trendText = `Haftalık yüksek uyarı • ${formatShortDateRangeTr(weekMon, addDaysToISO(weekMon, 6))}`;
+    } else if (top.trigKind === "W") {
+      sev = "high";
+      title = newlyTriggered.length === 1
+        ? `🚨 Bu Hafta ${top.weeklyTotal}x ${nounCap} Vermedi • ${grpLabel}`
+        : `🚨 Bu Hafta ${top.weeklyTotal}x+ ${nounCap} Vermeyenler (${newlyTriggered.length} Kişi) • ${grpLabel}`;
+      body = newlyTriggered.length === 1
+        ? `${top.name} bu hafta toplam ${top.weeklyTotal} kez ${noun} vermedi! (${grpLabel})`
+        : `Bu hafta ${noun} vermeyenler (${grpLabel}): ${newlyTriggered.map(fmtOneItem).join(", ")}.`;
+      trendText = `Haftalık takip • ${formatShortDateRangeTr(weekMon, addDaysToISO(weekMon, 6))}`;
+    } else {
+      sev = "medium";
+      title = newlyTriggered.length === 1
+        ? `⚠️ 2 Gün Üst Üste ${nounCap} Vermedi • ${grpLabel}`
+        : `⚠️ 2 Gün Üst Üste ${nounCap} Vermeyenler (${newlyTriggered.length} Kişi) • ${grpLabel}`;
+      body = newlyTriggered.length === 1
+        ? `${top.name} 2 gün üst üste ${noun} vermedi! (${grpLabel})`
+        : `2 gün üst üste ${noun} vermeyenler (${grpLabel}): ${newlyTriggered.map(fmtOneItem).join(", ")}.`;
+      trendText = `Üst üste erken uyarı • ${formatShortDateRangeTr(weekMon, addDaysToISO(weekMon, 6))}`;
     }
-
-    const title = newlyTriggered.length === 1
-      ? `${icon} ${lvlTxt} ${isHz ? "Ezber" : "Ders"} Vermedi • ${grpLabel}`
-      : `${icon} ${lvlTxt} ${isHz ? "Ezber" : "Ders"} Vermeyenler (${newlyTriggered.length} Kişi) • ${grpLabel}`;
-
-    const listStr = newlyTriggered.map(x => `${x.name} (${x.count}x)`).join(", ");
-    const body = newlyTriggered.length === 1
-      ? `${newlyTriggered[0].name} bu hafta ${newlyTriggered[0].count} kez ${noun} vermedi! (${grpLabel})`
-      : `Bu hafta ${noun} vermeyenler (${grpLabel}): ${listStr}.`;
-
-    const trendText = maxLvl >= 4
-      ? `Haftalık kritik takip (${formatShortDateRangeTr(weekMon, addDaysToISO(weekMon, 6))})`
-      : `Haftalık erken uyarı (${formatShortDateRangeTr(weekMon, addDaysToISO(weekMon, 6))})`;
 
     const notifType = isHz ? "hazirlik_weekly_miss" : "hafizlik_weekly_miss";
     const pushId = `wmiss_p_${isHz ? "hz" : "haf"}_${saveDate}_${String(groupId || "ALL").replace(/[^a-zA-Z0-9_-]/g, "")}_${Date.now()}`;
+    const metaPayload = { weekMon, groupLabel: grpLabel, urgent: isEmergency, students: newlyTriggered };
 
     await sbRpc("record_daily_notification", {
       p_id: pushId,
@@ -12882,7 +12982,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
       p_title: title,
       p_body: body,
       p_trend: trendText,
-      p_meta: { weekMon, groupLabel: grpLabel, students: newlyTriggered }
+      p_meta: metaPayload
     }).catch(async () => {
       await sbFetch("/notifications_log", {
         method: "POST",
@@ -12895,7 +12995,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
           title,
           body,
           trend_text: trendText,
-          meta: { weekMon, groupLabel: grpLabel, students: newlyTriggered }
+          meta: metaPayload
         }])
       }).catch(() => {});
     });
@@ -12909,14 +13009,14 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
         title,
         body,
         trendText,
-        meta: { weekMon, groupLabel: grpLabel, students: newlyTriggered },
+        meta: metaPayload,
         createdAt: new Date().toISOString()
       },
       ...notificationsLog
     ].slice(0, 25);
     scheduleSaveBootSnapshot();
     updateHomeNotifBadge();
-    showToast(title);
+    showForegroundPushBanner(title, body, isEmergency);
 
     if (VAPID_PUBLIC_KEY && PUSH_FUNCTION_URL) {
       fetch(PUSH_FUNCTION_URL, {
@@ -12930,4 +13030,73 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
       }).catch(() => {});
     }
   } catch (_) {}
+}
+
+// ============================================================================
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist38)
+// ============================================================================
+let _pfbHideTimer = null;
+
+function hideForegroundPushBanner() {
+  const b = $("pushFloatBanner");
+  if (b) b.classList.add("hidden");
+  clearTimeout(_pfbHideTimer);
+}
+
+function showForegroundPushBanner(title, body, isUrgent = false) {
+  const b = $("pushFloatBanner");
+  if (!b) return;
+  if ($("pfbTitle")) $("pfbTitle").textContent = title || "Jhenaidah Farukiye";
+  if ($("pfbText")) $("pfbText").textContent = body || "";
+  b.classList.toggle("is-urgent", Boolean(isUrgent));
+  b.classList.remove("hidden");
+  clearTimeout(_pfbHideTimer);
+  _pfbHideTimer = setTimeout(() => { hideForegroundPushBanner(); }, isUrgent ? 9500 : 6000);
+}
+
+if ($("pfbCloseBtn")) {
+  $("pfbCloseBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    hideForegroundPushBanner();
+  });
+}
+if ($("pushFloatBanner")) {
+  $("pushFloatBanner").addEventListener("click", () => {
+    hideForegroundPushBanner();
+    openNotifSheet();
+  });
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    const d = event.data;
+    if (d && d.type === "FARUKIYE_PUSH_RECEIVED" && d.payload) {
+      showForegroundPushBanner(d.payload.title, d.payload.body, Boolean(d.payload.urgent));
+      updateHomeNotifBadge();
+    }
+  });
+}
+
+if ($("refreshSwBtn")) {
+  $("refreshSwBtn").addEventListener("click", async () => {
+    const btn = $("refreshSwBtn");
+    btn.disabled = true;
+    setPushInlineStatus("⏳ Bildirim motoru ve ikon önbelleği güncelleniyor...", "info");
+    try {
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k).catch(() => {})));
+      }
+      _swRegCache = null;
+      const reg = await ensurePushServiceWorker(true);
+      const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+      if (sub) await syncPushSubscriptionToServer(sub, false);
+      setPushInlineStatus("✅ Bildirim motoru (v=ist38) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      showToast("✅ Bildirim motoru yenilendi!");
+    } catch (err) {
+      setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
 }

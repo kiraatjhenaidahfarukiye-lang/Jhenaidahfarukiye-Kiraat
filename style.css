@@ -6679,3 +6679,101 @@ body[data-theme="gece"] .offline-sync-btn {
 body[data-theme="gece"] .notif-android-tip strong {
   color: #f4cb6a;
 }
+
+
+/* ==========================================================================
+   v=ist30: UYGULAMA İÇİ CANLI KAYAN BİLDİRİM BANNERI (ÖN PLAN + ACİL DURUM)
+   ========================================================================== */
+@keyframes pushBannerDrop {
+  0% { transform: translate3d(-50%, -120%, 0); opacity: 0; }
+  100% { transform: translate3d(-50%, 0, 0); opacity: 1; }
+}
+.push-float-banner {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  width: calc(100% - 20px);
+  max-width: 480px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 15px;
+  background: rgba(255, 253, 248, 0.98);
+  border: 1.5px solid var(--gold);
+  border-left: 5px solid var(--emerald);
+  box-shadow: 0 12px 32px rgba(10, 38, 64, 0.24);
+  cursor: pointer;
+  animation: pushBannerDrop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.push-float-banner.is-urgent {
+  background: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+  border-color: #ef4444;
+  border-left: 6px solid #b91c1c;
+  box-shadow: 0 12px 34px rgba(185, 28, 28, 0.35);
+}
+.pfb-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+.pfb-body {
+  min-width: 0;
+  flex: 1;
+}
+.pfb-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--emerald-deep);
+  line-height: 1.25;
+}
+.push-float-banner.is-urgent .pfb-title {
+  color: #991b1b;
+}
+.pfb-text {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 2px;
+  line-height: 1.32;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pfb-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--gold-soft);
+  color: var(--emerald-deep);
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Gece / Kandil Dark Mode Uyumu */
+body[data-theme="gece"] .push-float-banner {
+  background: rgba(19, 34, 61, 0.98);
+  border-color: var(--gold);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+}
+body[data-theme="gece"] .push-float-banner .pfb-title,
+body[data-theme="gece"] .push-float-banner .pfb-close {
+  color: #f7eed8;
+}
+body[data-theme="gece"] .push-float-banner.is-urgent {
+  background: linear-gradient(135deg, #3b131c 0%, #4d1722 100%);
+  border-color: #f87171;
+  border-left-color: #ef4444;
+}
+body[data-theme="gece"] .push-float-banner.is-urgent .pfb-title {
+  color: #fecaca;
+}

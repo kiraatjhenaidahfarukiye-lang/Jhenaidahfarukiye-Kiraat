@@ -1,18 +1,19 @@
-// Jhenaidah Farukiye - Offline-First App Shell + Enhanced Web Push Service Worker (v=ist37)
-// 1) Network-First + Cache Fallback: İnternet varken her zaman taze sürümü çeker;
-//    internet koptuğunda yerel önbellekten 0ms açılır (çevrimdışı yoklama kuyruğu ile tam uyumlu).
-// 2) Android Bildirim Düzeltmesi: Şeffaf tek renkli notif-badge.png (boş beyaz kutu sorununu çözer).
+// Jhenaidah Farukiye - Offline-First App Shell + Enhanced Android/iOS Web Push SW (v=ist38)
+// 1) Network-First + Cache Fallback: İnternet varken taze sürüm, internet koptuğunda 0ms çevrimdışı açılış.
+// 2) Android Durum Çubuğu Düzeltmesi: Orijinal logodan türetilen şeffaf beyaz DAİMİ silueti (notif-badge.png?v=2).
+// 3) Uygulama Açıkken Canlı Kayan Banner: Açık pencerelere FARUKIYE_PUSH_RECEIVED mesajı iletir.
 
-const SHELL_CACHE = "farukiye-shell-ist37";
+const SHELL_CACHE = "farukiye-shell-ist38";
 const PRECACHE_ASSETS = [
   "./",
   "index.html",
-  "style.css?v=ist29",
-  "app.js?v=ist37",
-  "manifest.json?v=2",
+  "style.css?v=ist30",
+  "app.js?v=ist38",
+  "manifest.json?v=3",
   "favicon-192x192.png?v=2",
   "favicon-32x32.png?v=2",
-  "notif-badge.png?v=1",
+  "notif-badge.png?v=2",
+  "notif-badge-192.png?v=2",
   "logo.png?v=2",
   "medrese.jpg"
 ];
@@ -35,6 +36,12 @@ self.addEventListener("activate", (event) => {
       ))
       .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("fetch", (event) => {
@@ -72,6 +79,7 @@ self.addEventListener("push", (event) => {
     body: "Yeni bir bildirim var.",
     tag: "farukiye-notif",
     renotify: true,
+    urgent: false,
     url: "./"
   };
   if (event.data) {
@@ -85,8 +93,9 @@ self.addEventListener("push", (event) => {
 
   const scopeBase = (self.registration && self.registration.scope) || self.location.href;
   const iconUrl = new URL("favicon-192x192.png?v=2", scopeBase).href;
-  const badgeUrl = new URL("notif-badge.png?v=1", scopeBase).href;
+  const badgeUrl = new URL("notif-badge.png?v=2", scopeBase).href;
   const targetUrl = new URL(payload.url || "./", scopeBase).href;
+  const isUrgent = Boolean(payload.urgent) || String(payload.title || "").includes("ACİL DURUM");
 
   const options = {
     body: payload.body,
@@ -95,13 +104,30 @@ self.addEventListener("push", (event) => {
     tag: payload.tag || `farukiye-${Date.now()}`,
     renotify: true,
     silent: false,
+    requireInteraction: isUrgent,
     timestamp: Date.now(),
-    vibrate: [220, 100, 220],
-    data: { url: targetUrl }
+    vibrate: isUrgent ? [350, 120, 350, 120, 450] : [220, 100, 220],
+    data: { url: targetUrl, urgent: isUrgent }
   };
 
   event.waitUntil(
-    self.registration.showNotification(payload.title || "Jhenaidah Farukiye", options)
+    Promise.all([
+      self.registration.showNotification(payload.title || "Jhenaidah Farukiye", options),
+      self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+        clients.forEach((client) => {
+          try {
+            client.postMessage({
+              type: "FARUKIYE_PUSH_RECEIVED",
+              payload: {
+                title: payload.title || "Jhenaidah Farukiye",
+                body: payload.body || "",
+                urgent: isUrgent
+              }
+            });
+          } catch (_) {}
+        });
+      }).catch(() => {})
+    ])
   );
 });
 

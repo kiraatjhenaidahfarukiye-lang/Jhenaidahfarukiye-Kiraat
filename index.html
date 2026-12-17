@@ -9,13 +9,13 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=2">
   <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
-  <link rel="manifest" href="manifest.json?v=2">
+  <link rel="manifest" href="manifest.json?v=3">
   <!-- Ganti dengan Project URL akun Supabase BARU Anda -->
   <link rel="preconnect" href="https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist29">
+  <link rel="stylesheet" href="style.css?v=ist30">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -27,6 +27,16 @@
 
   <!-- Lapisan Atmosfer Musim GPU Ringan (0% Beban Server, Diabaikan Saat Cetak PDF) -->
   <div id="seasonFxLayer" class="season-fx-layer hidden" data-html2canvas-ignore="true" aria-hidden="true"></div>
+
+  <!-- Uygulama İçi Canlı Kayan Bildirim Bannerı (Android/iOS Ön Plan Desteği • v=ist38) -->
+  <div id="pushFloatBanner" class="push-float-banner hidden" role="alert" aria-live="assertive">
+    <img src="favicon-192x192.png?v=2" alt="" class="pfb-logo" />
+    <div class="pfb-body">
+      <div id="pfbTitle" class="pfb-title">Jhenaidah Farukiye</div>
+      <div id="pfbText" class="pfb-text"></div>
+    </div>
+    <button id="pfbCloseBtn" class="pfb-close" type="button" aria-label="Kapat">✕</button>
+  </div>
 
   <div id="blessingOverlay" class="blessing-overlay hidden" aria-hidden="true">
     <div class="blessing-card">
@@ -216,6 +226,7 @@
             <div class="notif-pref-actions">
               <button id="togglePushBtn" class="btn btn-primary btn-sm" type="button">🔔 Bildirimleri Aç</button>
               <button id="testPushBtn" class="st-btn hidden" type="button" style="min-height:34px; padding:4px 9px; font-size:0.74rem;">🧪 Test</button>
+              <button id="refreshSwBtn" class="st-btn" type="button" title="Bildirim motoru ve ikonu güncelle" style="min-height:34px; padding:4px 8px; font-size:0.73rem;">🔄 Yenile</button>
             </div>
           </div>
           <div id="pushHintLine" class="notif-hint-line hidden"></div>
@@ -231,14 +242,14 @@
             <label class="notif-topic-row">
               <span class="notif-topic-text">
                 <strong>📖 Günlük Hafızlık Özeti</strong>
-                <small>Günlük özet + haftada 2x / 3x / 4x+ vermeyen anlık uyarı</small>
+                <small>Günlük özet + 2 gün üst üste, 3x haftalık &amp; 4+ gün ACİL DURUM uyarısı</small>
               </span>
               <input type="checkbox" id="topicHafizlikChk" class="notif-switch-inp" checked />
             </label>
             <label class="notif-topic-row">
               <span class="notif-topic-text">
                 <strong>📗 Günlük Hazırlık Ezber Özeti</strong>
-                <small>Günlük özet + haftada 2x / 3x / 4x+ ezber vermeyen anlık uyarı</small>
+                <small>Günlük özet + 2 gün üst üste, 3x haftalık &amp; 4+ gün ACİL DURUM uyarısı</small>
               </span>
               <input type="checkbox" id="topicHazirlikChk" class="notif-switch-inp" checked />
             </label>
@@ -258,7 +269,9 @@
             </label>
           </div>
           <div class="notif-android-tip">
-            🤖 <strong>Android Ekran Üstü (Kayan) Bildirim İpucu:</strong> Bildirim sessizce çekmeceye düşüyorsa <em>Ayarlar → Uygulamalar → Chrome / Farukiye → Bildirimler</em> bölümünden <strong>Kayan Bildirimler (Pop on screen)</strong> ve <strong>Kilit Ekranı</strong> seçeneklerini 1 kez açın.
+            🤖 <strong>Samsung / Android Ekran Üstü &amp; İkon İpucu:</strong><br/>
+            1) Bildirim üstte kayan pencere olarak görünmüyorsa: <em>Ayarlar → Uygulamalar → Chrome / Farukiye → Bildirimler → Bildirim Kategorileri</em> bölümünden <strong>Açılır Pencere Olarak Göster (Pop-up)</strong> seçeneğini 1 kez açın.<br/>
+            2) Üst çubukta hâlâ eski beyaz kare görünüyorsa yukarıdaki <strong>🔄 Yenile</strong> butonuna dokunun (gerekirse Ana Ekrandaki kısayolu silip yeniden ekleyin).
           </div>
         </div>
 
@@ -1601,6 +1614,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist37" defer></script>
+  <script src="app.js?v=ist38" defer></script>
 </body>
 </html>

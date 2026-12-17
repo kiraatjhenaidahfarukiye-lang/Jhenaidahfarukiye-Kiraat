@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist31">
+  <link rel="stylesheet" href="style.css?v=ist32">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -1116,6 +1116,7 @@
         <button type="button" class="yonetici-tab-btn" data-ytab="mufredat" role="tab">📊 Müfredat</button>
         <button type="button" class="yonetici-tab-btn" data-ytab="manevi" role="tab">🎙️ Manevi</button>
         <button type="button" class="yonetici-tab-btn" data-ytab="tatil" role="tab">🏖️ Tatil</button>
+        <button type="button" class="yonetici-tab-btn" data-ytab="tv" role="tab">📺 TV Panosu</button>
         <button type="button" class="yonetici-tab-btn" data-ytab="donem" role="tab">🎓 Yeni Dönem</button>
       </div>
 
@@ -1370,6 +1371,160 @@
         </div>
       </div>
 
+
+      <!-- SEKME 6: SMART TV CANLI TAKİP PANOSU KONTROL MERKEZİ (v=ist41) -->
+      <div id="yoneticiTabTv" class="yonetici-tab-pane hidden">
+        <div class="student-card import-card-box" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">📺 Smart TV Canlı Pano Linki &amp; Erişim</span>
+            <span class="privacy-badge">🔒 Salt Okunur (WA No Gizli)</span>
+          </div>
+          <div class="privacy-mini-note" style="margin-bottom:8px;">
+            Vision Android TV'de <strong>TV Bro</strong> veya <strong>Fully Kiosk Browser</strong> ile aşağıdaki linki açın ve Tam Ekran yapın. Tüm değişiklikler 45 saniye içinde TV'ye otomatik yansır.
+          </div>
+          <div class="tv-link-row">
+            <input type="text" id="tvShareUrlInput" readonly style="flex:1; font-size:0.75rem;" />
+            <button id="copyTvUrlBtn" class="hadis-mini-btn" type="button">📋 Kopyala</button>
+            <button id="openTvPreviewBtn" class="hadis-mini-btn" type="button">↗ Önizle</button>
+          </div>
+          <div class="special-sched-row" style="margin-top:8px;">
+            <div>
+              <span class="field-lbl">TV Erişim Anahtarı (?k=...)</span>
+              <input type="text" id="tvAccessKeyInput" placeholder="farukiye" style="width:100%;" />
+            </div>
+            <div>
+              <span class="field-lbl">Slayt Süresi</span>
+              <select id="tvSlideSecSelect" style="width:100%;">
+                <option value="12">12 Saniye (Hızlı)</option>
+                <option value="16" selected>16 Saniye (İdeal)</option>
+                <option value="20">20 Saniye (Rahat)</option>
+                <option value="30">30 Saniye (Uzun)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="student-card import-card-box" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">🎨 TV 3D Teması, Yarış &amp; Kırmızı Bölge Modu</span>
+          </div>
+          <div class="special-sched-row">
+            <div>
+              <span class="field-lbl">TV Teması (11 Tema)</span>
+              <select id="tvThemeSelect" style="width:100%;">
+                <option value="gece">🌙 Gece / Kandil (TV İçin En Net)</option>
+                <option value="varsayilan">🕌 Klasik Medrese</option>
+                <option value="kis">❄️ Kış / Kar (3D)</option>
+                <option value="yagmur">🌧️ Yağmur (3D)</option>
+                <option value="yaz">🍂 Yaz &amp; Çınar (3D)</option>
+                <option value="seher">🌅 Seher / Şafak (3D)</option>
+                <option value="deniz">🌊 Boğaz / Deniz (3D)</option>
+                <option value="ayaz">🧊 Ayaz / Buz (3D)</option>
+                <option value="firtina">⛈️ Fırtına (3D)</option>
+                <option value="yayla">🌫️ Sisli Yayla (3D)</option>
+                <option value="gunesli">☀️ Güneşli Yaz (3D)</option>
+              </select>
+            </div>
+            <div>
+              <span class="field-lbl">3D Animasyon</span>
+              <select id="tvAnimModeSelect" style="width:100%;">
+                <option value="acik">✨ Hareketli 3D</option>
+                <option value="sabit">🖼️ Sabit 3D (Ultra Hafif)</option>
+              </select>
+            </div>
+          </div>
+          <div class="special-sched-row" style="margin-top:7px;">
+            <div>
+              <span class="field-lbl">Grup Yarışı Aracı</span>
+              <select id="tvRaceModeSelect" style="width:100%;">
+                <option value="f1">🏎️ Formula 1 Yarışı</option>
+                <option value="motogp">🏍️ MotoGP Yarışı</option>
+              </select>
+            </div>
+            <div>
+              <span class="field-lbl">Vermeyenler Ekran Stili</span>
+              <select id="tvVermediStyleSelect" style="width:100%;">
+                <option value="dramatic">🌫️ Dramatik / ARANIYOR (Horor-Komedi)</option>
+                <option value="classic">📋 Klasik Ciddi (Misafir Modu)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="tv-slides-chk-grid" style="margin-top:9px;">
+            <label class="donem-chk-item"><input type="checkbox" id="tvSlideTodayChk" checked /><span>📊 Bugün Durum &amp; Yoklama Bekleniyor</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvSlideRaceChk" checked /><span>🏎️ Haftalık Grup Yarışı (F1/MotoGP)</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvSlideStarsChk" checked /><span>🏆 Haftanın Yıldızları (%100 Full)</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvSlideRedzoneChk" checked /><span>🌫️ Bugün Vermeyenler (Tamamlanınca)</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvSlideWeeklyChk" checked /><span>🚨 Haftalık Takip (2x/3x/Acil Durum)</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvSlideHadisGalChk" checked /><span>۞ Hadis (3 Dil) &amp; 📸 Medrese Anıları</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvSlideManeviChk" checked /><span>🎙️ Haftalık Manevi Program</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvSlideVideoChk" checked /><span>🎬 Özel Tebrik / AI Videosu</span></label>
+          </div>
+        </div>
+
+        <div class="student-card import-card-box" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">📢 Kayan Alt Duyuru &amp; ۞ Haftalık Hadis (3 Dil)</span>
+          </div>
+          <div style="margin-bottom:7px;">
+            <span class="field-lbl">📢 Kayan Duyuru Metni (Boş bırakılırsa otomatik Manevi Program akar)</span>
+            <textarea id="tvTickerInput" rows="2" style="width:100%;" placeholder="Örn: Yarın saat 10:00'da 3 Aylık Kontrolü vardır..."></textarea>
+          </div>
+          <div style="margin-bottom:6px;">
+            <span class="field-lbl">۞ Haftalık Hadis-i Şerif (Arapça Harekeli)</span>
+            <textarea id="tvHadisArInput" rows="2" style="width:100%; font-family:var(--font-ar); font-size:1.35rem; direction:rtl; text-align:right;"></textarea>
+          </div>
+          <div style="margin-bottom:6px;">
+            <span class="field-lbl">🇹🇷 Türkçe Meali</span>
+            <textarea id="tvHadisTrInput" rows="2" style="width:100%;" placeholder="Sizin en hayırlınız Kur’an’ı öğrenen ve öğretendir."></textarea>
+          </div>
+          <div>
+            <span class="field-lbl">🇧🇩 বাংলা অর্থ (Bengali)</span>
+            <textarea id="tvHadisBnInput" rows="2" style="width:100%; font-family:var(--font-bn);" placeholder="তোমাদের মধ্যে সর্বোত্তম..."></textarea>
+          </div>
+        </div>
+
+        <div class="student-card import-card-box" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">📸 Medrese Anıları &amp; Komik Fotoğraf Galerisi (En Fazla 8)</span>
+            <span class="privacy-badge">⚡ Otomatik Sıkıştırma</span>
+          </div>
+          <div class="privacy-mini-note" style="margin-bottom:7px;">
+            Talebelerin bireysel profil fotoğraflarını ise <strong>Hafızlık / Hazırlık → Talebeler</strong> listesindeki 📷 ikonundan ekleyebilirsiniz.
+          </div>
+          <label class="file-drop-zone" for="tvGalleryFileInput" style="cursor:pointer; margin-bottom:8px;">
+            <span class="file-drop-ico">📷</span>
+            <span class="file-drop-title">Etkinlik / Komik Fotoğraf Ekle (.jpg / .png)</span>
+            <span class="file-drop-sub">Telefonunuzda otomatik TV boyutuna (hafif JPEG) sıkıştırılır</span>
+            <input type="file" id="tvGalleryFileInput" accept="image/*" multiple class="sr-only" />
+          </label>
+          <div id="tvGalleryAdminList" class="tv-gallery-admin-list"></div>
+        </div>
+
+        <div class="student-card import-card-box" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">🎬 Özel Tebrik / AI Video Slaytı (İsteğe Bağlı)</span>
+          </div>
+          <div class="privacy-mini-note" style="margin-bottom:6px;">
+            Haftanın veya ayın birincisi için hazırladığınız kısa MP4 tebrik videosunun bağlantısını buraya yapıştırın (ör. Supabase Storage linki). Boşsa video slaytı otomatik gizlenir.
+          </div>
+          <div style="margin-bottom:6px;">
+            <span class="field-lbl">Video Başlığı</span>
+            <input type="text" id="tvVideoTitleInput" style="width:100%;" placeholder="🏆 Ayın Birincisi • Özel Tebrik Videosu" />
+          </div>
+          <div style="margin-bottom:6px;">
+            <span class="field-lbl">MP4 Video URL</span>
+            <input type="url" id="tvVideoUrlInput" style="width:100%;" placeholder="https://.../tebrik.mp4" />
+          </div>
+          <label class="donem-chk-item" style="margin-top:4px;">
+            <input type="checkbox" id="tvVideoMutedChk" checked />
+            <span>🔇 Videoyu sessiz oynat (ders çalışan talebeleri rahatsız etmemek için önerilir)</span>
+          </label>
+        </div>
+
+        <button id="saveTvConfigBtn" class="btn btn-primary" type="button" style="width:100%;">💾 TV Panosu Ayarlarını Sunucuya Kaydet</button>
+        <div id="tvConfigStatus" class="notif-hint-line hidden" style="margin-top:8px;"></div>
+      </div>
 
       <!-- SEKME 6: YENİ DÖNEM / EĞİTİM YILI GEÇİŞ SİHİRBAZI (v=ist35) -->
       <div id="yoneticiTabDonem" class="yonetici-tab-pane hidden">
@@ -1631,6 +1786,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist40" defer></script>
+  <script src="app.js?v=ist41" defer></script>
 </body>
 </html>

@@ -6777,3 +6777,138 @@ body[data-theme="gece"] .push-float-banner.is-urgent {
 body[data-theme="gece"] .push-float-banner.is-urgent .pfb-title {
   color: #fecaca;
 }
+
+
+/* ==========================================================================
+   v=ist32: TALEBE PROFİL FOTOĞRAFI (📷) & YÖNETİCİ 📺 TV PANOSU STİLLERİ
+   ========================================================================== */
+.t-photo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  margin-top: 4px;
+  border-radius: 9px;
+  background: var(--gold-soft);
+  border: 1px dashed var(--border);
+}
+.t-photo-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.t-photo-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--gold);
+  background: var(--card);
+  flex-shrink: 0;
+}
+.t-photo-placeholder {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--gold);
+  background: var(--card);
+  color: var(--emerald-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+.t-photo-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.t-photo-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.t-photo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--emerald-deep);
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.t-photo-del-btn {
+  padding: 4px 7px;
+  border-radius: 8px;
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  background: rgba(254, 226, 226, 0.7);
+  color: #b91c1c;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tv-link-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tv-slides-chk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 520px) {
+  .tv-slides-chk-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.tv-gallery-admin-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 480px) {
+  .tv-gallery-admin-list {
+    grid-template-columns: 1fr;
+  }
+}
+.tv-gal-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.tv-gal-item img {
+  width: 100%;
+  height: 112px;
+  object-fit: cover;
+  display: block;
+}
+.tv-gal-item-foot {
+  padding: 6px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.tv-gal-item-foot input {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.74rem;
+  padding: 5px 7px;
+}
+
+body[data-theme="gece"] .t-photo-btn,
+body[data-theme="gece"] .t-photo-placeholder {
+  color: #f7eed8;
+}

@@ -10655,7 +10655,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist38", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist39", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -13033,7 +13033,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist38)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist39)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13091,10 +13091,131 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist38) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist39) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+
+
+// ============================================================================
+// ÇİFT GÜVENCELİ OTOMATİK PLANLI BİLDİRİM KORUMASI (v=ist39 — Catch-Up Fail-Safe)
+// GitHub Actions cron gecikse veya devre dışı kalsa bile, ilgili saat (09:00 / 14:00 / 15:00 BDT)
+// geçtikten sonra herhangi bir hoca uygulamayı açtığında, o günün henüz gönderilmemiş
+// planlı bildirimi atomik olarak (yalnızca 1 kez, spamsız) tüm cihazlara gönderilir!
+// ============================================================================
+let _lastScheduledCatchupCheckMs = 0;
+
+function getExpectedDueScheduledIdsNow() {
+  const bdt = getBangladeshNowInfo();
+  const ids = [];
+  if (bdt.dow === 1) {
+    if (bdt.hour >= 9) ids.push(`sohbet_mon_${bdt.iso}`);
+    if (bdt.hour >= 14) ids.push(`asir_mon_${bdt.iso}`);
+  } else if (bdt.dow === 2) {
+    if (bdt.hour >= 14) ids.push(`asir_tue_${bdt.iso}`);
+  } else if (bdt.dow === 3) {
+    if (bdt.hour >= 9) ids.push(`sohbet_wed_${bdt.iso}`);
+  } else if (bdt.dow === 4) {
+    if (bdt.hour >= 14) ids.push(`asir_thu_${bdt.iso}`);
+    if (bdt.hour >= 15) ids.push(`burde_thu_${bdt.iso}`);
+  } else if (bdt.dow === 5) {
+    if (bdt.hour >= 14) ids.push(`asir_fri_${bdt.iso}`);
+  } else if (bdt.dow === 6) {
+    if (bdt.hour >= 14) ids.push(`hadis_sat_${bdt.iso}`);
+  }
+  return ids;
+}
+
+async function checkAndDispatchDueScheduledReminders() {
+  try {
+    if (!isSupabaseConfigured() || !VAPID_PUBLIC_KEY || !PUSH_FUNCTION_URL) return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    if (Date.now() - _lastScheduledCatchupCheckMs < 4 * 60 * 1000) return;
+
+    const dueIds = getExpectedDueScheduledIdsNow();
+    if (!dueIds.length) return;
+
+    const knownIds = new Set((notificationsLog || []).map(n => n.id));
+    const missingAny = dueIds.some(id => !knownIds.has(id));
+    if (!missingAny) return;
+
+    _lastScheduledCatchupCheckMs = Date.now();
+    const res = await fetch(PUSH_FUNCTION_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+      },
+      body: JSON.stringify({ action: "scheduled_catchup" })
+    });
+    if (res.ok) {
+      const rows = await sbFetch("/notifications_log?notif_type=neq.weekly_miss_marker&select=id,notif_type,notif_date,severity,title,body,trend_text,meta,created_at&order=created_at.desc&limit=25").catch(() => null);
+      if (Array.isArray(rows)) {
+        notificationsLog = rows.map(n => ({
+          id: String(n.id || "").trim(),
+          notifType: String(n.notif_type || "info").trim(),
+          notifDate: String(n.notif_date || "").slice(0, 10),
+          severity: String(n.severity || "info").trim(),
+          title: String(n.title || "").trim(),
+          body: String(n.body || "").trim(),
+          trendText: String(n.trend_text || "").trim(),
+          meta: (n.meta && typeof n.meta === "object") ? n.meta : {},
+          createdAt: String(n.created_at || "")
+        })).filter(n => n.id && n.title && n.notifType !== "weekly_miss_marker");
+        updateHomeNotifBadge();
+      }
+    }
+  } catch (_) {}
+}
+
+// Uygulama açıldığında ve ön plana geldiğinde 0ms gecikmesiz arka plan kontrolü
+window.addEventListener("load", () => {
+  setTimeout(() => { void checkAndDispatchDueScheduledReminders(); }, 2500);
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    setTimeout(() => { void checkAndDispatchDueScheduledReminders(); }, 1500);
+  }
+});
+
+// Yönetici -> Manevi sekmesindeki "🧪 Manevi Test" butonu (sadece bu cihaza gönderir)
+if ($("testManeviPushBtn")) {
+  $("testManeviPushBtn").addEventListener("click", async () => {
+    const btn = $("testManeviPushBtn");
+    btn.disabled = true;
+    setManeviAdminHint("maneviConfigStatus", "⏳ Bu cihaza Manevi Program test bildirimi gönderiliyor...", "info");
+    try {
+      const sub = await getCurrentPushSubscription();
+      if (!sub || !PUSH_FUNCTION_URL) {
+        throw new Error("Önce sağ üstteki 🔔 menüsünden bildirimleri açmalısınız.");
+      }
+      await syncPushSubscriptionToServer(sub, false);
+      const bdt = getBangladeshNowInfo();
+      const slotHint = bdt.dow === 4 ? "burde_thu" : (bdt.dow === 1 || bdt.dow === 3 ? "sohbet" : (bdt.dow === 2 ? "asir_sali" : (bdt.dow === 5 ? "asir_cuma" : "")));
+      const res = await fetch(PUSH_FUNCTION_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify({ action: "test_manevi_single", endpoint: sub.endpoint, slot: slotHint })
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) {
+        throw new Error(json.error || `HTTP ${res.status}`);
+      }
+      setManeviAdminHint("maneviConfigStatus", "✅ Manevi Program test bildirimi başarıyla bu cihaza gönderildi!", "ok");
+      showToast("🔔 Manevi test bildirimi gönderildi!");
+    } catch (err) {
+      setManeviAdminHint("maneviConfigStatus", "⚠️ Test hatası: " + (err.message || err), "err");
     } finally {
       btn.disabled = false;
     }

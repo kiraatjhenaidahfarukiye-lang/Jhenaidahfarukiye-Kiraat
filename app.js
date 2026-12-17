@@ -14,6 +14,7 @@ const STORAGE_KEYS = {
   notifPrefs: "farukiye_notif_prefs_v2",
   maneviPlansLocal: "farukiye_manevi_plans_v1",
   maneviCfgLocal: "farukiye_manevi_cfg_v1",
+  offlineQueue: "farukiye_offline_queue_v1",
   notifLastSeen: "farukiye_notif_last_seen_v1",
   deviceTheme: "farukiye_device_theme_v1",
   deviceAnim: "farukiye_device_anim_v1"
@@ -872,6 +873,8 @@ async function fetchCoreBootData(dateStr) {
   if (!isSupabaseConfigured()) throw new Error("Supabase URL veya Anon Key ayarlanmamış.");
   const ym = dateStr.slice(0, 7);
   const range = getMonthRange(ym);
+  const firstMon = (typeof getMondayISOForDate === "function") ? getMondayISOForDate(range.start) : range.start;
+  const logStart = firstMon < range.start ? firstMon : range.start;
 
   const [settingsRows, groupRows, studentRows, holidayRows, logRows, examNoteRows, hzStudentRows, hzEzberLogRows, hadithSchedRows, notifLogRows, maneviPlanRows, maneviCfgRows] = await Promise.all([
     sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin,ui_theme,ui_corner,ui_anim")
@@ -881,14 +884,14 @@ async function fetchCoreBootData(dateStr) {
     sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,sayfa,hafiz_pages,ders_mode,awaiting_tur_choice&order=id.asc")
       .catch(() => sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,ders_mode,awaiting_tur_choice&order=id.asc")),
     sbFetch("/holidays?select=id,group_id,type,start_date,end_date,note&order=start_date.asc").catch(() => []),
-    sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,sayfa,hafiz_pages,ders_mode,tur_choice_action&order=id.asc&limit=5000`)
-      .catch(() => sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`)),
+    sbFetch(`/attendance_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,sayfa,hafiz_pages,ders_mode,tur_choice_action&order=id.asc&limit=5000`)
+      .catch(() => sbFetch(`/attendance_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`)),
     sbFetch(`/exam_notes?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,note_text`).catch(() => []),
     sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note,group_id&order=id.asc")
       .catch(() => sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note&order=id.asc").catch(() => [])),
-    sbFetch(`/hazirlik_ezber_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status&order=id.asc&limit=5000`).catch(() => []),
+    sbFetch(`/hazirlik_ezber_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status&order=id.asc&limit=5000`).catch(() => []),
     sbFetch("/hadith_schedules?select=id,month_ym,week_no,hadith_text&order=month_ym.asc,week_no.asc").catch(() => []),
-    sbFetch("/notifications_log?select=id,notif_type,notif_date,severity,title,body,trend_text,meta,created_at&order=created_at.desc&limit=25").catch(() => []),
+    sbFetch("/notifications_log?notif_type=neq.weekly_miss_marker&select=id,notif_type,notif_date,severity,title,body,trend_text,meta,created_at&order=created_at.desc&limit=25").catch(() => []),
     sbFetch("/manevi_sohbet_plans?select=week_no,month_label,start_date,end_date,mevzu,hoca_name&order=start_date.asc,week_no.asc").catch(() => null),
     sbFetch("/manevi_program_config?id=eq.main&select=sali_hocas,burde_hocas,sali_offset,burde_offset,cuma_offset,overrides").catch(() => null)
   ]);
@@ -1053,7 +1056,7 @@ function loadBootSnapshot(pin) {
     if (!raw) return null;
     const snap = JSON.parse(raw);
     if (!snap || (pin && String(snap.pin) !== String(pin))) return null;
-    if ((Date.now() - Number(snap.savedAt || 0)) > 24 * 60 * 60 * 1000) return null;
+    if ((Date.now() - Number(snap.savedAt || 0)) > 14 * 24 * 60 * 60 * 1000) return null;
     return snap;
   } catch (_) {
     return null;
@@ -1062,6 +1065,14 @@ function loadBootSnapshot(pin) {
 
 async function syncLatestLogsFromServer(forceFull = false) {
   if (!isSupabaseConfigured() || !currentPin || isSyncingNow || inFlightWrites > 0) return;
+  if (!navigator.onLine) {
+    if (forceFull) showToast("📡 İnternet bağlantısı yok (çevrimdışı mod)");
+    updateOfflineSyncBanner();
+    return;
+  }
+  if (getOfflineSyncQueue().length > 0) {
+    await flushOfflineSyncQueue(!forceFull);
+  }
   if (!forceFull && (Date.now() - lastSyncEpoch) < SYNC_COOLDOWN_MS) return;
 
   isSyncingNow = true;
@@ -1570,7 +1581,7 @@ function applyServerPayload(data, targetDate, opts = {}) {
       trendText: String(n.trendText ?? n.trend_text ?? "").trim(),
       meta: (n.meta && typeof n.meta === "object") ? n.meta : {},
       createdAt: String(n.createdAt || n.created_at || "")
-    })).filter(n => n.id && n.title);
+    })).filter(n => n.id && n.title && n.notifType !== "weekly_miss_marker");
   }
   if (data.hadithText) {
     currentHadithText = data.hadithText;
@@ -5362,13 +5373,22 @@ async function executeHazirlikEzberSave(records, totalCount, showBlessing = true
     return;
   }
 
+  if (!navigator.onLine) {
+    scheduleSaveBootSnapshot();
+    syncDailyEzberToDaimi(saveDate);
+    enqueueOfflineWrite({ type: "hazirlik_ezber", date: saveDate, groupId: selectedEzberGroupFilter || "ALL", records });
+    showToast("📡 İnternet yok — ezber kaydı telefona alındı, bağlantı gelince otomatik gönderilecek!");
+    return;
+  }
+
   inFlightWrites++;
   try {
     let data = null;
     try {
       data = await sbRpc("save_hazirlik_ezber_batch", { p_date: saveDate, p_records: records });
       if (!data || !data.ok) throw new Error((data && data.error) || "RPC hatası");
-    } catch (_) {
+    } catch (rpcErr) {
+      if (isLikelyNetworkError(rpcErr)) throw rpcErr;
       const restRows = records.map(r => ({
         log_date: saveDate,
         group_id: r.groupId || "",
@@ -5384,7 +5404,9 @@ async function executeHazirlikEzberSave(records, totalCount, showBlessing = true
       });
       const ymCur = saveDate.slice(0, 7);
       const range = getMonthRange(ymCur);
-      const freshRows = await sbFetch(`/hazirlik_ezber_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status&order=id.asc&limit=5000`);
+      const firstMon = (typeof getMondayISOForDate === "function") ? getMondayISOForDate(range.start) : range.start;
+      const fetchStart = firstMon < range.start ? firstMon : range.start;
+      const freshRows = await sbFetch(`/hazirlik_ezber_logs?log_date=gte.${fetchStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status&order=id.asc&limit=5000`);
       data = { ok: true, ym: ymCur, monthLogs: freshRows || [] };
     }
 
@@ -5400,19 +5422,27 @@ async function executeHazirlikEzberSave(records, totalCount, showBlessing = true
     if (!pageHazirlik.classList.contains("hidden") && hazirlikActiveView === "takibat-detail" && selectedHazirlikSubjectKey === "ezber") {
       renderHazirlikTakibatDetail();
     }
-    // Arka planda (0ms gecikme): Hazırlık Ezber bugün tamamlandıysa isteğe bağlı abone olanlara özet gönder
+    // Arka planda (0ms gecikme): Haftalık 2x / 3x / 4x+ ezber vermeyen anlık Push + Günlük Özet
+    void maybeTriggerWeeklyMissNotification("hazirlik", saveDate, selectedEzberGroupFilter || "ALL", records);
     if (saveDate === getTodayISO()) {
       void maybeTriggerDailyCompletionNotification("hazirlik", saveDate);
     }
   } catch (err) {
-    lastSavedHzEzberHash = "";
-    allHazirlikEzberLogs = JSON.parse(backupLogs);
-    rebuildHazirlikEzberIndexes();
-    buildHazirlikEzberEntriesForDate(currentEzberDate);
-    if (!pageHazirlik.classList.contains("hidden") && hazirlikActiveView === "takibat-detail" && selectedHazirlikSubjectKey === "ezber") {
-      renderHazirlikTakibatDetail();
+    if (isLikelyNetworkError(err)) {
+      scheduleSaveBootSnapshot();
+      syncDailyEzberToDaimi(saveDate);
+      enqueueOfflineWrite({ type: "hazirlik_ezber", date: saveDate, groupId: selectedEzberGroupFilter || "ALL", records });
+      showToast("📡 Bağlantı koptu — ezber kaydı telefonda güvende, internet gelince otomatik gönderilecek!");
+    } else {
+      lastSavedHzEzberHash = "";
+      allHazirlikEzberLogs = JSON.parse(backupLogs);
+      rebuildHazirlikEzberIndexes();
+      buildHazirlikEzberEntriesForDate(currentEzberDate);
+      if (!pageHazirlik.classList.contains("hidden") && hazirlikActiveView === "takibat-detail" && selectedHazirlikSubjectKey === "ezber") {
+        renderHazirlikTakibatDetail();
+      }
+      showToast("⚠️ Ezber kaydı başarısız (SQL çalıştırıldı mı?): " + err.message);
     }
-    showToast("⚠️ Ezber kaydı başarısız (SQL çalıştırıldı mı?): " + err.message);
   } finally {
     inFlightWrites--;
   }
@@ -6703,7 +6733,7 @@ async function openHazirlikSection(sectionMode) {
 if ($("menuHazirlikEzberBtn")) {
   $("menuHazirlikEzberBtn").addEventListener("click", () => openHazirlikEzberDaily("home", getTodayISO(), "ALL"));
 }
-$("menuHazirlikDersBtn").addEventListener("click", () => openHazirlikSection("yoklama"));
+// Ders Takibi kaldırıldı (Hazırlık İşlemleri artık 2 seçenekli: Takibat Ders & Talebeler)
 $("menuHazirlikTakibatBtn").addEventListener("click", () => openHazirlikSection("takibat"));
 $("menuHazirlikTalebelerBtn").addEventListener("click", () => openHazirlikSection("talebeler"));
 $("menuDaimiMufredatBtn").addEventListener("click", () => openDaimiSection("mufredat"));
@@ -6804,7 +6834,6 @@ function populateYoneticiPanelFields() {
   syncGroups();
   renderYoneticiGroupsList();
   renderHolidayList();
-  $("hadithEditInput").value = currentHadithText;
   $("editAppPinInput").value = APP_PIN;
   $("editYoneticiPinInput").value = YONETICI_PIN;
   setYoneticiTab(activeYoneticiTab);
@@ -6917,17 +6946,26 @@ namazGroupFilter.addEventListener("change", renderNamazPage);
 // --- OPTIMISTIC INSTANT SAVES ---
 $("saveNamazBtn").addEventListener("click", async () => {
   const nDate = namazDateInput.value || getTodayISO();
-  
+  const records = buildNamazBatchPayload(nDate);
   playAllahRaziOlsun();
 
   if (!isSupabaseConfigured()) return;
+  if (!navigator.onLine) {
+    enqueueOfflineWrite({ type: "namaz", date: nDate, groupId: "ALL", records });
+    showToast("📡 İnternet yok — namaz kaydı telefona alındı, bağlantı gelince otomatik gönderilecek!");
+    return;
+  }
   inFlightWrites++;
   try {
-    const records = buildNamazBatchPayload(nDate);
     const res = await sbRpc("save_prayer_batch", { p_date: nDate, p_records: records });
     if (!res || !res.ok) throw new Error((res && res.error) || "Namaz kaydı sunucuya yazılamadı.");
   } catch (err) {
-    showToast("Hata: " + err.message);
+    if (isLikelyNetworkError(err)) {
+      enqueueOfflineWrite({ type: "namaz", date: nDate, groupId: "ALL", records });
+      showToast("📡 Bağlantı koptu — namaz kaydı telefonda güvende, internet gelince otomatik gönderilecek!");
+    } else {
+      showToast("Hata: " + err.message);
+    }
   } finally {
     inFlightWrites--;
   }
@@ -7280,7 +7318,7 @@ $("saveYoneticiBtn").addEventListener("click", async () => {
   if (nextAppPin.length !== 4) { showToast("Giriş PIN kodu 4 haneli olmalıdır!"); return; }
   if (nextYoneticiPin.length < 4) { showToast("Yönetici PIN kodu en az 4 haneli olmalıdır!"); return; }
 
-  const nextHadith = $("hadithEditInput").value.trim() || "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ";
+  const nextHadith = currentHadithText || "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ";
   const cleanGroups = groups.map((g, i) => ({
     id: String(g.id).trim(),
     title: String(g.title || g.id).trim(),
@@ -7421,6 +7459,13 @@ async function executeGunlukSave(records, totalCount, showBlessing = true) {
     if (records.length < totalCount) showToast(`✅ ${records.length}/${totalCount} talebe kaydedildi`);
   }
 
+  if (!navigator.onLine) {
+    scheduleSaveBootSnapshot();
+    enqueueOfflineWrite({ type: "hafizlik", date: saveDate, groupId: saveGroup, records });
+    showToast("📡 İnternet yok — kayıt telefona alındı, bağlantı gelince otomatik gönderilecek!");
+    return;
+  }
+
   inFlightWrites++;
   try {
     const data = await sbRpc("save_attendance_batch", { p_date: saveDate, p_group_id: saveGroup, p_records: records });
@@ -7430,18 +7475,25 @@ async function executeGunlukSave(records, totalCount, showBlessing = true) {
     if (!pageGunlukDetail.classList.contains("hidden") && selectedGunlukGroupId === saveGroup && currentDate === saveDate) {
       renderGunlukDetailPage();
     }
-    // Arka planda (0ms gecikme): Tüm Hafızlık grupları bugün tamamlandıysa günlük özeti & Web Push'u tetikle
+    // Arka planda (0ms gecikme): Haftalık 2x / 3x / 4x+ ders vermeyen anlık Push + Günlük Özet
+    void maybeTriggerWeeklyMissNotification("hafizlik", saveDate, saveGroup, records);
     if (saveDate === getTodayISO()) {
       void maybeTriggerDailyCompletionNotification("hafizlik", saveDate);
     }
   } catch (err) {
-    lastSavedGunlukHash = "";
-    students = JSON.parse(backupStudents);
-    allLogs = JSON.parse(backupLogs);
-    rebuildIndexes();
-    buildDailyEntriesForDate(currentDate);
-    if (!pageGunlukDetail.classList.contains("hidden")) renderGunlukDetailPage();
-    showToast("⚠️ Kayıt başarısız: " + err.message);
+    if (isLikelyNetworkError(err)) {
+      scheduleSaveBootSnapshot();
+      enqueueOfflineWrite({ type: "hafizlik", date: saveDate, groupId: saveGroup, records });
+      showToast("📡 Bağlantı koptu — kayıt telefonda güvende, internet gelince otomatik gönderilecek!");
+    } else {
+      lastSavedGunlukHash = "";
+      students = JSON.parse(backupStudents);
+      allLogs = JSON.parse(backupLogs);
+      rebuildIndexes();
+      buildDailyEntriesForDate(currentDate);
+      if (!pageGunlukDetail.classList.contains("hidden")) renderGunlukDetailPage();
+      showToast("⚠️ Kayıt başarısız: " + err.message);
+    }
   } finally {
     inFlightWrites--;
   }
@@ -7655,8 +7707,31 @@ pinSubmitBtn.addEventListener("click", async () => {
     applyServerPayload(data, currentDate);
     playTheaterGateReveal();
   } catch (err) {
-    pinEntryBusy = false;
-    triggerPinShake(err.message || "Bağlantı hatası!");
+    // Çevrimdışı Giriş Desteği: İnternet yoksa cihazdaki kayıtlı snapshot ile güvenli giriş yap
+    const offlineSnap = loadBootSnapshot("");
+    const snapOkPin = offlineSnap && (
+      entered === String(offlineSnap.appPin || "") ||
+      entered === String(offlineSnap.yoneticiPin || "") ||
+      entered === String(offlineSnap.pin || "")
+    );
+    if (isLikelyNetworkError(err) && snapOkPin) {
+      currentPin = entered;
+      currentDate = getTodayISO();
+      datePicker.value = currentDate;
+      setHeaderDateText(currentDate);
+      try {
+        sessionStorage.setItem("farukiye_sb_pin", currentPin);
+        sessionStorage.setItem("farukiye_sb_pin_ts", String(Date.now()));
+      } catch (_) {}
+      hasFetchedInitialData = true;
+      applyServerPayload(offlineSnap, currentDate, { skipSnapshot: true });
+      playTheaterGateReveal();
+      updateOfflineSyncBanner();
+      showToast("📡 Çevrimdışı modda açıldı — bağlantı gelince otomatik senkronize olur");
+    } else {
+      pinEntryBusy = false;
+      triggerPinShake(err.message || "Bağlantı hatası!");
+    }
   } finally {
     pinEntryBusy = false;
     if (pinDotsEl) pinDotsEl.classList.remove("is-loading");
@@ -7725,14 +7800,21 @@ window.addEventListener("DOMContentLoaded", async () => {
     appScreen.classList.remove("hidden");
     navigateTo(pageHome);
     setTimeout(() => { void checkMandatoryPwaPushPrompt(); }, 300);
-    fetchCoreBootData(todayISO).then(fresh => {
-      if (!fresh) return;
-      applyServerPayload(fresh, currentDate);
-      if (!pageHome.classList.contains("hidden")) {
-        renderMissingStudentsHome();
-        renderMissingHazirlikEzberHome();
-      }
-    }).catch(() => {});
+    (async () => {
+      try {
+        if (navigator.onLine && getOfflineSyncQueue().length > 0) {
+          await flushOfflineSyncQueue(true);
+        }
+        const fresh = await fetchCoreBootData(todayISO);
+        if (!fresh) return;
+        applyServerPayload(fresh, currentDate);
+        if (!pageHome.classList.contains("hidden")) {
+          renderMissingStudentsHome();
+          renderMissingHazirlikEzberHome();
+        }
+      } catch (_) {}
+      updateOfflineSyncBanner();
+    })();
     return;
   }
 
@@ -10572,7 +10654,7 @@ async function ensurePushServiceWorker() {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache) return _swRegCache;
   try {
-    _swRegCache = await navigator.serviceWorker.register("sw.js?v=ist30");
+    _swRegCache = await navigator.serviceWorker.register("sw.js?v=ist37");
     await navigator.serviceWorker.ready;
     return _swRegCache;
   } catch (_) {
@@ -10848,7 +10930,7 @@ async function openNotifSheet() {
   // Arka planda Müfredat/Hadis ve son bildirim listesini tazele (Cumartesi kontrolü için)
   if (isSupabaseConfigured()) {
     Promise.all([
-      sbFetch("/notifications_log?select=id,notif_type,notif_date,severity,title,body,trend_text,meta,created_at&order=created_at.desc&limit=25").catch(() => null),
+      sbFetch("/notifications_log?notif_type=neq.weekly_miss_marker&select=id,notif_type,notif_date,severity,title,body,trend_text,meta,created_at&order=created_at.desc&limit=25").catch(() => null),
       loadMufredatDataFromServer(false).catch(() => {})
     ]).then(([rows]) => {
       if (Array.isArray(rows)) {
@@ -10862,7 +10944,7 @@ async function openNotifSheet() {
           trendText: String(n.trend_text || "").trim(),
           meta: (n.meta && typeof n.meta === "object") ? n.meta : {},
           createdAt: String(n.created_at || "")
-        })).filter(n => n.id && n.title);
+        })).filter(n => n.id && n.title && n.notifType !== "weekly_miss_marker");
       }
       if (!sheet.classList.contains("hidden")) {
         renderNotifSheetContent();
@@ -10890,7 +10972,7 @@ if ($("notifSheetOverlay")) {
 if ($("refreshNotifBtn")) {
   $("refreshNotifBtn").addEventListener("click", async () => {
     if (!isSupabaseConfigured()) return;
-    const rows = await sbFetch("/notifications_log?select=id,notif_type,notif_date,severity,title,body,trend_text,meta,created_at&order=created_at.desc&limit=25").catch(() => null);
+    const rows = await sbFetch("/notifications_log?notif_type=neq.weekly_miss_marker&select=id,notif_type,notif_date,severity,title,body,trend_text,meta,created_at&order=created_at.desc&limit=25").catch(() => null);
     if (Array.isArray(rows)) {
       notificationsLog = rows.map(n => ({
         id: String(n.id || "").trim(),
@@ -10902,7 +10984,7 @@ if ($("refreshNotifBtn")) {
         trendText: String(n.trend_text || "").trim(),
         meta: (n.meta && typeof n.meta === "object") ? n.meta : {},
         createdAt: String(n.created_at || "")
-      })).filter(n => n.id && n.title);
+      })).filter(n => n.id && n.title && n.notifType !== "weekly_miss_marker");
       renderNotifSheetContent();
       showToast("🔄 Bildirimler güncellendi");
     }
@@ -12466,4 +12548,386 @@ if ($("donemResetConfirmInput")) {
 }
 if ($("donemExecuteResetBtn")) {
   $("donemExecuteResetBtn").addEventListener("click", () => { void executeSemesterLogsReset(); });
+}
+
+
+
+// ============================================================================
+// ÇEVRİMDIŞI KUYRUK & OTOMATİK SENKRONİZASYON MOTORU (v=ist37)
+// İnternet yokken yapılan Hafızlık, Hazırlık Ezber ve Namaz kayıtlarını telefonda
+// güvende tutar; internet geldiğinde sırasıyla Supabase'e otomatik gönderir.
+// ============================================================================
+let _offlineFlushBusy = false;
+
+function isLikelyNetworkError(err) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
+  if (!err) return false;
+  if (err.name === "TypeError" || err.name === "AbortError") return true;
+  const msg = String(err.message || err || "").toLowerCase();
+  return /failed to fetch|networkerror|load failed|network request failed|zaman aşım|offline|internet|err_internet/i.test(msg);
+}
+
+function getOfflineSyncQueue() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.offlineQueue);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveOfflineSyncQueue(queue) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.offlineQueue, JSON.stringify(queue || []));
+  } catch (_) {}
+  updateOfflineSyncBanner();
+}
+
+function enqueueOfflineWrite(item) {
+  const q = getOfflineSyncQueue();
+  const key = `${item.type}|${item.date}|${item.groupId || "ALL"}`;
+  const entry = { ...item, key, queuedAt: Date.now() };
+  const idx = q.findIndex(x => x.key === key);
+  if (idx !== -1) q[idx] = entry;
+  else q.push(entry);
+  saveOfflineSyncQueue(q);
+}
+
+function updateOfflineSyncBanner(syncingNow = false) {
+  const bar = $("offlineSyncBanner");
+  const ico = $("offlineSyncIcon");
+  const txt = $("offlineSyncText");
+  const btn = $("offlineSyncNowBtn");
+  if (!bar || !txt) return;
+
+  const q = getOfflineSyncQueue();
+  const isOnline = typeof navigator === "undefined" ? true : navigator.onLine !== false;
+
+  if (isOnline && q.length === 0 && !syncingNow) {
+    bar.classList.add("hidden");
+    bar.classList.remove("is-syncing");
+    return;
+  }
+
+  bar.classList.remove("hidden");
+  bar.classList.toggle("is-syncing", syncingNow);
+
+  if (syncingNow) {
+    if (ico) ico.textContent = "🔄";
+    txt.textContent = `Çevrimdışı kayıtlar sunucuya gönderiliyor (${q.length} kaldı)...`;
+    if (btn) { btn.classList.add("hidden"); btn.disabled = true; }
+  } else if (!isOnline) {
+    if (ico) ico.textContent = "📡";
+    txt.textContent = q.length > 0
+      ? `Çevrimdışı mod • ${q.length} kayıt bekliyor (internet gelince otomatik gönderilir)`
+      : "Çevrimdışı mod • Yoklama alabilirsiniz, internet gelince otomatik gönderilir";
+    if (btn) btn.classList.add("hidden");
+  } else {
+    if (ico) ico.textContent = "⏳";
+    txt.textContent = `İnternet geldi • ${q.length} bekleyen kayıt gönderilmeyi bekliyor`;
+    if (btn) { btn.classList.remove("hidden"); btn.disabled = false; }
+  }
+}
+
+async function flushOfflineSyncQueue(silent = false) {
+  if (_offlineFlushBusy) return;
+  if (!isSupabaseConfigured()) return;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    updateOfflineSyncBanner(false);
+    return;
+  }
+
+  const queue = getOfflineSyncQueue();
+  if (!queue.length) {
+    updateOfflineSyncBanner(false);
+    return;
+  }
+
+  _offlineFlushBusy = true;
+  updateOfflineSyncBanner(true);
+  inFlightWrites++;
+  let syncedCount = 0;
+
+  try {
+    const remaining = queue.slice();
+    while (remaining.length > 0) {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) break;
+      const job = remaining[0];
+      try {
+        if (job.type === "hafizlik") {
+          const data = await sbRpc("save_attendance_batch", {
+            p_date: job.date,
+            p_group_id: job.groupId,
+            p_records: job.records || []
+          });
+          if (!data || !data.ok) throw new Error((data && data.error) || "Hafızlık senkron hatası");
+          applySavePayload({
+            ym: data.ym || job.date.slice(0, 7),
+            students: data.students || students,
+            monthLogs: data.monthLogs
+          }, job.date, job.records || [], job.groupId);
+          void maybeTriggerWeeklyMissNotification("hafizlik", job.date, job.groupId, job.records || []);
+          if (job.date === getTodayISO()) {
+            void maybeTriggerDailyCompletionNotification("hafizlik", job.date);
+          }
+        } else if (job.type === "hazirlik_ezber") {
+          const data = await sbRpc("save_hazirlik_ezber_batch", {
+            p_date: job.date,
+            p_records: job.records || []
+          });
+          if (!data || !data.ok) throw new Error((data && data.error) || "Hazırlık ezber senkron hatası");
+          if (Array.isArray(data.monthLogs)) {
+            mergeHazirlikEzberLogsForMonth(data.ym || job.date.slice(0, 7), data.monthLogs);
+          }
+          void maybeTriggerWeeklyMissNotification("hazirlik", job.date, job.groupId || "ALL", job.records || []);
+          if (job.date === getTodayISO()) {
+            void maybeTriggerDailyCompletionNotification("hazirlik", job.date);
+          }
+        } else if (job.type === "namaz") {
+          const res = await sbRpc("save_prayer_batch", {
+            p_date: job.date,
+            p_records: job.records || []
+          });
+          if (!res || !res.ok) throw new Error((res && res.error) || "Namaz senkron hatası");
+        }
+        remaining.shift();
+        syncedCount++;
+        saveOfflineSyncQueue(remaining);
+      } catch (err) {
+        if (isLikelyNetworkError(err)) {
+          break;
+        } else {
+          remaining.shift();
+          saveOfflineSyncQueue(remaining);
+        }
+      }
+    }
+
+    if (syncedCount > 0) {
+      historyLoaded = false;
+      scheduleSaveBootSnapshot();
+      if (!pageHome.classList.contains("hidden")) {
+        renderMissingStudentsHome();
+        renderMissingHazirlikEzberHome();
+      }
+      if (!silent) showToast(`✅ ${syncedCount} çevrimdışı kayıt sunucuya aktarıldı!`);
+      else showToast(`☁️ ${syncedCount} çevrimdışı kayıt otomatik senkronize edildi`);
+    }
+  } finally {
+    inFlightWrites--;
+    _offlineFlushBusy = false;
+    updateOfflineSyncBanner(false);
+  }
+}
+
+if ($("offlineSyncNowBtn")) {
+  $("offlineSyncNowBtn").addEventListener("click", () => { void flushOfflineSyncQueue(false); });
+}
+window.addEventListener("online", () => {
+  updateOfflineSyncBanner(false);
+  setTimeout(() => { void flushOfflineSyncQueue(false); }, 600);
+});
+window.addEventListener("offline", () => {
+  updateOfflineSyncBanner(false);
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && navigator.onLine && getOfflineSyncQueue().length > 0) {
+    void flushOfflineSyncQueue(true);
+  }
+});
+setTimeout(() => { updateOfflineSyncBanner(false); }, 150);
+
+// ============================================================================
+// HAFTALIK 2x / 3x / 4x+ VERMEDİ ANLIK PUSH UYARISI (HAFIZLIK & HAZIRLIK EZBER)
+// Hoca 'Kaydet'e bastığında o hafta (Pzt–Cmt) toplam Vermedi sayısı 2x, 3x veya 4x+'ya
+// ulaşan talebeler için tüm cihazlara atomik (spamsız) toplu bildirim gönderir.
+// ============================================================================
+async function recordWeeklyMissMarkerAtomic(markerId, saveDate, meta) {
+  try {
+    const res = await sbRpc("record_daily_notification", {
+      p_id: markerId,
+      p_type: "weekly_miss_marker",
+      p_date: saveDate,
+      p_severity: "info",
+      p_title: "",
+      p_body: "",
+      p_trend: "",
+      p_meta: meta || {}
+    });
+    if (res && res.ok) return Boolean(res.inserted);
+  } catch (_) {
+    try {
+      const ex = await sbFetch(`/notifications_log?id=eq.${encodeURIComponent(markerId)}&select=id`);
+      if (Array.isArray(ex) && ex.length > 0) return false;
+      await sbFetch("/notifications_log", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify([{
+          id: markerId,
+          notif_type: "weekly_miss_marker",
+          notif_date: saveDate,
+          severity: "info",
+          title: "",
+          body: "",
+          trend_text: "",
+          meta: meta || {}
+        }])
+      });
+      return true;
+    } catch (__) {
+      return false;
+    }
+  }
+  return false;
+}
+
+async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, records) {
+  try {
+    if (!isSupabaseConfigured() || !Array.isArray(records) || !records.length) return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+
+    const isHz = section === "hazirlik";
+    const weekMon = getMondayISOForDate(saveDate);
+    const weekSat = addDaysToISO(weekMon, 5);
+    const curWeekMon = getMondayISOForDate(getTodayISO());
+    if (weekMon !== curWeekMon) return;
+
+    const vermeyenRecs = records.filter(r => r && r.status === "Vermeyen");
+    if (!vermeyenRecs.length) return;
+
+    const logsSrc = isHz ? allHazirlikEzberLogs : allLogs;
+    const newlyTriggered = [];
+
+    for (const rec of vermeyenRecs) {
+      const sid = String(rec.id || "").trim();
+      if (!sid) continue;
+
+      const missedDates = new Set();
+      for (let i = 0; i < logsSrc.length; i++) {
+        const lg = logsSrc[i];
+        if (!lg || String(lg.studentId) !== sid) continue;
+        if (lg.status === "Vermeyen" && lg.date >= weekMon && lg.date <= weekSat) {
+          missedDates.add(lg.date);
+        }
+      }
+      missedDates.add(saveDate);
+
+      const count = missedDates.size;
+      if (count < 2) continue;
+
+      const lvl = count >= 4 ? 4 : count;
+      const markerId = `wmiss_m_${isHz ? "hz" : "haf"}_${weekMon}_${sid}_L${lvl}`;
+      const isFresh = await recordWeeklyMissMarkerAtomic(markerId, saveDate, {
+        section, weekMon, studentId: sid, count, lvl
+      });
+
+      if (isFresh) {
+        const gId = isHz ? (rec.groupId || groupId || "Hazırlık") : (groupId || "");
+        const gObj = groups.find(g => g.id === gId);
+        const gTitle = gObj ? (gObj.title || gObj.id) : (isHz ? "Hazırlık" : gId);
+        newlyTriggered.push({
+          id: sid,
+          name: String(rec.name || sid).trim(),
+          groupTitle: gTitle,
+          count,
+          lvl
+        });
+      }
+    }
+
+    if (!newlyTriggered.length) return;
+
+    newlyTriggered.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    const maxLvl = newlyTriggered[0].lvl;
+    const noun = isHz ? "ezber" : "ders";
+    const secLabel = isHz ? "Hazırlık Ezber" : "Hafızlık";
+    const grpSet = Array.from(new Set(newlyTriggered.map(x => x.groupTitle).filter(Boolean)));
+    const grpLabel = grpSet.length === 1 ? grpSet[0] : secLabel;
+
+    let sev = "medium";
+    let icon = "⚠️";
+    let lvlTxt = "2x";
+    if (maxLvl >= 4) {
+      sev = "high";
+      icon = "🔴";
+      lvlTxt = "4x+ Kritik";
+    } else if (maxLvl === 3) {
+      sev = "high";
+      icon = "🚨";
+      lvlTxt = "3x";
+    }
+
+    const title = newlyTriggered.length === 1
+      ? `${icon} ${lvlTxt} ${isHz ? "Ezber" : "Ders"} Vermedi • ${grpLabel}`
+      : `${icon} ${lvlTxt} ${isHz ? "Ezber" : "Ders"} Vermeyenler (${newlyTriggered.length} Kişi) • ${grpLabel}`;
+
+    const listStr = newlyTriggered.map(x => `${x.name} (${x.count}x)`).join(", ");
+    const body = newlyTriggered.length === 1
+      ? `${newlyTriggered[0].name} bu hafta ${newlyTriggered[0].count} kez ${noun} vermedi! (${grpLabel})`
+      : `Bu hafta ${noun} vermeyenler (${grpLabel}): ${listStr}.`;
+
+    const trendText = maxLvl >= 4
+      ? `Haftalık kritik takip (${formatShortDateRangeTr(weekMon, addDaysToISO(weekMon, 6))})`
+      : `Haftalık erken uyarı (${formatShortDateRangeTr(weekMon, addDaysToISO(weekMon, 6))})`;
+
+    const notifType = isHz ? "hazirlik_weekly_miss" : "hafizlik_weekly_miss";
+    const pushId = `wmiss_p_${isHz ? "hz" : "haf"}_${saveDate}_${String(groupId || "ALL").replace(/[^a-zA-Z0-9_-]/g, "")}_${Date.now()}`;
+
+    await sbRpc("record_daily_notification", {
+      p_id: pushId,
+      p_type: notifType,
+      p_date: saveDate,
+      p_severity: sev,
+      p_title: title,
+      p_body: body,
+      p_trend: trendText,
+      p_meta: { weekMon, groupLabel: grpLabel, students: newlyTriggered }
+    }).catch(async () => {
+      await sbFetch("/notifications_log", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify([{
+          id: pushId,
+          notif_type: notifType,
+          notif_date: saveDate,
+          severity: sev,
+          title,
+          body,
+          trend_text: trendText,
+          meta: { weekMon, groupLabel: grpLabel, students: newlyTriggered }
+        }])
+      }).catch(() => {});
+    });
+
+    notificationsLog = [
+      {
+        id: pushId,
+        notifType,
+        notifDate: saveDate,
+        severity: sev,
+        title,
+        body,
+        trendText,
+        meta: { weekMon, groupLabel: grpLabel, students: newlyTriggered },
+        createdAt: new Date().toISOString()
+      },
+      ...notificationsLog
+    ].slice(0, 25);
+    scheduleSaveBootSnapshot();
+    updateHomeNotifBadge();
+    showToast(title);
+
+    if (VAPID_PUBLIC_KEY && PUSH_FUNCTION_URL) {
+      fetch(PUSH_FUNCTION_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        body: JSON.stringify({ action: "dispatch_daily", notifId: pushId })
+      }).catch(() => {});
+    }
+  } catch (_) {}
 }

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist28">
+  <link rel="stylesheet" href="style.css?v=ist29">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -151,14 +151,10 @@
             <span class="sheet-group-icon icon-teal">🌱</span>
             <div>
               <div class="sheet-group-title">Hazırlık İşlemleri</div>
-              <div class="sheet-group-sub">Ders Takibi • Takibat Ders • Talebeler</div>
+              <div class="sheet-group-sub">Takibat Ders • Talebeler</div>
             </div>
           </div>
-          <div class="accordion-content sheet-grid">
-            <button id="menuHazirlikDersBtn" class="acc-btn" type="button">
-              <span class="acc-btn-icon">📖</span>
-              <span class="acc-btn-lbl">Ders Takibi</span>
-            </button>
+          <div class="accordion-content sheet-grid sheet-grid-2">
             <button id="menuHazirlikTakibatBtn" class="acc-btn" type="button">
               <span class="acc-btn-icon">📋</span>
               <span class="acc-btn-lbl">Takibat Ders</span>
@@ -235,14 +231,14 @@
             <label class="notif-topic-row">
               <span class="notif-topic-text">
                 <strong>📖 Günlük Hafızlık Özeti</strong>
-                <small>Tüm gruplar bitince uyarı seviyesi + dünkü kıyas</small>
+                <small>Günlük özet + haftada 2x / 3x / 4x+ vermeyen anlık uyarı</small>
               </span>
               <input type="checkbox" id="topicHafizlikChk" class="notif-switch-inp" checked />
             </label>
             <label class="notif-topic-row">
               <span class="notif-topic-text">
                 <strong>📗 Günlük Hazırlık Ezber Özeti</strong>
-                <small>Hazırlık ezber tamamlandığında günlük özet bildirimi</small>
+                <small>Günlük özet + haftada 2x / 3x / 4x+ ezber vermeyen anlık uyarı</small>
               </span>
               <input type="checkbox" id="topicHazirlikChk" class="notif-switch-inp" checked />
             </label>
@@ -260,6 +256,9 @@
               </span>
               <input type="checkbox" id="topicHadisChk" class="notif-switch-inp" checked />
             </label>
+          </div>
+          <div class="notif-android-tip">
+            🤖 <strong>Android Ekran Üstü (Kayan) Bildirim İpucu:</strong> Bildirim sessizce çekmeceye düşüyorsa <em>Ayarlar → Uygulamalar → Chrome / Farukiye → Bildirimler</em> bölümünden <strong>Kayan Bildirimler (Pop on screen)</strong> ve <strong>Kilit Ekranı</strong> seçeneklerini 1 kez açın.
           </div>
         </div>
 
@@ -441,6 +440,14 @@
   </div>
 
   <div id="appScreen" class="container hidden">
+    <!-- Çevrimdışı / Bekleyen Senkronizasyon Çubuğu (Sadece internet yoksa veya bekleyen kayıt varsa görünür) -->
+    <div id="offlineSyncBanner" class="offline-sync-banner hidden" role="status" aria-live="polite">
+      <div class="offline-sync-left">
+        <span id="offlineSyncIcon">📡</span>
+        <span id="offlineSyncText">Çevrimdışı mod — kayıtlar telefonda saklanır</span>
+      </div>
+      <button id="offlineSyncNowBtn" class="offline-sync-btn hidden" type="button">🔄 Şimdi Gönder</button>
+    </div>
     <header id="appSubpageBanner" class="istanbul-banner hidden">
       <div class="brand-title">Jhenaidah Farukiye</div>
       <div id="subpageDateDisplay" class="brand-date">...</div>
@@ -1098,11 +1105,7 @@
             </div>
           </div>
         </div>
-        <div class="student-card" style="margin-bottom:10px;">
-          <span class="field-lbl">✨ Yedek / Manuel Haftalık Hadis-i Şerif (Arapça)</span>
-          <div class="privacy-mini-note" style="margin-bottom:4px;">ℹ️ Aylık PDF hadis takvimi yüklü olmayan aylarda bu yedek hadis gösterilir.</div>
-          <textarea id="hadithEditInput" rows="2" placeholder="Hadis metnini Arapça olarak yazın..." style="font-family: var(--font-ar); font-size: 1.5rem; text-align: right; direction: rtl; width: 100%;"></textarea>
-        </div>
+
       </div>
 
       <!-- SEKME 2: GRUPLAR -->
@@ -1598,6 +1601,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist36" defer></script>
+  <script src="app.js?v=ist37" defer></script>
 </body>
 </html>

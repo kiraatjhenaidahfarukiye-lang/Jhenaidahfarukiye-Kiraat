@@ -6958,3 +6958,19 @@ body[data-theme="gece"] .t-photo-placeholder {
 .floating-back-pill:active { transform: scale(0.93); }
 .floating-back-pill.is-dim { opacity: 0.40; transform: translate3d(0, 6px, 0) scale(0.92); }
 .fbp-ico { font-size: 1.05rem; line-height: 1; color: #f0c257; }
+
+/* v=ist36: Sade Gün Seçici Çipleri & Namaz Bilgi Kutusu */
+.hd-days-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.hd-day-chip {
+  border: 1px solid rgba(15, 43, 70, 0.22); background: #f8fafc; color: #334155;
+  border-radius: 999px; padding: 3px 9px; font-size: 0.72rem; font-weight: 800; cursor: pointer;
+}
+.hd-day-chip.is-on { background: #0f2b46; color: #fef08a; border-color: #0f2b46; }
+.hd-time-inline {
+  padding: 4px 8px; border-radius: 8px; border: 1.5px solid rgba(15, 43, 70, 0.25);
+  font-size: 0.84rem; font-weight: 800; color: #0f2b46; background: #ffffff;
+}
+.hd-namaz-note {
+  background: rgba(15, 43, 70, 0.05); border: 1px dashed rgba(15, 43, 70, 0.22);
+  border-radius: 12px; padding: 9px 11px; font-size: 0.76rem; color: #334155; line-height: 1.45;
+}

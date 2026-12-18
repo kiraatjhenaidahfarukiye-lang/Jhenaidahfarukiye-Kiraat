@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" />
-  <link rel="stylesheet" href="tv.css?v=ist43" />
+  <link rel="stylesheet" href="tv.css?v=ist44" />
 </head>
 <body data-tv-theme="gece" data-tv-anim="acik" data-slide-mode="normal">
 
@@ -28,40 +28,44 @@
     </div>
   </div>
 
-  <!-- 1920x1080 Kilitli Yayın Sahnesi (Her Laptop ve Vision TV'de %100 Zoom'da Kusursuz Sığar) -->
+  <!-- 1920x1080 Kilitli Yayın Sahnesi -->
   <div id="tvViewport" class="tv-viewport">
     <div id="tvCanvas" class="tv-canvas">
-      <!-- Katman 1: Fotorealistis Sinema Arka Plan Fotoğrafı (5 Tema + Kırmızı Bölge + Ödül Sahnesi) -->
+      <!-- Katman 1: Sinema Arka Plan Fotoğrafı -->
       <div id="tvPhotoBg" class="tv-photo-bg" aria-hidden="true"></div>
       <div class="tv-photo-scrim" aria-hidden="true"></div>
       <div id="tvThemeFxOverlay" class="tv-theme-fx-overlay" aria-hidden="true"></div>
 
-      <!-- Katman 2: 60fps Fraktal Şimşek, 3 Katmanlı Kar, Sis, Yaprak, Kıvılcım & Konfeti Canvas -->
+      <!-- Katman 2: 60fps Fraktal Şimşek, Mevsim Partikülleri, Çınar Yaprakları & Konfeti -->
       <canvas id="tvAmbientCanvas" class="tv-ambient-canvas" width="1920" height="1080" aria-hidden="true"></canvas>
 
-      <!-- Katman 3: Fotorealistis 3D Sallanan Pirinç Osmanlı Kandili (Sadece Gece / Kandil & Yıldızlar) -->
-      <div id="tvKandilDecor" class="tv-kandil-decor" aria-hidden="true">
-        <div class="tv-kandil-glow"></div>
-        <img src="tv-assets/tv-kandil-3d.png" alt="" class="tv-kandil-img" />
+      <!-- Katman 3: Sağ Üst Köşe Canlı Mevsim Ornamenleri (Kırmızı Bölge'de Gizli) -->
+      <div id="tvCornerOrnament" class="tv-corner-ornament" aria-hidden="true">
+        <div id="tvKandilDecor" class="tv-kandil-decor">
+          <div class="tv-kandil-glow"></div>
+          <img src="tv-assets/tv-kandil-3d.png" alt="" class="tv-kandil-img" />
+        </div>
+        <div id="tvCornerSvgHost" class="tv-corner-svg-host"></div>
       </div>
 
-      <!-- Demo Kontrol Çubuğu (Sadece ?demo=1 modunda görünür) -->
+      <!-- Demo Kontrol Çubuğu (?demo=1) -->
       <div id="tvDemoBar" class="tv-demo-bar hidden">
         <span class="tv-demo-pill">DEMO</span>
         <select id="demoThemeSel" title="5 Sinema 3D Tema">
           <option value="gece">Gece / Kandil</option>
-          <option value="kis">Kış / Kar (Salju)</option>
-          <option value="yayla">Sisli Yayla (Kabut)</option>
+          <option value="kis">Kış / Kar</option>
+          <option value="yayla">Sisli Yayla</option>
           <option value="yaz">Yaz &amp; Çınar</option>
           <option value="gunesli">Güneşli</option>
         </select>
         <button id="demoRaceToggleBtn" type="button">F1 / MotoGP</button>
-        <button id="demoRedToggleBtn" type="button">Horor-Komedi / Klasik</button>
-        <button id="demoLockToggleBtn" type="button">Tüm Gruplar Kaydetti</button>
+        <button id="demoRedToggleBtn" type="button">Kırmızı Bölge</button>
+        <button id="demoVocabToggleBtn" type="button">10 Kelime</button>
+        <button id="demoBreakingBtn" type="button">Breaking Test</button>
         <button id="demoStrikeBtn" type="button">Şimşek Test</button>
       </div>
 
-      <!-- Katman 4: Ana Yayın İskeleti (1920px Kilitli: Header 106px + Stage 896px + Footer 78px) -->
+      <!-- Katman 4: Ana Yayın İskeleti (Header 102px + Program/Namaz Strip 46px + Stage 854px + Footer 78px = 1080px) -->
       <div class="tv-shell">
         <header class="tv-header">
           <div class="tv-brand">
@@ -70,7 +74,7 @@
             </div>
             <div class="tv-brand-text">
               <div class="tv-brand-title">JHENAİDAH FARUKİYE <span>• CANLI TAKİP PANOSU</span></div>
-              <div id="tvSubMeta" class="tv-brand-sub">Hafızlık • Hafızlık B • Hazırlık Ezber • Haftalık Manevi Program</div>
+              <div id="tvSubMeta" class="tv-brand-sub">Hafızlık • Hafızlık B • Hazırlık Ezber • Türkçe Köşesi</div>
             </div>
           </div>
 
@@ -90,6 +94,19 @@
           </div>
         </header>
 
+        <!-- İnce Program / Ders & Namaz Geri Sayım Şeridi -->
+        <div id="tvProgramStrip" class="tv-program-strip" aria-live="polite">
+          <div id="tvDersCountdown" class="tv-strip-cell tv-strip-ders">
+            <span class="tv-strip-tag">DERS</span>
+            <span id="tvDersText">Bugünkü ders programı bekleniyor</span>
+          </div>
+          <div class="tv-strip-divider"></div>
+          <div id="tvNamazCountdown" class="tv-strip-cell tv-strip-namaz">
+            <span class="tv-strip-tag">NAMAZ</span>
+            <span id="tvNamazText">Namaz programı bekleniyor</span>
+          </div>
+        </div>
+
         <main id="tvStage" class="tv-stage" aria-live="polite">
           <div class="tv-boot-loader">
             <div class="tv-spinner"></div>
@@ -107,16 +124,31 @@
           </div>
           <div class="tv-slide-nav">
             <button id="tvPrevSlideBtn" class="tv-nav-arrow" type="button" aria-label="Önceki Slayt">‹</button>
-            <span id="tvSlideCounter" class="tv-slide-counter">1/7</span>
+            <span id="tvSlideCounter" class="tv-slide-counter">1/8</span>
             <div id="tvSlideDots" class="tv-slide-dots"></div>
             <button id="tvNextSlideBtn" class="tv-nav-arrow" type="button" aria-label="Sonraki Slayt">›</button>
           </div>
           <div class="tv-progress-rail"><div id="tvProgressFill" class="tv-progress-fill"></div></div>
         </footer>
       </div>
+
+      <!-- Katman 5: 0.6s Broadcast Stinger Geçiş Perdesi -->
+      <div id="tvStingerOverlay" class="tv-stinger-overlay" aria-hidden="true">
+        <div class="tv-stinger-bar"></div>
+        <div class="tv-stinger-center">
+          <img src="logo.png?v=2" alt="" class="tv-stinger-logo" />
+          <div id="tvStingerLabel" class="tv-stinger-label">DAİMİ • YAYIN</div>
+        </div>
+      </div>
+
+      <!-- Katman 6: Supabase Realtime Breaking News Bandı -->
+      <div id="tvBreakingBanner" class="tv-breaking-banner hidden" aria-live="assertive">
+        <span class="tv-breaking-pill">CANLI KAYIT</span>
+        <span id="tvBreakingText" class="tv-breaking-text"></span>
+      </div>
     </div>
   </div>
 
-  <script src="tv.js?v=ist43" defer></script>
+  <script src="tv.js?v=ist44" defer></script>
 </body>
 </html>

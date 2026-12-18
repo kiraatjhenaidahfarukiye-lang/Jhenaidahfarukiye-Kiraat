@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist33">
+  <link rel="stylesheet" href="style.css?v=ist34">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -811,6 +811,17 @@
         <select id="dashGroupFilter">
           <option value="ALL">Tüm Gruplar</option>
         </select>
+              <div style="margin-top:10px;">
+                <label class="check-row"><input id="tvAutoThemeCheck" type="checkbox" /> <span>Auto-Tema (Sabah Güneşli • Öğleden Sonra Yaz • Akşam Gece)</span></label>
+              </div>
+              <div style="margin-top:10px;">
+                <span class="field-lbl">Haftalık 10 Türkçe Kelime (Aylık Excel/CSV Yükle)</span>
+                <div class="form-row" style="gap:8px;flex-wrap:wrap;">
+                  <input id="tvVocabFileInput" type="file" accept=".csv,.xlsx,.xls" />
+                  <button type="button" id="tvVocabTemplateBtn" class="btn btn-sm btn-ghost">Şablon İndir</button>
+                </div>
+                <div id="tvVocabStatus" class="muted-note" style="margin-top:4px;">Varsayılan 10 kelime aktif</div>
+              </div>
       </div>
       <div class="kpi-grid">
         <div class="kpi-box">
@@ -1780,6 +1791,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist43" defer></script>
+  <script src="app.js?v=ist44" defer></script>
 </body>
 </html>

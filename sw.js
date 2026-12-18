@@ -1,17 +1,13 @@
-// Jhenaidah Farukiye - Offline-First App Shell + Enhanced Android/iOS Web Push SW (v=ist44)
-// 1) Network-First + Cache Fallback: İnternet varken taze sürüm, internet koptuğunda 0ms çevrimdışı açılış.
-// 2) Android Durum Çubuğu Düzeltmesi: Orijinal logodan türetilen şeffaf beyaz DAİMİ silueti (notif-badge.png?v=2).
-// 3) Uygulama Açıkken Canlı Kayan Banner: Açık pencerelere FARUKIYE_PUSH_RECEIVED mesajı iletir.
-
-const SHELL_CACHE = "farukiye-shell-ist44";
+// Jhenaidah Farukiye - Offline-First App Shell + Auto-Update Push SW (v=ist45)
+const SHELL_CACHE = "farukiye-shell-ist45";
 const PRECACHE_ASSETS = [
   "./",
   "index.html",
-  "style.css?v=ist34",
-  "app.js?v=ist44",
+  "style.css?v=ist35",
+  "app.js?v=ist45",
   "tv.html",
-  "tv.css?v=ist44",
-  "tv.js?v=ist44",
+  "tv.css?v=ist45",
+  "tv.js?v=ist45",
   "manifest.json?v=3",
   "favicon-192x192.png?v=2",
   "favicon-32x32.png?v=2",
@@ -38,6 +34,12 @@ self.addEventListener("activate", (event) => {
         keys.filter((k) => k !== SHELL_CACHE).map((k) => caches.delete(k))
       ))
       .then(() => self.clients.claim())
+      .then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }))
+      .then((clients) => {
+        clients.forEach((client) => {
+          try { client.postMessage({ type: "FARUKIYE_SW_UPDATED", version: "ist45" }); } catch (_) {}
+        });
+      })
   );
 });
 
@@ -50,13 +52,12 @@ self.addEventListener("message", (event) => {
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
-
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes("/rest/v1/") || url.pathname.includes("/functions/v1/")) return;
 
   event.respondWith(
-    fetch(req)
+    fetch(new Request(req, { cache: "no-cache" }))
       .then((netResp) => {
         if (netResp && netResp.ok && netResp.type === "basic") {
           const clone = netResp.clone();
@@ -77,57 +78,29 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let payload = {
-    title: "Jhenaidah Farukiye",
-    body: "Yeni bir bildirim var.",
-    tag: "farukiye-notif",
-    renotify: true,
-    urgent: false,
-    url: "./"
-  };
+  let payload = { title: "Jhenaidah Farukiye", body: "Yeni bir bildirim var.", tag: "farukiye-notif", renotify: true, urgent: false, url: "./" };
   if (event.data) {
-    try {
-      const parsed = event.data.json();
-      payload = { ...payload, ...parsed };
-    } catch (_) {
-      payload.body = event.data.text() || payload.body;
-    }
+    try { payload = { ...payload, ...event.data.json() }; }
+    catch (_) { payload.body = event.data.text() || payload.body; }
   }
-
   const scopeBase = (self.registration && self.registration.scope) || self.location.href;
   const iconUrl = new URL("favicon-192x192.png?v=2", scopeBase).href;
   const badgeUrl = new URL("notif-badge.png?v=2", scopeBase).href;
   const targetUrl = new URL(payload.url || "./", scopeBase).href;
   const isUrgent = Boolean(payload.urgent) || String(payload.title || "").includes("ACİL DURUM");
 
-  const options = {
-    body: payload.body,
-    icon: iconUrl,
-    badge: badgeUrl,
-    tag: payload.tag || `farukiye-${Date.now()}`,
-    renotify: true,
-    silent: false,
-    requireInteraction: isUrgent,
-    timestamp: Date.now(),
-    vibrate: isUrgent ? [350, 120, 350, 120, 450] : [220, 100, 220],
-    data: { url: targetUrl, urgent: isUrgent }
-  };
-
   event.waitUntil(
     Promise.all([
-      self.registration.showNotification(payload.title || "Jhenaidah Farukiye", options),
+      self.registration.showNotification(payload.title || "Jhenaidah Farukiye", {
+        body: payload.body, icon: iconUrl, badge: badgeUrl,
+        tag: payload.tag || `farukiye-${Date.now()}`, renotify: true, silent: false,
+        requireInteraction: isUrgent, timestamp: Date.now(),
+        vibrate: isUrgent ? [350, 120, 350, 120, 450] : [220, 100, 220],
+        data: { url: targetUrl, urgent: isUrgent }
+      }),
       self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
         clients.forEach((client) => {
-          try {
-            client.postMessage({
-              type: "FARUKIYE_PUSH_RECEIVED",
-              payload: {
-                title: payload.title || "Jhenaidah Farukiye",
-                body: payload.body || "",
-                urgent: isUrgent
-              }
-            });
-          } catch (_) {}
+          try { client.postMessage({ type: "FARUKIYE_PUSH_RECEIVED", payload: { title: payload.title || "Jhenaidah Farukiye", body: payload.body || "", urgent: isUrgent } }); } catch (_) {}
         });
       }).catch(() => {})
     ])
@@ -139,14 +112,8 @@ self.addEventListener("notificationclick", (event) => {
   const targetUrl = (event.notification.data && event.notification.data.url) || "./";
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
-      for (const client of clientList) {
-        if ("focus" in client) {
-          return client.focus();
-        }
-      }
-      if (self.clients.openWindow) {
-        return self.clients.openWindow(targetUrl);
-      }
+      for (const client of clientList) { if ("focus" in client) return client.focus(); }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
     })
   );
 });

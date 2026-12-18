@@ -1,9 +1,10 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist44)
-// - Sıra: Bugün -> Yarış -> Yıldızlar -> Hadis/Galeri -> 10 Türkçe Kelime -> Haftalık Takip -> Kırmızı Bölge -> Manevi/Video
-// - Sağ Üst Canlı Mevsim Ornamenleri (Kandil / Kar Dalı / Yayla Sisi / Çınar Dalı / Güneş)
-// - 0.6s Broadcast Stinger + Supabase Realtime Breaking News + Ders & Namaz Geri Sayım
-// - GPU-First Balapan (translate3d, sıfır CPU repaint) + Fraktal Şimşek & Yağmur Camı
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist45)
+// 1) 5 Fotorealistis Mevsim Mimarisi + 3D Sağ Üst Köşe Ornamenleri & Rüzgar Fiziği
+// 2) Kırmızı Bölge Tam Bağımsız Fırtına Zonası (GPU-First Fraktal Şimşek + Cam Yağmuru)
+// 3) GPU-First 60fps F1 / MotoGP (translate3d) + 0.6s Stinger + Supabase Realtime Breaking News
+// 4) Ders & Namaz Geri Sayım Şeridi + Haftalık 10 Türkçe Kelime (Aylık Yükleme)
+// 5) Akıllı Slayt Sırası (Cuma Önceliği + Yoklama Tamamlanmadan Kırmızı Bölgeyi Atla)
 // ============================================================================
 let TV_SUPABASE_URL = "";
 let TV_SUPABASE_ANON_KEY = "";
@@ -12,6 +13,7 @@ const DAYS_TR = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma
 const MONTHS_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 const MANEVI_EPOCH_MONDAY_ISO = "2026-07-20";
 const THEME_LABELS = { gece: "Gece / Kandil", kis: "Kış / Kar", yayla: "Sisli Yayla", yaz: "Yaz & Çınar", gunesli: "Güneşli" };
+const DEFAULT_SLIDE_ORDER = ["today", "race", "stars", "hadis_gallery", "vocab", "weekly", "redzone", "manevi", "video"];
 
 function normalizeSignatureTheme(raw) {
   const k = String(raw || "gece").trim().toLowerCase();
@@ -50,6 +52,7 @@ const DEFAULT_TV_CONFIG = {
   gallery: [],
   vocabMonth: "",
   vocabItems: DEFAULT_VOCAB_ITEMS,
+  slideOrder: DEFAULT_SLIDE_ORDER.slice(),
   specialVideoUrl: "",
   specialVideoTitle: "Haftanın Özel Tebrik Videosu",
   specialVideoMuted: true,
@@ -92,9 +95,6 @@ let tvSlideTimer = null, tvSubPageTimer = null, tvProgressRaf = null, tvSpotligh
 let tvSlideStartMs = 0, tvCurrentDurationMs = 16000, tvBreakingTimer = null;
 let lastDoneGroupSet = new Set(), rtSocket = null, rtRetryTimer = null;
 
-// ============================================================================
-// 1. 1920x1080 ÖLÇEKLEYİCİ & SAĞ ÜST MEVSİM ORNAMENLERİ
-// ============================================================================
 function fitTvCanvas() {
   const canvas = $("tvCanvas");
   if (!canvas) return;
@@ -106,52 +106,11 @@ fitTvCanvas();
 window.addEventListener("resize", () => requestAnimationFrame(fitTvCanvas));
 window.addEventListener("load", fitTvCanvas);
 
-function renderCornerSvg(theme) {
-  const host = $("tvCornerSvgHost");
-  if (!host) return;
-  if (theme === "kis") {
-    host.innerHTML = `<svg viewBox="0 0 170 132" width="170" height="132">
-      <g class="tv-branch-sway">
-        <path d="M170 0 Q118 28 62 66" stroke="#3b281c" stroke-width="6" fill="none" stroke-linecap="round"/>
-        <path d="M132 22 L106 8 M112 35 L98 58 M92 48 L64 40" stroke="#4a3324" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <path d="M168 2 Q115 24 62 60 Q98 46 135 28 Z" fill="#f0f9ff" opacity="0.92"/>
-        <circle cx="96" cy="52" r="4" fill="#e0f2fe"/><circle cx="72" cy="70" r="3" fill="#fff"/>
-      </g>
-    </svg>`;
-  } else if (theme === "yaz") {
-    host.innerHTML = `<svg viewBox="0 0 170 132" width="170" height="132">
-      <g class="tv-branch-sway">
-        <path d="M172 0 Q124 22 68 58" stroke="#4a2c18" stroke-width="6" fill="none" stroke-linecap="round"/>
-        <path d="M126 24 L110 56 L95 44 L118 68 L138 44 Z" fill="#d97706" opacity="0.92"/>
-        <path d="M90 46 L74 74 L60 64 L82 88 L100 66 Z" fill="#f59e0b" opacity="0.92"/>
-        <path d="M150 12 L144 36 L133 30 L149 46 L162 28 Z" fill="#b45309" opacity="0.88"/>
-      </g>
-    </svg>`;
-  } else if (theme === "yayla") {
-    host.innerHTML = `<svg viewBox="0 0 170 132" width="170" height="132">
-      <defs><radialGradient id="fogC"><stop offset="0%" stop-color="#ccfbf1" stop-opacity="0.45"/><stop offset="100%" stop-color="#ccfbf1" stop-opacity="0"/></radialGradient></defs>
-      <ellipse cx="122" cy="36" rx="58" ry="26" fill="url(#fogC)"/>
-      <ellipse cx="86" cy="64" rx="68" ry="24" fill="url(#fogC)"/>
-      <path d="M170 0 L95 0 L170 72 Z" fill="#134e4a" opacity="0.35"/>
-    </svg>`;
-  } else if (theme === "gunesli") {
-    host.innerHTML = `<svg viewBox="0 0 170 132" width="170" height="132">
-      <g class="tv-sun-pulse">
-        <circle cx="142" cy="24" r="46" fill="#fde047" opacity="0.22"/>
-        <circle cx="142" cy="24" r="26" fill="#fef08a" opacity="0.65"/>
-        <line x1="142" y1="24" x2="22" y2="114" stroke="#fef9c3" stroke-width="2.5" opacity="0.28"/>
-        <line x1="142" y1="24" x2="62" y2="128" stroke="#fde047" stroke-width="2" opacity="0.2"/>
-      </g>
-    </svg>`;
-  } else {
-    host.innerHTML = "";
-  }
-}
-
-// ============================================================================
-// 2. 60FPS CANVAS (FRAKTAL ŞİMŞEK + YAĞMUR CAMI + ÇINAR YAPRAKLARI + KONFETİ)
-// ============================================================================
-const fx = { theme: "gece", confetti: false, redzone: false, particles: [], rainDrops: [], confBits: [], bolts: [], flashAlpha: 0, flashX: 960, nextBoltMs: 0 };
+const fx = {
+  theme: "gece", confetti: false, redzone: false,
+  particles: [], fogBanks: [], rainDrops: [], confBits: [], shootingStars: [], bolts: [],
+  flashAlpha: 0, flashX: 960, nextBoltMs: 0, nextMeteorMs: 0
+};
 
 function subdivideBolt(x1, y1, x2, y2, disp, depth) {
   if (depth <= 0) return [{ x: x1, y: y1 }, { x: x2, y: y2 }];
@@ -193,36 +152,57 @@ function drawBoltPath(ctx, pts, width, glow, alpha) {
   ctx.restore();
 }
 
+function drawCinarLeaf(ctx, x, y, r, rot, tilt, color, alpha) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(1, 0.42 + 0.58 * Math.abs(Math.cos(tilt)));
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 1.1);
+  ctx.lineTo(r * 0.32, -r * 0.45);
+  ctx.lineTo(r * 1.05, -r * 0.35);
+  ctx.lineTo(r * 0.50, r * 0.12);
+  ctx.lineTo(r * 0.72, r * 0.85);
+  ctx.lineTo(0, r * 0.48);
+  ctx.lineTo(-r * 0.72, r * 0.85);
+  ctx.lineTo(-r * 0.50, r * 0.12);
+  ctx.lineTo(-r * 1.05, -r * 0.35);
+  ctx.lineTo(-r * 0.32, -r * 0.45);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 function initThemeParticles(theme) {
   fx.theme = normalizeSignatureTheme(theme);
   const list = [];
+  fx.fogBanks = [];
   if (fx.theme === "kis") {
-    for (let i = 0; i < 95; i++) {
-      const layer = i < 45 ? 0 : (i < 78 ? 1 : 2);
-      list.push({ layer, x: Math.random() * 1920, y: Math.random() * 1080, r: layer === 0 ? 1.8 : (layer === 1 ? 3.5 : 8.2), vy: 1.1 + layer * 0.7 + Math.random(), vx: -0.5 - layer * 0.3, phase: Math.random() * 6.28, alpha: layer === 2 ? 0.30 : 0.72 });
+    for (let i = 0; i < 110; i++) {
+      const layer = i < 50 ? 0 : (i < 90 ? 1 : 2);
+      list.push({ layer, x: Math.random() * 1960, y: Math.random() * 1080, r: layer === 0 ? (1.5 + Math.random() * 1.3) : (layer === 1 ? (3.0 + Math.random() * 2.2) : (7.0 + Math.random() * 5.0)), vy: layer === 0 ? (1.0 + Math.random() * 0.8) : (layer === 1 ? (1.8 + Math.random() * 1.3) : (2.6 + Math.random() * 1.6)), vx: -0.6 - layer * 0.45, phase: Math.random() * 6.28, alpha: layer === 0 ? 0.46 : (layer === 1 ? 0.82 : 0.32) });
     }
   } else if (fx.theme === "yaz") {
-    // Daun çınar jatuh tertiup angin dari pojok kanan atas ke kiri bawah
-    for (let i = 0; i < 34; i++) {
-      const isLeaf = i < 22;
-      list.push({ isLeaf, x: 900 + Math.random() * 1100, y: Math.random() * 1080, r: isLeaf ? (10 + Math.random() * 9) : 3, vx: -(1.2 + Math.random() * 1.4), vy: 1.0 + Math.random() * 1.2, rot: Math.random() * 6.28, vrot: (Math.random() - 0.5) * 0.05, phase: Math.random() * 6.28, alpha: 0.72, color: i % 2 === 0 ? "#f59e0b" : "#d97706" });
+    const leafColors = ["#f59e0b", "#d97706", "#ea580c", "#fbbf24", "#b45309"];
+    for (let i = 0; i < 40; i++) {
+      const isLeaf = i < 26;
+      list.push({ isLeaf, x: isLeaf ? (1100 + Math.random() * 900) : Math.random() * 1920, y: Math.random() * 1080, r: isLeaf ? (11 + Math.random() * 11) : (2.5 + Math.random() * 3.5), vx: isLeaf ? -(1.4 + Math.random() * 1.8) : -(0.4 + Math.random() * 0.5), vy: isLeaf ? (0.95 + Math.random() * 1.3) : (0.3 + Math.random() * 0.5), rot: Math.random() * 6.28, vrot: (Math.random() - 0.5) * 0.055, tilt: Math.random() * 6.28, vtilt: 0.025 + Math.random() * 0.04, phase: Math.random() * 6.28, alpha: isLeaf ? (0.72 + Math.random() * 0.25) : 0.42, color: leafColors[i % leafColors.length] });
     }
   } else if (fx.theme === "yayla") {
-    for (let i = 0; i < 36; i++) list.push({ x: Math.random() * 1920, y: Math.random() * 1080, r: 2.5 + Math.random() * 4, vx: 0.35 + Math.random() * 0.4, vy: 0, phase: Math.random() * 6.28, alpha: 0.24 });
+    for (let f = 0; f < 8; f++) {
+      fx.fogBanks.push({ x: Math.random() * 2200 - 200, y: 650 + Math.random() * 390, rx: 320 + Math.random() * 340, ry: 90 + Math.random() * 105, vx: (f % 2 === 0 ? 1 : -1) * (0.35 + Math.random() * 0.45), alpha: 0.11 + Math.random() * 0.09 });
+    }
+    for (let i = 0; i < 42; i++) list.push({ x: Math.random() * 1920, y: Math.random() * 1080, r: 2.2 + Math.random() * 4, vx: -0.45 - Math.random() * 0.4, vy: 0.15, phase: Math.random() * 6.28, alpha: 0.24 });
   } else if (fx.theme === "gunesli") {
-    for (let i = 0; i < 42; i++) list.push({ x: Math.random() * 1920, y: Math.random() * 1080, r: 4 + Math.random() * 12, vx: -0.4, vy: 0.3, phase: Math.random() * 6.28, alpha: 0.18 });
+    for (let i = 0; i < 48; i++) list.push({ x: Math.random() * 1920, y: Math.random() * 1080, r: 4 + Math.random() * 14, vx: -0.55 - Math.random() * 0.4, vy: 0.35 + Math.random() * 0.45, phase: Math.random() * 6.28, alpha: 0.16 + Math.random() * 0.20 });
   } else {
-    for (let i = 0; i < 55; i++) list.push({ isStar: i < 30, x: Math.random() * 1920, y: i < 30 ? Math.random() * 580 : Math.random() * 1080, r: i < 30 ? 1.8 : 3.2, vy: i < 30 ? 0 : -0.5, phase: Math.random() * 6.28, alpha: 0.55 });
+    for (let i = 0; i < 62; i++) list.push({ isStar: i < 34, x: Math.random() * 1920, y: i < 34 ? Math.random() * 580 : Math.random() * 1080, r: i < 34 ? (1.2 + Math.random() * 1.6) : (2.4 + Math.random() * 3.6), vy: i < 34 ? 0 : -(0.35 + Math.random() * 0.55), phase: Math.random() * 6.28, alpha: 0.55 });
   }
   fx.particles = list;
-  fx.rainDrops = Array.from({ length: 36 }, () => ({ x: Math.random() * 1920, y: Math.random() * 1080, len: 18 + Math.random() * 26, vy: 4.5 + Math.random() * 3.5, r: 2.2 + Math.random() * 2.2 }));
+  fx.rainDrops = Array.from({ length: 38 }, () => ({ x: Math.random() * 1920, y: Math.random() * 1080, len: 20 + Math.random() * 28, vy: 5.0 + Math.random() * 4.0 }));
   fx.confBits = Array.from({ length: 64 }, (_, i) => ({ x: Math.random() * 1920, y: -Math.random() * 900, w: 9, h: 14, vy: 2.4 + Math.random() * 2.2, vx: (Math.random() - 0.5) * 1.4, rot: Math.random() * 6.28, vrot: 0.08, color: ["#fff0b8", "#f0c257", "#34d399", "#fbbf24"][i % 4] }));
-}
-
-function drawLeaf(ctx, x, y, r, rot, color, alpha) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = alpha; ctx.fillStyle = color;
-  ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.9, 0); ctx.lineTo(0, r); ctx.lineTo(-r * 0.9, 0); ctx.closePath(); ctx.fill();
-  ctx.restore();
 }
 
 function startAmbientCanvasLoop() {
@@ -237,18 +217,17 @@ function startAmbientCanvasLoop() {
     if (tvConfig.animMode === "sabit") return;
 
     if (fx.redzone) {
-      if (now > fx.nextBoltMs) { triggerFractalLightning(true); fx.nextBoltMs = now + 2800 + Math.random() * 3200; }
+      if (now > fx.nextBoltMs) { triggerFractalLightning(true); fx.nextBoltMs = now + 2600 + Math.random() * 3200; }
       if (fx.flashAlpha > 0.01) {
         const g = ctx.createRadialGradient(fx.flashX, 120, 20, fx.flashX, 340, 880);
         g.addColorStop(0, `rgba(255,210,200,${fx.flashAlpha.toFixed(3)})`);
         g.addColorStop(1, "rgba(220,38,38,0)");
         ctx.fillStyle = g; ctx.fillRect(0, 0, 1920, 1080); fx.flashAlpha *= 0.84;
       }
-      // Tetesan hujan kaca tipis di Kırmızı Bölge
       ctx.strokeStyle = "rgba(254,202,202,0.22)"; ctx.lineWidth = 1.6;
       for (const rd of fx.rainDrops) {
         rd.y += rd.vy; if (rd.y > 1090) { rd.y = -30; rd.x = Math.random() * 1920; }
-        ctx.beginPath(); ctx.moveTo(rd.x, rd.y); ctx.lineTo(rd.x - 1.5, rd.y + rd.len); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(rd.x, rd.y); ctx.lineTo(rd.x - 1.8, rd.y + rd.len); ctx.stroke();
       }
       for (let i = fx.bolts.length - 1; i >= 0; i--) {
         const b = fx.bolts[i], age = now - b.born;
@@ -262,18 +241,73 @@ function startAmbientCanvasLoop() {
       return;
     }
 
-    // Mode race: hemat GPU (tidak menggambar partikel latar berat)
     if (document.body.getAttribute("data-slide-mode") !== "race") {
-      for (const p of fx.particles) {
-        p.phase += 0.02;
-        if (fx.theme === "yaz" && p.isLeaf) {
-          p.x += p.vx + Math.sin(p.phase) * 0.8; p.y += p.vy; p.rot += p.vrot;
-          if (p.y > 1100 || p.x < -30) { p.y = -20; p.x = 700 + Math.random() * 1300; }
-          drawLeaf(ctx, p.x, p.y, p.r, p.rot, p.color, p.alpha);
-        } else {
-          p.y += p.vy || 0; p.x += p.vx || 0;
-          if (p.y > 1100) p.y = -15; if (p.y < -15) p.y = 1100; if (p.x < -20) p.x = 1940; if (p.x > 1940) p.x = -20;
-          ctx.fillStyle = `rgba(255,245,210,${(p.alpha * (0.6 + 0.4 * Math.sin(p.phase))).toFixed(2)})`;
+      const th = fx.theme;
+      if (th === "kis") {
+        const wind = Math.sin(now * 0.0005) * 0.9;
+        for (const p of fx.particles) {
+          p.phase += 0.022; p.y += p.vy; p.x += p.vx + wind * (p.layer + 1) * 0.4 + Math.sin(p.phase) * 0.5;
+          if (p.y > 1100 || p.x < -30) { p.y = -18; p.x = Math.random() * 2060; }
+          ctx.fillStyle = `rgba(240, 249, 255, ${p.alpha})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (th === "yaz") {
+        for (const p of fx.particles) {
+          p.phase += 0.026;
+          if (p.isLeaf) {
+            p.x += p.vx + Math.sin(p.phase) * 1.25;
+            p.y += p.vy + Math.cos(p.phase * 0.8) * 0.45;
+            p.rot += p.vrot; p.tilt += p.vtilt;
+            if (p.y > 1110 || p.x < -40) { p.x = 1520 + Math.random() * 440; p.y = 140 + Math.random() * 230; }
+            drawCinarLeaf(ctx, p.x, p.y, p.r, p.rot, p.tilt, p.color, p.alpha);
+          } else {
+            p.x += p.vx; p.y += p.vy;
+            if (p.y > 1100 || p.x < -20) { p.y = 140 + Math.random() * 300; p.x = 1600 + Math.random() * 340; }
+            ctx.fillStyle = `rgba(254, 243, 199, ${p.alpha})`;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      } else if (th === "yayla") {
+        for (const fb of fx.fogBanks) {
+          fb.x += fb.vx;
+          if (fb.x > 2240) fb.x = -340;
+          if (fb.x < -360) fb.x = 2220;
+          ctx.save(); ctx.translate(fb.x, fb.y); ctx.scale(1, fb.ry / fb.rx);
+          const fg = ctx.createRadialGradient(0, 0, 10, 0, 0, fb.rx);
+          fg.addColorStop(0, `rgba(204, 251, 241, ${fb.alpha})`);
+          fg.addColorStop(1, "rgba(153, 246, 228, 0)");
+          ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, 0, fb.rx, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        for (const p of fx.particles) {
+          p.phase += 0.015; p.x += p.vx; p.y += Math.sin(p.phase) * 0.3;
+          if (p.x < -20) { p.x = 1940; p.y = Math.random() * 1080; }
+          ctx.fillStyle = `rgba(204, 251, 241, ${p.alpha})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (th === "gunesli") {
+        for (const p of fx.particles) {
+          p.phase += 0.018; p.x += p.vx; p.y += p.vy + Math.sin(p.phase) * 0.35;
+          if (p.x < -30 || p.y > 1100) { p.x = 1400 + Math.random() * 580; p.y = 80 + Math.random() * 260; }
+          const tw = 0.65 + 0.35 * Math.sin(p.phase * 1.4);
+          ctx.fillStyle = `rgba(255, 251, 235, ${(p.alpha * tw).toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        if (now > fx.nextMeteorMs) {
+          fx.shootingStars.push({ x: 420 + Math.random() * 1350, y: 120 + Math.random() * 190, vx: -11 - Math.random() * 5, vy: 4.5 + Math.random() * 3, life: 1.0 });
+          fx.nextMeteorMs = now + 7500 + Math.random() * 8000;
+        }
+        for (let m = fx.shootingStars.length - 1; m >= 0; m--) {
+          const s = fx.shootingStars[m]; s.x += s.vx; s.y += s.vy; s.life -= 0.025;
+          if (s.life <= 0) { fx.shootingStars.splice(m, 1); continue; }
+          ctx.strokeStyle = `rgba(255, 248, 220, ${s.life.toFixed(2)})`; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 7, s.y - s.vy * 7); ctx.stroke();
+        }
+        for (const p of fx.particles) {
+          p.phase += 0.025;
+          if (!p.isStar) { p.y += p.vy; p.x += Math.sin(p.phase) * 0.4; if (p.y < -20) { p.y = 1095; p.x = Math.random() * 1920; } }
+          ctx.fillStyle = `rgba(255, 242, 194, ${(p.alpha * (0.4 + 0.6 * Math.abs(Math.sin(p.phase)))).toFixed(2)})`;
           ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         }
       }
@@ -290,15 +324,12 @@ function startAmbientCanvasLoop() {
   requestAnimationFrame(loop);
 }
 
-// ============================================================================
-// 3. YARDIMCI TARİH, DERS/NAMAZ SAYACI & VERİ ÇEKME
-// ============================================================================
 function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 function getBdtNow() {
   const bdt = new Date(Date.now() + 6 * 60 * 60 * 1000);
   const y = bdt.getUTCFullYear(), m = bdt.getUTCMonth(), d = bdt.getUTCDate(), dow = bdt.getUTCDay();
-  const hh = String(bdt.getUTCHours()).padStart(2, "0"), mm = String(bdt.getUTCMinutes()).padStart(2, "0"), ss = String(bdt.getUTCSeconds()).padStart(2, "0");
-  return { iso: `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`, ym: `${y}-${String(m + 1).padStart(2, "0")}`, y, m, d, dow, hh, mm, ss, mins: bdt.getUTCHours() * 60 + bdt.getUTCMinutes(), secs: bdt.getUTCHours() * 3600 + bdt.getUTCMinutes() * 60 + bdt.getUTCSeconds(), dateText: `${d} ${MONTHS_TR[m]} ${y} • ${DAYS_TR[dow]}` };
+  const hh = String(bdt.getUTCHours()).padStart(2, "0"), mm = String(bdt.getUTCMinutes()).padStart(2, "0");
+  return { iso: `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`, y, m, d, dow, hh, mm, mins: bdt.getUTCHours() * 60 + bdt.getUTCMinutes(), secs: bdt.getUTCHours() * 3600 + bdt.getUTCMinutes() * 60 + bdt.getUTCSeconds(), dateText: `${d} ${MONTHS_TR[m]} ${y} • ${DAYS_TR[dow]}` };
 }
 function parseISO(iso) { const [y, m, d] = String(iso || "2026-01-01").slice(0, 10).split("-").map(Number); return new Date(Date.UTC(y || 2026, (m || 1) - 1, d || 1)); }
 function addDaysISO(iso, delta) { const dt = parseISO(iso); dt.setUTCDate(dt.getUTCDate() + delta); return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`; }
@@ -312,21 +343,11 @@ function isHolidayForGroup(gid, iso) {
   if (parseISO(iso).getUTCDay() === 0) return true;
   return tvHolidays.some(h => h.type !== "KONTROL_3AY" && (h.groupId === "ALL" || h.groupId === gid) && h.start <= iso && iso <= h.end);
 }
-function formatName(raw) {
-  const c = String(raw || "").trim().replace(/\s+/g, " ");
-  return c ? c.split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") : "—";
-}
+function formatName(raw) { const c = String(raw || "").trim().replace(/\s+/g, " "); return c ? c.split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") : "—"; }
 function getInitials(name) { const p = formatName(name).split(" ").filter(Boolean); return p.length === 1 ? p[0].slice(0, 2).toUpperCase() : (p[0][0] + p[p.length - 1][0]).toUpperCase(); }
 function formatShortDateRange(s, e) { const d1 = parseISO(s), d2 = parseISO(e); return d1.getUTCMonth() === d2.getUTCMonth() ? `${d1.getUTCDate()}–${d2.getUTCDate()} ${MONTHS_TR[d1.getUTCMonth()]}` : `${d1.getUTCDate()} ${MONTHS_TR[d1.getUTCMonth()]} – ${d2.getUTCDate()} ${MONTHS_TR[d2.getUTCMonth()]}`; }
-
-function parseHhMmToSec(hhmm) {
-  const [h, m] = String(hhmm || "00:00").split(":").map(Number);
-  return (isNaN(h) ? 0 : h) * 3600 + (isNaN(m) ? 0 : m) * 60;
-}
-function fmtSec(sec) {
-  const s = Math.max(0, Math.floor(sec));
-  return `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-}
+function parseHhMmToSec(hhmm) { const [h, m] = String(hhmm || "00:00").split(":").map(Number); return (isNaN(h) ? 0 : h) * 3600 + (isNaN(m) ? 0 : m) * 60; }
+function fmtSec(sec) { const s = Math.max(0, Math.floor(sec)); return `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
 
 function showBreakingNews(msg, isConfetti = false) {
   const el = $("tvBreakingBanner"), txt = $("tvBreakingText");
@@ -356,14 +377,13 @@ function updateProgramAndNamazStrip() {
   const dersEl = $("tvDersText"), namazEl = $("tvNamazText");
   const overrides = (tvSchedule.overrides && tvSchedule.overrides[bdt.iso]) || {};
 
-  // Ders programı (gün bazlı + Hoca anlık kaydırma/iptal)
   const todayDers = (tvSchedule.ders || [])
-    .filter(d => Array.isArray(d.days) ? d.days.includes(bdt.dow) : true)
+    .filter(d => Array.isArray(d.days) && d.days.length ? d.days.includes(bdt.dow) : true)
     .map(d => {
       const ov = overrides[d.id] || {};
       if (ov.cancelled) return null;
       const startSec = parseHhMmToSec(d.start) + (Number(ov.shiftMin) || 0) * 60;
-      const endSec = parseHhMmToSec(d.end || d.start) + (Number(ov.shiftMin) || 0) * 60 + 1800;
+      const endSec = (d.end ? parseHhMmToSec(d.end) : parseHhMmToSec(d.start) + 2700) + (Number(ov.shiftMin) || 0) * 60;
       return { ...d, startSec, endSec, started: Boolean(ov.started) };
     }).filter(Boolean).sort((a, b) => a.startSec - b.startSec);
 
@@ -382,9 +402,8 @@ function updateProgramAndNamazStrip() {
   if (dersEl) dersEl.textContent = dersMsg;
   if (strip) { strip.classList.toggle("is-soon", dersMode === "soon"); strip.classList.toggle("is-active", dersMode === "active"); }
 
-  // Namaz programı (sadece kendi programımızdan)
   const namazList = (tvSchedule.namaz || []).map(n => ({ ...n, sec: parseHhMmToSec(n.time) })).sort((a, b) => a.sec - b.sec);
-  let namazMsg = "Namaz programı ayarlanmadı";
+  let namazMsg = "Namaz programı bekleniyor";
   if (namazList.length) {
     const curN = namazList.find(n => bdt.secs >= n.sec && bdt.secs <= n.sec + 1200);
     const nextN = namazList.find(n => n.sec > bdt.secs) || namazList[0];
@@ -396,18 +415,16 @@ function updateProgramAndNamazStrip() {
   }
   if (namazEl) namazEl.textContent = namazMsg;
 
-  // Opsiyonel Auto-Tema (sabah Güneşli, öğleden sonra Yaz, akşam Gece)
   if (tvConfig.autoTheme && !IS_DEMO_MODE) {
-    const autoT = bdt.mins < 1100 ? "gunesli" : (bdt.mins < 1050 ? "yaz" : "gece");
-    const fixedAuto = bdt.mins < 660 ? "gunesli" : (bdt.mins < 1050 ? "yaz" : "gece");
-    if (tvConfig.theme !== fixedAuto) { tvConfig.theme = fixedAuto; applyThemeAttributes(); }
+    const autoT = bdt.mins < 660 ? "gunesli" : (bdt.mins < 1050 ? "yaz" : "gece");
+    if (tvConfig.theme !== autoT) { tvConfig.theme = autoT; applyThemeAttributes(); }
   }
 }
 
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist44", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist45", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -428,11 +445,31 @@ async function tvSbFetch(path) {
 }
 
 function normalizeTvConfig(raw) {
-  const c = raw || {}, en = c.enabled_slides || {};
+  const c = raw || {};
+  const en = (c.enabled_slides && typeof c.enabled_slides === "object") ? c.enabled_slides : {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  const vocabArr = (Array.isArray(c.vocab_items) && c.vocab_items.length)
+    ? c.vocab_items
+    : ((Array.isArray(meta.vocab_items) && meta.vocab_items.length) ? meta.vocab_items : DEFAULT_VOCAB_ITEMS);
+  const orderArr = (Array.isArray(c.slide_order) && c.slide_order.length)
+    ? c.slide_order
+    : ((Array.isArray(meta.slide_order) && meta.slide_order.length) ? meta.slide_order : DEFAULT_SLIDE_ORDER);
+
+  const ps = (c.program_schedule && typeof c.program_schedule === "object")
+    ? c.program_schedule
+    : ((meta.program_schedule && typeof meta.program_schedule === "object") ? meta.program_schedule : null);
+  if (ps) {
+    tvSchedule = {
+      ders: Array.isArray(ps.ders) ? ps.ders : [],
+      namaz: Array.isArray(ps.namaz) ? ps.namaz : [],
+      overrides: (ps.overrides && typeof ps.overrides === "object") ? ps.overrides : {}
+    };
+  }
+
   return {
     accessKey: String(c.access_key ?? DEFAULT_TV_CONFIG.accessKey).trim(),
     theme: normalizeSignatureTheme(c.theme || DEFAULT_TV_CONFIG.theme),
-    autoTheme: Boolean(c.auto_theme),
+    autoTheme: Boolean(c.auto_theme !== undefined ? c.auto_theme : meta.auto_theme),
     animMode: String(c.anim_mode || "acik"),
     slideSec: Math.min(45, Math.max(8, Number(c.slide_sec) || 16)),
     raceMode: c.race_mode === "motogp" ? "motogp" : "f1",
@@ -442,8 +479,9 @@ function normalizeTvConfig(raw) {
     hadisTr: String(c.hadis_tr || DEFAULT_TV_CONFIG.hadisTr).trim(),
     hadisBn: String(c.hadis_bn || DEFAULT_TV_CONFIG.hadisBn).trim(),
     gallery: Array.isArray(c.gallery) ? c.gallery.filter(g => g && g.img) : [],
-    vocabMonth: String(c.vocab_month || ""),
-    vocabItems: Array.isArray(c.vocab_items) && c.vocab_items.length ? c.vocab_items : DEFAULT_VOCAB_ITEMS,
+    vocabMonth: String(c.vocab_month || meta.vocab_month || ""),
+    vocabItems: vocabArr,
+    slideOrder: orderArr,
     specialVideoUrl: String(c.special_video_url || "").trim(),
     specialVideoTitle: String(c.special_video_title || DEFAULT_TV_CONFIG.specialVideoTitle).trim(),
     specialVideoMuted: c.special_video_muted !== false,
@@ -514,17 +552,7 @@ async function fetchLiveTvData() {
     tvSbFetch("/manevi_sohbet_plans?select=week_no,start_date,end_date,mevzu,hoca_name&order=start_date.asc").catch(() => []),
     tvSbFetch("/manevi_program_config?id=eq.main&select=sali_hocas,burde_hocas,sali_offset,burde_offset,cuma_offset").catch(() => [])
   ]);
-  if (Array.isArray(cfgRows) && cfgRows[0]) {
-    tvConfig = normalizeTvConfig(cfgRows[0]);
-    const ps = cfgRows[0].program_schedule;
-    if (ps && typeof ps === "object") {
-      tvSchedule = {
-        ders: Array.isArray(ps.ders) ? ps.ders : [],
-        namaz: Array.isArray(ps.namaz) ? ps.namaz : [],
-        overrides: (ps.overrides && typeof ps.overrides === "object") ? ps.overrides : {}
-      };
-    }
-  }
+  if (Array.isArray(cfgRows) && cfgRows[0]) tvConfig = normalizeTvConfig(cfgRows[0]);
   tvGroups = (grpRows || []).map(g => ({ id: String(g.id).trim(), title: String(g.title || g.id).trim(), nevi: normalizeNevi(g.nevi) }));
   tvStudents = (stRows || []).map(s => ({ id: String(s.id).trim(), name: String(s.name || "").trim(), group: String(s.group_id || "").trim(), juz: Number(s.juz) || 1, dersMode: String(s.ders_mode || "YENI").toUpperCase(), photoUrl: String(s.photo_url || "").trim() })).filter(s => s.name);
   tvHzStudents = (hzRows || []).map(h => ({ id: String(h.id).trim(), name: String(h.name || "").trim(), group: String(h.group_id || "").trim(), photoUrl: String(h.photo_url || "").trim() })).filter(h => h.name);
@@ -559,9 +587,6 @@ function connectRealtimeSocket() {
   } catch (_) {}
 }
 
-// ============================================================================
-// 4. ANALİZ & 8 SLAYT RENDER (ÖNERİLEN SIRAYLA)
-// ============================================================================
 function computeAllTvAnalytics() {
   const bdt = getBdtNow(), todayISO = bdt.iso, weekMon = getMondayISO(todayISO), weekSat = addDaysISO(weekMon, 5), prevSat = addDaysISO(weekMon, -2);
   const todayCap = todayISO <= weekSat ? todayISO : weekSat;
@@ -652,17 +677,25 @@ function getBadge(item) {
 }
 
 function buildActiveSlidesList(an) {
-  const en = tvConfig.enabledSlides, list = [];
-  if (en.today) list.push("today");
-  if (en.race && an.raceStandings.length) list.push("race");
-  if (en.stars) list.push("stars");
-  if (en.hadis_gallery) list.push("hadis_gallery");
-  if (en.vocab && tvConfig.vocabItems.length) list.push("vocab");
-  if (en.weekly) list.push("weekly");
-  // Opsiyonel: tüm gruplar kaydetmeden Kırmızı Bölge'yi atla
-  if (en.redzone && an.allGroupsDone) list.push("redzone");
-  if (en.manevi) list.push("manevi");
-  if (en.video && tvConfig.specialVideoUrl) list.push("video");
+  const en = tvConfig.enabledSlides;
+  const order = Array.isArray(tvConfig.slideOrder) && tvConfig.slideOrder.length ? tvConfig.slideOrder : DEFAULT_SLIDE_ORDER;
+  const list = [];
+  for (const k of order) {
+    if (k === "today" && en.today) list.push("today");
+    else if (k === "race" && en.race && an.raceStandings.length) list.push("race");
+    else if (k === "stars" && en.stars) list.push("stars");
+    else if (k === "hadis_gallery" && en.hadis_gallery) list.push("hadis_gallery");
+    else if (k === "vocab" && en.vocab && tvConfig.vocabItems.length) list.push("vocab");
+    else if (k === "weekly" && en.weekly) list.push("weekly");
+    else if (k === "redzone" && en.redzone && an.allGroupsDone) list.push("redzone");
+    else if (k === "manevi" && en.manevi) list.push("manevi");
+    else if (k === "video" && en.video && tvConfig.specialVideoUrl) list.push("video");
+  }
+  if (an.bdt.dow === 5 && list.includes("manevi") && list.length > 3) {
+    const idx = list.indexOf("manevi");
+    list.splice(idx, 1);
+    list.splice(Math.min(2, list.length), 0, "manevi");
+  }
   return list.length ? list : ["today"];
 }
 
@@ -670,8 +703,8 @@ function renderSlideHtml(key, an, subPage) {
   const R = 54, C = 2 * Math.PI * R;
 
   if (key === "today") {
-    const slice = an.groupStatuses.slice((subPage % Math.max(1, Math.ceil(an.groupStatuses.length / 6))) * 6, ((subPage % Math.max(1, Math.ceil(an.groupStatuses.length / 6))) + 1) * 6);
     const totalPages = Math.max(1, Math.ceil(an.groupStatuses.length / 6));
+    const slice = an.groupStatuses.slice((subPage % totalPages) * 6, ((subPage % totalPages) + 1) * 6);
     return {
       totalPages, slideMode: "normal", confetti: false, redzone: false, stinger: "DAİMİ • CANLI DURUM",
       html: `<div class="tv-slide-wrap">
@@ -736,7 +769,7 @@ function renderSlideHtml(key, an, subPage) {
   }
 
   if (key === "vocab") {
-    const wk = (Math.abs(an.weekIdx) % 4) + 1;
+    const wk = Math.min(4, Math.max(1, Math.ceil(an.bdt.d / 7)));
     const pool = tvConfig.vocabItems.filter(v => Number(v.week || 1) === wk);
     const items = (pool.length ? pool : tvConfig.vocabItems).slice(0, 10);
     const totalPages = Math.max(1, Math.ceil(items.length / 5));
@@ -763,9 +796,10 @@ function renderSlideHtml(key, an, subPage) {
     if (!slice.length) {
       return { totalPages: 1, slideMode: "stars", confetti: true, redzone: false, stinger: "TAM KADRO", html: `<div class="tv-slide-wrap"><div class="tv-center-state"><div class="tv-center-title">ELHAMDÜLİLLAH • BUGÜN TAM KADRO!</div></div></div>` };
     }
+    const isDramatic = tvConfig.vermediStyle !== "classic";
     return {
-      totalPages, slideMode: "redzone", confetti: false, redzone: true, stinger: "DİKKAT • KIRMIZI BÖLGE", isRed: true,
-      html: `<div class="tv-slide-wrap"><div class="tv-redzone-wrap style-dramatic"><div class="tv-slide-head" style="padding-right:0;"><div class="tv-slide-title" style="color:#fecaca;"><span class="tv-title-ico is-red">${ICONS.bolt}</span><span>KIRMIZI BÖLGE • BUGÜN DERS VERMEYENLER</span></div><span class="tv-slide-pill" style="border-color:#f87171;color:#fecaca;">${an.todayVermeyenler.length} Talebe</span></div><div class="tv-redzone-cards" style="--cols:${Math.min(4, Math.max(2, slice.length))};">${slice.map(st => { const b = getBadge(st); return `<div class="tv-wanted-card ${b.emg ? "is-emergency-card" : ""}"><div class="tv-wanted-stamp">ARANIYOR</div><div class="tv-wanted-photo-box"><div class="tv-wanted-photo-inner">${st.photoUrl ? `<img src="${esc(st.photoUrl)}" class="tv-wanted-photo"/>` : `<div class="tv-coin-avatar is-crimson">${esc(getInitials(st.name))}</div>`}</div></div><div class="tv-wanted-name">${esc(st.name)}</div><div class="tv-wanted-grp">${esc(st.groupTitle)} • ${esc(st.neviLabel)}</div><span class="tv-alert-chip ${b.cls}">${esc(b.text)}</span></div>`; }).join("")}</div></div></div>`
+      totalPages, slideMode: "redzone", confetti: false, redzone: isDramatic, stinger: "DİKKAT • KIRMIZI BÖLGE", isRed: true,
+      html: `<div class="tv-slide-wrap"><div class="tv-redzone-wrap ${isDramatic ? "style-dramatic" : "style-classic"}"><div class="tv-slide-head"><div class="tv-slide-title" style="color:#fecaca;"><span class="tv-title-ico is-red">${ICONS.bolt}</span><span>KIRMIZI BÖLGE • BUGÜN DERS VERMEYENLER</span></div><span class="tv-slide-pill" style="border-color:#f87171;color:#fecaca;">${an.todayVermeyenler.length} Talebe</span></div><div class="tv-redzone-cards" style="--cols:${Math.min(4, Math.max(2, slice.length))};">${slice.map(st => { const b = getBadge(st); return `<div class="tv-wanted-card ${b.emg ? "is-emergency-card" : ""}">${isDramatic ? `<div class="tv-wanted-stamp">ARANIYOR</div>` : ""}<div class="tv-wanted-photo-box"><div class="tv-wanted-photo-inner">${st.photoUrl ? `<img src="${esc(st.photoUrl)}" class="tv-wanted-photo"/>` : `<div class="tv-coin-avatar is-crimson">${esc(getInitials(st.name))}</div>`}</div></div><div class="tv-wanted-name">${esc(st.name)}</div><div class="tv-wanted-grp">${esc(st.groupTitle)} • ${esc(st.neviLabel)}</div><span class="tv-alert-chip ${b.cls}">${esc(b.text)}</span></div>`; }).join("")}</div></div></div>`
     };
   }
 
@@ -783,15 +817,11 @@ function renderSlideHtml(key, an, subPage) {
   };
 }
 
-// ============================================================================
-// 5. DÖNGÜ & KONTROLLER
-// ============================================================================
 function applyThemeAttributes() {
   const th = normalizeSignatureTheme(tvConfig.theme);
   tvConfig.theme = th;
   document.body.setAttribute("data-tv-theme", th);
   document.body.setAttribute("data-tv-anim", tvConfig.animMode === "sabit" ? "sabit" : "acik");
-  renderCornerSvg(th);
   if (fx.theme !== th) initThemeParticles(th);
   if ($("tvThemeTag")) $("tvThemeTag").textContent = THEME_LABELS[th] || "Gece / Kandil";
 }
@@ -840,7 +870,7 @@ function showCurrentSlide(resetSub = true, useStinger = true) {
     fx.confetti = Boolean(rendered.confetti);
     fx.redzone = Boolean(rendered.redzone);
     fx.bolts = [];
-    if (fx.redzone) fx.nextBoltMs = performance.now() + 380;
+    if (fx.redzone) fx.nextBoltMs = performance.now() + 360;
     startSpotlightWalk();
     fitTvCanvas();
   };

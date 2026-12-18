@@ -1153,10 +1153,12 @@ function navigateTo(targetPage) {
     }
   }
   window.scrollTo(0, 0);
+  if (typeof closeHocaDersSheet === "function") closeHocaDersSheet();
   if (targetPage === pageHome) {
     renderHomeDashboard();
     syncLatestLogsFromServer(false);
   }
+  if (typeof onAppNavigateUpdateBackUi === "function") onAppNavigateUpdateBackUi(targetPage);
 }
 
 function showToast(msg) {
@@ -1598,6 +1600,7 @@ function applyServerPayload(data, targetDate, opts = {}) {
   }
   setHadithDisplayText(getEffectiveHadithText());
   updateHomeNotifBadge();
+  if (typeof renderHomeDersQuickCard === "function") renderHomeDersQuickCard();
 
   syncGroups();
   if (typeof renderHomeManeviCard === "function") renderHomeManeviCard();
@@ -2273,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye";
+      ? `Jhenaidah Farukiye • v.ist45 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist45";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10733,7 +10736,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist44", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist45", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12889,7 +12892,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist44): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist45): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13146,7 +13149,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist44)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist45)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13186,6 +13189,14 @@ if ("serviceWorker" in navigator) {
     if (d && d.type === "FARUKIYE_PUSH_RECEIVED" && d.payload) {
       showForegroundPushBanner(d.payload.title, d.payload.body, Boolean(d.payload.urgent));
       updateHomeNotifBadge();
+    } else if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version) {
+      try {
+        const key = "farukiye_reloaded_" + d.version;
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, "1");
+          window.location.reload();
+        }
+      } catch (_) {}
     }
   });
 }
@@ -13204,7 +13215,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist44) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist45) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13338,7 +13349,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist44)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist45)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -13590,16 +13601,7 @@ if ($("saveTvConfigBtn")) {
     setManeviAdminHint("tvConfigStatus", "⏳ Smart TV ayarları sunucuya kaydediliyor...", "info");
     inFlightWrites++;
     try {
-      try {
-        const res = await sbRpc("save_tv_config", { p_config: cfg }, 25000);
-        if (!res || !res.ok) throw new Error((res && res.error) || "RPC yok");
-      } catch (_) {
-        await sbFetch("/tv_config?on_conflict=id", {
-          method: "POST",
-          headers: { Prefer: "resolution=merge-duplicates" },
-          body: JSON.stringify([{ ...cfg, updated_at: new Date().toISOString() }])
-        });
-      }
+      await persistTvConfigSafe45(cfg);
       _tvAdminLoaded = true;
       setManeviAdminHint("tvConfigStatus", "✅ Smart TV ayarları kaydedildi! TV ekranı 45 saniye içinde otomatik güncellenecektir.", "ok");
       playAllahRaziOlsun();
@@ -13612,3 +13614,667 @@ if ($("saveTvConfigBtn")) {
     }
   });
 }
+
+
+// ============================================================================
+// v=ist45 MODÜLÜ:
+// 1) Android Geri Tuşu (History API + Çift Bas Çık) & iPhone Yüzen Akıllı Geri + Sol Kenar Kaydırma
+// 2) Beranda Hızlı Ders & Namaz Programı Kartı + PIN'siz Hoca Çekmecesi
+// 3) Yönetici -> TV Panosu: Auto-Tema, Slayt Sırası (↑/↓), Aylık 10 Türkçe Kelime Excel/CSV Yükleme
+// ============================================================================
+const TV_DEFAULT_ORDER_45 = ["today", "race", "stars", "hadis_gallery", "vocab", "weekly", "redzone", "manevi", "video"];
+const TV_SLIDE_LABELS_45 = {
+  today: "📊 Bugün Canlı Durum",
+  race: "🏎️ Haftalık Grup Yarışı",
+  stars: "🏆 Haftanın Yıldızları",
+  hadis_gallery: "۞ Hadis (3 Dil) & Galeri",
+  vocab: "🔤 Haftanın 10 Türkçe Kelimesi",
+  weekly: "🚨 Bu Hafta Takip Panosu",
+  redzone: "⚡ Kırmızı Bölge (ARANIYOR)",
+  manevi: "🎙️ Haftalık Manevi Program",
+  video: "🎬 Özel Tebrik / AI Videosu"
+};
+const TV_DEFAULT_SCHEDULE_45 = {
+  ders: [
+    { id: "ders_tr", days: [1, 2, 3, 4, 5, 6], title: "Türkçe Dersi", target: "Hafızlık & Hafızlık B", start: "14:30", end: "15:15" }
+  ],
+  namaz: [
+    { name: "Öğle (Zuhr)", time: "12:15" },
+    { name: "İkindi", time: "15:05" },
+    { name: "Akşam", time: "17:18" },
+    { name: "Yatsı", time: "18:38" }
+  ],
+  overrides: {}
+};
+
+let tvScheduleState45 = JSON.parse(JSON.stringify(TV_DEFAULT_SCHEDULE_45));
+let tvVocabItems45 = [];
+let tvVocabMonth45 = "";
+let tvSlideOrder45 = TV_DEFAULT_ORDER_45.slice();
+let _tvMetaBootLoaded45 = false;
+
+function ensureTvMetaHydrated45() {
+  const en = (tvAdminConfig && tvAdminConfig.enabled_slides && typeof tvAdminConfig.enabled_slides === "object")
+    ? tvAdminConfig.enabled_slides : {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+
+  const ps = (tvAdminConfig.program_schedule && typeof tvAdminConfig.program_schedule === "object")
+    ? tvAdminConfig.program_schedule
+    : ((meta.program_schedule && typeof meta.program_schedule === "object") ? meta.program_schedule : null);
+  if (ps) {
+    tvScheduleState45 = {
+      ders: Array.isArray(ps.ders) ? ps.ders : [],
+      namaz: Array.isArray(ps.namaz) ? ps.namaz : [],
+      overrides: (ps.overrides && typeof ps.overrides === "object") ? ps.overrides : {}
+    };
+  }
+  const vi = Array.isArray(tvAdminConfig.vocab_items) && tvAdminConfig.vocab_items.length
+    ? tvAdminConfig.vocab_items
+    : (Array.isArray(meta.vocab_items) ? meta.vocab_items : []);
+  if (vi.length) tvVocabItems45 = vi;
+  tvVocabMonth45 = String(tvAdminConfig.vocab_month || meta.vocab_month || "");
+
+  const so = Array.isArray(tvAdminConfig.slide_order) && tvAdminConfig.slide_order.length
+    ? tvAdminConfig.slide_order
+    : (Array.isArray(meta.slide_order) && meta.slide_order.length ? meta.slide_order : TV_DEFAULT_ORDER_45);
+  tvSlideOrder45 = so.filter(k => TV_SLIDE_LABELS_45[k]);
+  TV_DEFAULT_ORDER_45.forEach(k => { if (!tvSlideOrder45.includes(k)) tvSlideOrder45.push(k); });
+}
+
+function packTvMetaIntoConfig45(cfg) {
+  const out = { ...cfg };
+  const en = { ...(out.enabled_slides || {}) };
+  en.vocab = $("tvSlideVocabChk") ? Boolean($("tvSlideVocabChk").checked) : (en.vocab !== false);
+  const autoTheme = $("tvAutoThemeChk") ? Boolean($("tvAutoThemeChk").checked) : Boolean(out.auto_theme || (en._meta && en._meta.auto_theme));
+  en._meta = {
+    auto_theme: autoTheme,
+    slide_order: tvSlideOrder45.slice(),
+    vocab_month: tvVocabMonth45,
+    vocab_items: tvVocabItems45.slice(0, 60),
+    program_schedule: tvScheduleState45
+  };
+  out.enabled_slides = en;
+  out.auto_theme = autoTheme;
+  out.slide_order = tvSlideOrder45.slice();
+  out.vocab_month = tvVocabMonth45;
+  out.vocab_items = tvVocabItems45.slice(0, 60);
+  out.program_schedule = tvScheduleState45;
+  return out;
+}
+
+async function persistTvConfigSafe45(cfgObj) {
+  const fullCfg = packTvMetaIntoConfig45(cfgObj);
+  tvAdminConfig = fullCfg;
+  try {
+    const res = await sbRpc("save_tv_config", { p_config: fullCfg }, 25000);
+    if (!res || !res.ok) throw new Error((res && res.error) || "RPC yok");
+  } catch (_) {
+    // Mevcut şemayla %100 uyumlu temel sütunlar (_meta zaten enabled_slides içinde saklanır!)
+    const baseRow = {
+      id: "main",
+      access_key: fullCfg.access_key || "farukiye",
+      theme: fullCfg.theme || "gece",
+      anim_mode: fullCfg.anim_mode || "acik",
+      slide_sec: fullCfg.slide_sec || 16,
+      race_mode: fullCfg.race_mode || "f1",
+      vermedi_style: fullCfg.vermedi_style || "dramatic",
+      ticker_text: fullCfg.ticker_text || "",
+      hadis_ar: fullCfg.hadis_ar || "",
+      hadis_tr: fullCfg.hadis_tr || "",
+      hadis_bn: fullCfg.hadis_bn || "",
+      gallery: fullCfg.gallery || [],
+      special_video_url: fullCfg.special_video_url || "",
+      special_video_title: fullCfg.special_video_title || "",
+      special_video_muted: fullCfg.special_video_muted !== false,
+      enabled_slides: fullCfg.enabled_slides,
+      updated_at: new Date().toISOString()
+    };
+    await sbFetch("/tv_config?on_conflict=id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify([baseRow])
+    });
+  }
+}
+
+// 1) YÖNETİCİ TV PANOSU EK ALANLARI (Auto-Tema, Slayt Sırası, 10 Kelime Excel/CSV)
+function renderTvSlideOrderAdmin45() {
+  const box = $("tvSlideOrderList");
+  if (!box) return;
+  box.innerHTML = tvSlideOrder45.map((k, idx) => `
+    <div class="tv-order-row" data-ord-idx="${idx}">
+      <span>${idx + 1}. ${TV_SLIDE_LABELS_45[k] || k}</span>
+      <div class="tv-order-btns">
+        <button type="button" data-ord-dir="-1" ${idx === 0 ? "disabled" : ""} aria-label="Yukarı">↑</button>
+        <button type="button" data-ord-dir="1" ${idx === tvSlideOrder45.length - 1 ? "disabled" : ""} aria-label="Aşağı">↓</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function updateTvVocabStatus45() {
+  const el = $("tvVocabStatus");
+  if (!el) return;
+  if (tvVocabItems45.length) {
+    const weeks = new Set(tvVocabItems45.map(v => Number(v.week || 1))).size;
+    el.textContent = `✅ ${tvVocabItems45.length} kelime yüklü (${weeks} hafta)${tvVocabMonth45 ? ` • ${tvVocabMonth45}` : ""} — TV'ye göndermek için Kaydet'e basın.`;
+  } else {
+    el.textContent = "Varsayılan 10 kelime aktif (Aylık Excel/CSV yükleyebilirsiniz).";
+  }
+}
+
+const _origPopulateTvFields45 = typeof populateYoneticiTvFields === "function" ? populateYoneticiTvFields : null;
+populateYoneticiTvFields = function () {
+  if (_origPopulateTvFields45) _origPopulateTvFields45();
+  ensureTvMetaHydrated45();
+  const en = tvAdminConfig.enabled_slides || {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  if ($("tvSlideVocabChk")) $("tvSlideVocabChk").checked = en.vocab !== false;
+  if ($("tvAutoThemeChk")) $("tvAutoThemeChk").checked = Boolean(tvAdminConfig.auto_theme !== undefined ? tvAdminConfig.auto_theme : meta.auto_theme);
+  renderTvSlideOrderAdmin45();
+  updateTvVocabStatus45();
+};
+
+const _origCollectTvDom45 = typeof collectTvConfigFromDom === "function" ? collectTvConfigFromDom : null;
+collectTvConfigFromDom = function () {
+  const base = _origCollectTvDom45 ? _origCollectTvDom45() : tvAdminConfig;
+  tvAdminConfig = packTvMetaIntoConfig45(base);
+  return tvAdminConfig;
+};
+
+if ($("tvSlideOrderList")) {
+  $("tvSlideOrderList").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-ord-dir]");
+    if (!btn) return;
+    const row = btn.closest(".tv-order-row");
+    const idx = Number(row && row.getAttribute("data-ord-idx"));
+    const dir = Number(btn.getAttribute("data-ord-dir"));
+    const next = idx + dir;
+    if (Number.isFinite(idx) && next >= 0 && next < tvSlideOrder45.length) {
+      const tmp = tvSlideOrder45[idx];
+      tvSlideOrder45[idx] = tvSlideOrder45[next];
+      tvSlideOrder45[next] = tmp;
+      renderTvSlideOrderAdmin45();
+    }
+  });
+}
+
+if ($("tvVocabTemplateBtn")) {
+  $("tvVocabTemplateBtn").addEventListener("click", () => {
+    const rows = [
+      "Hafta,Türkçe,Anlam_Bengali,Örnek_Cümle",
+      "1,Sabır,ধৈর্য,Sabır ile her zorluk aşılır.",
+      "1,İlim,জ্ঞান,İlim nurdur.",
+      "2,Edep,আদব,Edep ilmin başıdır.",
+      "2,Niyet,নিয়ত,Ameller niyetlere göredir.",
+      "3,Bereket,বরকত,Sabah vaktinde bereket vardır.",
+      "4,Şükür,শুকরিয়া,Her nimete şükür edelim."
+    ];
+    const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "farukiye_aylik_turkce_kelimeler_sablon.csv";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    showToast("📥 Şablon indirildi");
+  });
+}
+
+function parseVocabRows45(matrix) {
+  const out = [];
+  for (let i = 0; i < matrix.length; i++) {
+    const r = matrix[i];
+    if (!Array.isArray(r) || r.length < 2) continue;
+    const c0 = String(r[0] ?? "").trim();
+    const c1 = String(r[1] ?? "").trim();
+    const c2 = String(r[2] ?? "").trim();
+    const c3 = String(r[3] ?? "").trim();
+    if (!c0 && !c1) continue;
+    const low0 = c0.toLowerCase(), low1 = c1.toLowerCase();
+    if (low0.includes("hafta") || low1.includes("türkçe") || low1.includes("turkce") || low0.includes("week")) continue;
+    const wkMatch = c0.match(/\d+/);
+    let week = 1, tr = "", bn = "", ex = "";
+    if (wkMatch && c1 && c2) {
+      week = Math.min(5, Math.max(1, Number(wkMatch[0]) || 1));
+      tr = c1; bn = c2; ex = c3;
+    } else {
+      week = Math.min(5, Math.floor(out.length / 10) + 1);
+      tr = c0; bn = c1; ex = c2;
+    }
+    if (tr) out.push({ week, tr, bn, ex });
+  }
+  return out;
+}
+
+if ($("tvVocabFileInput")) {
+  $("tvVocabFileInput").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      let matrix = [];
+      if (/\.csv$/i.test(file.name)) {
+        const text = await file.text();
+        matrix = text.split(/\r?\n/).filter(Boolean).map(line => {
+          const sep = line.includes(";") && !line.includes(",") ? ";" : ",";
+          return line.split(sep).map(c => c.replace(/^"|"$/g, "").trim());
+        });
+      } else {
+        await ensureXlsxLibLoaded();
+        const buf = await file.arrayBuffer();
+        const wb = window.XLSX.read(buf, { type: "array" });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        matrix = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+      }
+      const parsed = parseVocabRows45(matrix);
+      if (!parsed.length) throw new Error("Dosyada geçerli kelime satırı bulunamadı.");
+      tvVocabItems45 = parsed.slice(0, 60);
+      tvVocabMonth45 = getTodayISO().slice(0, 7);
+      updateTvVocabStatus45();
+      showToast(`✅ ${tvVocabItems45.length} kelime yüklendi! Kaydet'e basın.`);
+    } catch (err) {
+      showToast("⚠️ Okunamadı: " + (err.message || err));
+    } finally {
+      e.target.value = "";
+    }
+  });
+}
+
+// 2) BERANDA HIZLI DERS & NAMAZ PROGRAMI KARTI + PIN'SİZ HOCA ÇEKMECESİ
+function _parseHhMm45(hhmm) {
+  const [h, m] = String(hhmm || "00:00").split(":").map(Number);
+  return (isNaN(h) ? 0 : h) * 60 + (isNaN(m) ? 0 : m);
+}
+function _fmtMin45(mins) {
+  const m = ((mins % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+function renderHomeDersQuickCard() {
+  const dersOut = $("homeNextDersVal"), namazOut = $("homeNextNamazVal");
+  if (!dersOut && !namazOut) return;
+  const bdt = typeof getBangladeshNowInfo === "function"
+    ? getBangladeshNowInfo()
+    : { iso: getTodayISO(), dow: new Date().getDay(), mins: new Date().getHours() * 60 + new Date().getMinutes() };
+  const nowMin = Number.isFinite(bdt.mins) ? bdt.mins : ((new Date(Date.now() + 6 * 3600 * 1000)).getUTCHours() * 60 + (new Date(Date.now() + 6 * 3600 * 1000)).getUTCMinutes());
+  const ovMap = (tvScheduleState45.overrides && tvScheduleState45.overrides[bdt.iso]) || {};
+
+  const dersList = (tvScheduleState45.ders || [])
+    .filter(d => !Array.isArray(d.days) || !d.days.length || d.days.includes(bdt.dow))
+    .map(d => {
+      const ov = ovMap[d.id] || {};
+      if (ov.cancelled) return null;
+      const stM = _parseHhMm45(d.start) + (Number(ov.shiftMin) || 0);
+      const enM = (d.end ? _parseHhMm45(d.end) : stM + 45) + (Number(ov.shiftMin) || 0);
+      return { ...d, stM, enM, started: Boolean(ov.started) };
+    }).filter(Boolean).sort((a, b) => a.stM - b.stM);
+
+  const actD = dersList.find(d => d.started || (nowMin >= d.stM && nowMin <= d.enM));
+  const nxtD = dersList.find(d => d.stM > nowMin);
+  if (dersOut) {
+    if (actD) dersOut.textContent = `🟢 ${actD.title} (${_fmtMin45(actD.stM)})`;
+    else if (nxtD) dersOut.textContent = `${nxtD.title} • ${_fmtMin45(nxtD.stM)}`;
+    else dersOut.textContent = dersList.length ? "Bugünkü dersler tamamlandı" : "Ders eklemek için dokunun";
+  }
+
+  const namazList = (tvScheduleState45.namaz || []).map(n => ({ ...n, m: _parseHhMm45(n.time) })).sort((a, b) => a.m - b.m);
+  if (namazOut) {
+    if (!namazList.length) namazOut.textContent = "Namaz saati ekleyin";
+    else {
+      const nxtN = namazList.find(n => n.m >= nowMin) || namazList[0];
+      namazOut.textContent = `${nxtN.name} • ${nxtN.time}`;
+    }
+  }
+}
+
+function renderHocaDersSheetLists45() {
+  const todayISO = getTodayISO();
+  if (!tvScheduleState45.overrides || typeof tvScheduleState45.overrides !== "object") tvScheduleState45.overrides = {};
+  const ovMap = tvScheduleState45.overrides[todayISO] || {};
+
+  const dBox = $("hdTodayList");
+  if (dBox) {
+    const list = tvScheduleState45.ders || [];
+    if (!list.length) {
+      dBox.innerHTML = `<div class="privacy-mini-note">Henüz ders eklenmedi. Aşağıdan yeni ders ekleyebilirsiniz.</div>`;
+    } else {
+      dBox.innerHTML = list.map((d, idx) => {
+        const ov = ovMap[d.id] || {};
+        const shift = Number(ov.shiftMin) || 0;
+        const effStart = _fmtMin45(_parseHhMm45(d.start) + shift);
+        return `<div class="hd-row" data-ders-idx="${idx}">
+          <div class="hd-row-top">
+            <div>
+              <div class="hd-row-name">${escHtml(d.title)}${ov.cancelled ? " (İPTAL)" : ""}${ov.started ? " • 🟢 BAŞLADI" : ""}</div>
+              <div class="hd-row-meta">${escHtml(d.target || "Tüm Medrese")} • ${effStart}${shift ? ` (${shift > 0 ? "+" : ""}${shift} dk)` : ""}</div>
+            </div>
+            <button type="button" class="hd-chip-btn is-danger" data-hd-act="del-ders">Sil</button>
+          </div>
+          <div class="hd-row-acts">
+            <button type="button" class="hd-chip-btn" data-hd-act="shift" data-min="15">+15 Dk</button>
+            <button type="button" class="hd-chip-btn" data-hd-act="shift" data-min="30">+30 Dk</button>
+            <button type="button" class="hd-chip-btn" data-hd-act="shift" data-min="-15">-15 Dk</button>
+            <button type="button" class="hd-chip-btn ${ov.started ? "is-active" : ""}" data-hd-act="start">Başladı</button>
+            <button type="button" class="hd-chip-btn ${ov.cancelled ? "is-danger" : ""}" data-hd-act="cancel">İptal</button>
+            <button type="button" class="hd-chip-btn" data-hd-act="reset">Sıfırla</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+  }
+
+  const nBox = $("hdNamazList");
+  if (nBox) {
+    const nList = tvScheduleState45.namaz || [];
+    if (!nList.length) {
+      nBox.innerHTML = `<div class="privacy-mini-note">Namaz vakti eklenmedi.</div>`;
+    } else {
+      nBox.innerHTML = nList.map((n, idx) => `
+        <div class="hd-row" data-namaz-idx="${idx}" style="flex-direction:row;align-items:center;justify-content:space-between;">
+          <div><strong>${escHtml(n.name)}</strong> <span class="hd-row-meta">• ${escHtml(n.time)}</span></div>
+          <button type="button" class="hd-chip-btn is-danger" data-hd-act="del-namaz">Sil</button>
+        </div>
+      `).join("");
+    }
+  }
+}
+
+function openHocaDersSheet() {
+  const ov = $("hocaDersSheetOverlay");
+  if (!ov) return;
+  renderHocaDersSheetLists45();
+  ov.classList.remove("hidden");
+  ov.setAttribute("aria-hidden", "false");
+  pushNavHistoryState45("sheet_ders");
+}
+function closeHocaDersSheet() {
+  const ov = $("hocaDersSheetOverlay");
+  if (!ov) return;
+  ov.classList.add("hidden");
+  ov.setAttribute("aria-hidden", "true");
+}
+
+if ($("homeDersProgramCard")) {
+  $("homeDersProgramCard").addEventListener("click", openHocaDersSheet);
+  $("homeDersProgramCard").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openHocaDersSheet(); } });
+}
+if ($("closeHocaDersSheetBtn")) $("closeHocaDersSheetBtn").addEventListener("click", closeHocaDersSheet);
+if ($("hocaDersSheetOverlay")) {
+  $("hocaDersSheetOverlay").addEventListener("click", (e) => { if (e.target === $("hocaDersSheetOverlay")) closeHocaDersSheet(); });
+}
+
+if ($("hdTodayList")) {
+  $("hdTodayList").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-hd-act]");
+    if (!btn) return;
+    const row = btn.closest(".hd-row");
+    const idx = Number(row && row.getAttribute("data-ders-idx"));
+    const item = tvScheduleState45.ders[idx];
+    if (!item) return;
+    const todayISO = getTodayISO();
+    if (!tvScheduleState45.overrides[todayISO]) tvScheduleState45.overrides[todayISO] = {};
+    const cur = tvScheduleState45.overrides[todayISO][item.id] || {};
+    const act = btn.getAttribute("data-hd-act");
+    if (act === "del-ders") {
+      tvScheduleState45.ders.splice(idx, 1);
+    } else if (act === "shift") {
+      cur.shiftMin = (Number(cur.shiftMin) || 0) + (Number(btn.getAttribute("data-min")) || 0);
+      cur.cancelled = false;
+      tvScheduleState45.overrides[todayISO][item.id] = cur;
+    } else if (act === "start") {
+      cur.started = !cur.started;
+      cur.cancelled = false;
+      tvScheduleState45.overrides[todayISO][item.id] = cur;
+    } else if (act === "cancel") {
+      cur.cancelled = !cur.cancelled;
+      cur.started = false;
+      tvScheduleState45.overrides[todayISO][item.id] = cur;
+    } else if (act === "reset") {
+      delete tvScheduleState45.overrides[todayISO][item.id];
+    }
+    renderHocaDersSheetLists45();
+    renderHomeDersQuickCard();
+  });
+}
+
+if ($("hdNamazList")) {
+  $("hdNamazList").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-hd-act='del-namaz']");
+    if (!btn) return;
+    const row = btn.closest(".hd-row");
+    const idx = Number(row && row.getAttribute("data-namaz-idx"));
+    if (Number.isFinite(idx)) {
+      tvScheduleState45.namaz.splice(idx, 1);
+      renderHocaDersSheetLists45();
+      renderHomeDersQuickCard();
+    }
+  });
+}
+
+if ($("hdAddDersBtn")) {
+  $("hdAddDersBtn").addEventListener("click", () => {
+    const title = ($("hdNewTitle")?.value || "").trim();
+    const target = ($("hdNewTarget")?.value || "").trim() || "Tüm Medrese";
+    const start = ($("hdNewStart")?.value || "").trim() || "14:30";
+    const end = ($("hdNewEnd")?.value || "").trim() || "15:15";
+    if (!title) { showToast("Ders adını yazın."); return; }
+    tvScheduleState45.ders.push({ id: "d_" + Date.now(), days: [1, 2, 3, 4, 5, 6], title, target, start, end });
+    if ($("hdNewTitle")) $("hdNewTitle").value = "";
+    renderHocaDersSheetLists45();
+    renderHomeDersQuickCard();
+  });
+}
+
+if ($("hdAddNamazBtn")) {
+  $("hdAddNamazBtn").addEventListener("click", () => {
+    const name = ($("hdNamazName")?.value || "").trim();
+    const time = ($("hdNamazTime")?.value || "").trim();
+    if (!name || !time) { showToast("Vakit adı ve saatini girin."); return; }
+    tvScheduleState45.namaz.push({ name, time });
+    if ($("hdNamazName")) $("hdNamazName").value = "";
+    renderHocaDersSheetLists45();
+    renderHomeDersQuickCard();
+  });
+}
+
+if ($("hdSaveScheduleBtn")) {
+  $("hdSaveScheduleBtn").addEventListener("click", async () => {
+    const btn = $("hdSaveScheduleBtn");
+    if (!isSupabaseConfigured()) { showToast("Supabase ayarlı değil."); return; }
+    btn.disabled = true;
+    setManeviAdminHint("hdSaveStatus", "⏳ TV programı sunucuya gönderiliyor...", "info");
+    try {
+      if (!_tvAdminLoaded) {
+        const rows = await sbFetch("/tv_config?id=eq.main&select=*").catch(() => []);
+        if (Array.isArray(rows) && rows[0]) { tvAdminConfig = { ...tvAdminConfig, ...rows[0] }; _tvAdminLoaded = true; }
+      }
+      await persistTvConfigSafe45(tvAdminConfig);
+      renderHomeDersQuickCard();
+      setManeviAdminHint("hdSaveStatus", "✅ Kaydedildi! TV geri sayım bandı anında güncellendi.", "ok");
+      playAllahRaziOlsun();
+      showToast("✅ Ders & Namaz programı TV'ye gönderildi");
+    } catch (err) {
+      setManeviAdminHint("hdSaveStatus", "⚠️ Hata: " + (err.message || err), "err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+async function bootLoadTvScheduleForHome45() {
+  if (_tvMetaBootLoaded45 || !isSupabaseConfigured()) { renderHomeDersQuickCard(); return; }
+  _tvMetaBootLoaded45 = true;
+  try {
+    const rows = await sbFetch("/tv_config?id=eq.main&select=*");
+    if (Array.isArray(rows) && rows[0]) {
+      tvAdminConfig = { ...tvAdminConfig, ...rows[0] };
+      _tvAdminLoaded = true;
+      ensureTvMetaHydrated45();
+      renderHomeDersQuickCard();
+    }
+  } catch (_) {}
+}
+setTimeout(() => { void bootLoadTvScheduleForHome45(); }, 1200);
+setInterval(renderHomeDersQuickCard, 30000);
+
+// 3) ANDROID GERİ TUŞU (HISTORY API) + iPHONE AKILLI YÜZEN GERİ PİLİ + SOL KENAR KAYDIRMA
+let _handlingPop45 = false;
+let _lastHomeBackPressMs45 = 0;
+let _lastScrollY45 = 0;
+let _scrollIdleTimer45 = null;
+
+function pushNavHistoryState45(tag) {
+  if (_handlingPop45) return;
+  try { window.history.pushState({ farukiyeNav: tag, ts: Date.now() }, ""); } catch (_) {}
+}
+
+function getActivePage45() {
+  for (let i = 0; i < ALL_PAGES.length; i++) {
+    if (ALL_PAGES[i] && !ALL_PAGES[i].classList.contains("hidden")) return ALL_PAGES[i];
+  }
+  return pageHome;
+}
+
+function getVisibleBackBtnForPage45(pg) {
+  if (!pg || pg === pageHome) return null;
+  const map = new Map([
+    [pageGunlukGroups, $("backFromGunlukGroupsBtn")],
+    [pageGunlukDetail, $("backFromGunlukDetailBtn")],
+    [pageTalebeGroups, $("backFromTalebeGroupsBtn")],
+    [pageTalebeDetail, $("backFromTalebeDetailBtn")],
+    [pageRaporGroups, $("backFromRaporGroupsBtn")],
+    [pageRaporStudents, $("backFromRaporStudentsBtn")],
+    [pageRaporDetail, $("backFromRaporDetailBtn")],
+    [pageDashboard, $("backFromDashboardBtn")],
+    [pageHazirlik, $("backFromHazirlikBtn")],
+    [pageHadis, $("backFromHadisBtn")],
+    [pageNamaz, $("backFromNamazBtn")],
+    [pageYoneticiAuth, $("backFromYoneticiAuthBtn")],
+    [pageYoneticiPanel, $("backFromYoneticiPanelBtn")],
+    [pageSettings, $("backFromSettingsBtn")]
+  ]);
+  return map.get(pg) || null;
+}
+
+function closeTopOpenOverlay45() {
+  const overlays = [
+    ["weeklyPdfModal", () => $("closeWeeklyPdfBtn")?.click()],
+    ["hocaDersSheetOverlay", closeHocaDersSheet],
+    ["maneviDetailSheetOverlay", () => { if (typeof closeManeviDetailSheet === "function") closeManeviDetailSheet(); }],
+    ["islemlerSheetOverlay", () => { if (typeof closeIslemlerSheet === "function") closeIslemlerSheet(); }],
+    ["notifSheetOverlay", () => { if (typeof closeNotifSheet === "function") closeNotifSheet(); }]
+  ];
+  for (const [id, fn] of overlays) {
+    const el = $(id);
+    if (el && !el.classList.contains("hidden")) {
+      fn();
+      return true;
+    }
+  }
+  return false;
+}
+
+function performSmartBack45(fromPopstate = false) {
+  if (closeTopOpenOverlay45()) return true;
+  const cur = getActivePage45();
+  if (cur && cur !== pageHome) {
+    const btn = getVisibleBackBtnForPage45(cur);
+    _handlingPop45 = fromPopstate;
+    try {
+      if (btn) btn.click();
+      else navigateTo(pageHome);
+    } finally {
+      _handlingPop45 = false;
+    }
+    return true;
+  }
+  return false;
+}
+
+function onAppNavigateUpdateBackUi(targetPage) {
+  const pill = $("floatingBackPill"), lbl = $("floatingBackLabel");
+  if (targetPage && targetPage !== pageHome) {
+    pushNavHistoryState45(targetPage.id || "subpage");
+    if (pill) {
+      pill.classList.remove("hidden", "is-dim");
+      const btn = getVisibleBackBtnForPage45(targetPage);
+      if (lbl) lbl.textContent = btn ? btn.textContent.replace(/^←\s*/, "").trim() || "Geri" : "Geri";
+    }
+  } else if (pill) {
+    pill.classList.add("hidden");
+  }
+}
+
+// Sheet açılışlarında da history kaydı ekle ki Android Geri tuşu önce çekmeceyi kapatsın
+["openIslemlerSheet", "openNotifSheet", "openManeviDetailSheet"].forEach((fnName) => {
+  if (typeof window[fnName] === "function") {
+    const orig = window[fnName];
+    window[fnName] = function (...args) {
+      const r = orig.apply(this, args);
+      pushNavHistoryState45(fnName);
+      return r;
+    };
+  }
+});
+
+// Başlangıç sentinel state (Android geri tuşu Ana Sayfada uygulamayı yanlışlıkla kapatmasın)
+try {
+  window.history.replaceState({ farukiyeBase: true }, "");
+  window.history.pushState({ farukiyeGuard: true }, "");
+} catch (_) {}
+
+window.addEventListener("popstate", () => {
+  if (performSmartBack45(true)) {
+    // Alt sayfadan döndük; hala uygulama içinde kalmak için bir guard bırak
+    if (getActivePage45() === pageHome) {
+      try { window.history.pushState({ farukiyeGuard: true }, ""); } catch (_) {}
+    }
+    return;
+  }
+  // Ana Sayfadayız: 2 saniye içinde ikinci kez geri basılmazsa çıkışı engelle!
+  const now = Date.now();
+  if (now - _lastHomeBackPressMs45 < 2000) {
+    try { window.history.back(); } catch (_) {}
+  } else {
+    _lastHomeBackPressMs45 = now;
+    showToast("Çıkmak için tekrar geri basın");
+    try { window.history.pushState({ farukiyeGuard: true }, ""); } catch (_) {}
+  }
+});
+
+// Yüzen Akıllı Geri Pili (iPhone & Mobil) + Scroll Takibi
+if ($("floatingBackPill")) {
+  $("floatingBackPill").addEventListener("click", () => { performSmartBack45(false); });
+}
+window.addEventListener("scroll", () => {
+  const pill = $("floatingBackPill");
+  if (!pill || pill.classList.contains("hidden")) return;
+  const y = window.scrollY || document.documentElement.scrollTop || 0;
+  if (y > _lastScrollY45 + 10 && y > 40) pill.classList.add("is-dim");
+  else if (y < _lastScrollY45 - 6 || y <= 40) pill.classList.remove("is-dim");
+  _lastScrollY45 = y;
+  clearTimeout(_scrollIdleTimer45);
+  _scrollIdleTimer45 = setTimeout(() => { pill.classList.remove("is-dim"); }, 650);
+}, { passive: true });
+
+// iPhone Sol Kenardan Sağa Kaydırma (Edge-Swipe Back)
+let _edgeTouchX45 = 0, _edgeTouchY45 = 0, _edgeActive45 = false;
+document.addEventListener("touchstart", (e) => {
+  if (!e.touches || e.touches.length !== 1) return;
+  const t = e.touches[0];
+  if (t.clientX <= 26 && getActivePage45() !== pageHome) {
+    _edgeTouchX45 = t.clientX;
+    _edgeTouchY45 = t.clientY;
+    _edgeActive45 = true;
+  } else {
+    _edgeActive45 = false;
+  }
+}, { passive: true });
+document.addEventListener("touchend", (e) => {
+  if (!_edgeActive45 || !e.changedTouches || !e.changedTouches.length) return;
+  _edgeActive45 = false;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - _edgeTouchX45;
+  const dy = Math.abs(t.clientY - _edgeTouchY45);
+  if (dx >= 75 && dy <= 55) performSmartBack45(false);
+}, { passive: true });

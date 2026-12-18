@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" />
-  <link rel="stylesheet" href="tv.css?v=ist44" />
+  <link rel="stylesheet" href="tv.css?v=ist45" />
 </head>
 <body data-tv-theme="gece" data-tv-anim="acik" data-slide-mode="normal">
 
@@ -31,36 +31,48 @@
   <!-- 1920x1080 Kilitli Yayın Sahnesi -->
   <div id="tvViewport" class="tv-viewport">
     <div id="tvCanvas" class="tv-canvas">
-      <!-- Katman 1: Sinema Arka Plan Fotoğrafı -->
+      <!-- Katman 1: Fotorealistis Sinema Arka Plan + Mevsim Atmosfer Katmanı -->
       <div id="tvPhotoBg" class="tv-photo-bg" aria-hidden="true"></div>
       <div class="tv-photo-scrim" aria-hidden="true"></div>
       <div id="tvThemeFxOverlay" class="tv-theme-fx-overlay" aria-hidden="true"></div>
 
-      <!-- Katman 2: 60fps Fraktal Şimşek, Mevsim Partikülleri, Çınar Yaprakları & Konfeti -->
+      <!-- Katman 2: 60fps Canvas (Fraktal Şimşek, 3D Dönen Çınar Yaprakları, 3 Katmanlı Kar, Sis, Bokeh, Konfeti) -->
       <canvas id="tvAmbientCanvas" class="tv-ambient-canvas" width="1920" height="1080" aria-hidden="true"></canvas>
 
-      <!-- Katman 3: Sağ Üst Köşe Canlı Mevsim Ornamenleri (Kırmızı Bölge'de Gizli) -->
+      <!-- Katman 3: 5 Fotorealistis 3D Sağ Üst Köşe Mevsim Ornameni (Kırmızı Bölge'de Gizli) -->
       <div id="tvCornerOrnament" class="tv-corner-ornament" aria-hidden="true">
-        <div id="tvKandilDecor" class="tv-kandil-decor">
+        <div class="tv-corner-item tv-corner-gece">
           <div class="tv-kandil-glow"></div>
           <img src="tv-assets/tv-kandil-3d.png" alt="" class="tv-kandil-img" />
         </div>
-        <div id="tvCornerSvgHost" class="tv-corner-svg-host"></div>
+        <div class="tv-corner-item tv-corner-kis">
+          <img src="tv-assets/tv-corner-kis.png" alt="" class="tv-branch-img" />
+        </div>
+        <div class="tv-corner-item tv-corner-yayla">
+          <img src="tv-assets/tv-corner-yayla.png" alt="" class="tv-branch-img" />
+        </div>
+        <div class="tv-corner-item tv-corner-yaz">
+          <img src="tv-assets/tv-corner-yaz.png" alt="" class="tv-branch-img" />
+        </div>
+        <div class="tv-corner-item tv-corner-gunesli">
+          <div class="tv-sun-orb"></div>
+          <img src="tv-assets/tv-corner-gunesli.png" alt="" class="tv-branch-img" />
+        </div>
       </div>
 
       <!-- Demo Kontrol Çubuğu (?demo=1) -->
       <div id="tvDemoBar" class="tv-demo-bar hidden">
-        <span class="tv-demo-pill">DEMO</span>
+        <span class="tv-demo-pill">DEMO • ist45</span>
         <select id="demoThemeSel" title="5 Sinema 3D Tema">
-          <option value="gece">Gece / Kandil</option>
-          <option value="kis">Kış / Kar</option>
-          <option value="yayla">Sisli Yayla</option>
-          <option value="yaz">Yaz &amp; Çınar</option>
-          <option value="gunesli">Güneşli</option>
+          <option value="gece">🌙 Gece / Kandil</option>
+          <option value="kis">❄️ Kış / Kar</option>
+          <option value="yayla">🌫️ Sisli Yayla</option>
+          <option value="yaz">🍂 Yaz &amp; Çınar</option>
+          <option value="gunesli">☀️ Güneşli</option>
         </select>
         <button id="demoRaceToggleBtn" type="button">F1 / MotoGP</button>
-        <button id="demoRedToggleBtn" type="button">Kırmızı Bölge</button>
         <button id="demoVocabToggleBtn" type="button">10 Kelime</button>
+        <button id="demoRedToggleBtn" type="button">Kırmızı Bölge</button>
         <button id="demoBreakingBtn" type="button">Breaking Test</button>
         <button id="demoStrikeBtn" type="button">Şimşek Test</button>
       </div>
@@ -74,7 +86,7 @@
             </div>
             <div class="tv-brand-text">
               <div class="tv-brand-title">JHENAİDAH FARUKİYE <span>• CANLI TAKİP PANOSU</span></div>
-              <div id="tvSubMeta" class="tv-brand-sub">Hafızlık • Hafızlık B • Hazırlık Ezber • Türkçe Köşesi</div>
+              <div id="tvSubMeta" class="tv-brand-sub">Hafızlık • Hafızlık B • Hazırlık Ezber • Türkçe Köşesi • v.ist45</div>
             </div>
           </div>
 
@@ -149,6 +161,6 @@
     </div>
   </div>
 
-  <script src="tv.js?v=ist44" defer></script>
+  <script src="tv.js?v=ist45" defer></script>
 </body>
 </html>

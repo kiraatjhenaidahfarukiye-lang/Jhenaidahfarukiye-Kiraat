@@ -6912,3 +6912,49 @@ body[data-theme="gece"] .t-photo-btn,
 body[data-theme="gece"] .t-photo-placeholder {
   color: #f7eed8;
 }
+
+
+/* ============================================================================
+   v=ist35: BERANDA DERS & NAMAZ HIZLI KARTI • AKILLI YÜZEN GERİ PİLİ • SLAYT SIRASI
+   ============================================================================ */
+.home-ders-quick-card { margin: 0 0 12px 0; padding: 12px 14px; border-radius: 18px; background: linear-gradient(135deg, rgba(11, 35, 62, 0.94) 0%, rgba(18, 56, 86, 0.92) 100%); border: 1.5px solid rgba(229, 206, 154, 0.55); box-shadow: 0 10px 26px rgba(8, 25, 45, 0.22); color: #fffdf7; cursor: pointer; transition: transform 0.16s ease; }
+.home-ders-quick-card:active { transform: scale(0.985); }
+.hdq-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+.hdq-badge { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.5px; color: #fef08a; background: rgba(245, 158, 11, 0.22); border: 1px solid rgba(251, 191, 36, 0.55); padding: 3px 9px; border-radius: 999px; }
+.hdq-cta { font-size: 0.76rem; font-weight: 800; color: #e5ce9a; background: rgba(255, 255, 255, 0.10); padding: 3px 10px; border-radius: 999px; }
+.hdq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hdq-item { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.hdq-lbl { display: block; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.5px; color: #cbd5e1; margin-bottom: 3px; }
+.hdq-val { display: block; font-size: 0.80rem; font-weight: 800; color: #fffdf7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.hd-sec-box { background: rgba(15, 43, 70, 0.05); border: 1px solid rgba(15, 43, 70, 0.14); border-radius: 14px; padding: 11px 12px; }
+.hd-sec-title { font-size: 0.86rem; font-weight: 800; color: #0f2b46; margin-bottom: 8px; }
+.hd-list { display: flex; flex-direction: column; gap: 7px; }
+.hd-row { background: #ffffff; border: 1px solid rgba(15, 43, 70, 0.14); border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; }
+.hd-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hd-row-name { font-size: 0.86rem; font-weight: 800; color: #0f2b46; }
+.hd-row-meta { font-size: 0.74rem; color: #475569; font-weight: 600; }
+.hd-row-acts { display: flex; flex-wrap: wrap; gap: 5px; }
+.hd-chip-btn { border: 1px solid rgba(15, 43, 70, 0.22); background: #f8fafc; color: #0f2b46; border-radius: 8px; padding: 4px 8px; font-size: 0.73rem; font-weight: 800; cursor: pointer; }
+.hd-chip-btn.is-active { background: #10b981; color: #ffffff; border-color: #059669; }
+.hd-chip-btn.is-danger { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+.hd-add-grid { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
+.hd-add-grid input, .hd-time-pair input { padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(15, 43, 70, 0.22); font-size: 0.84rem; font-weight: 600; background: #ffffff; color: #0f2b46; }
+.hd-time-pair { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+.tv-order-list { display: flex; flex-direction: column; gap: 5px; }
+.tv-order-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px; border-radius: 9px; background: rgba(15, 43, 70, 0.05); border: 1px solid rgba(15, 43, 70, 0.12); font-size: 0.80rem; font-weight: 700; color: #0f2b46; }
+.tv-order-btns { display: flex; gap: 4px; }
+.tv-order-btns button { width: 28px; height: 26px; border-radius: 7px; border: 1px solid rgba(15, 43, 70, 0.22); background: #ffffff; color: #0f2b46; font-weight: 900; cursor: pointer; }
+
+.floating-back-pill {
+  position: fixed; left: 14px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 950;
+  display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border-radius: 999px;
+  border: 1.5px solid rgba(229, 206, 154, 0.72); background: rgba(10, 34, 58, 0.90); color: #fffdf7;
+  font-size: 0.88rem; font-weight: 800; letter-spacing: 0.2px; box-shadow: 0 10px 28px rgba(4, 15, 30, 0.42);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+.floating-back-pill:active { transform: scale(0.93); }
+.floating-back-pill.is-dim { opacity: 0.40; transform: translate3d(0, 6px, 0) scale(0.92); }
+.fbp-ico { font-size: 1.05rem; line-height: 1; color: #f0c257; }

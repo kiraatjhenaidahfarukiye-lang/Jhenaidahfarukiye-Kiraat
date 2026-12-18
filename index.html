@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist34">
+  <link rel="stylesheet" href="style.css?v=ist35">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -308,6 +308,48 @@
 
 
   <!-- Haftalık Manevi Program Detay & Gelecek Hafta Önizleme Penceresi (v=ist36) -->
+    <!-- HOCA DERS & NAMAZ PROGRAMI HIZLI AYAR ÇEKMECESİ (PİN GEREKMEZ) -->
+  <div id="hocaDersSheetOverlay" class="sheet-overlay hidden" aria-hidden="true">
+    <div class="sheet-card manevi-sheet-card" role="dialog" aria-modal="true" aria-label="Ders ve Namaz Programı">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-title">⏰ Ders &amp; Namaz Programı (TV)</div>
+          <div class="sheet-sub">Tüm hocalar hızlıca saat kaydırabilir • Yönetici PIN gerekmez</div>
+        </div>
+        <button id="closeHocaDersSheetBtn" class="sheet-close-btn" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="sheet-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="hd-sec-box">
+          <div class="hd-sec-title">📚 Bugünkü Dersler (Anlık Kaydır / Başlat)</div>
+          <div id="hdTodayList" class="hd-list"></div>
+          <div class="hd-add-grid">
+            <input id="hdNewTitle" type="text" placeholder="Ders adı (örn: Türkçe Dersi)" />
+            <input id="hdNewTarget" type="text" placeholder="Grup (örn: Hafızlık &amp; B)" />
+            <div class="hd-time-pair">
+              <input id="hdNewStart" type="time" value="14:30" title="Başlangıç" />
+              <input id="hdNewEnd" type="time" value="15:15" title="Bitiş" />
+              <button id="hdAddDersBtn" class="st-btn" type="button">+ Ders Ekle</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hd-sec-box">
+          <div class="hd-sec-title">🕌 Medrese Namaz Programı Saatleri</div>
+          <div id="hdNamazList" class="hd-list"></div>
+          <div class="hd-time-pair" style="margin-top:8px;">
+            <input id="hdNamazName" type="text" placeholder="Vakit adı (örn: İkindi)" style="flex:1;" />
+            <input id="hdNamazTime" type="time" value="15:05" />
+            <button id="hdAddNamazBtn" class="st-btn" type="button">+ Vakit</button>
+          </div>
+        </div>
+
+        <button id="hdSaveScheduleBtn" class="btn btn-primary" type="button" style="width:100%;">💾 TV'ye Kaydet &amp; Anında Yayınla</button>
+        <div id="hdSaveStatus" class="notif-hint-line hidden"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="maneviDetailSheetOverlay" class="sheet-overlay hidden" aria-hidden="true">
     <div class="sheet-card manevi-sheet-card" role="dialog" aria-modal="true" aria-label="Haftalık Manevi Program">
       <div class="sheet-handle"></div>
@@ -506,7 +548,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist45</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -573,6 +615,24 @@
           <div id="hmvTileCuma" class="hmv-duty-tile">
             <span class="hmv-duty-lbl">CUMA • Aşır</span>
             <strong id="hmvCumaName" class="hmv-duty-val">—</strong>
+          </div>
+        </div>
+      </div>
+
+            <!-- 2B. DERS & NAMAZ PROGRAMI HIZLI KARTI (TÜM HOCALAR • PİN GEREKMEZ) -->
+      <div id="homeDersProgramCard" class="home-ders-quick-card" role="button" tabindex="0" aria-label="Ders ve Namaz Saatlerini Ayarla">
+        <div class="hdq-top">
+          <span class="hdq-badge">⏰ DERS &amp; NAMAZ SAATLERİ (TV)</span>
+          <span class="hdq-cta">Ayarla / Kaydır ›</span>
+        </div>
+        <div class="hdq-grid">
+          <div class="hdq-item">
+            <span class="hdq-lbl">SIRADAKİ DERS</span>
+            <strong id="homeNextDersVal" class="hdq-val">Program ayarlamak için dokunun</strong>
+          </div>
+          <div class="hdq-item">
+            <span class="hdq-lbl">SIRADAKİ NAMAZ</span>
+            <strong id="homeNextNamazVal" class="hdq-val">Namaz saati ekleyin</strong>
           </div>
         </div>
       </div>
@@ -811,17 +871,6 @@
         <select id="dashGroupFilter">
           <option value="ALL">Tüm Gruplar</option>
         </select>
-              <div style="margin-top:10px;">
-                <label class="check-row"><input id="tvAutoThemeCheck" type="checkbox" /> <span>Auto-Tema (Sabah Güneşli • Öğleden Sonra Yaz • Akşam Gece)</span></label>
-              </div>
-              <div style="margin-top:10px;">
-                <span class="field-lbl">Haftalık 10 Türkçe Kelime (Aylık Excel/CSV Yükle)</span>
-                <div class="form-row" style="gap:8px;flex-wrap:wrap;">
-                  <input id="tvVocabFileInput" type="file" accept=".csv,.xlsx,.xls" />
-                  <button type="button" id="tvVocabTemplateBtn" class="btn btn-sm btn-ghost">Şablon İndir</button>
-                </div>
-                <div id="tvVocabStatus" class="muted-note" style="margin-top:4px;">Varsayılan 10 kelime aktif</div>
-              </div>
       </div>
       <div class="kpi-grid">
         <div class="kpi-box">
@@ -1464,7 +1513,30 @@
             <label class="donem-chk-item"><input type="checkbox" id="tvSlideHadisGalChk" checked /><span>۞ Hadis (3 Dil) &amp; 📸 Medrese Anıları</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvSlideManeviChk" checked /><span>🎙️ Haftalık Manevi Program</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvSlideVideoChk" checked /><span>🎬 Özel Tebrik / AI Videosu</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvSlideVocabChk" checked /><span>🔤 Haftanın 10 Türkçe Kelimesi</span></label>
           </div>
+          <div style="margin-top:9px;padding-top:8px;border-top:1px dashed rgba(15,43,70,0.16);">
+            <label class="donem-chk-item" style="width:100%;">
+              <input type="checkbox" id="tvAutoThemeChk" />
+              <span>☀️ Auto-Tema (Sabah Güneşli • Öğleden Sonra Yaz • Akşam Gece)</span>
+            </label>
+          </div>
+          <div style="margin-top:9px;padding-top:8px;border-top:1px dashed rgba(15,43,70,0.16);">
+            <div class="field-lbl" style="margin-bottom:5px;">🔀 Slayt Gösterim Sırası (Yukarı / Aşağı Taşı)</div>
+            <div id="tvSlideOrderList" class="tv-order-list"></div>
+          </div>
+        </div>
+
+        <div class="student-card import-card-box" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">🔤 Haftanın 10 Türkçe Kelimesi (Aylık Excel/CSV Yükle)</span>
+          </div>
+          <div class="privacy-mini-note" style="margin-bottom:7px;">Ayda 1 kez yükleyin (1–4. Hafta × 10 kelime). Sistem her hafta otomatik sıradaki 10 kelimeye geçer. İşlem %100 tarayıcıda yerel yapılır.</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+            <input id="tvVocabFileInput" type="file" accept=".csv,.xlsx,.xls" style="flex:1;min-width:170px;" />
+            <button id="tvVocabTemplateBtn" class="st-btn" type="button">📥 Şablon İndir (.csv)</button>
+          </div>
+          <div id="tvVocabStatus" class="privacy-mini-note" style="margin-top:6px;font-weight:700;">Varsayılan 10 kelime aktif (Kaydet butonuna basarak TV'ye gönderin)</div>
         </div>
 
         <div class="student-card import-card-box" style="margin-bottom:10px;">
@@ -1791,6 +1863,12 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist44" defer></script>
+  <script src="app.js?v=ist45" defer></script>
+  <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
+  <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
+    <span class="fbp-ico">←</span>
+    <span id="floatingBackLabel" class="fbp-lbl">Geri</span>
+  </button>
+
 </body>
 </html>

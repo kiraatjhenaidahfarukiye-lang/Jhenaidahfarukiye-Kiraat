@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" />
-  <link rel="stylesheet" href="tv.css?v=ist47" />
+  <link rel="stylesheet" href="tv.css?v=ist49" />
 </head>
-<body data-tv-theme="gece" data-tv-anim="acik" data-slide-mode="normal" data-red-concept="storm" data-red-session="1">
+<body data-tv-theme="gece" data-tv-anim="acik" data-slide-mode="normal" data-red-concept="storm" data-red-session="1" data-race-mode="f1">
 
   <!-- Erişim Anahtarı Kilidi -->
   <div id="tvLockOverlay" class="tv-lock-overlay hidden">
@@ -36,10 +36,10 @@
       <div class="tv-photo-scrim" aria-hidden="true"></div>
       <div id="tvThemeFxOverlay" class="tv-theme-fx-overlay" aria-hidden="true"></div>
 
-      <!-- Katman 2: 60fps Canvas (Fraktal Şimşek, Radar, Bara, Çınar Yaprakları, Kar, Konfeti) -->
+      <!-- Katman 2: 60fps Canvas -->
       <canvas id="tvAmbientCanvas" class="tv-ambient-canvas" width="1920" height="1080" aria-hidden="true"></canvas>
 
-      <!-- Katman 3: 7 Fotorealistis 3D Sağ Üst Köşe Mevsim Ornameni (Kırmızı Bölge'de Gizli) -->
+      <!-- Katman 3: 7 Fotorealistis 3D Sağ Üst Köşe Mevsim Ornameni (OPSİ A: Header Sağ Üstünde, Kartlara 0% Temas) -->
       <div id="tvCornerOrnament" class="tv-corner-ornament" aria-hidden="true">
         <div class="tv-corner-item tv-corner-gece">
           <div class="tv-kandil-glow"></div>
@@ -59,17 +59,17 @@
           <img src="tv-assets/tv-corner-gunesli.png" alt="" class="tv-branch-img" />
         </div>
         <div class="tv-corner-item tv-corner-ilkbahar">
-          <img src="tv-assets/tv-corner-ilkbahar.png" alt="" class="tv-branch-img" />
+          <img src="tv-assets/tv-corner-ilkbahar.png?v=49" alt="" class="tv-branch-img" />
         </div>
         <div class="tv-corner-item tv-corner-cuma">
           <div class="tv-kandil-glow is-emerald"></div>
-          <img src="tv-assets/tv-corner-cuma.png" alt="" class="tv-kandil-img" />
+          <img src="tv-assets/tv-corner-cuma.png?v=49" alt="" class="tv-kandil-img" />
         </div>
       </div>
 
       <!-- Demo Kontrol Çubuğu (?demo=1) -->
       <div id="tvDemoBar" class="tv-demo-bar hidden">
-        <span class="tv-demo-pill">DEMO • ist47</span>
+        <span class="tv-demo-pill">DEMO • ist49</span>
         <select id="demoThemeSel" title="7 Sinema 3D Tema">
           <option value="gece">🌙 Gece / Kandil</option>
           <option value="kis">❄️ Kış / Kar</option>
@@ -79,6 +79,14 @@
           <option value="ilkbahar">🌸 İlkbahar / Bahar</option>
           <option value="cuma">🕌 Cuma Mübarek</option>
         </select>
+        <select id="demoRaceSel" title="6 Yarış Modu">
+          <option value="f1">🏎️ Formula 1</option>
+          <option value="motogp">🏍️ MotoGP</option>
+          <option value="rocket">🚀 Uzay Yarışı</option>
+          <option value="train">🚂 Hızlı Tren</option>
+          <option value="horse">🏇 At Yarışı</option>
+          <option value="boat">⛵ Boğaz Yarışı</option>
+        </select>
         <select id="demoRedSel" title="5 Vermeyen Konsepti">
           <option value="storm">⚡ Fırtına</option>
           <option value="radar">📡 Tactical Radar</option>
@@ -86,10 +94,10 @@
           <option value="lava">🌋 Ateş Hattı</option>
           <option value="pitstop">🏁 Pit Stop</option>
         </select>
-        <button id="demoRaceToggleBtn" type="button">F1 / MotoGP</button>
         <button id="demoVocabToggleBtn" type="button">10 Kelime</button>
+        <button id="demoStarsToggleBtn" type="button">10 Yıldız</button>
         <button id="demoRedToggleBtn" type="button">Kırmızı Bölge</button>
-        <button id="demoBreakingBtn" type="button">Breaking Test</button>
+        <button id="demoBreakingBtn" type="button">Breaking</button>
       </div>
 
       <!-- Katman 4: Ana Yayın İskeleti -->
@@ -101,7 +109,7 @@
             </div>
             <div class="tv-brand-text">
               <div class="tv-brand-title">JHENAİDAH FARUKİYE <span>• CANLI TAKİP PANOSU</span></div>
-              <div id="tvSubMeta" class="tv-brand-sub">Hafızlık • Hafızlık B • Hazırlık Ezber • Türkçe Köşesi • v.ist47</div>
+              <div id="tvSubMeta" class="tv-brand-sub">Hafızlık • Hafızlık B • Hazırlık Ezber • Türkçe Köşesi • v.ist49</div>
             </div>
           </div>
 
@@ -176,6 +184,6 @@
     </div>
   </div>
 
-  <script src="tv.js?v=ist47" defer></script>
+  <script src="tv.js?v=ist49" defer></script>
 </body>
 </html>

@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist36">
+  <link rel="stylesheet" href="style.css?v=ist39">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -549,7 +549,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist46</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist49</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -1470,13 +1470,15 @@
           </div>
           <div class="special-sched-row">
             <div>
-              <span class="field-lbl">TV Sinema 3D Teması (5 Ana Mevsim)</span>
+              <span class="field-lbl">TV Sinema 3D Teması (7 Mevsim)</span>
               <select id="tvThemeSelect" style="width:100%;">
                 <option value="gece">🌙 Gece / Kandil (İstanbul + 3D Pirinç Kandil)</option>
                 <option value="kis">❄️ Kış / Kar (3 Katmanlı Kar &amp; Buz)</option>
                 <option value="yayla">🌫️ Sisli Yayla (Paralaks Akan Sis)</option>
                 <option value="yaz">🍂 Yaz &amp; Çınar (3D Dönen Çınar Yaprakları)</option>
                 <option value="gunesli">☀️ Güneşli (Altın Işık Hüzmeleri)</option>
+                <option value="ilkbahar">🌸 İlkbahar / Bahar (Çiçek Dalı &amp; Yaprak)</option>
+                <option value="cuma">🕌 Cuma Mübarek (Zümrüt &amp; Altın Kandil)</option>
               </select>
             </div>
             <div>
@@ -1491,8 +1493,13 @@
             <div>
               <span class="field-lbl">Grup Yarışı Aracı</span>
               <select id="tvRaceModeSelect" style="width:100%;">
+                <option value="rotate">🔄 Her Turda Değişsin (6 Mod Otomatik)</option>
                 <option value="f1">🏎️ Formula 1 Yarışı</option>
                 <option value="motogp">🏍️ MotoGP Yarışı</option>
+                <option value="rocket">🚀 Uzay Yarışı (Roket)</option>
+                <option value="train">🚂 Hızlı Tren (Toplu Vagon)</option>
+                <option value="horse">🏇 At Yarışı (Osmanlı Süvarileri)</option>
+                <option value="boat">⛵ Boğaz Yarışı (Sürat Teknesi)</option>
               </select>
             </div>
             <div>
@@ -1525,6 +1532,49 @@
             <div class="field-lbl" style="margin-bottom:5px;">🔀 Slayt Gösterim Sırası (Yukarı / Aşağı Taşı)</div>
             <div id="tvSlideOrderList" class="tv-order-list"></div>
           </div>
+          <div class="special-sched-row" style="margin-top:8px;">
+            <div>
+              <span class="field-lbl">Auto-Tema Deseni (7 Tema)</span>
+              <select id="tvAutoPatternSel" style="width:100%;">
+                <option value="A">Pola A • Saatlik Döngü (12:00+ &amp; Cuma)</option>
+                <option value="B">Pola B • Günlük Tema (Pzt–Cmt &amp; Cuma)</option>
+              </select>
+            </div>
+            <div>
+              <span class="field-lbl">Vermeyen Konsepti (5 Stil)</span>
+              <select id="tvRedConceptSel" style="width:100%;">
+                <option value="rotate">🔄 Her Turda Değişsin (Varsayılan)</option>
+                <option value="storm">⚡ Fırtına (ARANIYOR / MOST WANTED)</option>
+                <option value="radar">📡 Tactical Radar (KOD KIRMIZI)</option>
+                <option value="dossier">🕵️ Gizli Dosya (TOP SECRET)</option>
+                <option value="lava">🌋 Ateş Hattı (HOT SEAT)</option>
+                <option value="pitstop">🏁 Pit Stop (PENALTY BOX)</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:7px;">
+            <span class="field-lbl">2× Tekrar Deseni (Bu Hafta &amp; Kırmızı Bölge • 1.5× Süre)</span>
+            <select id="tvRedRepeatSel" style="width:100%;">
+              <option value="A">Opsi A • Diselingi (1. TR → 2. EN MOST WANTED)</option>
+              <option value="B">Opsi B • 2× Ardışık</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="student-card import-card-box" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">📜 Aylık PDF Hadis Yükle (Auto-Crop Matan • 0% Typo)</span>
+            <span class="privacy-badge">🔒 %100 Yerel</span>
+          </div>
+          <div class="privacy-mini-note" style="margin-bottom:7px;">
+            Ayda 1 kez PDF yükleyin: ravî/sanad ve dipnot otomatik kesilir, 1–4. hafta Arapça matan görselleri yerel tarayıcıda hazırlanır. Pazartesi otomatik değişir; 5. haftada günlük dönüşüm yapar (TV, Daimi ve Manevi çekmecesiyle tam senkron).
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+            <input id="tvHadisPdfInput" type="file" accept="application/pdf" style="flex:1;min-width:170px;" />
+            <button id="tvSaveHadisSchedBtn" class="st-btn" type="button">💾 Aylık Hadis Planını Kaydet</button>
+          </div>
+          <div id="tvHadisPdfStatus" class="privacy-mini-note" style="margin-top:6px;font-weight:700;">Mevcut aylık hadis planı bekleniyor (PDF seçin)</div>
+          <div id="tvHadisPdfPreviewList" style="margin-top:6px;display:flex;flex-direction:column;gap:5px;"></div>
         </div>
 
         <div class="student-card import-card-box" style="margin-bottom:10px;">
@@ -1863,7 +1913,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist46" defer></script>
+  <script src="app.js?v=ist49" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

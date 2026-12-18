@@ -6974,3 +6974,5 @@ body[data-theme="gece"] .t-photo-placeholder {
   background: rgba(15, 43, 70, 0.05); border: 1px dashed rgba(15, 43, 70, 0.22);
   border-radius: 12px; padding: 9px 11px; font-size: 0.76rem; color: #334155; line-height: 1.45;
 }
+
+.tv-hadis-crop-thumb { max-height:84px; max-width:100%; object-fit:contain; background:#ffffff; border-radius:8px; padding:4px; border:1px solid rgba(15,43,70,0.22); }

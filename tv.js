@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist49)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist51)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -40,7 +40,7 @@ const RED_CONCEPT_META = {
   lava:    { s1Title: "ATEŞ HATTI",          s1Stamp: "KRİTİK",   s2Title: "DANGER ZONE • HOT SEAT",      s2Stamp: "HOT SEAT",      stinger1: "ATEŞ HATTI",             stinger2: "HOT SEAT ALERT" },
   pitstop: { s1Title: "PİT STOP • TELAFİ",   s1Stamp: "PİT STOP", s2Title: "PENALTY BOX • BACK ON TRACK", s2Stamp: "BACK ON TRACK", stinger1: "PİT STOP",               stinger2: "PENALTY BOX" }
 };
-const DEFAULT_SLIDE_ORDER = ["today", "race", "stars", "hadis_gallery", "vocab", "weekly", "redzone", "manevi", "video"];
+const DEFAULT_SLIDE_ORDER = ["today", "race", "stars", "streak", "hijri", "hadis_gallery", "vocab", "weekly", "redzone", "manevi", "video"];
 
 const WEEKDAY_MADRASAH_NAMAZ = [
   { name: "Sabah Namazı", time: "05:30", end: "06:10" },
@@ -100,6 +100,20 @@ const DEFAULT_TV_CONFIG = {
   slideSec: 16,
   raceMode: "rotate",
   vermediStyle: "dramatic",
+  guestMode: false,
+  hijriOffset: 0,
+  soundChime: true,
+  morningEnabled: true,
+  morningStart: "05:30",
+  morningEnd: "11:45",
+  sleepEnabled: true,
+  sleepStart: "21:45",
+  sleepEnd: "04:45",
+  namazScreenEnabled: true,
+  specialNotice: null,
+  remoteCmd: null,
+  morningTaps: null,
+  juzMilestones: [],
   tickerText: "",
   hadisAr: "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ",
   hadisTr: "Sizin en hayırlınız Kur’an’ı öğrenen ve öğretendir.",
@@ -112,7 +126,7 @@ const DEFAULT_TV_CONFIG = {
   specialVideoTitle: "Haftanın Özel Tebrik Videosu",
   specialVideoMuted: true,
   enabledSlides: {
-    today: true, race: true, stars: true, hadis_gallery: true,
+    today: true, race: true, stars: true, streak: true, hijri: true, hadis_gallery: true,
     vocab: true, weekly: true, redzone: true, manevi: true, video: true
   }
 };
@@ -504,7 +518,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist49", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist51", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -546,6 +560,20 @@ function normalizeTvConfig(raw) {
     slideSec: Math.min(45, Math.max(8, Number(c.slide_sec) || 16)),
     raceMode,
     vermediStyle: c.vermedi_style === "classic" ? "classic" : "dramatic",
+    guestMode: Boolean(meta.guest_mode),
+    hijriOffset: Math.max(-2, Math.min(2, Number(meta.hijri_offset) || 0)),
+    soundChime: meta.sound_chime !== false,
+    morningEnabled: meta.morning_enabled !== false,
+    morningStart: String(meta.morning_start || "05:30"),
+    morningEnd: String(meta.morning_end || "11:45"),
+    sleepEnabled: meta.sleep_enabled !== false,
+    sleepStart: String(meta.sleep_start || "21:45"),
+    sleepEnd: String(meta.sleep_end || "04:45"),
+    namazScreenEnabled: meta.namaz_screen_enabled !== false,
+    specialNotice: (meta.special_notice && typeof meta.special_notice === "object") ? meta.special_notice : null,
+    remoteCmd: (meta.remote_cmd && typeof meta.remote_cmd === "object") ? meta.remote_cmd : null,
+    morningTaps: (meta.morning_taps && typeof meta.morning_taps === "object") ? meta.morning_taps : null,
+    juzMilestones: Array.isArray(meta.juz_milestones) ? meta.juz_milestones : [],
     tickerText: String(c.ticker_text || "").trim(),
     hadisAr: String(c.hadis_ar || DEFAULT_TV_CONFIG.hadisAr).trim(),
     hadisTr: String(c.hadis_tr || DEFAULT_TV_CONFIG.hadisTr).trim(),
@@ -558,7 +586,7 @@ function normalizeTvConfig(raw) {
     specialVideoTitle: String(c.special_video_title || DEFAULT_TV_CONFIG.specialVideoTitle).trim(),
     specialVideoMuted: c.special_video_muted !== false,
     enabledSlides: {
-      today: en.today !== false, race: en.race !== false, stars: en.stars !== false,
+      today: en.today !== false, race: en.race !== false, stars: en.stars !== false, streak: en.streak !== false, hijri: en.hijri !== false,
       hadis_gallery: en.hadis_gallery !== false, vocab: en.vocab !== false,
       weekly: en.weekly !== false, redzone: en.redzone !== false, manevi: en.manevi !== false, video: en.video !== false
     }
@@ -611,15 +639,15 @@ function loadDemoDataset() {
 async function fetchLiveTvData() {
   if (IS_DEMO_MODE) { loadDemoDataset(); return; }
   if (!(await resolveSupabaseCredentials())) throw new Error("Supabase bilgisi eksik.");
-  const bdt = getBdtNow(), weekMon = getMondayISO(bdt.iso), prevSat = addDaysISO(weekMon, -2), weekSun = addDaysISO(weekMon, 6);
+  const bdt = getBdtNow(), weekMon = getMondayISO(bdt.iso), prevSat = addDaysISO(weekMon, -2), streakStart = addDaysISO(bdt.iso, -32), weekSun = addDaysISO(weekMon, 6);
   const [cfgRows, grpRows, stRows, hzRows, holRows, logRows, hzLogRows, manPlans, manCfg, hadRows] = await Promise.all([
     tvSbFetch("/tv_config?id=eq.main&select=*").catch(() => []),
     tvSbFetch("/groups?select=id,title,leader,flower,nevi&order=sort_order.asc,id.asc").catch(() => []),
     tvSbFetch("/students?select=id,name,group_id,juz,tur,ders_mode,photo_url&order=id.asc").catch(() => tvSbFetch("/students?select=id,name,group_id,juz,tur,ders_mode&order=id.asc").catch(() => [])),
     tvSbFetch("/hazirlik_students?select=id,name,group_id,photo_url&order=id.asc").catch(() => tvSbFetch("/hazirlik_students?select=id,name,group_id&order=id.asc").catch(() => [])),
     tvSbFetch("/holidays?select=group_id,type,start_date,end_date").catch(() => []),
-    tvSbFetch(`/attendance_logs?log_date=gte.${prevSat}&log_date=lte.${weekSun}&select=id,log_date,group_id,student_id,status&order=id.asc&limit=5000`).catch(() => []),
-    tvSbFetch(`/hazirlik_ezber_logs?log_date=gte.${prevSat}&log_date=lte.${weekSun}&select=id,log_date,group_id,student_id,status&order=id.asc&limit=5000`).catch(() => []),
+    tvSbFetch(`/attendance_logs?log_date=gte.${streakStart}&log_date=lte.${weekSun}&select=id,log_date,group_id,student_id,status,updated_at&order=id.asc&limit=8000`).catch(() => tvSbFetch(`/attendance_logs?log_date=gte.${streakStart}&log_date=lte.${weekSun}&select=id,log_date,group_id,student_id,status&order=id.asc&limit=8000`).catch(() => [])),
+    tvSbFetch(`/hazirlik_ezber_logs?log_date=gte.${streakStart}&log_date=lte.${weekSun}&select=id,log_date,group_id,student_id,status,updated_at&order=id.asc&limit=8000`).catch(() => tvSbFetch(`/hazirlik_ezber_logs?log_date=gte.${streakStart}&log_date=lte.${weekSun}&select=id,log_date,group_id,student_id,status&order=id.asc&limit=8000`).catch(() => [])),
     tvSbFetch("/manevi_sohbet_plans?select=week_no,start_date,end_date,mevzu,hoca_name&order=start_date.asc").catch(() => []),
     tvSbFetch("/manevi_program_config?id=eq.main&select=sali_hocas,burde_hocas,sali_offset,burde_offset,cuma_offset").catch(() => []),
     tvSbFetch(`/hadith_schedules?month_ym=eq.${bdt.ym}&select=month_ym,week_no,hadith_text&order=week_no.asc`).catch(() => [])
@@ -629,8 +657,8 @@ async function fetchLiveTvData() {
   tvStudents = (stRows || []).map(s => ({ id: String(s.id).trim(), name: String(s.name || "").trim(), group: String(s.group_id || "").trim(), juz: Number(s.juz) || 1, dersMode: String(s.ders_mode || "YENI").toUpperCase(), photoUrl: String(s.photo_url || "").trim() })).filter(s => s.name);
   tvHzStudents = (hzRows || []).map(h => ({ id: String(h.id).trim(), name: String(h.name || "").trim(), group: String(h.group_id || "").trim(), photoUrl: String(h.photo_url || "").trim() })).filter(h => h.name);
   tvHolidays = (holRows || []).map(h => ({ groupId: String(h.group_id || "ALL").trim(), type: String(h.type || "TATIL").trim(), start: String(h.start_date || "").slice(0, 10), end: String(h.end_date || h.start_date || "").slice(0, 10) }));
-  tvLogs = (logRows || []).map(l => ({ date: String(l.log_date || "").slice(0, 10), studentId: String(l.student_id || "").trim(), status: String(l.status || "").trim() }));
-  tvHzLogs = (hzLogRows || []).map(l => ({ date: String(l.log_date || "").slice(0, 10), studentId: String(l.student_id || "").trim(), status: String(l.status || "").trim() }));
+  tvLogs = (logRows || []).map(l => ({ date: String(l.log_date || "").slice(0, 10), studentId: String(l.student_id || "").trim(), status: String(l.status || "").trim(), updatedAt: String(l.updated_at || "") }));
+  tvHzLogs = (hzLogRows || []).map(l => ({ date: String(l.log_date || "").slice(0, 10), studentId: String(l.student_id || "").trim(), status: String(l.status || "").trim(), updatedAt: String(l.updated_at || "") }));
   if (Array.isArray(manPlans) && manPlans.length) tvManeviPlans = manPlans.map(p => ({ weekNo: Number(p.week_no) || 1, startDate: String(p.start_date || "").slice(0, 10), endDate: String(p.end_date || "").slice(0, 10), mevzu: String(p.mevzu || "").trim(), hoca: String(p.hoca_name || "").trim() }));
   if (Array.isArray(manCfg) && manCfg[0]) tvManeviCfg = { ...tvManeviCfg, saliHocas: manCfg[0].sali_hocas || tvManeviCfg.saliHocas, burdeHocas: manCfg[0].burde_hocas || tvManeviCfg.burdeHocas, saliOffset: Number(manCfg[0].sali_offset) || 0, burdeOffset: Number(manCfg[0].burde_offset) || 0, cumaOffset: Number(manCfg[0].cuma_offset) || 0 };
   tvHadithScheds = (hadRows || []).map(h => ({ monthYm: String(h.month_ym || ""), weekNo: Number(h.week_no) || 1, text: String(h.hadith_text || "").trim() }));
@@ -891,7 +919,7 @@ function renderRedZonePageHtml(slice, pageIdx, totalPages, sessionNum, titleText
         <span class="tv-alert-chip ${b.cls}">${esc(b.text)}</span>
       </div>`;
     }).join("")}</div>` : "";
-    bodyHtml = `<div class="tv-pyramid-stage">${topHtml}${botHtml}</div>`;
+    bodyHtml = `<div class="tv-pyramid-stage ${bot5.length ? "" : "is-top-only"}">${topHtml}${botHtml}</div>`;
   } else if (slice.length <= 4) {
     // Sayfa 2+ ve sadece 1–4 talebe kaldıysa -> ekran ortasında 1 büyük satır (#9, #10, #11...)
     bodyHtml = `<div class="tv-red-row-few">${slice.map((st, i) => {
@@ -939,7 +967,7 @@ function renderSlideHtml(key, an, subPage) {
     const slice = an.groupStatuses.slice((subPage % totalPages) * 6, ((subPage % totalPages) + 1) * 6);
     return {
       totalPages, durMs: baseDur, slideMode: "normal", confetti: false, redzone: false, stinger: "DAİMİ • CANLI DURUM",
-      html: `<div class="tv-slide-wrap"><div class="tv-slide-head"><div class="tv-slide-title"><span class="tv-title-ico">${ICONS.chart}</span><span>BUGÜN CANLI DERS DURUMU</span></div><span class="tv-slide-pill">${an.allGroupsDone ? "Tüm Yoklamalar Tamam" : `${an.waitingGroups.length} Grup Bekleniyor`}</span></div><div class="tv-s1-grid"><div class="tv-s1-left"><div class="tv-panel tv-ring-card tv-stagger" style="--d:0ms;"><div class="tv-ring-wrap"><svg class="tv-ring-svg" viewBox="0 0 136 136"><defs><linearGradient id="tvGoldGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3c4"/><stop offset="100%" stop-color="#e5b94c"/></linearGradient></defs><circle class="tv-ring-bg" cx="68" cy="68" r="${R}"/><circle class="tv-ring-fg" cx="68" cy="68" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - an.haf.pct / 100)).toFixed(1)}"/></svg><div class="tv-ring-center-val">%${an.haf.pct}</div></div><div><div class="tv-ring-title">HAFIZLIK &amp; HAFIZLIK B</div><div class="tv-ring-pct">%${an.haf.pct} Verdi</div><div class="tv-ring-meta"><span class="is-green">Verdi: <strong>${an.haf.verdi}</strong></span><span class="is-red">Vermedi: <strong>${an.haf.vermedi}</strong></span><span>İzin: <strong>${an.haf.izin}</strong></span></div></div></div><div class="tv-panel tv-ring-card tv-stagger" style="--d:140ms;"><div class="tv-ring-wrap"><svg class="tv-ring-svg" viewBox="0 0 136 136"><defs><linearGradient id="tvEmeraldGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><circle class="tv-ring-bg" cx="68" cy="68" r="${R}"/><circle class="tv-ring-fg is-hz" cx="68" cy="68" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - an.hz.pct / 100)).toFixed(1)}"/></svg><div class="tv-ring-center-val">%${an.hz.pct}</div></div><div><div class="tv-ring-title">HAZIRLIK EZBER</div><div class="tv-ring-pct">%${an.hz.pct} Verdi</div><div class="tv-ring-meta"><span class="is-green">Verdi: <strong>${an.hz.verdi}</strong></span><span class="is-red">Vermedi: <strong>${an.hz.vermedi}</strong></span><span>İzin: <strong>${an.hz.izin}</strong></span></div></div></div><div class="tv-panel tv-s1-banner tv-stagger" style="--d:280ms;"><div class="tv-s1-sum-big">${esc(an.allGroupsDone ? "Tüm gruplar bugünkü yoklamasını tamamladı!" : `${an.waitingGroups.length} grup henüz yoklama girmedi.`)}</div><div class="tv-s1-sum-sub">Hocalar <strong>Kaydet</strong> bastığı anda Realtime ile yayın güncellenir.</div></div></div><div class="tv-panel" style="display:flex;flex-direction:column;"><div class="tv-panel-kicker"><span>GRUP YOKLAMA DURUMU</span></div><div class="tv-group-status-list">${slice.map((g, i) => `<div class="tv-grp-row ${g.waiting ? "is-waiting" : (g.vermedi === 0 ? "is-perfect" : "")} tv-stagger-left" style="--d:${i * 120}ms;"><div class="tv-grp-name"><span>${esc(g.title)}</span><span class="tv-grp-nevi">${esc(g.neviLabel)}</span></div><span class="tv-status-pill ${g.waiting ? "is-wait" : (g.vermedi === 0 ? "is-ok" : "is-bad")}">${g.waiting ? "Yoklama Bekleniyor" : (g.vermedi === 0 ? `Tam Kadro (${g.verdi}/${g.total})` : `${g.vermedi} Vermedi`)}</span></div>`).join("")}</div></div></div></div>`
+      html: `<div class="tv-slide-wrap"><div class="tv-slide-head"><div class="tv-slide-title"><span class="tv-title-ico">${ICONS.chart}</span><span>BUGÜN CANLI DERS DURUMU</span></div><span class="tv-slide-pill">${an.allGroupsDone ? "Tüm Yoklamalar Tamam" : `${an.waitingGroups.length} Grup Bekleniyor`}</span></div><div class="tv-s1-grid"><div class="tv-s1-left"><div class="tv-panel tv-ring-card tv-stagger" style="--d:0ms;"><div class="tv-ring-wrap"><svg class="tv-ring-svg" viewBox="0 0 136 136"><defs><linearGradient id="tvGoldGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3c4"/><stop offset="100%" stop-color="#e5b94c"/></linearGradient></defs><circle class="tv-ring-bg" cx="68" cy="68" r="${R}"/><circle class="tv-ring-fg" cx="68" cy="68" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - an.haf.pct / 100)).toFixed(1)}"/></svg><div class="tv-ring-center-val">%${an.haf.pct}</div></div><div><div class="tv-ring-title">HAFIZLIK &amp; HAFIZLIK B</div><div class="tv-ring-pct">%${an.haf.pct} Verdi</div><div class="tv-ring-meta"><span class="is-green">Verdi: <strong>${an.haf.verdi}</strong></span><span class="is-red">Vermedi: <strong>${an.haf.vermedi}</strong></span><span>İzin: <strong>${an.haf.izin}</strong></span></div></div></div><div class="tv-panel tv-ring-card tv-stagger" style="--d:140ms;"><div class="tv-ring-wrap"><svg class="tv-ring-svg" viewBox="0 0 136 136"><defs><linearGradient id="tvEmeraldGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><circle class="tv-ring-bg" cx="68" cy="68" r="${R}"/><circle class="tv-ring-fg is-hz" cx="68" cy="68" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - an.hz.pct / 100)).toFixed(1)}"/></svg><div class="tv-ring-center-val">%${an.hz.pct}</div></div><div><div class="tv-ring-title">HAZIRLIK EZBER</div><div class="tv-ring-pct">%${an.hz.pct} Verdi</div><div class="tv-ring-meta"><span class="is-green">Verdi: <strong>${an.hz.verdi}</strong></span><span class="is-red">Vermedi: <strong>${an.hz.vermedi}</strong></span><span>İzin: <strong>${an.hz.izin}</strong></span></div></div></div><div class="tv-panel tv-s1-banner tv-stagger" style="--d:280ms;"><div class="tv-s1-sum-big">${esc(an.allGroupsDone ? "Tüm gruplar bugünkü yoklamasını tamamladı!" : `${an.waitingGroups.length} grup henüz yoklama girmedi.`)}</div><div class="tv-s1-sum-sub">Hocalar yoklamayı işaretlediği anda Realtime ile yayın güncellenir.</div></div></div><div class="tv-panel" style="display:flex;flex-direction:column;"><div class="tv-panel-kicker"><span>GRUP YOKLAMA DURUMU</span></div><div class="tv-group-status-list">${slice.map((g, i) => `<div class="tv-grp-row ${g.waiting ? "is-waiting" : (g.vermedi === 0 ? "is-perfect" : "")} tv-stagger-left" style="--d:${i * 120}ms;"><div class="tv-grp-name"><span>${esc(g.title)}</span><span class="tv-grp-nevi">${esc(g.neviLabel)}</span></div><span class="tv-status-pill ${g.waiting ? "is-wait" : (g.vermedi === 0 ? "is-ok" : "is-bad")}">${g.waiting ? "Yoklama Bekleniyor" : (g.vermedi === 0 ? `Tam Kadro (${g.verdi}/${g.total})` : `${g.vermedi} Vermedi`)}</span></div>`).join("")}</div></div></div></div>`
     };
   }
 
@@ -1226,16 +1254,22 @@ async function refreshLoop(isFirst = false, checkBreaking = false) {
   }
 }
 
+function demoJumpToSlide51(slideKey) {
+  tvDemoForceMorning50 = false;
+  $("demoMorningBtn")?.classList.remove("is-on");
+  tvSlides = buildActiveSlidesList(computeAllTvAnalytics());
+  tvSlideIdx = Math.max(0, tvSlides.indexOf(slideKey));
+  showCurrentSlide(true, true);
+}
 if (IS_DEMO_MODE && $("tvDemoBar")) {
   document.body.classList.add("is-demo-mode");
   $("tvDemoBar").classList.remove("hidden");
   $("demoThemeSel")?.addEventListener("change", e => { tvConfig.theme = normalizeSignatureTheme(e.target.value); applyThemeAttributes(); });
-  $("demoRaceSel")?.addEventListener("change", e => { tvActiveRaceMode = e.target.value; tvSlideIdx = Math.max(0, tvSlides.indexOf("race")); showCurrentSlide(true, true); });
-  $("demoRedSel")?.addEventListener("change", e => { tvActiveConceptKey = e.target.value; tvSlideIdx = Math.max(0, tvSlides.indexOf("redzone_1")); showCurrentSlide(true, true); });
-  $("demoVocabToggleBtn")?.addEventListener("click", () => { tvSlideIdx = Math.max(0, tvSlides.indexOf("vocab")); showCurrentSlide(true, true); });
-  $("demoStarsToggleBtn")?.addEventListener("click", () => { tvSlideIdx = Math.max(0, tvSlides.indexOf("stars")); showCurrentSlide(true, true); });
-  $("demoRedToggleBtn")?.addEventListener("click", () => { tvSlideIdx = Math.max(0, tvSlides.indexOf("redzone_1")); showCurrentSlide(true, true); });
-  $("demoBreakingBtn")?.addEventListener("click", () => showBreakingNews("Agus He Grubu yoklamasını kaydetti (Tam Kadro!)", true));
+  $("demoRaceSel")?.addEventListener("change", e => { tvActiveRaceMode = e.target.value; demoJumpToSlide51("race"); });
+  $("demoRedSel")?.addEventListener("change", e => { tvActiveConceptKey = e.target.value; demoJumpToSlide51("redzone_1"); });
+  $("demoVocabToggleBtn")?.addEventListener("click", () => demoJumpToSlide51("vocab"));
+  $("demoStarsToggleBtn")?.addEventListener("click", () => demoJumpToSlide51("stars"));
+  $("demoRedToggleBtn")?.addEventListener("click", () => demoJumpToSlide51("redzone_1"));
 }
 
 $("tvPrevSlideBtn")?.addEventListener("click", () => { tvSlideIdx = (tvSlideIdx - 1 + tvSlides.length) % tvSlides.length; showCurrentSlide(true, true); });
@@ -1248,3 +1282,505 @@ document.addEventListener("keydown", e => { if (!tvUnlocked) return; if (e.key =
 setInterval(() => updateHeaderClockAndTicker(null), 1000);
 setInterval(() => { if (tvUnlocked && !IS_DEMO_MODE) void refreshLoop(false, true); }, 45000);
 window.addEventListener("DOMContentLoaded", () => { fitTvCanvas(); startAmbientCanvasLoop(); updateHeaderClockAndTicker(null); void refreshLoop(true); });
+
+
+// ============================================================================
+// v=ist50 MODÜLÜ:
+// 1) Cosmic Lunar 3D Hicri Takvim (100% Yerel + Rukyat Offset + Ay Fazı + Ramazan/Kandil/Kurban)
+// 2) Sabahın İlkleri (05:30–11:45 Tek Slayt + Podyum + En Hızlı Grup + Canlı Flaş)
+// 3) En Uzun Seri (30 Günlük Pozitif Devamlılık) + Cüz/Tur Kutlama
+// 4) Misafir Modu + Özel Duyuru + Namaz Huşu Ekranı + Gece Uyku (Anti Burn-in) + Zil Sesi + Uzaktan Kumanda
+// ============================================================================
+const HIJRI_MONTHS_TR = ["Muharrem", "Safer", "Rebiülevvel", "Rebiülahir", "Cemaziyelevvel", "Cemaziyelahir", "Receb", "Şaban", "Ramazan", "Şevval", "Zilkade", "Zilhicce"];
+const HIJRI_MONTHS_AR = ["مُحَرَّم", "صَفَر", "رَبِيعُ الْأَوَّل", "رَبِيعُ الْآخِر", "جُمَادَى الْأُولَى", "جُمَادَى الْآخِرَة", "رَجَب", "شَعْبَان", "رَمَضَان", "شَوَّال", "ذُو الْقَعْدَة", "ذُو الْحِجَّة"];
+const AR_DIGITS_50 = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+function toArNum50(n) { return String(n).replace(/\d/g, d => AR_DIGITS_50[Number(d)] || d); }
+
+function gregToJd50(y, m, d) {
+  let yy = y, mm = m;
+  if (mm <= 2) { yy -= 1; mm += 12; }
+  const A = Math.floor(yy / 100);
+  const B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (yy + 4716)) + Math.floor(30.6001 * (mm + 1)) + d + B - 1524;
+}
+function hijriToJd50(hy, hm, hd) {
+  return Math.floor((11 * hy + 3) / 30) + 354 * hy + 30 * hm - Math.floor((hm - 1) / 2) + hd + 1948440 - 385;
+}
+function jdToHijri50(jd) {
+  let l = jd - 1948440 + 10632;
+  const n = Math.floor((l - 1) / 10631);
+  l = l - 10631 * n + 354;
+  const j = (Math.floor((10985 - l) / 5316)) * (Math.floor((50 * l) / 17719)) + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
+  l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+  const hm = Math.floor((24 * l) / 709);
+  const hd = l - Math.floor((709 * hm) / 24);
+  const hy = 30 * n + j - 30;
+  return { hy, hm, hd };
+}
+function jdToGregStr50(jd) {
+  const z = jd;
+  const alpha = Math.floor((z - 1867216.25) / 36524.25);
+  const A = z + 1 + alpha - Math.floor(alpha / 4);
+  const B = A + 1524;
+  const C = Math.floor((B - 122.1) / 365.25);
+  const D = Math.floor(365.25 * C);
+  const E = Math.floor((B - D) / 30.6001);
+  const day = B - D - Math.floor(30.6001 * E);
+  const month = E < 14 ? E - 1 : E - 13;
+  const year = month > 2 ? C - 4716 : C - 4715;
+  return `${day} ${MONTHS_TR[Math.max(0, Math.min(11, month - 1))]} ${year}`;
+}
+
+function getHijriBundle50(bdt) {
+  const off = Number(tvConfig.hijriOffset) || 0;
+  const todayJd = gregToJd50(bdt.y, bdt.m + 1, bdt.d) + off;
+  const { hy, hm, hd } = jdToHijri50(todayJd);
+
+  function nextHijriEvent(title, targetM, targetD, sub) {
+    let ty = hy;
+    let tjd = hijriToJd50(ty, targetM, targetD);
+    if (tjd < todayJd) { ty++; tjd = hijriToJd50(ty, targetM, targetD); }
+    const days = Math.max(0, tjd - todayJd);
+    return { title, days, hijriLabel: `${targetD} ${HIJRI_MONTHS_TR[targetM - 1]} ${ty}`, gregLabel: jdToGregStr50(tjd - off), sub };
+  }
+
+  const ramazan = hm === 9
+    ? { title: "RAMAZAN-I ŞERİF", days: 0, inMonth: true, hijriLabel: `${hd}. Gün • Mübarek Ay`, gregLabel: `Bayrama ${Math.max(0, 30 - hd)} gün` }
+    : nextHijriEvent("RAMAZAN-I ŞERİF", 9, 1, "1 Ramazan");
+
+  const kandils = [
+    nextHijriEvent("REGAİB KANDİLİ", 7, 4, "Receb"),
+    nextHijriEvent("MİRAÇ KANDİLİ", 7, 27, "27 Receb"),
+    nextHijriEvent("BERAT KANDİLİ", 8, 15, "15 Şaban"),
+    nextHijriEvent("KADİR GECESİ", 9, 27, "27 Ramazan"),
+    nextHijriEvent("MEVLİD KANDİLİ", 3, 12, "12 Rebiülevvel")
+  ].sort((a, b) => a.days - b.days);
+
+  const kurban = nextHijriEvent("KURBAN BAYRAMI", 12, 10, "10 Zilhicce");
+
+  return {
+    hy, hm, hd,
+    trText: `${hd} ${HIJRI_MONTHS_TR[hm - 1] || ""} ${hy}`,
+    arText: `${toArNum50(hd)} ${HIJRI_MONTHS_AR[hm - 1] || ""} ${toArNum50(hy)}`,
+    monthName: HIJRI_MONTHS_TR[hm - 1] || "",
+    ramazan, kandil: kandils[0], kurban
+  };
+}
+
+function renderMoonPhaseShadowSvg50(hd) {
+  // Gerçek Hicri güne göre Ay Fazı gölge maskesi (1-3 ince hilal, 14-15 dolunay, 27-29 son hilal)
+  const phase = Math.max(0, Math.min(1, (hd - 1) / 29.53));
+  const illum = 0.5 * (1 - Math.cos(phase * 2 * Math.PI));
+  if (illum > 0.93) return ""; // Dolunay
+  const waxing = phase <= 0.5;
+  const rx = Math.abs(Math.cos(phase * 2 * Math.PI)) * 100;
+  // Shadow covers left half when waxing, right half when waning
+  let path = "";
+  if (waxing) {
+    const sweepInner = phase < 0.25 ? 1 : 0;
+    path = `M 100 0 A 100 100 0 0 0 100 200 A ${rx.toFixed(1)} 100 0 0 ${sweepInner} 100 0 Z`;
+  } else {
+    const sweepInner = phase < 0.75 ? 0 : 1;
+    path = `M 100 0 A 100 100 0 0 1 100 200 A ${rx.toFixed(1)} 100 0 0 ${sweepInner} 100 0 Z`;
+  }
+  return `<svg class="tv-moon-phase-svg" viewBox="0 0 200 200"><defs><filter id="mBlur"><feGaussianBlur stdDeviation="3.2"/></filter></defs><path d="${path}" fill="rgba(4, 8, 22, 0.88)" filter="url(#mBlur)"/></svg>`;
+}
+
+// SOFT AUDIO CHIME (WebAudio API • 0 Harici Ses Dosyası)
+let tvAudioCtx50 = null;
+let tvLastChimeKey50 = "";
+function playSoftChime50(kind = "gentle") {
+  if (!tvConfig.soundChime) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!tvAudioCtx50) tvAudioCtx50 = new Ctx();
+    if (tvAudioCtx50.state === "suspended") tvAudioCtx50.resume().catch(() => {});
+    const now = tvAudioCtx50.currentTime;
+    const notes = kind === "celebrate" ? [523.25, 659.25, 783.99, 1046.5] : (kind === "podium" ? [587.33, 880.0] : [523.25, 659.25]);
+    notes.forEach((freq, i) => {
+      const osc = tvAudioCtx50.createOscillator();
+      const gain = tvAudioCtx50.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + i * 0.14);
+      gain.gain.setValueAtTime(0.0001, now + i * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + i * 0.14 + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.65);
+      osc.connect(gain); gain.connect(tvAudioCtx50.destination);
+      osc.start(now + i * 0.14); osc.stop(now + i * 0.14 + 0.7);
+    });
+  } catch (_) {}
+}
+document.addEventListener("click", () => { try { if (tvAudioCtx50 && tvAudioCtx50.state === "suspended") tvAudioCtx50.resume(); } catch (_) {} }, { passive: true });
+
+// SABAHIN İLKLERİ & EN UZUN SERİ ANALİZİ
+let tvDemoForceMorning50 = false, tvDemoForceNotice50 = false, tvDemoForceNamaz50 = false, tvDemoForceSleep50 = false;
+let tvSeenMorningIds50 = new Set(), tvSeenMilestoneTs50 = 0, tvLastRemoteTs50 = 0;
+
+function isMorningWindowNow50(bdt) {
+  if (tvDemoForceMorning50) return true;
+  if (IS_DEMO_MODE || !tvConfig.morningEnabled) return false;
+  const s = parseHhMmToSec(tvConfig.morningStart || "05:30") / 60;
+  const e = parseHhMmToSec(tvConfig.morningEnd || "11:45") / 60;
+  return bdt.mins >= s && bdt.mins <= e;
+}
+
+function isSleepWindowNow50(bdt) {
+  if (tvDemoForceSleep50) return true;
+  if (IS_DEMO_MODE || !tvConfig.sleepEnabled) return false;
+  const s = parseHhMmToSec(tvConfig.sleepStart || "21:45") / 60;
+  const e = parseHhMmToSec(tvConfig.sleepEnd || "04:45") / 60;
+  return s > e ? (bdt.mins >= s || bdt.mins < e) : (bdt.mins >= s && bdt.mins < e);
+}
+
+function formatIsoToBdtHhMm50(isoStr) {
+  if (!isoStr) return "";
+  if (/^\d{2}:\d{2}/.test(isoStr)) return isoStr.slice(0, 5);
+  try {
+    const dt = new Date(isoStr);
+    if (isNaN(dt.getTime())) return "";
+    const bdt = new Date(dt.getTime() + 6 * 3600000);
+    return `${String(bdt.getUTCHours()).padStart(2, "0")}:${String(bdt.getUTCMinutes()).padStart(2, "0")}`;
+  } catch (_) { return ""; }
+}
+
+function computeMorningAndStreaks50(an) {
+  const bdt = an.bdt, todayISO = bdt.iso;
+  const tapMap = (tvConfig.morningTaps && tvConfig.morningTaps.dateISO === todayISO && tvConfig.morningTaps.entries) ? tvConfig.morningTaps.entries : {};
+  const fastestGroup = (tvConfig.morningTaps && tvConfig.morningTaps.dateISO === todayISO && tvConfig.morningTaps.fastestGroup) ? tvConfig.morningTaps.fastestGroup : null;
+
+  const stLookup = new Map();
+  tvStudents.forEach(s => { const g = tvGroups.find(x => x.id === s.group); stLookup.set(s.id, { name: formatName(s.name), groupTitle: g ? g.title : s.group, neviLabel: g ? getNeviLabel(g.nevi) : "Hafızlık", photoUrl: s.photoUrl }); });
+  tvHzStudents.forEach(h => { const g = tvGroups.find(x => x.id === h.group); stLookup.set(h.id, { name: formatName(h.name), groupTitle: g ? g.title : "Hazırlık", neviLabel: "Hazırlık", photoUrl: h.photoUrl }); });
+
+  const earlyList = [];
+  const allTodayLogs = tvLogs.concat(tvHzLogs).filter(l => l.date === todayISO && isVerdi(l.status));
+  const seen = new Set();
+  allTodayLogs.forEach((l, idx) => {
+    if (seen.has(l.studentId)) return;
+    seen.add(l.studentId);
+    const info = stLookup.get(l.studentId);
+    if (!info) return;
+    const rawTap = tapMap[l.studentId] || formatIsoToBdtHhMm50(l.updatedAt) || (IS_DEMO_MODE ? `06:${String(22 + idx * 5).padStart(2, "0")}` : "");
+    const sortKey = rawTap ? parseHhMmToSec(rawTap) : (90000 + idx);
+    earlyList.push({ id: l.studentId, ...info, timeStr: rawTap ? rawTap.slice(0, 5) : "Verdi", sortKey });
+  });
+  earlyList.sort((a, b) => a.sortKey - b.sortKey);
+
+  // Positive 30-day Consecutive Setor Streak
+  const logBySt = new Map();
+  tvLogs.forEach(l => logBySt.set(`${l.date}__${l.studentId}`, l.status));
+  tvHzLogs.forEach(l => logBySt.set(`${l.date}__${l.studentId}`, l.status));
+  const streaks = [];
+  const allStudents = tvStudents.map(s => ({ ...s, isHz: false })).concat(tvHzStudents.map(h => ({ ...h, isHz: true })));
+  allStudents.forEach(st => {
+    let cur = todayISO, count = 0;
+    for (let step = 0; step < 30; step++) {
+      if (!isHolidayForGroup(st.group, cur)) {
+        const val = logBySt.get(`${cur}__${st.id}`) || "";
+        if (isVerdi(val)) count++;
+        else if (isVermedi(val)) break;
+        else if (step > 0 && !val) break;
+      }
+      cur = addDaysISO(cur, -1);
+    }
+    if (IS_DEMO_MODE && count >= 1) count = Math.max(count, 10 + (st.name.length % 12));
+    if (count >= 2) {
+      const g = tvGroups.find(x => x.id === st.group);
+      streaks.push({ id: st.id, name: formatName(st.name), groupTitle: g ? g.title : st.group, neviLabel: st.isHz ? "Hazırlık" : (g ? getNeviLabel(g.nevi) : "Hafızlık"), photoUrl: st.photoUrl, streak: count });
+    }
+  });
+  streaks.sort((a, b) => b.streak - a.streak || a.name.localeCompare(b.name, "tr"));
+
+  // Compute fastest group fallback from completed groups
+  let fastGrp = fastestGroup;
+  if (!fastGrp && an.groupStatuses.length) {
+    const donePerfect = an.groupStatuses.find(g => !g.waiting && g.vermedi === 0 && g.verdi > 0);
+    if (donePerfect) fastGrp = { title: donePerfect.title, time: earlyList[earlyList.length - 1]?.timeStr || `${bdt.hh}:${bdt.mm}` };
+  }
+
+  return { earlyList, streaks: streaks.slice(0, 16), fastestGroup: fastGrp };
+}
+
+function renderHijriSlide50(bdt) {
+  const hb = getHijriBundle50(bdt);
+  const remSecToday = Math.max(0, 86400 - bdt.secs);
+  const liveRem = fmtSec(remSecToday);
+  const R = 46, C = 2 * Math.PI * R;
+  const cards = [
+    { ...hb.ramazan, pct: Math.max(8, Math.min(100, Math.round(100 - (hb.ramazan.days / 354) * 100))), extra: hb.ramazan.inMonth ? hb.ramazan.gregLabel : hb.ramazan.gregLabel, liveClock: !hb.ramazan.inMonth ? liveRem : "" },
+    { ...hb.kandil,  pct: Math.max(12, Math.min(100, Math.round(100 - (hb.kandil.days / 120) * 100))),  extra: `${hb.kandil.hijriLabel} • ${hb.kandil.gregLabel}` },
+    { ...hb.kurban,  pct: Math.max(8, Math.min(100, Math.round(100 - (hb.kurban.days / 354) * 100))),  extra: `${hb.kurban.hijriLabel} • ${hb.kurban.gregLabel}` }
+  ];
+  return {
+    totalPages: 1, durMs: Math.max((tvConfig.slideSec || 16) * 1000, 18000), slideMode: "hijri", confetti: false, redzone: false, stinger: "HİCRİ TAKVİM",
+    html: `<div class="tv-slide-wrap"><div class="tv-hijri-stage">
+      <div class="tv-hijri-hero">
+        <div class="tv-moon-box">
+          <div class="tv-moon-aura"></div>
+          <div class="tv-moon-sphere">
+            <img src="tv-assets/tv-hijri-moon-3d.png?v=50" alt="" class="tv-moon-img" />
+            ${renderMoonPhaseShadowSvg50(hb.hd)}
+          </div>
+        </div>
+        <div class="tv-hijri-date-col">
+          <div class="tv-hijri-ar">${esc(hb.arText)}</div>
+          <div class="tv-hijri-tr">${esc(hb.trText)}</div>
+          <div class="tv-hijri-greg">${esc(bdt.dateText)}</div>
+          <div class="tv-hijri-rule"></div>
+          <div class="tv-hijri-sub">HİCRİ TAKVİM • ${esc(hb.monthName.toUpperCase())} AYI • JHENAİDAH FARUKİYE</div>
+        </div>
+      </div>
+      <div class="tv-hijri-cards">${cards.map((c, idx) => `
+        <div class="tv-hijri-card tv-stagger" style="--d:${idx * 120}ms;">
+          <div class="tv-hijri-ring-wrap">
+            <svg class="tv-hijri-ring-svg" viewBox="0 0 112 112">
+              <defs><linearGradient id="tvHijriGold_${idx}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffbeb"/><stop offset="100%" stop-color="#eab308"/></linearGradient></defs>
+              <circle class="tv-hijri-ring-bg" cx="56" cy="56" r="${R}"/>
+              <circle class="tv-hijri-ring-fg" style="stroke:url(#tvHijriGold_${idx});" cx="56" cy="56" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - c.pct / 100)).toFixed(1)}"/>
+            </svg>
+            <div class="tv-hijri-ring-lbl">${c.days === 0 ? "★" : c.days}</div>
+          </div>
+          <div>
+            <div class="tv-hijri-card-kicker">${esc(c.title)}</div>
+            <div class="tv-hijri-card-big">${c.inMonth ? "MÜBAREK AY" : (c.days === 0 ? "BUGÜN!" : `${c.days} GÜN`)}</div>
+            <div class="tv-hijri-card-meta">${c.liveClock ? `<span id="tvHijriLiveClock" style="color:#fde047;font-weight:800;">${esc(c.liveClock)}</span> • ` : ""}${esc(c.extra)}</div>
+          </div>
+        </div>`).join("")}
+      </div>
+    </div></div>`
+  };
+}
+
+function renderMorningSlide50(an, subPage) {
+  const ms = computeMorningAndStreaks50(an);
+  const list = ms.earlyList;
+  const top3 = list.slice(0, 3);
+  const rest = list.slice(3);
+  const totalPages = Math.max(1, Math.ceil(rest.length / 6));
+  const restSlice = rest.slice((subPage % totalPages) * 6, ((subPage % totalPages) + 1) * 6);
+  const gridCls = restSlice.length <= 3 ? "is-single-row" : "is-two-rows";
+  const orderedTop = [];
+  if (top3[1]) orderedTop.push({ rank: 2, st: top3[1] });
+  if (top3[0]) orderedTop.push({ rank: 1, st: top3[0] });
+  if (top3[2]) orderedTop.push({ rank: 3, st: top3[2] });
+
+  return {
+    totalPages, durMs: 14000, slideMode: "morning", confetti: false, redzone: false, stinger: "SABAHIN İLKLERİ",
+    html: `<div class="tv-slide-wrap"><div class="tv-morning-stage">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico">🌅</span><span>SABAHIN İLKLERİ • İLK DERS VERENLER</span></div>
+        <span class="tv-slide-pill">${list.length} Talebe Verdi • Canlı Sıralama</span>
+      </div>
+      ${ms.fastestGroup ? `<div class="tv-fastest-banner">⚡ GÜNÜN EN HIZLI GRUBU: ${esc(ms.fastestGroup.title)} • ${esc(ms.fastestGroup.time)}</div>` : ""}
+      ${list.length ? `
+        <div class="tv-morning-podium">${orderedTop.map(({ rank, st }) => `
+          <div class="tv-mp-card ${rank === 1 ? "is-first" : ""}">
+            <div class="tv-mp-rank">${rank === 1 ? "🥇 1. İLK VEREN" : (rank === 2 ? "🥈 2. İLK VEREN" : "🥉 3. İLK VEREN")}</div>
+            <div class="tv-mp-avatar">${st.photoUrl ? `<img src="${esc(st.photoUrl)}" />` : `<div class="tv-coin-avatar">${esc(getInitials(st.name))}</div>`}</div>
+            <div class="tv-mp-name">${esc(st.name)}</div>
+            <div class="tv-mp-grp">${esc(st.groupTitle)} • ${esc(st.neviLabel)}</div>
+            <span class="tv-mp-time">⏰ ${esc(st.timeStr)}</span>
+          </div>`).join("")}
+        </div>
+        ${restSlice.length ? `<div class="tv-morning-grid ${gridCls}">${restSlice.map((st, idx) => `
+          <div class="tv-mg-row">
+            <div class="tv-mg-left">
+              <span class="tv-mg-num">#${(subPage % totalPages) * 6 + idx + 4}</span>
+              <div class="tv-mg-av">${st.photoUrl ? `<img src="${esc(st.photoUrl)}" />` : esc(getInitials(st.name))}</div>
+              <div style="min-width:0;"><div class="tv-mg-name">${esc(st.name)}</div><div class="tv-mg-grp">${esc(st.groupTitle)}</div></div>
+            </div>
+            <span class="tv-mg-time">⏰ ${esc(st.timeStr)}</span>
+          </div>`).join("")}</div>` : ""}
+      ` : `<div class="tv-center-state"><div class="tv-center-title">🌅 Hayırlı Sabahlar • Ders Başladı!</div><div class="tv-center-desc">İlk dersini veren talebeler anında bu podyumda sıralanacaktır.</div></div>`}
+    </div></div>`
+  };
+}
+
+function renderStreakSlide50(an, subPage) {
+  const ms = computeMorningAndStreaks50(an);
+  const list = ms.streaks;
+  const totalPages = Math.max(1, Math.ceil(list.length / 8));
+  const slice = list.slice((subPage % totalPages) * 8, ((subPage % totalPages) + 1) * 8);
+  return {
+    totalPages, durMs: (tvConfig.slideSec || 16) * 1000, slideMode: "stars", confetti: slice.length > 0, redzone: false, stinger: "EN UZUN SERİ",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico">🔥</span><span>EN UZUN SERİ • DÜZENLİ EZBER ŞAMPİYONLARI</span></div>
+        <span class="tv-slide-pill">Son 30 Gün • Kesintisiz Seri</span>
+      </div>
+      ${slice.length ? `<div class="tv-streak-grid">${slice.map((st, i) => {
+        const rk = (subPage % totalPages) * 8 + i + 1;
+        return `<div class="tv-streak-row ${rk <= 3 ? "is-top" : ""} tv-stagger-left" style="--d:${i * 80}ms;">
+          <div class="tv-weekly-left">
+            ${st.photoUrl ? `<img src="${esc(st.photoUrl)}" class="tv-mini-avatar" onerror="this.style.display='none';"/>` : `<div class="tv-mini-avatar">${esc(getInitials(st.name))}</div>`}
+            <div><div class="tv-weekly-name">#${rk} ${esc(st.name)}</div><div class="tv-weekly-grp">${esc(st.groupTitle)} • ${esc(st.neviLabel)}</div></div>
+          </div>
+          <span class="tv-streak-pill">🔥 ${st.streak} GÜN ÜST ÜSTE</span>
+        </div>`;
+      }).join("")}</div>` : `<div class="tv-center-state"><div class="tv-center-title">🔥 Seri Şampiyonları Hazırlanıyor</div></div>`}
+    </div></div>`
+  };
+}
+
+// OVERLAY & SYSTEM STATE CONTROLLER (Özel Duyuru, Namaz Huşu, Uyku Modu, Misafir, Uzaktan Kumanda)
+let tvSleepDriftStep50 = 0;
+function updateIst50OverlaysAndModes() {
+  const bdt = getBdtNow();
+  if ($("tvHijriLiveClock")) $("tvHijriLiveClock").textContent = fmtSec(Math.max(0, 86400 - bdt.secs));
+
+  // 1. Misafir Modu Pili
+  if ($("tvGuestWelcomeBadge")) $("tvGuestWelcomeBadge").classList.toggle("hidden", !tvConfig.guestMode);
+  if ($("tvSoundBtn")) $("tvSoundBtn").textContent = tvConfig.soundChime ? "🔔" : "🔕";
+
+  // 2. Özel Ekran Duyurusu (Yalnızca aktif & süresi dolmamışsa görünür!)
+  const notOv = $("tvNoticeOverlay");
+  const sn = tvConfig.specialNotice;
+  const noticeValid = tvDemoForceNotice50 || Boolean(sn && sn.active && String(sn.message || "").trim() && (!sn.expiresAt || Date.now() < Number(sn.expiresAt)));
+  if (notOv) {
+    notOv.classList.toggle("hidden", !noticeValid);
+    if (noticeValid) {
+      if ($("tvNoticeTitle")) $("tvNoticeTitle").textContent = (sn && sn.title) || "Önemli Duyuru";
+      if ($("tvNoticeBody")) $("tvNoticeBody").textContent = (sn && sn.message) || "Saat 15:00'te genel temizlik ve kontrol vardır.";
+      if ($("tvNoticeTimer")) {
+        if (sn && sn.expiresAt) {
+          const remM = Math.max(1, Math.ceil((Number(sn.expiresAt) - Date.now()) / 60000));
+          $("tvNoticeTimer").textContent = `Otomatik kapanmaya ~${remM} dakika`;
+        } else $("tvNoticeTimer").textContent = "";
+      }
+    }
+  }
+
+  // 3. Namaz Vakti Huşu Ekranı (Vakit girince 15 dakika)
+  const namazOv = $("tvNamazOverlay");
+  const isWeekend = bdt.dow === 0 || bdt.dow === 6;
+  const nSrc = isWeekend ? calcJhenaidahWeekendPrayers(bdt.y, bdt.m + 1, bdt.d) : WEEKDAY_MADRASAH_NAMAZ;
+  const nList = nSrc.map(n => ({ ...n, sec: parseHhMmToSec(n.time), endSec: parseHhMmToSec(n.time) + 900 }));
+  const curN = nList.find(n => bdt.secs >= n.sec && bdt.secs < n.endSec);
+  const showNamaz = tvDemoForceNamaz50 || (tvConfig.namazScreenEnabled && !IS_DEMO_MODE && Boolean(curN));
+  if (namazOv) {
+    namazOv.classList.toggle("hidden", !showNamaz);
+    if (showNamaz) {
+      if ($("tvNamazOverlayName")) $("tvNamazOverlayName").textContent = curN ? curN.name : "İkindi Namazı";
+      if ($("tvNamazOverlayClock")) $("tvNamazOverlayClock").textContent = `${bdt.hh}:${bdt.mm}`;
+    }
+  }
+  // 5 Dakika Önce Nazik Zil Sesi
+  const soonN = nList.find(n => (n.sec - bdt.secs) <= 300 && (n.sec - bdt.secs) > 290);
+  if (soonN) {
+    const ck = `n_${bdt.iso}_${soonN.name}`;
+    if (tvLastChimeKey50 !== ck) { tvLastChimeKey50 = ck; playSoftChime50("gentle"); }
+  }
+
+  // 4. Gece Uyku Modu (Anti Burn-in • 21:45–04:45)
+  const sleepOv = $("tvSleepOverlay");
+  const showSleep = isSleepWindowNow50(bdt);
+  if (sleepOv) {
+    sleepOv.classList.toggle("hidden", !showSleep);
+    if (showSleep) {
+      const hb = getHijriBundle50(bdt);
+      if ($("tvSleepClock")) $("tvSleepClock").textContent = `${bdt.hh}:${bdt.mm}`;
+      if ($("tvSleepDate")) $("tvSleepDate").textContent = `${bdt.dateText} • ${hb.trText}`;
+      if ($("tvSleepFloater") && bdt.secs % 30 === 0) {
+        tvSleepDriftStep50++;
+        const dx = ((tvSleepDriftStep50 * 137) % 420) - 210;
+        const dy = ((tvSleepDriftStep50 * 89) % 240) - 120;
+        $("tvSleepFloater").style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      }
+    }
+  }
+}
+
+// Wrap buildActiveSlidesList & renderSlideHtml to integrate Morning Mode, Misafir Modu, Hijri, Streak
+const _origBuildSlides50 = buildActiveSlidesList;
+buildActiveSlidesList = function (an) {
+  if (isMorningWindowNow50(an.bdt)) return ["morning"];
+  let list = _origBuildSlides50(an);
+  if (tvConfig.enabledSlides.hijri !== false && !list.includes("hijri")) list.splice(Math.min(3, list.length), 0, "hijri");
+  if (tvConfig.enabledSlides.streak !== false && !list.includes("streak")) list.splice(Math.min(3, list.length), 0, "streak");
+  if (tvConfig.guestMode) {
+    list = list.filter(k => !k.startsWith("redzone") && !k.startsWith("weekly"));
+  }
+  return list.length ? list : ["today"];
+};
+
+const _origRenderSlide50 = renderSlideHtml;
+renderSlideHtml = function (key, an, subPage) {
+  if (key === "morning") return renderMorningSlide50(an, subPage);
+  if (key === "hijri") return renderHijriSlide50(an.bdt);
+  if (key === "streak") return renderStreakSlide50(an, subPage);
+  return _origRenderSlide50(key, an, subPage);
+};
+
+// Wrap showBreakingNews to play chime & support custom pill
+const _origShowBreaking50 = showBreakingNews;
+showBreakingNews = function (msg, isConfetti = false, pillLabel = "CANLI KAYIT") {
+  if ($("tvBreakingPill")) $("tvBreakingPill").textContent = pillLabel;
+  _origShowBreaking50(msg, isConfetti);
+  playSoftChime50(isConfetti ? "celebrate" : "podium");
+};
+
+// Wrap refreshLoop to handle Live Remote Control, Morning Podium Flashes & Cüz/Tur Celebrations
+const _origRefreshLoop50 = refreshLoop;
+refreshLoop = async function (isFirst = false, checkBreaking = false) {
+  await _origRefreshLoop50(isFirst, checkBreaking);
+  updateIst50OverlaysAndModes();
+  const an = computeAllTvAnalytics();
+
+  // Remote Control Command from HP (Supabase Realtime)
+  if (tvConfig.remoteCmd && tvConfig.remoteCmd.ts) {
+    const rts = Number(tvConfig.remoteCmd.ts) || 0;
+    if (isFirst) tvLastRemoteTs50 = rts;
+    else if (rts > tvLastRemoteTs50) {
+      tvLastRemoteTs50 = rts;
+      const act = tvConfig.remoteCmd.action;
+      if (act === "next") $("tvNextSlideBtn")?.click();
+      else if (act === "prev") $("tvPrevSlideBtn")?.click();
+      else if (act === "toggle_pause") $("tvPauseBtn")?.click();
+      else if (act === "refresh") showCurrentSlide(false, false);
+    }
+  }
+
+  // Morning Podium Live Flash
+  if (isMorningWindowNow50(an.bdt)) {
+    const ms = computeMorningAndStreaks50(an);
+    if (isFirst) ms.earlyList.forEach(e => tvSeenMorningIds50.add(e.id));
+    else {
+      ms.earlyList.forEach((e, idx) => {
+        if (!tvSeenMorningIds50.has(e.id)) {
+          tvSeenMorningIds50.add(e.id);
+          showBreakingNews(`Maşallah! ${e.name} #${idx + 1} olarak dersini verdi • ${e.timeStr}`, idx < 3, "🌅 SABAH PODYUMU");
+          showCurrentSlide(false, false);
+        }
+      });
+    }
+  }
+
+  // Cüz / Tur / Hatim Celebration Breaking News
+  const miles = Array.isArray(tvConfig.juzMilestones) ? tvConfig.juzMilestones : [];
+  if (miles.length) {
+    const latest = miles[miles.length - 1];
+    const mts = Number(latest.ts) || 0;
+    if (isFirst) tvSeenMilestoneTs50 = mts;
+    else if (mts > tvSeenMilestoneTs50) {
+      tvSeenMilestoneTs50 = mts;
+      showBreakingNews(`🎉 Maşallah! ${latest.name} (${latest.groupTitle}) • ${latest.label}`, true, "CÜZ / TUR KUTLAMA");
+    }
+  }
+};
+
+// Sound toggle & Demo buttons
+$("tvSoundBtn")?.addEventListener("click", () => { tvConfig.soundChime = !tvConfig.soundChime; updateIst50OverlaysAndModes(); if (tvConfig.soundChime) playSoftChime50("gentle"); });
+
+if (IS_DEMO_MODE) {
+  $("demoHijriBtn")?.addEventListener("click", () => demoJumpToSlide51("hijri"));
+  $("demoMorningBtn")?.addEventListener("click", () => { tvDemoForceMorning50 = !tvDemoForceMorning50; $("demoMorningBtn")?.classList.toggle("is-on", tvDemoForceMorning50); tvSlideIdx = 0; showCurrentSlide(true, true); });
+  $("demoStreakBtn")?.addEventListener("click", () => demoJumpToSlide51("streak"));
+  $("demoGuestBtn")?.addEventListener("click", () => { tvConfig.guestMode = !tvConfig.guestMode; $("demoGuestBtn")?.classList.toggle("is-on", tvConfig.guestMode); updateIst50OverlaysAndModes(); tvSlideIdx = 0; showCurrentSlide(true, true); });
+  $("demoNoticeBtn")?.addEventListener("click", () => { tvDemoForceNotice50 = !tvDemoForceNotice50; $("demoNoticeBtn")?.classList.toggle("is-on", tvDemoForceNotice50); updateIst50OverlaysAndModes(); });
+  $("demoNamazBtn")?.addEventListener("click", () => { tvDemoForceNamaz50 = !tvDemoForceNamaz50; $("demoNamazBtn")?.classList.toggle("is-on", tvDemoForceNamaz50); updateIst50OverlaysAndModes(); });
+  $("demoSleepBtn")?.addEventListener("click", () => { tvDemoForceSleep50 = !tvDemoForceSleep50; $("demoSleepBtn")?.classList.toggle("is-on", tvDemoForceSleep50); updateIst50OverlaysAndModes(); });
+  $("demoBreakingBtn")?.addEventListener("click", () => showBreakingNews("🎉 Maşallah! Ahmet Bilal (Şerif He) • 15. Cüz'e Geçti!", true, "CÜZ KUTLAMA"));
+}
+
+setInterval(updateIst50OverlaysAndModes, 1000);

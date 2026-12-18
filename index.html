@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist39">
+  <link rel="stylesheet" href="style.css?v=ist41">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -55,11 +55,69 @@
   </div>
 
   <div id="blessingOverlay" class="blessing-overlay hidden" aria-hidden="true">
-    <div class="blessing-card">
-      <div class="blessing-flowers">🌷 🪷 🌷 🌺</div>
-      <div class="blessing-person">🤲🏻</div>
-      <div class="blessing-title">Allah razı olsun</div>
-      <div class="blessing-sub">Kayıt başarıyla tamamlandı</div>
+    <div id="blessingCard" class="blessing-card aurora-orb-card" role="dialog" aria-modal="true">
+      <div class="aurora-glow-bg" aria-hidden="true"></div>
+      <div class="aurora-orb-wrap">
+        <div class="aurora-ripple r1"></div>
+        <div class="aurora-ripple r2"></div>
+        <div class="aurora-orb-sphere">
+          <svg id="blessingSvgIcon" class="aurora-check-svg" viewBox="0 0 52 52" fill="none">
+            <path class="aurora-check-path" d="M14 27L22.5 35.5L39 18" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <div id="blessingArabic" class="aurora-ar">جزاكم الله خيراً</div>
+      <div id="blessingTitle" class="aurora-title">Allah Razı Olsun, Hocam!</div>
+      <div class="aurora-bar-track"><div class="aurora-bar-fill"></div></div>
+      <div id="blessingSub" class="aurora-sub">Yoklama %100 tamamlandı</div>
+      <div id="blessingBadge" class="aurora-pill">⚡ TV Canlı Yayınlandı</div>
+      <button id="closeBlessingBtn" class="aurora-close-btn" type="button">Tamam</button>
+    </div>
+  </div>
+
+  <!-- Smart TV Uzaktan Kumanda Mini Çekmecesi (Ana Sayfa Header 📺 İkonu • Opsi A) -->
+  <div id="tvRemoteSheetOverlay" class="sheet-overlay hidden" aria-hidden="true">
+    <div class="sheet-card tv-remote-sheet-card" role="dialog" aria-modal="true" aria-label="Smart TV Kumandası">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-title" style="color:#fffdf7;">📺 Smart TV Kumandası</div>
+          <div class="sheet-sub" style="color:#cbd5e1;">Anlık Slayt Kontrolü • Misafir Modu • Duyuru</div>
+        </div>
+        <button id="closeTvRemoteBtn" class="sheet-close-btn" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="tv-rem-controls">
+          <button id="remTvPrevBtn" class="tv-rem-circle" type="button"><span>⏮</span><small>Önceki</small></button>
+          <button id="remTvPauseBtn" class="tv-rem-circle is-main" type="button"><span>⏸</span><small>Durdur</small></button>
+          <button id="remTvNextBtn" class="tv-rem-circle" type="button"><span>⏭</span><small>Sonraki</small></button>
+        </div>
+        <div class="tv-rem-guest-row">
+          <div>
+            <div style="font-weight:800; color:#fffdf7; font-size:0.94rem;">🎓 Misafir Modu</div>
+            <div style="font-size:0.75rem; color:#cbd5e1;">TV'de sadece pozitif içerik ve hoş geldiniz bandı göster</div>
+          </div>
+          <label class="tv-switch-wrap">
+            <input type="checkbox" id="remGuestModeChk" />
+            <span class="tv-switch-slider"></span>
+          </label>
+        </div>
+        <div class="tv-rem-notice-box">
+          <div style="font-weight:800; color:#fde047; font-size:0.86rem; margin-bottom:6px;">📢 Anlık Tam Ekran Duyurusu (Yalnızca gönderilince TV'de çıkar)</div>
+          <input id="remNoticeTitleInput" type="text" placeholder="Başlık (Örn: Genel Duyuru / 3 Aylık Kontrol)" style="width:100%; margin-bottom:6px;" />
+          <textarea id="remNoticeBodyInput" rows="2" placeholder="TV'de görünecek mesajı yazın..." style="width:100%; margin-bottom:6px;"></textarea>
+          <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+            <select id="remNoticeDurSel" style="flex:1; min-width:120px;">
+              <option value="10">10 Dakika</option>
+              <option value="30" selected>30 Dakika</option>
+              <option value="60">1 Saat</option>
+              <option value="0">Kaldırılana Kadar</option>
+            </select>
+            <button id="remSendNoticeBtn" class="st-btn" type="button" style="background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border-color:#fde047;">📢 Yayınla</button>
+            <button id="remClearNoticeBtn" class="st-btn" type="button">✕ Kaldır</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -549,10 +607,11 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist49</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist51</div>
           </div>
         </div>
         <div class="home-hero-actions">
+          <button id="openTvRemoteBtn" class="home-sync-btn home-tv-btn" type="button" title="Smart TV Kumandası" aria-label="Smart TV Kumandası">📺</button>
           <button id="openNotifBtn" class="home-sync-btn home-bell-btn" type="button" title="Bildirimler &amp; Hatırlatmalar" aria-label="Bildirimler">
             <span>🔔</span>
             <span id="homeNotifDot" class="home-notif-dot hidden"></span>
@@ -765,8 +824,8 @@
       </details>
       <div id="takrirDayBanner" class="takrir-day-banner hidden"></div>
       <div id="gunlukStudentList" class="student-list"></div>
-      <div class="action-bar">
-        <button id="saveGunlukBtn" class="btn btn-primary" type="button">💾 Kaydet</button>
+      <div class="action-bar" style="grid-template-columns:1fr;">
+        <button id="saveGunlukBtn" class="btn btn-primary hidden" type="button">💾 Kaydet</button>
         <button id="waGunlukBtn" class="btn btn-wa" type="button">📲 WhatsApp'a Gönder</button>
       </div>
       <div class="student-card">
@@ -919,8 +978,8 @@
           <span id="hazirlikYoklamaHocaPill" class="juz-tur-pill">🌱 Hazırlık</span>
         </div>
         <div id="hazirlikYoklamaList" class="student-list"></div>
-        <div class="action-bar" style="margin-bottom:0;">
-          <button id="saveHazirlikYoklamaBtn" class="btn btn-primary" type="button">💾 Kaydet</button>
+        <div class="action-bar" style="grid-template-columns:1fr; margin-bottom:0;">
+          <button id="saveHazirlikYoklamaBtn" class="btn btn-primary hidden" type="button">💾 Kaydet</button>
           <button id="waHazirlikBtn" class="btn btn-wa" type="button">📲 WhatsApp'a Gönder</button>
         </div>
       </div>
@@ -1170,7 +1229,46 @@
         <button id="backFromYoneticiPanelBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
 
-      <div id="yoneticiTabsBar" class="yonetici-tabs-bar" role="tablist">
+      <div id="yoneticiBentoHub" class="yon-bento-grid">
+        <button type="button" class="yon-bento-card" data-ybento="tv_look">
+          <span class="yon-bento-ico">📺</span>
+          <strong class="yon-bento-title">TV &amp; Görünüm</strong>
+          <span class="yon-bento-sub">7 Tema, 6 Yarış, Sabah &amp; Hicri</span>
+        </button>
+        <button type="button" class="yon-bento-card" data-ybento="tv_content">
+          <span class="yon-bento-ico">📜</span>
+          <strong class="yon-bento-title">Aylık İçerik</strong>
+          <span class="yon-bento-sub">PDF Hadis, 10 Kelime, Galeri</span>
+        </button>
+        <button type="button" class="yon-bento-card" data-ybento="groups_holiday">
+          <span class="yon-bento-ico">👥</span>
+          <strong class="yon-bento-title">Gruplar &amp; Tatil</strong>
+          <span class="yon-bento-sub">Grup ve Tatil Planı</span>
+        </button>
+        <button type="button" class="yon-bento-card" data-ybento="manevi_muf">
+          <span class="yon-bento-ico">🎙️</span>
+          <strong class="yon-bento-title">Manevi &amp; Müfredat</strong>
+          <span class="yon-bento-sub">Nöbet, Sohbet, Excel</span>
+        </button>
+        <button type="button" class="yon-bento-card" data-ybento="security">
+          <span class="yon-bento-ico">🔐</span>
+          <strong class="yon-bento-title">Güvenlik &amp; PIN</strong>
+          <span class="yon-bento-sub">Giriş ve Yönetici PIN</span>
+        </button>
+        <button type="button" class="yon-bento-card" data-ybento="donem">
+          <span class="yon-bento-ico">🎓</span>
+          <strong class="yon-bento-title">Yeni Dönem</strong>
+          <span class="yon-bento-sub">Yedek, Excel ve Geçiş</span>
+        </button>
+      </div>
+
+      <div id="yoneticiSubHeadBar" class="yon-sub-bar hidden">
+        <button id="yonBackToHubBtn" class="hadis-mini-btn" type="button">← Yönetici Menüsü</button>
+        <strong id="yonSubTitleLbl" class="yon-sub-title">Ayarlar</strong>
+      </div>
+      <div id="yonSubSwitchPills" class="yon-sub-pills hidden"></div>
+
+      <div id="yoneticiTabsBar" class="yonetici-tabs-bar hidden" role="tablist">
         <button type="button" class="yonetici-tab-btn active" data-ytab="genel" role="tab">🔐 Genel</button>
         <button type="button" class="yonetici-tab-btn" data-ytab="gruplar" role="tab">👥 Gruplar</button>
         <button type="button" class="yonetici-tab-btn" data-ytab="mufredat" role="tab">📊 Müfredat</button>
@@ -1434,7 +1532,7 @@
 
       <!-- SEKME 6: SMART TV CANLI TAKİP PANOSU KONTROL MERKEZİ (v=ist41) -->
       <div id="yoneticiTabTv" class="yonetici-tab-pane hidden">
-        <div class="student-card import-card-box" style="margin-bottom:10px;">
+        <div class="student-card import-card-box tv-sec-look" style="margin-bottom:10px;">
           <div class="student-top">
             <span class="student-name">📺 Smart TV Canlı Pano Linki &amp; Erişim</span>
             <span class="privacy-badge">🔒 Salt Okunur (WA No Gizli)</span>
@@ -1464,7 +1562,7 @@
           </div>
         </div>
 
-        <div class="student-card import-card-box" style="margin-bottom:10px;">
+        <div class="student-card import-card-box tv-sec-look" style="margin-bottom:10px;">
           <div class="student-top">
             <span class="student-name">🎨 TV 3D Teması, Yarış &amp; Kırmızı Bölge Modu</span>
           </div>
@@ -1521,6 +1619,8 @@
             <label class="donem-chk-item"><input type="checkbox" id="tvSlideManeviChk" checked /><span>🎙️ Haftalık Manevi Program</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvSlideVideoChk" checked /><span>🎬 Özel Tebrik / AI Videosu</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvSlideVocabChk" checked /><span>🔤 Haftanın 10 Türkçe Kelimesi</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvSlideHijriChk" checked /><span>🌙 Hicri Takvim (Cosmic Lunar 3D)</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvSlideStreakChk" checked /><span>🔥 En Uzun Seri (30 Gün Şampiyonları)</span></label>
           </div>
           <div style="margin-top:9px;padding-top:8px;border-top:1px dashed rgba(15,43,70,0.16);">
             <label class="donem-chk-item" style="width:100%;">
@@ -1561,7 +1661,36 @@
           </div>
         </div>
 
-        <div class="student-card import-card-box" style="margin-bottom:10px;">
+        <div class="student-card import-card-box tv-sec-look" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">🌅 Sabah Modu, Hicri Rukyat, Namaz &amp; Gece Uyku</span>
+          </div>
+          <div class="special-sched-row">
+            <div>
+              <span class="field-lbl">🌙 Hicri Tarih Düzeltme (Rukyat)</span>
+              <select id="tvHijriOffsetSel" style="width:100%;">
+                <option value="-1">-1 Gün</option>
+                <option value="0" selected>0 (Standart)</option>
+                <option value="1">+1 Gün</option>
+              </select>
+            </div>
+            <div>
+              <span class="field-lbl">🌅 Sabahın İlkleri Saati</span>
+              <div style="display:flex;gap:4px;align-items:center;">
+                <input id="tvMorningStartInp" type="time" value="05:30" style="width:50%;" />
+                <input id="tvMorningEndInp" type="time" value="11:45" style="width:50%;" />
+              </div>
+            </div>
+          </div>
+          <div class="tv-slides-chk-grid" style="margin-top:8px;">
+            <label class="donem-chk-item"><input type="checkbox" id="tvMorningEnabledChk" checked /><span>🌅 Sabahın İlkleri (Tek Slayt)</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvNamazScreenChk" checked /><span>🕌 Namaz Vakti Huşu Ekranı</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvSleepEnabledChk" checked /><span>🌌 Gece Uyku Modu (21:45–04:45)</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvSoundChimeChk" checked /><span>🔔 Nazik Zil Sesi (5 Dk / Kutlama)</span></label>
+          </div>
+        </div>
+
+        <div class="student-card import-card-box tv-sec-content" style="margin-bottom:10px;">
           <div class="student-top">
             <span class="student-name">📜 Aylık PDF Hadis Yükle (Auto-Crop Matan • 0% Typo)</span>
             <span class="privacy-badge">🔒 %100 Yerel</span>
@@ -1577,7 +1706,7 @@
           <div id="tvHadisPdfPreviewList" style="margin-top:6px;display:flex;flex-direction:column;gap:5px;"></div>
         </div>
 
-        <div class="student-card import-card-box" style="margin-bottom:10px;">
+        <div class="student-card import-card-box tv-sec-content" style="margin-bottom:10px;">
           <div class="student-top">
             <span class="student-name">🔤 Haftanın 10 Türkçe Kelimesi (Aylık Excel/CSV Yükle)</span>
           </div>
@@ -1589,7 +1718,7 @@
           <div id="tvVocabStatus" class="privacy-mini-note" style="margin-top:6px;font-weight:700;">Varsayılan 10 kelime aktif (Kaydet butonuna basarak TV'ye gönderin)</div>
         </div>
 
-        <div class="student-card import-card-box" style="margin-bottom:10px;">
+        <div class="student-card import-card-box tv-sec-content" style="margin-bottom:10px;">
           <div class="student-top">
             <span class="student-name">📢 Kayan Alt Duyuru &amp; ۞ Haftalık Hadis (3 Dil)</span>
           </div>
@@ -1611,7 +1740,7 @@
           </div>
         </div>
 
-        <div class="student-card import-card-box" style="margin-bottom:10px;">
+        <div class="student-card import-card-box tv-sec-content" style="margin-bottom:10px;">
           <div class="student-top">
             <span class="student-name">📸 Medrese Anıları &amp; Komik Fotoğraf Galerisi (En Fazla 8)</span>
             <span class="privacy-badge">⚡ Otomatik Sıkıştırma</span>
@@ -1628,7 +1757,7 @@
           <div id="tvGalleryAdminList" class="tv-gallery-admin-list"></div>
         </div>
 
-        <div class="student-card import-card-box" style="margin-bottom:10px;">
+        <div class="student-card import-card-box tv-sec-content" style="margin-bottom:10px;">
           <div class="student-top">
             <span class="student-name">🎬 Özel Tebrik / AI Video Slaytı (İsteğe Bağlı)</span>
           </div>
@@ -1913,7 +2042,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist49" defer></script>
+  <script src="app.js?v=ist51" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

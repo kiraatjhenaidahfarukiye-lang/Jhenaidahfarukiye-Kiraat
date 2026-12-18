@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" />
-  <link rel="stylesheet" href="tv.css?v=ist49" />
+  <link rel="stylesheet" href="tv.css?v=ist51" />
 </head>
 <body data-tv-theme="gece" data-tv-anim="acik" data-slide-mode="normal" data-red-concept="storm" data-red-session="1" data-race-mode="f1">
 
@@ -39,7 +39,7 @@
       <!-- Katman 2: 60fps Canvas -->
       <canvas id="tvAmbientCanvas" class="tv-ambient-canvas" width="1920" height="1080" aria-hidden="true"></canvas>
 
-      <!-- Katman 3: 7 Fotorealistis 3D Sağ Üst Köşe Mevsim Ornameni (OPSİ A: Header Sağ Üstünde, Kartlara 0% Temas) -->
+      <!-- Katman 3: 7 Fotorealistis 3D Sağ Üst Köşe Mevsim Ornameni (OPSİ A: Header Sağ Üstü) -->
       <div id="tvCornerOrnament" class="tv-corner-ornament" aria-hidden="true">
         <div class="tv-corner-item tv-corner-gece">
           <div class="tv-kandil-glow"></div>
@@ -69,7 +69,7 @@
 
       <!-- Demo Kontrol Çubuğu (?demo=1) -->
       <div id="tvDemoBar" class="tv-demo-bar hidden">
-        <span class="tv-demo-pill">DEMO • ist49</span>
+        <span class="tv-demo-pill">DEMO • ist51</span>
         <select id="demoThemeSel" title="7 Sinema 3D Tema">
           <option value="gece">🌙 Gece / Kandil</option>
           <option value="kis">❄️ Kış / Kar</option>
@@ -96,8 +96,15 @@
         </select>
         <button id="demoVocabToggleBtn" type="button">10 Kelime</button>
         <button id="demoStarsToggleBtn" type="button">10 Yıldız</button>
-        <button id="demoRedToggleBtn" type="button">Kırmızı Bölge</button>
-        <button id="demoBreakingBtn" type="button">Breaking</button>
+        <button id="demoRedToggleBtn" type="button">Kırmızı</button>
+        <button id="demoHijriBtn" type="button">🌙 Hicri</button>
+        <button id="demoMorningBtn" type="button">🌅 Sabah</button>
+        <button id="demoStreakBtn" type="button">🔥 Seri</button>
+        <button id="demoGuestBtn" type="button">🎓 Misafir</button>
+        <button id="demoNoticeBtn" type="button">📢 Duyuru</button>
+        <button id="demoNamazBtn" type="button">🕌 Namaz</button>
+        <button id="demoSleepBtn" type="button">🌌 Uyku</button>
+        <button id="demoBreakingBtn" type="button">🎉 Kutlama</button>
       </div>
 
       <!-- Katman 4: Ana Yayın İskeleti -->
@@ -109,11 +116,12 @@
             </div>
             <div class="tv-brand-text">
               <div class="tv-brand-title">JHENAİDAH FARUKİYE <span>• CANLI TAKİP PANOSU</span></div>
-              <div id="tvSubMeta" class="tv-brand-sub">Hafızlık • Hafızlık B • Hazırlık Ezber • Türkçe Köşesi • v.ist49</div>
+              <div id="tvSubMeta" class="tv-brand-sub">Hafızlık • Hafızlık B • Hazırlık Ezber • Türkçe Köşesi • v.ist51</div>
             </div>
           </div>
 
           <div class="tv-header-right">
+            <div id="tvGuestWelcomeBadge" class="tv-guest-welcome hidden">🎓 Medresemize Hoş Geldiniz</div>
             <div class="tv-date-wrap">
               <div id="tvDateDisplay" class="tv-date-main">...</div>
               <div id="tvThemeTag" class="tv-date-sub">Gece / Kandil</div>
@@ -122,6 +130,7 @@
               <div id="tvClockDisplay" class="tv-clock">00:00</div>
               <div class="tv-live-row">
                 <span id="tvLiveBadge" class="tv-live-pill"><i class="tv-live-dot"></i> CANLI</span>
+                <button id="tvSoundBtn" class="tv-ctrl-mini" type="button" title="Zil Sesi Aç/Kapat">🔔</button>
                 <button id="tvFsBtn" class="tv-ctrl-mini" type="button" title="Tam Ekran (F)">⛶</button>
                 <button id="tvPauseBtn" class="tv-ctrl-mini" type="button" title="Duraklat / Devam (Space)">⏸</button>
               </div>
@@ -159,7 +168,7 @@
           </div>
           <div class="tv-slide-nav">
             <button id="tvPrevSlideBtn" class="tv-nav-arrow" type="button" aria-label="Önceki Slayt">‹</button>
-            <span id="tvSlideCounter" class="tv-slide-counter">1/8</span>
+            <span id="tvSlideCounter" class="tv-slide-counter">1/10</span>
             <div id="tvSlideDots" class="tv-slide-dots"></div>
             <button id="tvNextSlideBtn" class="tv-nav-arrow" type="button" aria-label="Sonraki Slayt">›</button>
           </div>
@@ -176,14 +185,44 @@
         </div>
       </div>
 
-      <!-- Katman 6: Supabase Realtime Breaking News Bandı -->
+      <!-- Katman 6: Supabase Realtime Breaking News & Sabah Podyum Flaş Bandı -->
       <div id="tvBreakingBanner" class="tv-breaking-banner hidden" aria-live="assertive">
-        <span class="tv-breaking-pill">CANLI KAYIT</span>
+        <span id="tvBreakingPill" class="tv-breaking-pill">CANLI KAYIT</span>
         <span id="tvBreakingText" class="tv-breaking-text"></span>
+      </div>
+
+      <!-- Katman 7: Özel Tam Ekran Duyuru (Yalnızca Aktif Duyuru Varsa Görünür!) -->
+      <div id="tvNoticeOverlay" class="tv-notice-overlay hidden" aria-live="assertive">
+        <div class="tv-notice-card">
+          <div class="tv-notice-kicker">📢 ÖZEL DUYURU • JHENAİDAH FARUKİYE</div>
+          <div id="tvNoticeTitle" class="tv-notice-title">Duyuru</div>
+          <div id="tvNoticeBody" class="tv-notice-body"></div>
+          <div id="tvNoticeTimer" class="tv-notice-timer"></div>
+        </div>
+      </div>
+
+      <!-- Katman 8: Namaz Vakti Huşu Ekranı (Vakit Girince 15 Dakika Sakin Ekran) -->
+      <div id="tvNamazOverlay" class="tv-namaz-overlay hidden" aria-live="polite">
+        <div class="tv-namaz-card">
+          <div class="tv-namaz-crescent">☪</div>
+          <div class="tv-namaz-kicker">NAMAZ VAKTİ • HAYDİ CEMAATE</div>
+          <div id="tvNamazOverlayName" class="tv-namaz-title">İkindi Namazı</div>
+          <div id="tvNamazOverlayClock" class="tv-namaz-clock">16:15</div>
+          <div class="tv-namaz-sub">Namaz, müminin miracıdır • Lütfen sessizce saf tutalım</div>
+        </div>
+      </div>
+
+      <!-- Katman 9: Gece Uyku Modu (Anti Burn-in • 21:45 - 04:45) -->
+      <div id="tvSleepOverlay" class="tv-sleep-overlay hidden" aria-hidden="true">
+        <div id="tvSleepFloater" class="tv-sleep-floater">
+          <div id="tvSleepClock" class="tv-sleep-clock">22:30</div>
+          <div id="tvSleepDate" class="tv-sleep-date">18 Aralık 2026 • 8 Receb 1448</div>
+          <div class="tv-sleep-sub">Jhenaidah Farukiye • Gece Uyku Modu (Anti Burn-in)</div>
+        </div>
       </div>
     </div>
   </div>
 
-  <script src="tv.js?v=ist49" defer></script>
+  <script src="tv.js?v=ist51" defer></script>
 </body>
 </html>

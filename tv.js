@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist51)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist52)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -33,14 +33,16 @@ const RACE_META = {
 };
 
 const RED_CONCEPTS = ["storm", "radar", "dossier", "lava", "pitstop"];
+const ALL_RED_CONCEPTS_52 = ["storm", "radar", "dossier", "lava", "pitstop", "classic"];
 const RED_CONCEPT_META = {
   storm:   { s1Title: "KIRMIZI BÖLGE",       s1Stamp: "ARANIYOR", s2Title: "RED ZONE • MOST WANTED",      s2Stamp: "MOST WANTED",   stinger1: "DİKKAT • KIRMIZI BÖLGE", stinger2: "RED ZONE • MOST WANTED" },
   radar:   { s1Title: "KOD KIRMIZI • RADAR", s1Stamp: "RADARDA",  s2Title: "CODE RED • MOST WANTED",      s2Stamp: "MOST WANTED",   stinger1: "RADAR TAKİBİ",           stinger2: "CODE RED • MOST WANTED" },
   dossier: { s1Title: "GİZLİ DOSYA",         s1Stamp: "ARANIYOR", s2Title: "TOP SECRET • MOST WANTED",    s2Stamp: "MOST WANTED",   stinger1: "GİZLİ DOSYA",            stinger2: "TOP SECRET CASE" },
   lava:    { s1Title: "ATEŞ HATTI",          s1Stamp: "KRİTİK",   s2Title: "DANGER ZONE • HOT SEAT",      s2Stamp: "HOT SEAT",      stinger1: "ATEŞ HATTI",             stinger2: "HOT SEAT ALERT" },
-  pitstop: { s1Title: "PİT STOP • TELAFİ",   s1Stamp: "PİT STOP", s2Title: "PENALTY BOX • BACK ON TRACK", s2Stamp: "BACK ON TRACK", stinger1: "PİT STOP",               stinger2: "PENALTY BOX" }
+  pitstop: { s1Title: "PİT STOP • TELAFİ",   s1Stamp: "PİT STOP", s2Title: "PENALTY BOX • BACK ON TRACK", s2Stamp: "BACK ON TRACK", stinger1: "PİT STOP",               stinger2: "PENALTY BOX" },
+  classic: { s1Title: "BUGÜN DERS VERMEYENLER", s1Stamp: "",      s2Title: "GÜNLÜK TAKİP LİSTESİ",         s2Stamp: "",              stinger1: "GÜNLÜK TAKİP",           stinger2: "GÜNLÜK TAKİP" }
 };
-const DEFAULT_SLIDE_ORDER = ["today", "race", "stars", "streak", "hijri", "hadis_gallery", "vocab", "weekly", "redzone", "manevi", "video"];
+const DEFAULT_SLIDE_ORDER = ["today", "race", "stars", "streak", "hijri", "hadis", "gallery", "vocab", "weekly", "redzone", "manevi", "video"];
 
 const WEEKDAY_MADRASAH_NAMAZ = [
   { name: "Sabah Namazı", time: "05:30", end: "06:10" },
@@ -102,6 +104,7 @@ const DEFAULT_TV_CONFIG = {
   vermediStyle: "dramatic",
   guestMode: false,
   hijriOffset: 0,
+  hadisStyle: "auto",
   soundChime: true,
   morningEnabled: true,
   morningStart: "05:30",
@@ -126,7 +129,7 @@ const DEFAULT_TV_CONFIG = {
   specialVideoTitle: "Haftanın Özel Tebrik Videosu",
   specialVideoMuted: true,
   enabledSlides: {
-    today: true, race: true, stars: true, streak: true, hijri: true, hadis_gallery: true,
+    today: true, race: true, stars: true, streak: true, hijri: true, hadis: true, gallery: true,
     vocab: true, weekly: true, redzone: true, manevi: true, video: true
   }
 };
@@ -518,7 +521,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist51", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist52", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -562,6 +565,7 @@ function normalizeTvConfig(raw) {
     vermediStyle: c.vermedi_style === "classic" ? "classic" : "dramatic",
     guestMode: Boolean(meta.guest_mode),
     hijriOffset: Math.max(-2, Math.min(2, Number(meta.hijri_offset) || 0)),
+    hadisStyle: (["auto", "ivory", "dark"].includes(String(meta.hadis_style || ""))) ? String(meta.hadis_style) : "auto",
     soundChime: meta.sound_chime !== false,
     morningEnabled: meta.morning_enabled !== false,
     morningStart: String(meta.morning_start || "05:30"),
@@ -587,8 +591,9 @@ function normalizeTvConfig(raw) {
     specialVideoMuted: c.special_video_muted !== false,
     enabledSlides: {
       today: en.today !== false, race: en.race !== false, stars: en.stars !== false, streak: en.streak !== false, hijri: en.hijri !== false,
-      hadis_gallery: en.hadis_gallery !== false, vocab: en.vocab !== false,
-      weekly: en.weekly !== false, redzone: en.redzone !== false, manevi: en.manevi !== false, video: en.video !== false
+      hadis: en.hadis !== undefined ? en.hadis !== false : (en.hadis_gallery !== false),
+      gallery: en.gallery !== undefined ? en.gallery !== false : (en.hadis_gallery !== false),
+      vocab: en.vocab !== false, weekly: en.weekly !== false, redzone: en.redzone !== false, manevi: en.manevi !== false, video: en.video !== false
     }
   };
 }
@@ -634,6 +639,14 @@ function loadDemoDataset() {
   tvHzLogs = [{ date: today, studentId: "h1", status: "Setor" }, { date: today, studentId: "h2", status: "Tidak Setor" }];
   tvManeviPlans = [{ weekNo: 22, startDate: mon, endDate: addDaysISO(mon, 6), mevzu: "İtaat, Teslimiyet ve Büyüklere Muhabbetin Ehemmiyeti", hoca: "Şerif Prodhania He" }];
   tvHadithScheds = [];
+  if (!tvConfig.gallery || !tvConfig.gallery.length) {
+    tvConfig.gallery = [
+      { img: "medrese.jpg", caption: "Jhenaidah Farukiye Medresesi • Ana Bina" },
+      { img: "tv-assets/tv-bg-ilkbahar.jpg?v=49", caption: "Bahar Sabahı • Medrese Bahçesi" },
+      { img: "tv-assets/tv-bg-cuma.jpg?v=49", caption: "Cuma Mübarek • Huzur ve Bereket" },
+      { img: "tv-assets/tv-bg-gunesli.jpg", caption: "Güneşli Ders Günü • Hayırlı Dersler" }
+    ];
+  }
 }
 
 async function fetchLiveTvData() {
@@ -812,7 +825,8 @@ function getBadge(item, isWeekly = false) {
 }
 
 function getActiveConceptForTour() {
-  if (RED_CONCEPTS.includes(tvConfig.redConcept)) return tvConfig.redConcept;
+  if (tvConfig.vermediStyle === "classic" || tvConfig.redConcept === "classic") return "classic";
+  if (ALL_RED_CONCEPTS_52.includes(tvConfig.redConcept)) return tvConfig.redConcept;
   return RED_CONCEPTS[tvTourCount % RED_CONCEPTS.length];
 }
 function getActiveRaceModeForTour() {
@@ -828,7 +842,9 @@ function buildActiveSlidesList(an) {
     if (k === "today" && en.today) base.push("today");
     else if (k === "race" && en.race && an.raceStandings.length) base.push("race");
     else if (k === "stars" && en.stars) base.push("stars");
-    else if (k === "hadis_gallery" && en.hadis_gallery) base.push("hadis_gallery");
+    else if (k === "hadis_gallery") { if (en.hadis !== false) base.push("hadis"); if (en.gallery !== false) base.push("gallery"); }
+    else if (k === "hadis" && en.hadis !== false) base.push("hadis");
+    else if (k === "gallery" && en.gallery !== false) base.push("gallery");
     else if (k === "vocab" && en.vocab && tvConfig.vocabItems.length) base.push("vocab");
     else if (k === "weekly" && en.weekly) base.push("weekly_1");
     else if (k === "redzone" && en.redzone) base.push("redzone_1");
@@ -1784,3 +1800,376 @@ if (IS_DEMO_MODE) {
 }
 
 setInterval(updateIst50OverlaysAndModes, 1000);
+
+
+// ============================================================================
+// v=ist52 MODÜLÜ:
+// 1) Tam Ekran Hadis Slaytı (Gaya A: Mushaf Ivory • Gaya B: Dark Glass Luminous • Auto 18:00)
+// 2) Tam Ekran Medrese Anıları (Opsi 2: 3 Foto Kolaj • 5s Rotasyon • Cara B Tam Tur Süresi)
+// 3) Sinema Video Yayını (onended Tam Süre • 16:9/9:16 • Namaz/Uyku Otomatik Duraklatma • Anında Oynat)
+// ============================================================================
+const tvHadisDarkCache52 = new Map();
+let tvVideoFallbackTimer52 = null;
+
+function resolveEffectiveHadisStyle52(bdt) {
+  const mode = tvConfig.hadisStyle || "auto";
+  if (mode === "ivory" || mode === "dark") return mode;
+  // Auto: 06:00 - 17:59 Mushaf Ivory, 18:00 - 05:59 Dark Glass Luminous
+  return (bdt.mins >= 360 && bdt.mins < 1080) ? "ivory" : "dark";
+}
+
+function applyDarkGlassCanvasToHadisImg52(imgEl, rawSrc) {
+  if (!imgEl || !rawSrc) return;
+  if (tvHadisDarkCache52.has(rawSrc)) {
+    imgEl.src = tvHadisDarkCache52.get(rawSrc);
+    return;
+  }
+  const tmp = new Image();
+  tmp.crossOrigin = "anonymous";
+  tmp.onload = () => {
+    try {
+      const cv = document.createElement("canvas");
+      cv.width = tmp.naturalWidth || tmp.width;
+      cv.height = tmp.naturalHeight || tmp.height;
+      const ctx = cv.getContext("2d");
+      ctx.drawImage(tmp, 0, 0);
+      const idata = ctx.getImageData(0, 0, cv.width, cv.height);
+      const d = idata.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+        const sat = maxC - minC;
+        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+        // White paper -> transparent with smooth anti-aliased edge
+        if (luma > 238 && sat < 22) {
+          d[i + 3] = 0;
+          continue;
+        }
+        const darkness = Math.max(0, Math.min(1, (245 - luma) / 140));
+        const alpha = Math.min(255, Math.round(Math.max(darkness, sat / 90) * 255));
+        d[i + 3] = alpha;
+        if (r - b > 26 && r > 95) {
+          // Red ink (Sanad / Arabic intro) -> Luminous Champagne Gold
+          d[i] = 253; d[i + 1] = 224; d[i + 2] = 141;
+        } else if (b - r > 20 && b > 95) {
+          // Blue ink (Matan / Translation) -> Luminous Ice White / Soft Cyan
+          d[i] = 224; d[i + 1] = 246; d[i + 2] = 255;
+        } else {
+          // Dark neutral ink -> Warm Bright Ivory
+          d[i] = 255; d[i + 1] = 250; d[i + 2] = 235;
+        }
+      }
+      ctx.putImageData(idata, 0, 0);
+      const outUrl = cv.toDataURL("image/png");
+      tvHadisDarkCache52.set(rawSrc, outUrl);
+      if (document.body.contains(imgEl)) imgEl.src = outUrl;
+    } catch (_) {}
+  };
+  tmp.src = rawSrc;
+}
+
+function renderHadisFullSlide52(an) {
+  const had = resolveMonthlyHadithForToday(an.bdt);
+  const isImg = had.text.startsWith("img:data:image/");
+  const style = resolveEffectiveHadisStyle52(an.bdt);
+  const isIvory = style === "ivory";
+  const styleLbl = isIvory ? "📜 Mushaf Ivory" : "✨ Dark Glass";
+
+  let innerHtml = "";
+  if (isImg) {
+    // PDF 3-dil görseli varsa eski manuel Türkçe/Bengali metni gizlenir (çift hadis olmaz!)
+    const rawSrc = had.text.slice(4);
+    const cachedSrc = (!isIvory && tvHadisDarkCache52.has(rawSrc)) ? tvHadisDarkCache52.get(rawSrc) : rawSrc;
+    innerHtml = `<img id="tvHadisFullImg" src="${esc(cachedSrc)}" data-raw-hadis="${esc(rawSrc)}" data-hadis-style="${style}" alt="Hadis-i Şerif" class="tv-hadis-full-img" />`;
+  } else {
+    innerHtml = `
+      <div class="tv-hadis-ar-full">${esc(had.text)}</div>
+      <div class="tv-hadis-sep">❖ ۞ ❖</div>
+      ${tvConfig.hadisTr ? `<div class="tv-hadis-tr-full">${esc(tvConfig.hadisTr)}</div>` : ""}
+      ${tvConfig.hadisBn ? `<div class="tv-hadis-bn-full">${esc(tvConfig.hadisBn)}</div>` : ""}
+    `;
+  }
+
+  return {
+    totalPages: 1,
+    durMs: Math.max((tvConfig.slideSec || 16) * 1000, 18000),
+    slideMode: "normal",
+    confetti: false,
+    redzone: false,
+    stinger: "HADİS-İ ŞERİF",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico">${ICONS.book}</span><span>HAFTANIN HADİS-İ ŞERİFİ</span></div>
+        <span class="tv-slide-pill">${esc(had.badge)}</span>
+      </div>
+      <div class="tv-hadis-full-stage">
+        <div class="tv-hadis-sheet ${isIvory ? "is-ivory" : "is-dark"}">
+          <span class="tv-hadis-style-chip">${styleLbl}</span>
+          ${innerHtml}
+        </div>
+      </div>
+    </div>`
+  };
+}
+
+function getEffectiveGalleryList52() {
+  return (Array.isArray(tvConfig.gallery) && tvConfig.gallery.length)
+    ? tvConfig.gallery
+    : [{ img: "medrese.jpg", caption: "Jhenaidah Farukiye Medresesi • Hayırlı Dersler" }];
+}
+
+function buildGalleryCardHtml52(item, slotIdx, absIdx, total, isHero) {
+  return `<div class="tv-gal-card ${isHero ? "is-hero" : ""}" data-gal-slot="${slotIdx}">
+    <img src="${esc(item.img)}" alt="" class="tv-gal-blur-bg" />
+    <img src="${esc(item.img)}" alt="" class="tv-gal-main-img" onload="if(this.naturalHeight>this.naturalWidth*1.08)this.classList.add('is-portrait');else this.classList.remove('is-portrait');" />
+    <span class="tv-gal-num-badge">${absIdx + 1}/${total}</span>
+    <div class="tv-gal-cap-bar">${esc(item.caption || "Medrese Anıları")}</div>
+  </div>`;
+}
+
+function renderGalleryCollageSlide52() {
+  const gal = getEffectiveGalleryList52();
+  const n = gal.length;
+  const baseDur = (tvConfig.slideSec || 16) * 1000;
+  // Cara B: Tüm fotoğraflar sırayla sol ana vitrine gelene kadar tam tur (n * 5s)
+  const durMs = n > 1 ? Math.max(baseDur, n * 5000) : baseDur;
+  const start = tvGalleryIdx % n;
+
+  let gridHtml = "";
+  if (n >= 3) {
+    const i0 = start, i1 = (start + 1) % n, i2 = (start + 2) % n;
+    gridHtml = `<div class="tv-gal-collage-3">
+      ${buildGalleryCardHtml52(gal[i0], 0, i0, n, true)}
+      ${buildGalleryCardHtml52(gal[i1], 1, i1, n, false)}
+      ${buildGalleryCardHtml52(gal[i2], 2, i2, n, false)}
+    </div>`;
+  } else if (n === 2) {
+    const i0 = start, i1 = (start + 1) % n;
+    gridHtml = `<div class="tv-gal-collage-2">
+      ${buildGalleryCardHtml52(gal[i0], 0, i0, n, true)}
+      ${buildGalleryCardHtml52(gal[i1], 1, i1, n, false)}
+    </div>`;
+  } else {
+    gridHtml = `<div class="tv-gal-collage-1">
+      ${buildGalleryCardHtml52(gal[0], 0, 0, 1, true)}
+    </div>`;
+  }
+
+  return {
+    totalPages: 1,
+    durMs,
+    slideMode: "normal",
+    confetti: false,
+    redzone: false,
+    stinger: "MEDRESE ANILARI",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico">📸</span><span>MEDRESE ANILARI • ALBÜM KOLAJI</span></div>
+        <span id="tvGallerySlidePill" class="tv-slide-pill">${n} Fotoğraf • ${n > 1 ? "5 sn Otomatik Akış" : "Özel Hatıra"}</span>
+      </div>
+      <div class="tv-gal-stage">${gridHtml}</div>
+    </div>`
+  };
+}
+
+function startGalleryCollageRotation52() {
+  clearInterval(tvGalleryInterval);
+  const gal = getEffectiveGalleryList52();
+  if (gal.length <= 1 || tvPaused) return;
+  const n = gal.length;
+  tvGalleryInterval = setInterval(() => {
+    tvGalleryIdx = (tvGalleryIdx + 1) % n;
+    const slots = document.querySelectorAll("[data-gal-slot]");
+    slots.forEach(card => {
+      const slotIdx = Number(card.getAttribute("data-gal-slot"));
+      const itemIdx = (tvGalleryIdx + slotIdx) % n;
+      const item = gal[itemIdx];
+      if (!item) return;
+      card.classList.add("is-fading");
+      setTimeout(() => {
+        const bg = card.querySelector(".tv-gal-blur-bg");
+        const im = card.querySelector(".tv-gal-main-img");
+        const nb = card.querySelector(".tv-gal-num-badge");
+        const cp = card.querySelector(".tv-gal-cap-bar");
+        if (bg) bg.src = item.img;
+        if (im) im.src = item.img;
+        if (nb) nb.textContent = `${itemIdx + 1}/${n}`;
+        if (cp) cp.textContent = item.caption || "Medrese Anıları";
+        card.classList.remove("is-fading");
+      }, 220);
+    });
+  }, 5000);
+}
+
+function fmtVideoMmSs52(sec) {
+  if (!isFinite(sec) || sec < 0) return "00:00";
+  const s = Math.floor(sec);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function renderVideoCinemaSlide52() {
+  const url = String(tvConfig.specialVideoUrl || "").trim();
+  const title = tvConfig.specialVideoTitle || "Haftanın Özel Tebrik Videosu";
+  const muted = tvConfig.specialVideoMuted !== false;
+  return {
+    totalPages: 1,
+    durMs: 300000, // onended ile bittiğinde otomatik geçer (5 dk güvenlik sınırı)
+    slideMode: "stars",
+    confetti: true,
+    redzone: false,
+    isVideo: true,
+    stinger: "ÖZEL YAYIN • VİDEO",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico">${ICONS.play}</span><span>${esc(title)}</span></div>
+        <span id="tvVideoLivePill" class="tv-slide-pill">🎬 VİDEO OYNATILIYOR</span>
+      </div>
+      <div class="tv-video-theater">
+        ${url ? `
+          <div class="tv-video-frame-52">
+            <video id="tvSpecialVideoEl" src="${esc(url)}" autoplay playsinline ${muted ? "muted" : ""}></video>
+            <span class="tv-video-sound-pill">${muted ? "🔇 Sessiz" : "🔊 Sesli"}</span>
+            <div class="tv-video-bar-wrap">
+              <span id="tvVideoTimeLbl" class="tv-video-time-lbl">00:00 / --:--</span>
+              <div class="tv-video-prog-rail"><div id="tvVideoProgFill" class="tv-video-prog-fill"></div></div>
+            </div>
+          </div>
+        ` : `
+          <div class="tv-center-state">
+            <div class="tv-center-title">🎬 Özel Tebrik Videosu</div>
+            <div class="tv-center-desc">Yönetici → Aylık İçerik menüsünden MP4 video yükleyebilir veya bağlantı ekleyebilirsiniz.</div>
+          </div>
+        `}
+      </div>
+    </div>`
+  };
+}
+
+function attachCinemaVideoController52() {
+  clearTimeout(tvVideoFallbackTimer52);
+  cancelAnimationFrame(tvProgressRaf);
+  const vid = $("tvSpecialVideoEl");
+  if (!vid) return;
+
+  const advanceNext = () => {
+    clearTimeout(tvVideoFallbackTimer52);
+    if (tvPaused) return;
+    const nextIdx = (tvSlideIdx + 1) % tvSlides.length;
+    if (nextIdx === 0) tvTourCount++;
+    tvSlideIdx = nextIdx;
+    showCurrentSlide(true, true);
+  };
+
+  vid.addEventListener("timeupdate", () => {
+    const cur = vid.currentTime || 0;
+    const dur = vid.duration || 0;
+    const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+    if ($("tvVideoProgFill")) $("tvVideoProgFill").style.width = `${pct.toFixed(1)}%`;
+    if ($("tvProgressFill")) $("tvProgressFill").style.width = `${pct.toFixed(1)}%`;
+    const txt = `${fmtVideoMmSs52(cur)} / ${dur > 0 ? fmtVideoMmSs52(dur) : "--:--"}`;
+    if ($("tvVideoTimeLbl")) $("tvVideoTimeLbl").textContent = txt;
+    if ($("tvVideoLivePill")) $("tvVideoLivePill").textContent = `🎬 VİDEO OYNATILIYOR • ${txt}`;
+  });
+
+  vid.addEventListener("ended", () => {
+    setTimeout(advanceNext, 600);
+  });
+
+  vid.addEventListener("error", () => {
+    if ($("tvVideoLivePill")) $("tvVideoLivePill").textContent = "⚠️ Video yüklenemedi, geçiliyor...";
+    tvVideoFallbackTimer52 = setTimeout(advanceNext, 4500);
+  });
+
+  // Autoplay block fallback: retry muted if browser blocked unmuted autoplay
+  const p = vid.play();
+  if (p && typeof p.catch === "function") {
+    p.catch(() => {
+      vid.muted = true;
+      vid.play().catch(() => { tvVideoFallbackTimer52 = setTimeout(advanceNext, 8000); });
+    });
+  }
+}
+
+// Wrap renderSlideHtml to serve the new Full-Screen Hadis, Opsi 2 Gallery Collage & Cinema Video
+const _origRenderSlide52 = renderSlideHtml;
+renderSlideHtml = function (key, an, subPage) {
+  if (key === "hadis" || key === "hadis_gallery") return renderHadisFullSlide52(an);
+  if (key === "gallery") return renderGalleryCollageSlide52();
+  if (key === "video") return renderVideoCinemaSlide52();
+  return _origRenderSlide52(key, an, subPage);
+};
+
+// Wrap showCurrentSlide to attach Dark Glass canvas filter, Gallery Collage 5s rotation, and Video auto-end
+const _origShowSlide52 = showCurrentSlide;
+showCurrentSlide = function (resetSub = true, useStinger = true) {
+  clearTimeout(tvVideoFallbackTimer52);
+  _origShowSlide52(resetSub, useStinger);
+  const key = tvSlides[tvSlideIdx];
+  const initPost = () => {
+    if (key === "hadis" || key === "hadis_gallery") {
+      const img = $("tvHadisFullImg");
+      if (img && img.getAttribute("data-hadis-style") === "dark") {
+        applyDarkGlassCanvasToHadisImg52(img, img.getAttribute("data-raw-hadis"));
+      }
+    } else if (key === "gallery") {
+      startGalleryCollageRotation52();
+    } else if (key === "video") {
+      clearTimeout(tvSlideTimer);
+      attachCinemaVideoController52();
+    }
+  };
+  // Stinger midpoint is at 280ms; call both right away (when no stinger) and at 340ms (after stinger commits stage)
+  if (!useStinger || tvConfig.animMode === "sabit") initPost();
+  else setTimeout(initPost, 340);
+};
+
+// Adab Namaz & Gece Uyku: auto-pause/mute video while Namaz or Sleep overlay is open
+const _origUpdateOverlays52 = updateIst50OverlaysAndModes;
+updateIst50OverlaysAndModes = function () {
+  _origUpdateOverlays52();
+  const vid = $("tvSpecialVideoEl");
+  if (!vid) return;
+  const blocked = ($("tvNamazOverlay") && !$("tvNamazOverlay").classList.contains("hidden"))
+    || ($("tvSleepOverlay") && !$("tvSleepOverlay").classList.contains("hidden"))
+    || ($("tvNoticeOverlay") && !$("tvNoticeOverlay").classList.contains("hidden"));
+  if (blocked) {
+    if (!vid.paused) vid.pause();
+  } else if (!tvPaused && vid.paused && !vid.ended) {
+    vid.play().catch(() => {});
+  }
+};
+
+// Support remote_cmd "jump_video" from HP ("▶ Şimdi TV'de Oynat")
+const _origRefresh52 = refreshLoop;
+refreshLoop = async function (isFirst = false, checkBreaking = false) {
+  const prevTs = tvLastRemoteTs50;
+  await _origRefresh52(isFirst, checkBreaking);
+  if (!isFirst && tvConfig.remoteCmd && tvConfig.remoteCmd.action === "jump_video") {
+    const rts = Number(tvConfig.remoteCmd.ts) || 0;
+    if (rts >= prevTs && tvConfig.specialVideoUrl) {
+      tvDemoForceMorning50 = false;
+      tvSlides = buildActiveSlidesList(computeAllTvAnalytics());
+      const vIdx = tvSlides.indexOf("video");
+      if (vIdx >= 0) { tvSlideIdx = vIdx; showCurrentSlide(true, true); }
+    }
+  }
+};
+
+// Demo Bar quick buttons for Hadis (cycles Ivory <-> Dark), Gallery Collage, and Video Theater
+if (IS_DEMO_MODE) {
+  $("demoHadisBtn")?.addEventListener("click", () => {
+    if (tvSlides[tvSlideIdx] === "hadis") {
+      tvConfig.hadisStyle = resolveEffectiveHadisStyle52(getBdtNow()) === "ivory" ? "dark" : "ivory";
+    }
+    demoJumpToSlide51("hadis");
+  });
+  $("demoGalleryBtn")?.addEventListener("click", () => demoJumpToSlide51("gallery"));
+  $("demoVideoBtn")?.addEventListener("click", () => {
+    tvDemoForceMorning50 = false;
+    $("demoMorningBtn")?.classList.remove("is-on");
+    tvSlides = buildActiveSlidesList(computeAllTvAnalytics());
+    if (!tvSlides.includes("video")) tvSlides.push("video");
+    tvSlideIdx = tvSlides.indexOf("video");
+    showCurrentSlide(true, true);
+  });
+}

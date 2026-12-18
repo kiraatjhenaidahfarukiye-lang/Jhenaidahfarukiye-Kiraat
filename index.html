@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist41">
+  <link rel="stylesheet" href="style.css?v=ist42">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -607,7 +607,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist51</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist52</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -1601,10 +1601,15 @@
               </select>
             </div>
             <div>
-              <span class="field-lbl">Vermeyenler Ekran Stili</span>
+              <span class="field-lbl">Vermeyenler Ekran Stili (5 Stil + Klasik)</span>
               <select id="tvVermediStyleSelect" style="width:100%;">
-                <option value="dramatic">🌫️ Dramatik / ARANIYOR (Horor-Komedi)</option>
-                <option value="classic">📋 Klasik Ciddi (Misafir Modu)</option>
+                <option value="rotate">🔄 Her Turda Değişsin (5 Stil Otomatik)</option>
+                <option value="storm">⚡ Fırtına (ARANIYOR / MOST WANTED)</option>
+                <option value="radar">📡 Tactical Radar (KOD KIRMIZI)</option>
+                <option value="dossier">🕵️ Gizli Dosya (TOP SECRET)</option>
+                <option value="lava">🌋 Ateş Hattı (HOT SEAT)</option>
+                <option value="pitstop">🏁 Pit Stop (PENALTY BOX)</option>
+                <option value="classic">📋 Klasik Ciddi (Sakin Mod)</option>
               </select>
             </div>
           </div>
@@ -1615,7 +1620,8 @@
             <label class="donem-chk-item"><input type="checkbox" id="tvSlideStarsChk" checked /><span>🏆 Haftanın Yıldızları (%100 Full)</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvSlideRedzoneChk" checked /><span>🌫️ Bugün Vermeyenler (Tamamlanınca)</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvSlideWeeklyChk" checked /><span>🚨 Haftalık Takip (2x/3x/Acil Durum)</span></label>
-            <label class="donem-chk-item"><input type="checkbox" id="tvSlideHadisGalChk" checked /><span>۞ Hadis (3 Dil) &amp; 📸 Medrese Anıları</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvSlideHadisChk" checked /><span>۞ Haftalık Hadis-i Şerif (Tam Ekran)</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvSlideGalleryChk" checked /><span>📸 Medrese Anıları (Albüm Kolajı)</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvSlideManeviChk" checked /><span>🎙️ Haftalık Manevi Program</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvSlideVideoChk" checked /><span>🎬 Özel Tebrik / AI Videosu</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvSlideVocabChk" checked /><span>🔤 Haftanın 10 Türkçe Kelimesi</span></label>
@@ -1632,25 +1638,12 @@
             <div class="field-lbl" style="margin-bottom:5px;">🔀 Slayt Gösterim Sırası (Yukarı / Aşağı Taşı)</div>
             <div id="tvSlideOrderList" class="tv-order-list"></div>
           </div>
-          <div class="special-sched-row" style="margin-top:8px;">
-            <div>
-              <span class="field-lbl">Auto-Tema Deseni (7 Tema)</span>
-              <select id="tvAutoPatternSel" style="width:100%;">
-                <option value="A">Pola A • Saatlik Döngü (12:00+ &amp; Cuma)</option>
-                <option value="B">Pola B • Günlük Tema (Pzt–Cmt &amp; Cuma)</option>
-              </select>
-            </div>
-            <div>
-              <span class="field-lbl">Vermeyen Konsepti (5 Stil)</span>
-              <select id="tvRedConceptSel" style="width:100%;">
-                <option value="rotate">🔄 Her Turda Değişsin (Varsayılan)</option>
-                <option value="storm">⚡ Fırtına (ARANIYOR / MOST WANTED)</option>
-                <option value="radar">📡 Tactical Radar (KOD KIRMIZI)</option>
-                <option value="dossier">🕵️ Gizli Dosya (TOP SECRET)</option>
-                <option value="lava">🌋 Ateş Hattı (HOT SEAT)</option>
-                <option value="pitstop">🏁 Pit Stop (PENALTY BOX)</option>
-              </select>
-            </div>
+          <div style="margin-top:8px;">
+            <span class="field-lbl">Auto-Tema Deseni (7 Tema)</span>
+            <select id="tvAutoPatternSel" style="width:100%;">
+              <option value="A">Pola A • Saatlik Döngü (12:00+ &amp; Cuma)</option>
+              <option value="B">Pola B • Günlük Tema (Pzt–Cmt &amp; Cuma)</option>
+            </select>
           </div>
           <div style="margin-top:7px;">
             <span class="field-lbl">2× Tekrar Deseni (Bu Hafta &amp; Kırmızı Bölge • 1.5× Süre)</span>
@@ -1696,14 +1689,22 @@
             <span class="privacy-badge">🔒 %100 Yerel</span>
           </div>
           <div class="privacy-mini-note" style="margin-bottom:7px;">
-            Ayda 1 kez PDF yükleyin: ravî/sanad ve dipnot otomatik kesilir, 1–4. hafta Arapça matan görselleri yerel tarayıcıda hazırlanır. Pazartesi otomatik değişir; 5. haftada günlük dönüşüm yapar (TV, Daimi ve Manevi çekmecesiyle tam senkron).
+            Ayda 1 kez tek sayfa (4 Hadis) veya çok sayfalı PDF yükleyin: başlık ve dipnot temizlenir, 1–4. hafta otomatik bölünür (%100 yerel). Pazartesi otomatik değişir; 5. haftada günlük döner.
+          </div>
+          <div style="margin-bottom:8px;">
+            <span class="field-lbl">Hadis TV Görünümü (Tam Ekran Slayt)</span>
+            <select id="tvHadisStyleSel" style="width:100%;">
+              <option value="auto">🌓 Otomatik (Gündüz Mushaf Ivory • 18:00+ Koyu Cam)</option>
+              <option value="ivory">📜 Mushaf Ivory (Gaya A • Asıl Kırmızı &amp; Mavi)</option>
+              <option value="dark">✨ Dark Glass Luminous (Gaya B • Koyu Camda Parlayan)</option>
+            </select>
           </div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
             <input id="tvHadisPdfInput" type="file" accept="application/pdf" style="flex:1;min-width:170px;" />
             <button id="tvSaveHadisSchedBtn" class="st-btn" type="button">💾 Aylık Hadis Planını Kaydet</button>
           </div>
           <div id="tvHadisPdfStatus" class="privacy-mini-note" style="margin-top:6px;font-weight:700;">Mevcut aylık hadis planı bekleniyor (PDF seçin)</div>
-          <div id="tvHadisPdfPreviewList" style="margin-top:6px;display:flex;flex-direction:column;gap:5px;"></div>
+          <div id="tvHadisPdfPreviewList" style="margin-top:8px;display:flex;flex-direction:column;gap:8px;"></div>
         </div>
 
         <div class="student-card import-card-box tv-sec-content" style="margin-bottom:10px;">
@@ -1769,13 +1770,19 @@
             <input type="text" id="tvVideoTitleInput" style="width:100%;" placeholder="🏆 Ayın Birincisi • Özel Tebrik Videosu" />
           </div>
           <div style="margin-bottom:6px;">
-            <span class="field-lbl">MP4 Video URL</span>
+            <span class="field-lbl">MP4 Video Yükle (Supabase Storage) veya URL Yapıştır</span>
+            <input type="file" id="tvVideoFileInput" accept="video/mp4,video/webm,video/*" style="width:100%; margin-bottom:6px;" />
             <input type="url" id="tvVideoUrlInput" style="width:100%;" placeholder="https://.../tebrik.mp4" />
+            <div id="tvVideoUploadHint" class="privacy-mini-note" style="margin-top:4px;">Video bittiğinde slayt otomatik geçer (16:9 ve dikey 9:16 destekli).</div>
           </div>
           <label class="donem-chk-item" style="margin-top:4px;">
             <input type="checkbox" id="tvVideoMutedChk" checked />
             <span>🔇 Videoyu sessiz oynat (ders çalışan talebeleri rahatsız etmemek için önerilir)</span>
           </label>
+          <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+            <button id="tvPlayVideoNowBtn" class="st-btn" type="button" style="flex:1; background:linear-gradient(135deg,#0f2b46,#1e40af); color:#fde047; border-color:#f0c257;">▶ Şimdi TV'de Oynat</button>
+            <button id="tvClearVideoBtn" class="st-btn" type="button">🗑️ Videoyu Kaldır</button>
+          </div>
         </div>
 
         <button id="saveTvConfigBtn" class="btn btn-primary" type="button" style="width:100%;">💾 TV Panosu Ayarlarını Sunucuya Kaydet</button>
@@ -2042,7 +2049,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist51" defer></script>
+  <script src="app.js?v=ist52" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

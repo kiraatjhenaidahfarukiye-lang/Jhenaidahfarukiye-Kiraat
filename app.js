@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist51 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist51";
+      ? `Jhenaidah Farukiye • v.ist52 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist52";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10751,7 +10751,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist51", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist52", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12907,7 +12907,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist51): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist52): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13164,7 +13164,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist51)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist52)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13230,7 +13230,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist51) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist52) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13364,7 +13364,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist51)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist52)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -13478,7 +13478,8 @@ function populateYoneticiTvFields() {
   if ($("tvSlideStarsChk")) $("tvSlideStarsChk").checked = en.stars !== false;
   if ($("tvSlideRedzoneChk")) $("tvSlideRedzoneChk").checked = en.redzone !== false;
   if ($("tvSlideWeeklyChk")) $("tvSlideWeeklyChk").checked = en.weekly !== false;
-  if ($("tvSlideHadisGalChk")) $("tvSlideHadisGalChk").checked = en.hadis_gallery !== false;
+  if ($("tvSlideHadisChk")) $("tvSlideHadisChk").checked = en.hadis !== undefined ? en.hadis !== false : (en.hadis_gallery !== false);
+  if ($("tvSlideGalleryChk")) $("tvSlideGalleryChk").checked = en.gallery !== undefined ? en.gallery !== false : (en.hadis_gallery !== false);
   if ($("tvSlideManeviChk")) $("tvSlideManeviChk").checked = en.manevi !== false;
   if ($("tvSlideVideoChk")) $("tvSlideVideoChk").checked = en.video !== false;
 
@@ -13535,7 +13536,8 @@ function collectTvConfigFromDom() {
       stars: $("tvSlideStarsChk") ? Boolean($("tvSlideStarsChk").checked) : true,
       redzone: $("tvSlideRedzoneChk") ? Boolean($("tvSlideRedzoneChk").checked) : true,
       weekly: $("tvSlideWeeklyChk") ? Boolean($("tvSlideWeeklyChk").checked) : true,
-      hadis_gallery: $("tvSlideHadisGalChk") ? Boolean($("tvSlideHadisGalChk").checked) : true,
+      hadis: $("tvSlideHadisChk") ? Boolean($("tvSlideHadisChk").checked) : true,
+      gallery: $("tvSlideGalleryChk") ? Boolean($("tvSlideGalleryChk").checked) : true,
       manevi: $("tvSlideManeviChk") ? Boolean($("tvSlideManeviChk").checked) : true,
       video: $("tvSlideVideoChk") ? Boolean($("tvSlideVideoChk").checked) : true
     }
@@ -13638,14 +13640,15 @@ if ($("saveTvConfigBtn")) {
 //    + Otomatik Namaz (Hafta İçi: Medrese Programı | Hafta Sonu: Jhenaidah Genel Vakitleri)
 // 3) Yönetici -> TV Panosu: Auto-Tema, Slayt Sırası (↑/↓), Aylık 10 Türkçe Kelime Excel/CSV
 // ============================================================================
-const TV_DEFAULT_ORDER_45 = ["today", "race", "stars", "streak", "hijri", "hadis_gallery", "vocab", "weekly", "redzone", "manevi", "video"];
+const TV_DEFAULT_ORDER_45 = ["today", "race", "stars", "streak", "hijri", "hadis", "gallery", "vocab", "weekly", "redzone", "manevi", "video"];
 const TV_SLIDE_LABELS_45 = {
   today: "📊 Bugün Canlı Durum",
   race: "🏎️ Haftalık Grup Yarışı",
   stars: "🏆 Haftanın Yıldızları",
   streak: "🔥 En Uzun Seri (30 Gün)",
   hijri: "🌙 Hicri Takvim (Cosmic Lunar 3D)",
-  hadis_gallery: "۞ Hadis (3 Dil) & Galeri",
+  hadis: "۞ Haftalık Hadis-i Şerif",
+  gallery: "📸 Medrese Anıları (Kolaj)",
   vocab: "🔤 Haftanın 10 Türkçe Kelimesi",
   weekly: "🚨 Bu Hafta Vermeyenler",
   redzone: "⚡ Kırmızı Bölge (ARANIYOR)",
@@ -14260,7 +14263,7 @@ packTvMetaIntoConfig45 = function (cfg) {
   const en = { ...(out.enabled_slides || {}) };
   const prevMeta = (en._meta && typeof en._meta === "object") ? en._meta : {};
   const pat = $("tvAutoPatternSel") ? $("tvAutoPatternSel").value : (prevMeta.auto_theme_pattern || "A");
-  const rc = $("tvRedConceptSel") ? $("tvRedConceptSel").value : (prevMeta.red_concept || "rotate");
+  const rc = $("tvVermediStyleSelect") ? $("tvVermediStyleSelect").value : (prevMeta.red_concept || "rotate");
   const rm = $("tvRedRepeatSel") ? $("tvRedRepeatSel").value : (prevMeta.red_repeat_mode || "A");
   const raceFull = $("tvRaceModeSelect") ? $("tvRaceModeSelect").value : (prevMeta.race_mode_full || out.race_mode || "rotate");
   en._meta = { ...prevMeta, auto_theme_pattern: pat, red_concept: rc, red_repeat_mode: rm, race_mode_full: raceFull };
@@ -14274,7 +14277,7 @@ populateYoneticiTvFields = function () {
   _origPop45_48();
   const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
   if ($("tvAutoPatternSel")) $("tvAutoPatternSel").value = meta.auto_theme_pattern || "A";
-  if ($("tvRedConceptSel")) $("tvRedConceptSel").value = meta.red_concept || "rotate";
+  if ($("tvVermediStyleSelect")) $("tvVermediStyleSelect").value = (tvAdminConfig.vermedi_style === "classic" ? "classic" : (meta.red_concept || "rotate"));
   if ($("tvRedRepeatSel")) $("tvRedRepeatSel").value = meta.red_repeat_mode || "A";
   if ($("tvRaceModeSelect")) $("tvRaceModeSelect").value = meta.race_mode_full || tvAdminConfig.race_mode || "rotate";
   const stEl = $("tvHadisPdfStatus");
@@ -14320,14 +14323,121 @@ function smartCropHadithMatnCanvas48(srcCanvas, weekNo) {
   return { weekNo, dataUrl: "img:" + out.toDataURL("image/jpeg", 0.80) };
 }
 
+function cropRectToDataUrl52(srcCanvas, y0, y1) {
+  const w = srcCanvas.width, h = srcCanvas.height;
+  const ctx = srcCanvas.getContext("2d");
+  const bh = Math.max(8, y1 - y0 + 1);
+  const d = ctx.getImageData(0, y0, w, bh).data;
+  let minX = w, maxX = 0, minY = bh, maxY = 0, found = false;
+  for (let y = 0; y < bh; y += 2) {
+    for (let x = 0; x < w; x += 2) {
+      const i = (y * w + x) * 4;
+      if (d[i + 3] > 20 && (d[i] < 232 || d[i + 1] < 232 || d[i + 2] < 232)) {
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+        found = true;
+      }
+    }
+  }
+  const padX = Math.round(w * 0.025), padY = Math.max(14, Math.round(h * 0.014));
+  const cx0 = found ? Math.max(0, minX - padX) : 0;
+  const cy0 = found ? Math.max(0, y0 + minY - padY) : y0;
+  const cw = found ? Math.min(w - cx0, (maxX - minX) + padX * 2) : w;
+  const ch = found ? Math.min(h - cy0, (maxY - minY) + padY * 2) : bh;
+  const out = document.createElement("canvas");
+  const targetW = Math.min(1240, Math.max(480, cw));
+  out.width = targetW;
+  out.height = Math.max(80, Math.round((targetW / cw) * ch));
+  const octx = out.getContext("2d");
+  octx.fillStyle = "#ffffff";
+  octx.fillRect(0, 0, out.width, out.height);
+  octx.drawImage(srcCanvas, cx0, cy0, cw, ch, 0, 0, out.width, out.height);
+  return "img:" + out.toDataURL("image/jpeg", 0.86);
+}
+
+function smartSplitSinglePageHadith52(srcCanvas) {
+  const w = srcCanvas.width, h = srcCanvas.height;
+  const ctx = srcCanvas.getContext("2d");
+  const d = ctx.getImageData(0, 0, w, h).data;
+
+  // 1) Alt dipnot ayırıcı siyah çizgiyi tespit et (alt %30 içinde)
+  let footCut = h;
+  const footScanStart = Math.floor(h * 0.70);
+  for (let y = footScanStart; y < h; y++) {
+    let darkCnt = 0;
+    for (let x = 0; x < w; x += 2) {
+      const i = (y * w + x) * 4;
+      if (d[i] < 75 && d[i + 1] < 75 && d[i + 2] < 75) darkCnt++;
+    }
+    if (darkCnt > (w / 2) * 0.14) { footCut = Math.max(100, y - 6); break; }
+  }
+
+  // 2) Mürekkep içeren dikey satır bantlarını çıkar
+  const bands = [];
+  let inB = false, st = 0;
+  for (let y = 0; y < footCut; y++) {
+    let inkCnt = 0;
+    for (let x = 0; x < w; x += 3) {
+      const i = (y * w + x) * 4;
+      if (d[i] < 232 || d[i + 1] < 232 || d[i + 2] < 232) inkCnt++;
+    }
+    const hasInk = inkCnt > 2;
+    if (hasInk && !inB) { inB = true; st = y; }
+    else if (!hasInk && inB) { inB = false; bands.push([st, y - 1]); }
+  }
+  if (inB) bands.push([st, footCut - 1]);
+  if (!bands.length) return [{ weekNo: 1, dataUrl: cropRectToDataUrl52(srcCanvas, 0, footCut - 1) }];
+
+  // 3) En üstte tek renkli ay başlığı (ör. ডিসেম্বর ২০২৬) varsa kesip çıkar
+  if (bands.length >= 2) {
+    const [b0s, b0e] = bands[0];
+    let blueCnt = 0;
+    for (let y = b0s; y <= b0e; y += 2) {
+      for (let x = 0; x < w; x += 2) {
+        const i = (y * w + x) * 4;
+        if (d[i + 2] > 110 && (d[i + 2] - d[i]) > 38) blueCnt++;
+      }
+    }
+    if (b0e < h * 0.11 && (b0e - b0s) < h * 0.06 && blueCnt < 20) {
+      bands.shift();
+    }
+  }
+
+  // 4) Bantlar arasındaki en büyük 3 beyaz boşluğu bularak 4 haftaya böl
+  const gaps = [];
+  for (let i = 0; i < bands.length - 1; i++) {
+    gaps.push({ size: bands[i + 1][0] - bands[i][1], idx: i });
+  }
+  const sortedBySize = gaps.slice().sort((a, b) => b.size - a.size);
+  const medGap = sortedBySize.length ? sortedBySize[Math.floor(sortedBySize.length * 0.65)].size : 0;
+  const minSplitGap = Math.max(Math.round(h * 0.018), Math.round(medGap * 1.45));
+  const chosen = sortedBySize.filter(g => g.size >= minSplitGap).slice(0, 3).map(g => g.idx).sort((a, b) => a - b);
+
+  const blocks = [];
+  let prev = 0;
+  for (const si of chosen) {
+    blocks.push([bands[prev][0], bands[si][1]]);
+    prev = si + 1;
+  }
+  blocks.push([bands[prev][0], bands[bands.length - 1][1]]);
+
+  return blocks.slice(0, 4).map((blk, i) => ({
+    weekNo: i + 1,
+    dataUrl: cropRectToDataUrl52(srcCanvas, blk[0], blk[1])
+  }));
+}
+
 function renderHadisPdfPreview48() {
   const box = $("tvHadisPdfPreviewList");
   if (!box) return;
   if (!tvHadisDraft48.length) { box.innerHTML = ""; return; }
   box.innerHTML = tvHadisDraft48.map(it => `
-    <div class="tv-order-row">
-      <span>${it.weekNo}. Hafta</span>
-      <img src="${escHtml(getHadithImageSrc(it.dataUrl))}" class="tv-hadis-crop-thumb" alt="Hadis ${it.weekNo}" />
+    <div class="tv-hadis-preview-card">
+      <div class="tv-hadis-preview-head">
+        <span>📜 ${it.weekNo}. Hafta Hadis-i Şerif</span>
+        <span style="color:#059669;">✓ Hazır</span>
+      </div>
+      <img src="${escHtml(getHadithImageSrc(it.dataUrl))}" class="tv-hadis-preview-img" alt="Hadis ${it.weekNo}" />
     </div>
   `).join("");
 }
@@ -14337,23 +14447,33 @@ if ($("tvHadisPdfInput")) {
     const file = e.target.files && e.target.files[0]; if (!file) return;
     const stEl = $("tvHadisPdfStatus");
     try {
-      if (stEl) stEl.textContent = "⏳ PDF sayfaları yerel olarak taranıyor ve matanlar kırpılıyor...";
+      if (stEl) stEl.textContent = "⏳ PDF taranıyor, dipnot temizlenip 1–4. haftaya bölünüyor...";
       await ensurePdfJsLibLoaded();
       const pdfjs = window.pdfjsLib || window["pdfjs-dist/build/pdf"];
       const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
-      const pages = Math.min(4, doc.numPages);
-      const crops = [];
-      for (let p = 1; p <= pages; p++) {
-        const page = await doc.getPage(p);
-        const vp = page.getViewport({ scale: 2.0 });
+      let crops = [];
+      if (doc.numPages === 1) {
+        const page = await doc.getPage(1);
+        const vp = page.getViewport({ scale: 2.5 });
         const cv = document.createElement("canvas");
         cv.width = vp.width; cv.height = vp.height;
         await page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
-        crops.push(smartCropHadithMatnCanvas48(cv, p));
+        crops = smartSplitSinglePageHadith52(cv);
+      } else {
+        const pages = Math.min(4, doc.numPages);
+        for (let p = 1; p <= pages; p++) {
+          const page = await doc.getPage(p);
+          const vp = page.getViewport({ scale: 2.2 });
+          const cv = document.createElement("canvas");
+          cv.width = vp.width; cv.height = vp.height;
+          await page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+          const parts = smartSplitSinglePageHadith52(cv);
+          crops.push({ weekNo: p, dataUrl: parts[0] ? parts[0].dataUrl : cropRectToDataUrl52(cv, 0, cv.height - 1) });
+        }
       }
       tvHadisDraft48 = crops;
       renderHadisPdfPreview48();
-      if (stEl) stEl.textContent = `✅ ${crops.length} hafta matanı kırpıldı! Kaydet butonuna basarak TV ve Daimi'ye yayınlayın.`;
+      if (stEl) stEl.textContent = `✅ ${crops.length} hafta otomatik bölündü! Aşağıdan kontrol edip Kaydet butonuna basın.`;
     } catch (err) {
       if (stEl) stEl.textContent = "⚠️ PDF okunamadı: " + (err.message || err);
     } finally { e.target.value = ""; }
@@ -14810,3 +14930,129 @@ populateYoneticiTvFields = function () {
   if ($("tvSleepEnabledChk")) $("tvSleepEnabledChk").checked = meta.sleep_enabled !== false;
   if ($("tvSoundChimeChk")) $("tvSoundChimeChk").checked = meta.sound_chime !== false;
 };
+
+
+// ============================================================================
+// v=ist52 HP WIRING:
+// 1) Birleştirilmiş Vermeyenler Stili + Hadis TV Görünümü (Auto / Ivory / Dark)
+// 2) Ayrı Hadis & Galeri Slaytları (eski hadis_gallery otomatik bölünür)
+// 3) Video Direkt Yükleme (Supabase Storage) + ▶ Şimdi TV'de Oynat
+// ============================================================================
+const _origHydrate52 = ensureTvMetaHydrated45;
+ensureTvMetaHydrated45 = function () {
+  _origHydrate52();
+  // Eski hadis_gallery sırasını otomatik hadis + gallery olarak ayır
+  if (tvSlideOrder45.includes("hadis_gallery")) {
+    const i = tvSlideOrder45.indexOf("hadis_gallery");
+    tvSlideOrder45.splice(i, 1, "hadis", "gallery");
+  }
+  TV_DEFAULT_ORDER_45.forEach(k => { if (!tvSlideOrder45.includes(k)) tvSlideOrder45.push(k); });
+  tvSlideOrder45 = tvSlideOrder45.filter((v, idx, arr) => TV_SLIDE_LABELS_45[v] && arr.indexOf(v) === idx);
+};
+
+const _origPack50_52 = packTvMetaIntoConfig45;
+packTvMetaIntoConfig45 = function (cfg) {
+  const out = _origPack50_52(cfg);
+  const en = { ...(out.enabled_slides || {}) };
+  const prevMeta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  const vSel = $("tvVermediStyleSelect") ? $("tvVermediStyleSelect").value : (out.vermedi_style === "classic" ? "classic" : (prevMeta.red_concept || "rotate"));
+  const hStyle = $("tvHadisStyleSel") ? $("tvHadisStyleSel").value : (prevMeta.hadis_style || "auto");
+  en.hadis = $("tvSlideHadisChk") ? Boolean($("tvSlideHadisChk").checked) : (en.hadis !== false);
+  en.gallery = $("tvSlideGalleryChk") ? Boolean($("tvSlideGalleryChk").checked) : (en.gallery !== false);
+  en.hadis_gallery = en.hadis || en.gallery;
+  en._meta = { ...prevMeta, red_concept: vSel, hadis_style: hStyle };
+  out.enabled_slides = en;
+  out.vermedi_style = (vSel === "classic") ? "classic" : "dramatic";
+  return out;
+};
+
+const _origPop50_52 = populateYoneticiTvFields;
+populateYoneticiTvFields = function () {
+  _origPop50_52();
+  const en = (tvAdminConfig && tvAdminConfig.enabled_slides) || {};
+  const meta = en._meta || {};
+  if ($("tvVermediStyleSelect")) {
+    $("tvVermediStyleSelect").value = (tvAdminConfig.vermedi_style === "classic") ? "classic" : (meta.red_concept || "rotate");
+  }
+  if ($("tvHadisStyleSel")) $("tvHadisStyleSel").value = meta.hadis_style || "auto";
+  if ($("tvSlideHadisChk")) $("tvSlideHadisChk").checked = en.hadis !== undefined ? en.hadis !== false : (en.hadis_gallery !== false);
+  if ($("tvSlideGalleryChk")) $("tvSlideGalleryChk").checked = en.gallery !== undefined ? en.gallery !== false : (en.hadis_gallery !== false);
+};
+
+// Also save selected Hadis TV Görünümü immediately when clicking Hadis Save button
+if ($("tvHadisStyleSel")) {
+  $("tvHadisStyleSel").addEventListener("change", () => {
+    const val = $("tvHadisStyleSel").value || "auto";
+    void sendTvRemotePatch50(m => { m.hadis_style = val; }, "✅ Hadis TV görünümü güncellendi");
+  });
+}
+
+// Direct MP4 upload to Supabase Storage (bucket: tv-media)
+if ($("tvVideoFileInput")) {
+  $("tvVideoFileInput").addEventListener("change", async (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const hint = $("tvVideoUploadHint");
+    if (!isSupabaseConfigured()) { showToast("Supabase ayarlı değil."); return; }
+    if (f.size > 48 * 1024 * 1024) {
+      if (hint) hint.textContent = "⚠️ Video 48 MB'dan büyük. Lütfen sıkıştırıp tekrar yükleyin veya harici MP4 linki yapıştırın.";
+      e.target.value = "";
+      return;
+    }
+    try {
+      if (hint) hint.textContent = "⏳ Video Supabase Storage'a yükleniyor...";
+      const ext = (f.name.split(".").pop() || "mp4").replace(/[^a-z0-9]/gi, "").toLowerCase() || "mp4";
+      const objPath = `tebrik_${Date.now()}.${ext}`;
+      const baseRoot = SUPABASE_URL.replace(/\/+$/, "").replace(/\/rest\/v1\/?$/, "");
+      const upUrl = `${baseRoot}/storage/v1/object/tv-media/${objPath}`;
+      const resp = await fetch(upUrl, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          "Content-Type": f.type || "video/mp4",
+          "x-upsert": "true"
+        },
+        body: f
+      });
+      if (!resp.ok) {
+        throw new Error(`Storage 'tv-media' bucket hazır değil (HTTP ${resp.status}). Supabase Storage'da 'tv-media' (Public) bucket açın veya doğrudan MP4 URL yapıştırın.`);
+      }
+      const pubUrl = `${baseRoot}/storage/v1/object/public/tv-media/${objPath}`;
+      if ($("tvVideoUrlInput")) $("tvVideoUrlInput").value = pubUrl;
+      if (hint) hint.textContent = "✅ Video yüklendi! Kaydet veya 'Şimdi TV'de Oynat' butonuna basın.";
+      showToast("✅ Video başarıyla yüklendi");
+    } catch (err) {
+      if (hint) hint.textContent = "⚠️ " + (err.message || err);
+      showToast("⚠️ Video yüklenemedi");
+    } finally { e.target.value = ""; }
+  });
+}
+
+if ($("tvPlayVideoNowBtn")) {
+  $("tvPlayVideoNowBtn").addEventListener("click", async () => {
+    const url = ($("tvVideoUrlInput")?.value || "").trim();
+    if (!url) { showToast("Önce MP4 video yükleyin veya URL girin."); return; }
+    const cfg = collectTvConfigFromDom();
+    if (!cfg.enabled_slides._meta) cfg.enabled_slides._meta = {};
+    cfg.enabled_slides.video = true;
+    cfg.enabled_slides._meta.remote_cmd = { action: "jump_video", ts: Date.now() };
+    try {
+      await persistTvConfigSafe45(cfg);
+      showToast("🎬 Video kaydedildi — TV anında oynatmaya geçiyor!");
+    } catch (err) {
+      showToast("⚠️ Hata: " + (err.message || err));
+    }
+  });
+}
+
+if ($("tvClearVideoBtn")) {
+  $("tvClearVideoBtn").addEventListener("click", async () => {
+    if ($("tvVideoUrlInput")) $("tvVideoUrlInput").value = "";
+    const cfg = collectTvConfigFromDom();
+    try {
+      await persistTvConfigSafe45(cfg);
+      if ($("tvVideoUploadHint")) $("tvVideoUploadHint").textContent = "✓ Video kaldırıldı — slayt TV'de otomatik gizlenir.";
+      showToast("✓ Video kaldırıldı");
+    } catch (_) {}
+  });
+}

@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist52 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist52";
+      ? `Jhenaidah Farukiye • v.ist53 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist53";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -3487,6 +3487,7 @@ function renderGunlukDetailPage() {
             });
           }
           $("waPreview").textContent = buildWhatsAppMessage();
+          if (typeof onGunlukStatusTapAutoSave50 === "function") onGunlukStatusTapAutoSave50(st, opt);
         });
         btnRefs.push(btn);
         grpRow.appendChild(btn);
@@ -3564,6 +3565,7 @@ function renderGunlukDetailPage() {
         pBtn.addEventListener("click", () => {
           entry.turChoice = `POSTPONE:${baseTurVal}`; entry.status = opt.key; entry.juz = 30; entry.tur = baseTurVal;
           renderGunlukDetailPage();
+          if (typeof onGunlukStatusTapAutoSave50 === "function") onGunlukStatusTapAutoSave50(st, opt);
         });
         pGrid.appendChild(pBtn);
       });
@@ -10751,7 +10753,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist52", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist53", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12907,7 +12909,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist52): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist53): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13164,7 +13166,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist52)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist53)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13230,7 +13232,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist52) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist53) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13364,7 +13366,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist52)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist53)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -13514,6 +13516,8 @@ function collectTvConfigFromDom() {
       }
     });
   }
+  const _prevMetaKeep53 = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta && typeof tvAdminConfig.enabled_slides._meta === "object")
+    ? { ...tvAdminConfig.enabled_slides._meta } : {};
   tvAdminConfig = {
     id: "main",
     access_key: ($("tvAccessKeyInput") && $("tvAccessKeyInput").value.trim()) || "",
@@ -13539,7 +13543,8 @@ function collectTvConfigFromDom() {
       hadis: $("tvSlideHadisChk") ? Boolean($("tvSlideHadisChk").checked) : true,
       gallery: $("tvSlideGalleryChk") ? Boolean($("tvSlideGalleryChk").checked) : true,
       manevi: $("tvSlideManeviChk") ? Boolean($("tvSlideManeviChk").checked) : true,
-      video: $("tvSlideVideoChk") ? Boolean($("tvSlideVideoChk").checked) : true
+      video: $("tvSlideVideoChk") ? Boolean($("tvSlideVideoChk").checked) : true,
+      _meta: _prevMetaKeep53
     }
   };
   return tvAdminConfig;
@@ -13760,12 +13765,15 @@ function ensureTvMetaHydrated45() {
   TV_DEFAULT_ORDER_45.forEach(k => { if (!tvSlideOrder45.includes(k)) tvSlideOrder45.push(k); });
 }
 
-function packTvMetaIntoConfig45(cfg) {
+function packTvMetaIntoConfig45(cfg, readDom = false) {
   const out = { ...cfg };
   const en = { ...(out.enabled_slides || {}) };
-  en.vocab = $("tvSlideVocabChk") ? Boolean($("tvSlideVocabChk").checked) : (en.vocab !== false);
-  const autoTheme = $("tvAutoThemeChk") ? Boolean($("tvAutoThemeChk").checked) : Boolean(out.auto_theme || (en._meta && en._meta.auto_theme));
+  const keepMeta = (en._meta && typeof en._meta === "object") ? { ...en._meta } : {};
+  if (readDom && $("tvSlideVocabChk")) en.vocab = Boolean($("tvSlideVocabChk").checked);
+  else if (en.vocab === undefined) en.vocab = true;
+  const autoTheme = (readDom && $("tvAutoThemeChk")) ? Boolean($("tvAutoThemeChk").checked) : Boolean(out.auto_theme !== undefined ? out.auto_theme : keepMeta.auto_theme);
   en._meta = {
+    ...keepMeta,
     auto_theme: autoTheme,
     slide_order: tvSlideOrder45.slice(),
     vocab_month: tvVocabMonth45,
@@ -13856,7 +13864,7 @@ populateYoneticiTvFields = function () {
 const _origCollectTvDom45 = typeof collectTvConfigFromDom === "function" ? collectTvConfigFromDom : null;
 collectTvConfigFromDom = function () {
   const base = _origCollectTvDom45 ? _origCollectTvDom45() : tvAdminConfig;
-  tvAdminConfig = packTvMetaIntoConfig45(base);
+  tvAdminConfig = packTvMetaIntoConfig45(base, true);
   return tvAdminConfig;
 };
 
@@ -14258,14 +14266,14 @@ document.addEventListener("touchend", (e) => {
 let tvHadisDraft48 = [];
 
 const _origPack45_48 = packTvMetaIntoConfig45;
-packTvMetaIntoConfig45 = function (cfg) {
-  const out = _origPack45_48(cfg);
+packTvMetaIntoConfig45 = function (cfg, readDom = false) {
+  const out = _origPack45_48(cfg, readDom);
   const en = { ...(out.enabled_slides || {}) };
   const prevMeta = (en._meta && typeof en._meta === "object") ? en._meta : {};
-  const pat = $("tvAutoPatternSel") ? $("tvAutoPatternSel").value : (prevMeta.auto_theme_pattern || "A");
-  const rc = $("tvVermediStyleSelect") ? $("tvVermediStyleSelect").value : (prevMeta.red_concept || "rotate");
-  const rm = $("tvRedRepeatSel") ? $("tvRedRepeatSel").value : (prevMeta.red_repeat_mode || "A");
-  const raceFull = $("tvRaceModeSelect") ? $("tvRaceModeSelect").value : (prevMeta.race_mode_full || out.race_mode || "rotate");
+  const pat = (readDom && $("tvAutoPatternSel")) ? $("tvAutoPatternSel").value : (prevMeta.auto_theme_pattern || "A");
+  const rc = (readDom && $("tvVermediStyleSelect")) ? $("tvVermediStyleSelect").value : (prevMeta.red_concept || "rotate");
+  const rm = (readDom && $("tvRedRepeatSel")) ? $("tvRedRepeatSel").value : (prevMeta.red_repeat_mode || "A");
+  const raceFull = (readDom && $("tvRaceModeSelect")) ? $("tvRaceModeSelect").value : (prevMeta.race_mode_full || out.race_mode || "rotate");
   en._meta = { ...prevMeta, auto_theme_pattern: pat, red_concept: rc, red_repeat_mode: rm, race_mode_full: raceFull };
   out.enabled_slides = en;
   out.race_mode = (raceFull === "motogp") ? "motogp" : "f1";
@@ -14895,21 +14903,21 @@ closeTopOpenOverlay45 = function () {
 
 // Pack & Populate new ist50 TV Config fields (Hijri, Streak, Morning, Sleep, Namaz, Chime)
 const _origPack48_50 = packTvMetaIntoConfig45;
-packTvMetaIntoConfig45 = function (cfg) {
-  const out = _origPack48_50(cfg);
+packTvMetaIntoConfig45 = function (cfg, readDom = false) {
+  const out = _origPack48_50(cfg, readDom);
   const en = { ...(out.enabled_slides || {}) };
   const prevMeta = (en._meta && typeof en._meta === "object") ? en._meta : {};
-  en.hijri = $("tvSlideHijriChk") ? Boolean($("tvSlideHijriChk").checked) : (en.hijri !== false);
-  en.streak = $("tvSlideStreakChk") ? Boolean($("tvSlideStreakChk").checked) : (en.streak !== false);
+  en.hijri = (readDom && $("tvSlideHijriChk")) ? Boolean($("tvSlideHijriChk").checked) : (en.hijri !== false);
+  en.streak = (readDom && $("tvSlideStreakChk")) ? Boolean($("tvSlideStreakChk").checked) : (en.streak !== false);
   en._meta = {
     ...prevMeta,
-    hijri_offset: $("tvHijriOffsetSel") ? Number($("tvHijriOffsetSel").value) : (Number(prevMeta.hijri_offset) || 0),
-    morning_enabled: $("tvMorningEnabledChk") ? Boolean($("tvMorningEnabledChk").checked) : (prevMeta.morning_enabled !== false),
-    morning_start: ($("tvMorningStartInp") && $("tvMorningStartInp").value) || prevMeta.morning_start || "05:30",
-    morning_end: ($("tvMorningEndInp") && $("tvMorningEndInp").value) || prevMeta.morning_end || "11:45",
-    namaz_screen_enabled: $("tvNamazScreenChk") ? Boolean($("tvNamazScreenChk").checked) : (prevMeta.namaz_screen_enabled !== false),
-    sleep_enabled: $("tvSleepEnabledChk") ? Boolean($("tvSleepEnabledChk").checked) : (prevMeta.sleep_enabled !== false),
-    sound_chime: $("tvSoundChimeChk") ? Boolean($("tvSoundChimeChk").checked) : (prevMeta.sound_chime !== false)
+    hijri_offset: (readDom && $("tvHijriOffsetSel")) ? Number($("tvHijriOffsetSel").value) : (Number(prevMeta.hijri_offset) || 0),
+    morning_enabled: (readDom && $("tvMorningEnabledChk")) ? Boolean($("tvMorningEnabledChk").checked) : (prevMeta.morning_enabled !== false),
+    morning_start: (readDom && $("tvMorningStartInp") && $("tvMorningStartInp").value) || prevMeta.morning_start || "05:30",
+    morning_end: (readDom && $("tvMorningEndInp") && $("tvMorningEndInp").value) || prevMeta.morning_end || "11:45",
+    namaz_screen_enabled: (readDom && $("tvNamazScreenChk")) ? Boolean($("tvNamazScreenChk").checked) : (prevMeta.namaz_screen_enabled !== false),
+    sleep_enabled: (readDom && $("tvSleepEnabledChk")) ? Boolean($("tvSleepEnabledChk").checked) : (prevMeta.sleep_enabled !== false),
+    sound_chime: (readDom && $("tvSoundChimeChk")) ? Boolean($("tvSoundChimeChk").checked) : (prevMeta.sound_chime !== false)
   };
   out.enabled_slides = en;
   return out;
@@ -14951,14 +14959,14 @@ ensureTvMetaHydrated45 = function () {
 };
 
 const _origPack50_52 = packTvMetaIntoConfig45;
-packTvMetaIntoConfig45 = function (cfg) {
-  const out = _origPack50_52(cfg);
+packTvMetaIntoConfig45 = function (cfg, readDom = false) {
+  const out = _origPack50_52(cfg, readDom);
   const en = { ...(out.enabled_slides || {}) };
   const prevMeta = (en._meta && typeof en._meta === "object") ? en._meta : {};
-  const vSel = $("tvVermediStyleSelect") ? $("tvVermediStyleSelect").value : (out.vermedi_style === "classic" ? "classic" : (prevMeta.red_concept || "rotate"));
-  const hStyle = $("tvHadisStyleSel") ? $("tvHadisStyleSel").value : (prevMeta.hadis_style || "auto");
-  en.hadis = $("tvSlideHadisChk") ? Boolean($("tvSlideHadisChk").checked) : (en.hadis !== false);
-  en.gallery = $("tvSlideGalleryChk") ? Boolean($("tvSlideGalleryChk").checked) : (en.gallery !== false);
+  const vSel = (readDom && $("tvVermediStyleSelect")) ? $("tvVermediStyleSelect").value : (out.vermedi_style === "classic" ? "classic" : (prevMeta.red_concept || "rotate"));
+  const hStyle = (readDom && $("tvHadisStyleSel")) ? $("tvHadisStyleSel").value : (prevMeta.hadis_style || "auto");
+  en.hadis = (readDom && $("tvSlideHadisChk")) ? Boolean($("tvSlideHadisChk").checked) : (en.hadis !== false);
+  en.gallery = (readDom && $("tvSlideGalleryChk")) ? Boolean($("tvSlideGalleryChk").checked) : (en.gallery !== false);
   en.hadis_gallery = en.hadis || en.gallery;
   en._meta = { ...prevMeta, red_concept: vSel, hadis_style: hStyle };
   out.enabled_slides = en;
@@ -15056,3 +15064,54 @@ if ($("tvClearVideoBtn")) {
     } catch (_) {}
   });
 }
+
+
+// ============================================================================
+// v=ist53 GARANTİ AUTO-SAVE & ANINDA SENKRONİZASYON FİKSİ:
+// - Hızlı art arda dokunuşlarda yarış durumunu (race condition) önler
+// - Hazırlık Ezber ve Günlük Ders'ten Geri/WA/Swipe ile çıkarken bekleyen kaydı anında gönderir
+// ============================================================================
+let _gunlukSavingInFlight53 = false, _gunlukNeedsResave53 = false;
+const _origFlushGunluk53 = flushPendingGunlukAutoSave51;
+flushPendingGunlukAutoSave51 = async function () {
+  if (_gunlukSavingInFlight53) {
+    _gunlukNeedsResave53 = true;
+    return;
+  }
+  _gunlukSavingInFlight53 = true;
+  try {
+    await _origFlushGunluk53();
+  } finally {
+    _gunlukSavingInFlight53 = false;
+    if (_gunlukNeedsResave53) {
+      _gunlukNeedsResave53 = false;
+      _gunlukAutoSaveTimer50 = setTimeout(() => { void flushPendingGunlukAutoSave51(); }, 250);
+    }
+  }
+};
+
+async function flushPendingHazirlikAutoSave53() {
+  if (!_hzAutoSaveTimer50) return;
+  clearTimeout(_hzAutoSaveTimer50);
+  _hzAutoSaveTimer50 = null;
+  const visible = getFilteredHazirlikStudents();
+  const filled = visible.filter(x => hazirlikEntries[x.id] && hazirlikEntries[x.id].status);
+  if (!filled.length || !isSupabaseConfigured()) return;
+  const hDate = (hazirlikDateInput && hazirlikDateInput.value) || getTodayISO();
+  const records = filled.map(x => ({ id: x.id, name: x.name, status: hazirlikEntries[x.id].status, lessonNote: "" }));
+  inFlightWrites++;
+  try {
+    const res = await sbRpc("save_hazirlik_attendance", { p_date: hDate, p_records: records });
+    if (res && res.ok && Array.isArray(res.students)) hazirlikStudents = res.students.map(normalizeHazirlikStudentRow);
+  } catch (_) {} finally { inFlightWrites--; }
+}
+
+$("backFromHazirlikBtn")?.addEventListener("click", () => { void flushPendingHazirlikAutoSave53(); }, true);
+$("waHazirlikBtn")?.addEventListener("click", () => { void flushPendingHazirlikAutoSave53(); }, true);
+
+const _origSmartBack53 = performSmartBack45;
+performSmartBack45 = function (fromPopstate = false) {
+  void flushPendingGunlukAutoSave51();
+  void flushPendingHazirlikAutoSave53();
+  return _origSmartBack53(fromPopstate);
+};

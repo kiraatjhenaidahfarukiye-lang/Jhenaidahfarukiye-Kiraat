@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist52)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist53)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -167,7 +167,7 @@ let tvTourCount = 0, tvActiveConceptKey = "storm", tvActiveRaceMode = "f1";
 let tvGalleryInterval = null, tvPilotInterval = null, tvPilotTick = 0, tvLastRaceList = [];
 let tvSlideTimer = null, tvSubPageTimer = null, tvProgressRaf = null, tvSpotlightTimer = null;
 let tvSlideStartMs = 0, tvCurrentDurationMs = 16000, tvBreakingTimer = null;
-let lastDoneGroupSet = new Set(), rtSocket = null, rtRetryTimer = null;
+let lastDoneGroupSet = new Set(), rtSocket = null, rtRetryTimer = null, rtHeartbeatTimer = null;
 
 function fitTvCanvas() {
   const canvas = $("tvCanvas");
@@ -521,7 +521,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist52", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist53", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -682,9 +682,15 @@ function connectRealtimeSocket() {
   try {
     const wsUrl = TV_SUPABASE_URL.replace(/^http/, "ws").replace(/\/rest\/v1\/?$/, "") + `/realtime/v1/websocket?apikey=${encodeURIComponent(TV_SUPABASE_ANON_KEY)}&vsn=1.0.0`;
     const ws = new WebSocket(wsUrl); rtSocket = ws;
-    ws.onopen = () => ["attendance_logs", "hazirlik_ezber_logs", "tv_config", "hadith_schedules"].forEach((tbl, idx) => ws.send(JSON.stringify({ topic: `realtime:public:${tbl}`, event: "phx_join", payload: { config: { broadcast: { self: false }, postgres_changes: [{ event: "*", schema: "public", table: tbl }] } }, ref: `r${idx + 1}` })));
+    ws.onopen = () => {
+      ["attendance_logs", "hazirlik_ezber_logs", "tv_config", "hadith_schedules"].forEach((tbl, idx) => ws.send(JSON.stringify({ topic: `realtime:public:${tbl}`, event: "phx_join", payload: { config: { broadcast: { self: false }, postgres_changes: [{ event: "*", schema: "public", table: tbl }] } }, ref: `r${idx + 1}` })));
+      clearInterval(rtHeartbeatTimer);
+      rtHeartbeatTimer = setInterval(() => {
+        try { if (ws.readyState === 1) ws.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: "hb" })); } catch (_) {}
+      }, 25000);
+    };
     ws.onmessage = (ev) => { try { const msg = JSON.parse(ev.data); if (msg.event === "postgres_changes") void refreshLoop(false, msg.payload?.table === "attendance_logs" || msg.payload?.table === "hazirlik_ezber_logs"); } catch (_) {} };
-    ws.onclose = () => { rtSocket = null; clearTimeout(rtRetryTimer); rtRetryTimer = setTimeout(connectRealtimeSocket, 10000); };
+    ws.onclose = () => { rtSocket = null; clearInterval(rtHeartbeatTimer); clearTimeout(rtRetryTimer); rtRetryTimer = setTimeout(connectRealtimeSocket, 8000); };
   } catch (_) {}
 }
 
@@ -1754,6 +1760,12 @@ refreshLoop = async function (isFirst = false, checkBreaking = false) {
       else if (act === "prev") $("tvPrevSlideBtn")?.click();
       else if (act === "toggle_pause") $("tvPauseBtn")?.click();
       else if (act === "refresh") showCurrentSlide(false, false);
+      else if (act === "jump_video" && tvConfig.specialVideoUrl) {
+        tvDemoForceMorning50 = false;
+        tvSlides = buildActiveSlidesList(an);
+        const vIdx = tvSlides.indexOf("video");
+        if (vIdx >= 0) { tvSlideIdx = vIdx; showCurrentSlide(true, true); }
+      }
     }
   }
 
@@ -2037,7 +2049,8 @@ function renderVideoCinemaSlide52() {
         ` : `
           <div class="tv-center-state">
             <div class="tv-center-title">🎬 Özel Tebrik Videosu</div>
-            <div class="tv-center-desc">Yönetici → Aylık İçerik menüsünden MP4 video yükleyebilir veya bağlantı ekleyebilirsiniz.</div>
+            <div class="tv-center-desc">Yönetici → Aylık İçerik menüsünden MP4 video yükleyebilir veya bağlantı ekleyebilirsiniz.${IS_DEMO_MODE ? "<br/>Demo modunda bilgisayarınızdan anında yerel bir MP4 seçerek oynatıcıyı test edebilirsiniz:" : ""}</div>
+            ${IS_DEMO_MODE ? `<label class="tv-demo-vid-pick" for="tvDemoLocalVideoInp">📁 Test MP4 Seç (Yerel)<input id="tvDemoLocalVideoInp" type="file" accept="video/mp4,video/webm,video/*" style="display:none;" /></label>` : ""}
           </div>
         `}
       </div>
@@ -2139,20 +2152,20 @@ updateIst50OverlaysAndModes = function () {
   }
 };
 
-// Support remote_cmd "jump_video" from HP ("▶ Şimdi TV'de Oynat")
-const _origRefresh52 = refreshLoop;
+// Instant Misafir Modu slide switch if currently showing redzone/weekly
+let tvPrevGuestMode53 = null;
+const _origRefresh53 = refreshLoop;
 refreshLoop = async function (isFirst = false, checkBreaking = false) {
-  const prevTs = tvLastRemoteTs50;
-  await _origRefresh52(isFirst, checkBreaking);
-  if (!isFirst && tvConfig.remoteCmd && tvConfig.remoteCmd.action === "jump_video") {
-    const rts = Number(tvConfig.remoteCmd.ts) || 0;
-    if (rts >= prevTs && tvConfig.specialVideoUrl) {
-      tvDemoForceMorning50 = false;
-      tvSlides = buildActiveSlidesList(computeAllTvAnalytics());
-      const vIdx = tvSlides.indexOf("video");
-      if (vIdx >= 0) { tvSlideIdx = vIdx; showCurrentSlide(true, true); }
+  await _origRefresh53(isFirst, checkBreaking);
+  const nowGuest = Boolean(tvConfig.guestMode);
+  if (!isFirst && tvPrevGuestMode53 !== null && nowGuest !== tvPrevGuestMode53) {
+    const curKey = tvSlides[tvSlideIdx] || "";
+    if (nowGuest && (curKey.startsWith("redzone") || curKey.startsWith("weekly"))) {
+      tvSlideIdx = 0;
+      showCurrentSlide(true, true);
     }
   }
+  tvPrevGuestMode53 = nowGuest;
 };
 
 // Demo Bar quick buttons for Hadis (cycles Ivory <-> Dark), Gallery Collage, and Video Theater
@@ -2164,12 +2177,34 @@ if (IS_DEMO_MODE) {
     demoJumpToSlide51("hadis");
   });
   $("demoGalleryBtn")?.addEventListener("click", () => demoJumpToSlide51("gallery"));
+  let tvDemoForceVideo53 = false;
+  const _origBuildDemo53 = buildActiveSlidesList;
+  buildActiveSlidesList = function (an) {
+    const list = _origBuildDemo53(an);
+    if (tvDemoForceVideo53 && !list.includes("video")) list.push("video");
+    return list;
+  };
   $("demoVideoBtn")?.addEventListener("click", () => {
     tvDemoForceMorning50 = false;
+    tvDemoForceVideo53 = true;
     $("demoMorningBtn")?.classList.remove("is-on");
+    $("demoVideoBtn")?.classList.add("is-on");
     tvSlides = buildActiveSlidesList(computeAllTvAnalytics());
-    if (!tvSlides.includes("video")) tvSlides.push("video");
     tvSlideIdx = tvSlides.indexOf("video");
     showCurrentSlide(true, true);
+  });
+  document.addEventListener("change", (e) => {
+    const inp = e.target;
+    if (!inp || inp.id !== "tvDemoLocalVideoInp") return;
+    const f = inp.files && inp.files[0];
+    if (!f) return;
+    try {
+      tvConfig.specialVideoUrl = URL.createObjectURL(f);
+      tvConfig.specialVideoTitle = `🎬 Demo Test • ${f.name}`;
+      tvDemoForceVideo53 = true;
+      tvSlides = buildActiveSlidesList(computeAllTvAnalytics());
+      tvSlideIdx = tvSlides.indexOf("video");
+      showCurrentSlide(true, false);
+    } catch (_) {}
   });
 }

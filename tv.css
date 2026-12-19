@@ -1,5 +1,5 @@
 /* ============================================================================
-   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist52)
+   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist53)
    7 Mevsim + Opsi A Header Ornameni (Kartlara 0% Temas!)
    6 Yarış Modu (Pilot Foto + Komik Balon) • 5 Vermeyen Konsepti • 4m Okunaklılık
    ============================================================================ */
@@ -888,3 +888,13 @@ body[data-slide-mode="redzone"][data-red-concept="classic"] .tv-photo-stamp { di
 .tv-video-time-lbl { font-size: 16px; font-weight: 800; color: #fde047; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tv-video-prog-rail { flex: 1; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
 .tv-video-prog-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #fef08a); transition: width 0.25s linear; }
+
+
+/* v=ist53 Demo Local Video Picker Button */
+.tv-demo-vid-pick {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 24px;
+  padding: 14px 28px; border-radius: 14px; cursor: pointer;
+  background: linear-gradient(135deg, #fde047, #d97706); color: #1c1304;
+  font-size: 22px; font-weight: 900; border: 2px solid #fffbeb;
+  box-shadow: 0 12px 30px rgba(245, 158, 11, 0.35);
+}

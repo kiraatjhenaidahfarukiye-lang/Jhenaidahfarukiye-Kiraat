@@ -7151,3 +7151,95 @@ body[data-theme="gece"] .t-photo-placeholder {
 .notif-sched-lbl { display: flex; align-items: center; gap: 7px; font-size: 0.80rem; font-weight: 700; color: #0f2b46; flex: 1; min-width: 0; cursor: pointer; }
 .notif-sched-lbl input[type="checkbox"] { width: 17px; height: 17px; accent-color: #0f2b46; flex-shrink: 0; }
 .notif-time-inp { width: 98px; flex-shrink: 0; padding: 5px 6px; border-radius: 9px; border: 1px solid rgba(15, 43, 70, 0.22); font-size: 0.82rem; font-weight: 800; color: #0f2b46; background: #fff; }
+
+
+/* ============================================================================
+   v=ist46 YÖNETİCİ İÇ DÜZENLEME (iOS SEGMENTED SUB-PİLL + TEK SATIR SLAYT LİSTESİ + AKORDEON)
+   ============================================================================ */
+.yon-sub-pills {
+  display: flex !important;
+  flex-wrap: nowrap;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(15, 43, 70, 0.08);
+  border: 1px solid rgba(15, 43, 70, 0.12);
+  margin-bottom: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.yon-sub-pills::-webkit-scrollbar { display: none; }
+.yon-sub-pill-btn {
+  flex: 1 0 auto;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: #334155;
+  font-weight: 800;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.yon-sub-pill-btn.active {
+  background: linear-gradient(135deg, #0f2b46, #183d63);
+  color: #fde047;
+  border-color: rgba(240, 194, 87, 0.72);
+  box-shadow: 0 4px 12px rgba(15, 43, 70, 0.22);
+}
+
+/* Sub-section Visibility Filters inside #yoneticiTabTv & #yoneticiTabManevi */
+#yoneticiTabTv[data-tv-sub="theme"] .tv-sec-look:not(.tv-sub-theme) { display: none !important; }
+#yoneticiTabTv[data-tv-sub="slides"] .tv-sec-look:not(.tv-sub-slides) { display: none !important; }
+#yoneticiTabTv[data-tv-sub="time"] .tv-sec-look:not(.tv-sub-time) { display: none !important; }
+#yoneticiTabTv[data-tv-sub="hadis"] .tv-sec-content:not(.tv-sub-hadis) { display: none !important; }
+#yoneticiTabTv[data-tv-sub="vocab"] .tv-sec-content:not(.tv-sub-vocab) { display: none !important; }
+#yoneticiTabTv[data-tv-sub="gal"] .tv-sec-content:not(.tv-sub-gal) { display: none !important; }
+#yoneticiTabTv[data-tv-sub="video"] .tv-sec-content:not(.tv-sub-video) { display: none !important; }
+
+#yoneticiTabManevi[data-man-sub="nobet"] .man-sub-sohbet,
+#yoneticiTabManevi[data-man-sub="nobet"] .man-sub-notif { display: none !important; }
+#yoneticiTabManevi[data-man-sub="sohbet"] .man-sub-nobet,
+#yoneticiTabManevi[data-man-sub="sohbet"] .man-sub-notif { display: none !important; }
+#yoneticiTabManevi[data-man-sub="notif"] .man-sub-nobet,
+#yoneticiTabManevi[data-man-sub="notif"] .man-sub-sohbet,
+#yoneticiTabManevi[data-man-sub="notif"] #maneviActiveNowBanner { display: none !important; }
+
+/* Unified Sleek Single-Row Slide Manager (Order + Switch in 1 Row!) */
+.tv-unified-slide-list { gap: 7px !important; }
+.tv-unified-slide-list .tv-order-row {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 43, 70, 0.14);
+  box-shadow: 0 2px 6px rgba(15, 43, 70, 0.04);
+}
+.tv-unified-slide-list .tv-order-row.is-off { opacity: 0.56; background: rgba(15, 43, 70, 0.03); }
+.tv-ord-lbl { flex: 1; min-width: 0; font-size: 0.82rem; font-weight: 800; color: #0f2b46; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-ord-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.tv-ord-mini-sw { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
+.tv-ord-mini-sw input { opacity: 0; width: 0; height: 0; }
+.tv-ord-mini-sl { position: absolute; inset: 0; cursor: pointer; background: #cbd5e1; border-radius: 99px; transition: 0.2s; }
+.tv-ord-mini-sl::before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.22); }
+.tv-ord-mini-sw input:checked + .tv-ord-mini-sl { background: #10b981; }
+.tv-ord-mini-sw input:checked + .tv-ord-mini-sl::before { transform: translateX(18px); }
+
+/* Yeni Dönem Numbered Collapsible Steps */
+.donem-acc-step { padding: 12px 13px !important; }
+.donem-acc-sum {
+  cursor: pointer; list-style: none; margin-bottom: 0 !important;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.donem-acc-sum::-webkit-details-marker { display: none; }
+.donem-acc-title { flex: 1; font-size: 0.86rem; font-weight: 800; color: #0f2b46; }
+.donem-acc-chev { font-size: 0.9rem; font-weight: 900; color: #64748b; transition: transform 0.2s ease; }
+.donem-acc-step[open] > .donem-acc-sum .donem-acc-chev { transform: rotate(180deg); color: #0f2b46; }
+.donem-acc-body { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(15, 43, 70, 0.14); }
+
+/* Dark Theme (Gece/Kandil) support for new Yönetici polish */
+body[data-theme="gece"] .yon-sub-pills { background: rgba(255, 255, 255, 0.06); border-color: rgba(240, 194, 87, 0.24); }
+body[data-theme="gece"] .yon-sub-pill-btn:not(.active) { color: #cbd5e1; }
+body[data-theme="gece"] .tv-unified-slide-list .tv-order-row { background: #12213b; border-color: rgba(240, 194, 87, 0.24); }
+body[data-theme="gece"] .tv-ord-lbl,
+body[data-theme="gece"] .donem-acc-title { color: #f7eed8; }

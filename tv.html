@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" />
-  <link rel="stylesheet" href="tv.css?v=ist55" />
+  <link rel="stylesheet" href="tv.css?v=ist56" />
 </head>
 <body data-tv-theme="gece" data-tv-anim="acik" data-slide-mode="normal" data-red-concept="storm" data-red-session="1" data-race-mode="f1">
 
@@ -35,6 +35,7 @@
       <div id="tvPhotoBg" class="tv-photo-bg" aria-hidden="true"></div>
       <div class="tv-photo-scrim" aria-hidden="true"></div>
       <div id="tvThemeFxOverlay" class="tv-theme-fx-overlay" aria-hidden="true"></div>
+      <div id="tvAtmoVignette" class="tv-atmo-vignette" aria-hidden="true"></div>
 
       <!-- Katman 2: 60fps Canvas -->
       <canvas id="tvAmbientCanvas" class="tv-ambient-canvas" width="1920" height="1080" aria-hidden="true"></canvas>
@@ -67,9 +68,20 @@
         </div>
       </div>
 
+      <!-- Katman 3B: 7 Mevsim 3D Alt Sol & Alt Sağ Köşe Çerçevesi (v=ist56 • DUYURU Üstü • Kartlara 0% Engel) -->
+      <div id="tvBottomOrnaments" class="tv-bottom-ornaments" aria-hidden="true">
+        <div class="tv-bot-pair tv-bot-gece"><img src="tv-assets/tv-bot-gece.png?v=56" alt="" class="tv-bot-img is-left" /><img src="tv-assets/tv-bot-gece.png?v=56" alt="" class="tv-bot-img is-right" /></div>
+        <div class="tv-bot-pair tv-bot-kis"><img src="tv-assets/tv-bot-kis.png?v=56" alt="" class="tv-bot-img is-left" /><img src="tv-assets/tv-bot-kis.png?v=56" alt="" class="tv-bot-img is-right" /></div>
+        <div class="tv-bot-pair tv-bot-yayla"><img src="tv-assets/tv-bot-yayla.png?v=56" alt="" class="tv-bot-img is-left" /><img src="tv-assets/tv-bot-yayla.png?v=56" alt="" class="tv-bot-img is-right" /></div>
+        <div class="tv-bot-pair tv-bot-yaz"><img src="tv-assets/tv-bot-yaz.png?v=56" alt="" class="tv-bot-img is-left" /><img src="tv-assets/tv-bot-yaz.png?v=56" alt="" class="tv-bot-img is-right" /></div>
+        <div class="tv-bot-pair tv-bot-gunesli"><img src="tv-assets/tv-bot-gunesli.png?v=56" alt="" class="tv-bot-img is-left" /><img src="tv-assets/tv-bot-gunesli.png?v=56" alt="" class="tv-bot-img is-right" /></div>
+        <div class="tv-bot-pair tv-bot-ilkbahar"><img src="tv-assets/tv-bot-ilkbahar.png?v=56" alt="" class="tv-bot-img is-left" /><img src="tv-assets/tv-bot-ilkbahar.png?v=56" alt="" class="tv-bot-img is-right" /></div>
+        <div class="tv-bot-pair tv-bot-cuma"><img src="tv-assets/tv-bot-cuma.png?v=56" alt="" class="tv-bot-img is-left" /><img src="tv-assets/tv-bot-cuma.png?v=56" alt="" class="tv-bot-img is-right" /></div>
+      </div>
+
       <!-- Demo Kontrol Çubuğu (?demo=1) -->
       <div id="tvDemoBar" class="tv-demo-bar hidden">
-        <span class="tv-demo-pill">DEMO • ist55</span>
+        <span class="tv-demo-pill">DEMO • ist56</span>
         <select id="demoThemeSel" title="7 Sinema 3D Tema">
           <option value="gece">🌙 Gece / Kandil</option>
           <option value="kis">❄️ Kış / Kar</option>
@@ -95,6 +107,9 @@
           <option value="pitstop">🏁 Pit Stop</option>
           <option value="classic">📋 Klasik Ciddi</option>
         </select>
+        <button id="demoHudBtn" type="button" title="Slayt 1 Futuristik HUD / Klasik">🤖 HUD</button>
+        <button id="demoArenaBtn" type="button">⚡ Gelişim</button>
+        <button id="demoMonthlyBtn" type="button">🏆 Ay Özeti</button>
         <button id="demoVocabToggleBtn" type="button">10 Kelime</button>
         <button id="demoStarsToggleBtn" type="button">10 Yıldız</button>
         <button id="demoRedToggleBtn" type="button">Kırmızı</button>
@@ -121,7 +136,7 @@
             </div>
             <div class="tv-brand-text">
               <div class="tv-brand-title">JHENAİDAH FARUKİYE <span>• CANLI TAKİP PANOSU</span></div>
-              <div id="tvSubMeta" class="tv-brand-sub">Hafızlık • Hafızlık B • Hazırlık Ezber • Türkçe Köşesi • v.ist55</div>
+              <div id="tvSubMeta" class="tv-brand-sub">Hafızlık • Hafızlık B • Hazırlık Ezber • Türkçe Köşesi • v.ist56</div>
             </div>
           </div>
 
@@ -228,6 +243,6 @@
     </div>
   </div>
 
-  <script src="tv.js?v=ist55" defer></script>
+  <script src="tv.js?v=ist56" defer></script>
 </body>
 </html>

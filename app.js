@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist55 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist55";
+      ? `Jhenaidah Farukiye • v.ist56 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist56";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10762,7 +10762,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist55", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist56", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12918,7 +12918,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist55): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist56): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13175,7 +13175,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist55)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist56)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13241,7 +13241,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist55) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist56) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13375,7 +13375,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist55)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist56)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -13654,10 +13654,12 @@ if ($("saveTvConfigBtn")) {
 //    + Otomatik Namaz (Hafta İçi: Medrese Programı | Hafta Sonu: Jhenaidah Genel Vakitleri)
 // 3) Yönetici -> TV Panosu: Auto-Tema, Slayt Sırası (↑/↓), Aylık 10 Türkçe Kelime Excel/CSV
 // ============================================================================
-const TV_DEFAULT_ORDER_45 = ["today", "morning", "race", "stars", "streak", "hijri", "hadis", "gallery", "vocab", "weekly", "redzone", "manevi", "video"];
+const TV_DEFAULT_ORDER_45 = ["today", "morning", "weekly_arena", "monthly_recap", "race", "stars", "streak", "hijri", "hadis", "gallery", "vocab", "weekly", "redzone", "manevi", "video"];
 const TV_SLIDE_LABELS_45 = {
   today: "📊 Bugün Canlı Durum",
   morning: "🌅 Sabahın İlkleri (İlk Verenler)",
+  weekly_arena: "⚡ Haftalık Gelişim Arenası",
+  monthly_recap: "🏆 Ayın Özeti (1–7. Gün Özel)",
   race: "🏎️ Haftalık Grup Yarışı",
   stars: "🏆 Haftanın Yıldızları",
   streak: "🔥 En Uzun Seri (30 Gün)",
@@ -15615,3 +15617,189 @@ executeHazirlikEzberSave = async function (records, totalCount, showBlessing = t
   queueFreedDiffCheck55(saveDate, records || [], true, beforeMap);
   return res;
 };
+
+
+// ============================================================================
+// v=ist56 HP ENGINE UPGRADE:
+// 1) Yeni Slaytlar (⚡ Haftalık Gelişim Arenası, 🏆 Ayın Özeti 1-7) & Slayt 1 HUD Modu (#tvS1HudModeSel)
+// 2) Birleştirilmiş Tek Satır Slayt Sırası + Aç/Kapat Anahtarı (0 Karmaşa)
+// 3) Yönetici İçi Tam Segmented Sub-Pill Düzeni (TV Görünüm, İçerik, Manevi & Müfredat, Gruplar & Tatil)
+// ============================================================================
+const SLIDE_KEY_TO_CHK_56 = {
+  today: "tvSlideTodayChk",
+  morning: "tvSlideMorningChk",
+  weekly_arena: "tvSlideArenaChk",
+  monthly_recap: "tvSlideMonthlyChk",
+  race: "tvSlideRaceChk",
+  stars: "tvSlideStarsChk",
+  streak: "tvSlideStreakChk",
+  hijri: "tvSlideHijriChk",
+  hadis: "tvSlideHadisChk",
+  gallery: "tvSlideGalleryChk",
+  vocab: "tvSlideVocabChk",
+  weekly: "tvSlideWeeklyChk",
+  redzone: "tvSlideRedzoneChk",
+  manevi: "tvSlideManeviChk",
+  video: "tvSlideVideoChk"
+};
+
+// Override renderTvSlideOrderAdmin45 with unified sleek rows (Name + ▲/▼ + Switch!)
+renderTvSlideOrderAdmin45 = function () {
+  const box = $("tvSlideOrderList");
+  if (!box) return;
+  let activeCnt = 0;
+  box.innerHTML = tvSlideOrder45.map((k, idx) => {
+    const chkId = SLIDE_KEY_TO_CHK_56[k];
+    const isOn = chkId && $(chkId) ? Boolean($(chkId).checked) : true;
+    if (isOn) activeCnt++;
+    return `<div class="tv-order-row ${isOn ? "" : "is-off"}" data-ord-idx="${idx}" data-ord-key="${k}">
+      <span class="tv-ord-lbl">${idx + 1}. ${TV_SLIDE_LABELS_45[k] || k}</span>
+      <div class="tv-ord-right">
+        <div class="tv-order-btns">
+          <button type="button" data-ord-dir="-1" ${idx === 0 ? "disabled" : ""} aria-label="Yukarı">▲</button>
+          <button type="button" data-ord-dir="1" ${idx === tvSlideOrder45.length - 1 ? "disabled" : ""} aria-label="Aşağı">▼</button>
+        </div>
+        <label class="tv-ord-mini-sw" title="Slaytı Aç/Kapat">
+          <input type="checkbox" data-ord-toggle="${k}" ${isOn ? "checked" : ""} />
+          <span class="tv-ord-mini-sl"></span>
+        </label>
+      </div>
+    </div>`;
+  }).join("");
+  if ($("tvActiveSlideCountBadge")) {
+    $("tvActiveSlideCountBadge").textContent = `${activeCnt}/${tvSlideOrder45.length} Aktif`;
+  }
+};
+
+if ($("tvSlideOrderList")) {
+  $("tvSlideOrderList").addEventListener("change", (e) => {
+    const inp = e.target.closest("input[data-ord-toggle]");
+    if (!inp) return;
+    const key = inp.getAttribute("data-ord-toggle");
+    const chkId = SLIDE_KEY_TO_CHK_56[key];
+    if (chkId && $(chkId)) $(chkId).checked = Boolean(inp.checked);
+    const row = inp.closest(".tv-order-row");
+    if (row) row.classList.toggle("is-off", !inp.checked);
+    const activeCnt = $("tvSlideOrderList").querySelectorAll("input[data-ord-toggle]:checked").length;
+    if ($("tvActiveSlideCountBadge")) $("tvActiveSlideCountBadge").textContent = `${activeCnt}/${tvSlideOrder45.length} Aktif`;
+  });
+}
+
+// Pack & Populate new ist56 TV Config fields (weekly_arena, monthly_recap, s1_hud_mode)
+const _origPack55_56 = packTvMetaIntoConfig45;
+packTvMetaIntoConfig45 = function (cfg, readDom = false) {
+  const out = _origPack55_56(cfg, readDom);
+  const en = { ...(out.enabled_slides || {}) };
+  const prevMeta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  en.weekly_arena = (readDom && $("tvSlideArenaChk")) ? Boolean($("tvSlideArenaChk").checked) : (en.weekly_arena !== false);
+  en.monthly_recap = (readDom && $("tvSlideMonthlyChk")) ? Boolean($("tvSlideMonthlyChk").checked) : (en.monthly_recap !== false);
+  const hudMode = (readDom && $("tvS1HudModeSel")) ? $("tvS1HudModeSel").value : (prevMeta.s1_hud_mode || "hud");
+  en._meta = { ...prevMeta, s1_hud_mode: hudMode === "classic" ? "classic" : "hud" };
+  out.enabled_slides = en;
+  return out;
+};
+
+const _origPop55_56 = populateYoneticiTvFields;
+populateYoneticiTvFields = function () {
+  _origPop55_56();
+  const en = (tvAdminConfig && tvAdminConfig.enabled_slides) || {};
+  const meta = en._meta || {};
+  if ($("tvSlideArenaChk")) $("tvSlideArenaChk").checked = en.weekly_arena !== false;
+  if ($("tvSlideMonthlyChk")) $("tvSlideMonthlyChk").checked = en.monthly_recap !== false;
+  if ($("tvS1HudModeSel")) $("tvS1HudModeSel").value = meta.s1_hud_mode === "classic" ? "classic" : "hud";
+  renderTvSlideOrderAdmin45();
+};
+
+// Upgrade Yönetici Bento Hub with clean segmented sub-pills inside EVERY dense section!
+function updateScopedMainSaveLabel56(tabKey) {
+  const btn = $("saveYoneticiBtn");
+  if (!btn) return;
+  if (tabKey === "genel") btn.textContent = "💾 PIN Kodlarını Kaydet";
+  else if (tabKey === "gruplar") btn.textContent = "💾 Grupları Sunucuya Kaydet";
+  else if (tabKey === "tatil") btn.textContent = "💾 Tatil & Kontrol Planını Kaydet";
+  else btn.textContent = "💾 Ayarları Sunucuya Kaydet";
+}
+
+const _origSetYonTab56 = setYoneticiTab;
+setYoneticiTab = function (tabKey) {
+  _origSetYonTab56(tabKey);
+  updateScopedMainSaveLabel56(tabKey);
+};
+
+openYoneticiBentoSection50 = function (secKey) {
+  _yonBentoActive50 = secKey;
+  if ($("yoneticiBentoHub")) $("yoneticiBentoHub").classList.add("hidden");
+  if ($("yoneticiSubHeadBar")) $("yoneticiSubHeadBar").classList.remove("hidden");
+  const pills = $("yonSubSwitchPills");
+  if (pills) { pills.classList.add("hidden"); pills.innerHTML = ""; }
+
+  const titles = {
+    tv_look: "📺 TV & Görünüm",
+    tv_content: "📜 Aylık İçerik",
+    groups_holiday: "👥 Gruplar & Tatil",
+    manevi_muf: "🎙️ Manevi & Müfredat",
+    security: "🔐 Güvenlik & PIN",
+    donem: "🎓 Yeni Dönem"
+  };
+  if ($("yonSubTitleLbl")) $("yonSubTitleLbl").textContent = titles[secKey] || "Yönetim";
+
+  if (secKey === "tv_look") {
+    if ($("yoneticiTabTv")) {
+      $("yoneticiTabTv").setAttribute("data-tv-section", "look");
+      $("yoneticiTabTv").setAttribute("data-tv-sub", "theme");
+    }
+    setYoneticiTab("tv");
+    if (pills) {
+      pills.classList.remove("hidden");
+      pills.innerHTML = `<button type="button" class="yon-sub-pill-btn active" data-tvsub="theme">🎨 Tema &amp; HUD</button><button type="button" class="yon-sub-pill-btn" data-tvsub="slides">🔀 Slayt &amp; Sıra</button><button type="button" class="yon-sub-pill-btn" data-tvsub="time">⏰ Saat &amp; Link</button>`;
+    }
+  } else if (secKey === "tv_content") {
+    if ($("yoneticiTabTv")) {
+      $("yoneticiTabTv").setAttribute("data-tv-section", "content");
+      $("yoneticiTabTv").setAttribute("data-tv-sub", "hadis");
+    }
+    setYoneticiTab("tv");
+    if (pills) {
+      pills.classList.remove("hidden");
+      pills.innerHTML = `<button type="button" class="yon-sub-pill-btn active" data-tvsub="hadis">📜 Hadis</button><button type="button" class="yon-sub-pill-btn" data-tvsub="vocab">🔤 Kelime</button><button type="button" class="yon-sub-pill-btn" data-tvsub="gal">📸 Galeri</button><button type="button" class="yon-sub-pill-btn" data-tvsub="video">🎬 Video</button>`;
+    }
+  } else if (secKey === "groups_holiday") {
+    setYoneticiTab("gruplar");
+    if (pills) {
+      pills.classList.remove("hidden");
+      pills.innerHTML = `<button type="button" class="yon-sub-pill-btn active" data-ysub="gruplar">👥 Gruplar</button><button type="button" class="yon-sub-pill-btn" data-ysub="tatil">🏖️ Tatil Planı</button>`;
+    }
+  } else if (secKey === "manevi_muf") {
+    if ($("yoneticiTabManevi")) $("yoneticiTabManevi").setAttribute("data-man-sub", "nobet");
+    setYoneticiTab("manevi");
+    if (pills) {
+      pills.classList.remove("hidden");
+      pills.innerHTML = `<button type="button" class="yon-sub-pill-btn active" data-mansub="nobet">📖 Nöbet</button><button type="button" class="yon-sub-pill-btn" data-mansub="sohbet">🎙️ Sohbet</button><button type="button" class="yon-sub-pill-btn" data-mansub="notif">🔔 Bildirim</button><button type="button" class="yon-sub-pill-btn" data-ysub="mufredat">📊 Müfredat</button>`;
+    }
+  } else if (secKey === "security") {
+    setYoneticiTab("genel");
+  } else if (secKey === "donem") {
+    setYoneticiTab("donem");
+  }
+  pushNavHistoryState45("yon_bento_" + secKey);
+};
+
+// Handle new data-tvsub and data-mansub segmented pills cleanly
+if ($("yonSubSwitchPills")) {
+  $("yonSubSwitchPills").addEventListener("click", (e) => {
+    const tvBtn = e.target.closest("[data-tvsub]");
+    if (tvBtn) {
+      $("yonSubSwitchPills").querySelectorAll(".yon-sub-pill-btn").forEach(b => b.classList.toggle("active", b === tvBtn));
+      if ($("yoneticiTabTv")) $("yoneticiTabTv").setAttribute("data-tv-sub", tvBtn.getAttribute("data-tvsub"));
+      if (tvBtn.getAttribute("data-tvsub") === "slides") renderTvSlideOrderAdmin45();
+      return;
+    }
+    const manBtn = e.target.closest("[data-mansub]");
+    if (manBtn) {
+      $("yonSubSwitchPills").querySelectorAll(".yon-sub-pill-btn").forEach(b => b.classList.toggle("active", b === manBtn));
+      if ($("yoneticiTabManevi")) $("yoneticiTabManevi").setAttribute("data-man-sub", manBtn.getAttribute("data-mansub"));
+      setYoneticiTab("manevi");
+      return;
+    }
+  });
+}

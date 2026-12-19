@@ -1,5 +1,5 @@
 /* ============================================================================
-   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist55)
+   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist56)
    7 Mevsim + Opsi A Header Ornameni (Kartlara 0% Temas!)
    6 Yarış Modu (Pilot Foto + Komik Balon) • 5 Vermeyen Konsepti • 4m Okunaklılık
    ============================================================================ */
@@ -1068,3 +1068,501 @@ body[data-tv-theme="ilkbahar"] .tv-corner-ilkbahar { width: 166px !important; }
   border: 2.5px solid #34d399; color: #ecfdf5;
 }
 .tv-all-freed-banner.hidden { display: none !important; }
+
+
+/* ============================================================================
+   v=ist56 MASTER VISUAL UPGRADE:
+   1) 7 Mevsim 4-Köşe Fotorealistis Çerçeve + Atmosfer Vinyeti
+   2) Slayt 1: Futuristik Telemetri HUD (7 Mevsim Uyumlu Gyro Halkaları + 20-Segment LED)
+   3) Slayt: Haftalık Gelişim Arenası (6 Dikey Düello Kartı + Twin-Arc Skorbord)
+   4) Slayt: Ayın Özeti (1–7. Gün Özel Yayın + Sıfır Zayiat 5s Dönen Yıldızlar)
+   ============================================================================ */
+
+/* --- 1. 7 MEVSİM 4-KÖŞE GERÇEKÇİLİK & ATMOSFER VİNYETİ --- */
+.tv-atmo-vignette {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+body[data-tv-theme="kis"] .tv-atmo-vignette {
+  background:
+    radial-gradient(circle at 0% 0%, rgba(186, 230, 253, 0.24) 0%, transparent 26%),
+    radial-gradient(circle at 100% 0%, rgba(186, 230, 253, 0.26) 0%, transparent 28%),
+    radial-gradient(circle at 0% 100%, rgba(224, 242, 254, 0.26) 0%, transparent 28%),
+    radial-gradient(circle at 100% 100%, rgba(224, 242, 254, 0.24) 0%, transparent 26%);
+}
+body[data-tv-theme="yayla"] .tv-atmo-vignette {
+  background:
+    linear-gradient(0deg, rgba(204, 251, 241, 0.16) 0%, transparent 22%),
+    radial-gradient(circle at 0% 100%, rgba(94, 234, 212, 0.16) 0%, transparent 32%),
+    radial-gradient(circle at 100% 100%, rgba(94, 234, 212, 0.14) 0%, transparent 30%);
+}
+body[data-tv-theme="yaz"] .tv-atmo-vignette {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(251, 191, 36, 0.24) 0%, transparent 36%),
+    radial-gradient(circle at 0% 100%, rgba(234, 88, 12, 0.20) 0%, transparent 28%),
+    radial-gradient(circle at 100% 100%, rgba(245, 158, 11, 0.18) 0%, transparent 26%);
+}
+body[data-tv-theme="gunesli"] .tv-atmo-vignette {
+  background:
+    radial-gradient(circle at 96% 4%, rgba(254, 240, 138, 0.28) 0%, rgba(250, 204, 21, 0.08) 28%, transparent 48%),
+    radial-gradient(circle at 0% 100%, rgba(52, 211, 153, 0.14) 0%, transparent 26%);
+}
+body[data-tv-theme="ilkbahar"] .tv-atmo-vignette {
+  background:
+    radial-gradient(circle at 0% 100%, rgba(249, 168, 212, 0.20) 0%, transparent 28%),
+    radial-gradient(circle at 100% 100%, rgba(167, 243, 208, 0.18) 0%, transparent 28%);
+}
+body[data-tv-theme="gece"] .tv-atmo-vignette {
+  background:
+    radial-gradient(circle at 0% 100%, rgba(240, 194, 87, 0.16) 0%, transparent 26%),
+    radial-gradient(circle at 100% 100%, rgba(240, 194, 87, 0.16) 0%, transparent 26%);
+}
+body[data-tv-theme="cuma"] .tv-atmo-vignette {
+  background:
+    radial-gradient(circle at 0% 100%, rgba(16, 185, 129, 0.20) 0%, transparent 28%),
+    radial-gradient(circle at 100% 100%, rgba(232, 190, 84, 0.20) 0%, transparent 28%);
+}
+
+.tv-bottom-ornaments {
+  position: absolute; left: 0; right: 0; bottom: 76px; height: 260px;
+  z-index: 8; pointer-events: none; overflow: hidden;
+  transition: opacity 0.4s ease;
+}
+.tv-bot-pair { display: none; position: absolute; inset: 0; }
+body[data-tv-theme="gece"] .tv-bot-gece,
+body[data-tv-theme="kis"] .tv-bot-kis,
+body[data-tv-theme="yayla"] .tv-bot-yayla,
+body[data-tv-theme="yaz"] .tv-bot-yaz,
+body[data-tv-theme="gunesli"] .tv-bot-gunesli,
+body[data-tv-theme="ilkbahar"] .tv-bot-ilkbahar,
+body[data-tv-theme="cuma"] .tv-bot-cuma { display: block; }
+
+.tv-bot-img {
+  position: absolute; bottom: -6px; width: 325px; height: auto; display: block;
+  opacity: 0.90; filter: drop-shadow(0 -6px 18px rgba(0, 0, 0, 0.45));
+}
+.tv-bot-img.is-left { left: -6px; transform-origin: bottom left; }
+.tv-bot-img.is-right { right: -6px; width: 295px; transform: scaleX(-1); transform-origin: bottom right; opacity: 0.84; }
+
+body[data-tv-theme="gece"] .tv-bot-img,
+body[data-tv-theme="cuma"] .tv-bot-img { width: 245px; opacity: 0.84; }
+body[data-tv-theme="gece"] .tv-bot-img.is-right,
+body[data-tv-theme="cuma"] .tv-bot-img.is-right { width: 230px; opacity: 0.78; }
+
+/* Yoğun içerikli slaytlarda alt köşe çerçevesi otomatik gizlenir/saydamlaşır (0% engel!) */
+body[data-slide-mode="redzone"] .tv-bottom-ornaments,
+body[data-slide-mode="race"] .tv-bottom-ornaments,
+body[data-slide-mode="hijri"] .tv-bottom-ornaments,
+body[data-slide-mode="dense"] .tv-bottom-ornaments,
+body[data-slide-mode="redzone"] .tv-atmo-vignette,
+body[data-slide-mode="hijri"] .tv-atmo-vignette { opacity: 0 !important; }
+
+/* Demo bar compact wrap so all quick buttons fit cleanly */
+body.is-demo-mode .tv-demo-bar { flex-wrap: nowrap; gap: 4px; padding: 4px 10px; max-width: 1836px; overflow-x: auto; }
+body.is-demo-mode .tv-demo-bar button, body.is-demo-mode .tv-demo-bar select { padding: 3px 6px; font-size: 11px; white-space: nowrap; }
+
+/* --- 2. SLAYT 1: FUTURİSTİK TELEMETRİ HUD (7 MEVSİM UYUMLU) --- */
+:root {
+  --hud-pri: #38bdf8;
+  --hud-sec: #f0c257;
+  --hud-em: #34d399;
+  --hud-grid: rgba(125, 211, 252, 0.08);
+  --hud-line: rgba(148, 197, 240, 0.34);
+  --hud-bg-1: rgba(8, 22, 42, 0.82);
+  --hud-bg-2: rgba(4, 12, 26, 0.94);
+}
+body[data-tv-theme="kis"] { --hud-pri: #7dd3fc; --hud-sec: #f0c257; --hud-em: #34d399; --hud-grid: rgba(186, 230, 253, 0.09); }
+body[data-tv-theme="yayla"] { --hud-pri: #5eead4; --hud-sec: #fde047; --hud-em: #34d399; --hud-grid: rgba(94, 234, 212, 0.08); }
+body[data-tv-theme="yaz"] { --hud-pri: #fbbf24; --hud-sec: #fb923c; --hud-em: #4ade80; --hud-grid: rgba(251, 191, 36, 0.08); --hud-bg-1: rgba(44, 22, 10, 0.84); --hud-bg-2: rgba(20, 10, 5, 0.94); }
+body[data-tv-theme="gunesli"] { --hud-pri: #fde047; --hud-sec: #38bdf8; --hud-em: #34d399; --hud-grid: rgba(253, 224, 71, 0.08); }
+body[data-tv-theme="ilkbahar"] { --hud-pri: #6ee7b7; --hud-sec: #fbcfe8; --hud-em: #34d399; --hud-grid: rgba(110, 231, 183, 0.08); --hud-bg-1: rgba(10, 40, 34, 0.82); --hud-bg-2: rgba(5, 22, 19, 0.93); }
+body[data-tv-theme="cuma"] { --hud-pri: #e8be54; --hud-sec: #34d399; --hud-em: #34d399; --hud-grid: rgba(232, 190, 84, 0.08); --hud-bg-1: rgba(6, 38, 30, 0.84); --hud-bg-2: rgba(3, 19, 15, 0.94); }
+
+.tv-hud-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+}
+.tv-hud-title-box {
+  position: relative; display: flex; align-items: center; gap: 16px;
+  padding: 6px 26px 6px 18px;
+}
+.tv-hud-title-box::before, .tv-hud-title-box::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 14px;
+  border: 2.5px solid var(--hud-sec); pointer-events: none;
+}
+.tv-hud-title-box::before { left: 0; border-right: none; }
+.tv-hud-title-box::after { right: 0; border-left: none; }
+.tv-hud-gear { width: 42px; height: 42px; color: var(--hud-sec); flex-shrink: 0; animation: tvHudSpinSlow 18s linear infinite; }
+.tv-hud-title-main { font-size: 33px; font-weight: 900; letter-spacing: 1.4px; color: #fffdf7; line-height: 1.08; text-shadow: 0 3px 16px rgba(0,0,0,0.65); }
+.tv-hud-title-main span { color: var(--hud-sec); }
+.tv-hud-title-sub { font-size: 14px; font-weight: 700; letter-spacing: 2px; color: var(--hud-pri); opacity: 0.92; margin-top: 2px; }
+.tv-hud-sig-pill {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 22px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--hud-bg-1), var(--hud-bg-2));
+  border: 1.5px solid var(--hud-line); box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.12);
+  font-size: 18px; font-weight: 800; letter-spacing: 0.9px; color: #fffdf7;
+}
+.tv-hud-sig-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--hud-em); box-shadow: 0 0 12px var(--hud-em); animation: tvLiveBlink 1.3s ease-in-out infinite; }
+
+.tv-hud-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 820px minmax(0, 1fr); gap: 24px; }
+.tv-hud-left { display: flex; flex-direction: column; gap: 18px; min-height: 0; }
+
+.tv-hud-panel {
+  position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column;
+  padding: 0; border-radius: 14px; overflow: hidden;
+  background:
+    linear-gradient(90deg, var(--hud-grid) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(0deg, var(--hud-grid) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(160deg, var(--hud-bg-1) 0%, var(--hud-bg-2) 100%);
+  border: 1.5px solid var(--hud-line);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.56), inset 0 0 28px rgba(0, 0, 0, 0.35);
+}
+/* Glowing Corner L-Brackets */
+.tv-hud-brk { position: absolute; width: 22px; height: 22px; pointer-events: none; z-index: 5; }
+.tv-hud-brk.tl { top: 0; left: 0; border-top: 3px solid var(--hud-sec); border-left: 3px solid var(--hud-sec); border-top-left-radius: 12px; }
+.tv-hud-brk.tr { top: 0; right: 0; border-top: 3px solid var(--hud-sec); border-right: 3px solid var(--hud-sec); border-top-right-radius: 12px; }
+.tv-hud-brk.bl { bottom: 0; left: 0; border-bottom: 3px solid var(--hud-sec); border-left: 3px solid var(--hud-sec); border-bottom-left-radius: 12px; }
+.tv-hud-brk.br { bottom: 0; right: 0; border-bottom: 3px solid var(--hud-sec); border-right: 3px solid var(--hud-sec); border-bottom-right-radius: 12px; }
+
+.tv-hud-panel-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 22px; background: linear-gradient(90deg, rgba(240, 194, 87, 0.16) 0%, rgba(15, 32, 58, 0.35) 55%, transparent 100%);
+  border-bottom: 1.5px solid var(--hud-line);
+}
+.tv-hud-panel-title { font-size: 21px; font-weight: 900; letter-spacing: 1px; color: #fffdf7; display: flex; align-items: center; gap: 10px; }
+.tv-hud-panel-title span { color: var(--hud-sec); }
+.tv-hud-panel-tag { font-size: 13px; font-weight: 800; letter-spacing: 1.4px; color: var(--hud-pri); opacity: 0.85; }
+
+.tv-hud-gauge-body {
+  position: relative; flex: 1; display: grid; grid-template-columns: 165px 258px minmax(0, 1fr);
+  align-items: center; gap: 12px; padding: 10px 24px;
+}
+.tv-hud-side-label {
+  display: flex; flex-direction: column; gap: 6px; padding-left: 14px;
+  border-left: 2px dashed rgba(125, 211, 252, 0.35);
+}
+.tv-hud-side-title { font-size: 21px; font-weight: 800; color: #fffdf7; line-height: 1.2; }
+.tv-hud-side-code { font-size: 12px; font-weight: 800; letter-spacing: 1.4px; color: var(--hud-pri); opacity: 0.8; }
+
+.tv-gyro-wrap { position: relative; width: 252px; height: 252px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+.tv-gyro-svg { width: 252px; height: 252px; display: block; overflow: visible; }
+.tv-gyro-outer-spin { transform-origin: 126px 126px; animation: tvHudSpinSlow 36s linear infinite; }
+.tv-gyro-inner-spin { transform-origin: 126px 126px; animation: tvHudSpinRev 24s linear infinite; }
+@keyframes tvHudSpinSlow { to { transform: rotate(360deg); } }
+@keyframes tvHudSpinRev { to { transform: rotate(-360deg); } }
+.tv-gyro-center {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+}
+.tv-gyro-pct { font-size: 52px; font-weight: 900; color: #ffffff; line-height: 1; text-shadow: 0 0 22px rgba(253, 224, 71, 0.35); }
+.tv-gyro-lbl { font-size: 15px; font-weight: 900; letter-spacing: 1.6px; color: var(--hud-sec); margin-top: 2px; }
+.tv-gyro-cnt { font-size: 17px; font-weight: 800; color: #dbeafe; margin-top: 4px; }
+.tv-gyro-sub { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: #94a3b8; }
+
+.tv-hud-metrics { display: flex; flex-direction: column; gap: 9px; padding-left: 10px; }
+.tv-hud-m-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 12px; border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.11);
+  font-size: 18px; font-weight: 700; color: #cbd5e1;
+}
+.tv-hud-m-row strong { color: #fff; font-size: 20px; font-weight: 900; }
+.tv-hud-m-row.is-ok strong { color: #6ee7b7; }
+.tv-hud-m-row.is-bad strong { color: #fca5a5; }
+.tv-hud-m-row.is-gold strong { color: var(--hud-sec); }
+
+/* Right Panel: Group Telemetry LED Modules */
+.tv-hud-grp-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 14px 20px 14px; gap: 12px; }
+.tv-hud-grp-list { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 11px; }
+.tv-hud-grp-mod {
+  position: relative; padding: 13px 18px 14px; border-radius: 13px;
+  background: linear-gradient(145deg, rgba(16, 36, 66, 0.72), rgba(7, 17, 34, 0.88));
+  border: 1.5px solid rgba(148, 197, 240, 0.28);
+  display: flex; flex-direction: column; gap: 9px;
+}
+.tv-hud-grp-mod.is-ok { border-color: rgba(52, 211, 153, 0.56); background: linear-gradient(145deg, rgba(10, 44, 48, 0.74), rgba(6, 20, 32, 0.90)); }
+.tv-hud-grp-mod.is-bad { border-color: rgba(248, 113, 113, 0.62); background: linear-gradient(145deg, rgba(52, 16, 26, 0.72), rgba(16, 8, 16, 0.90)); }
+.tv-hud-grp-mod.is-wait { border-color: rgba(251, 191, 36, 0.62); }
+
+.tv-hud-gm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tv-hud-gm-name { font-size: 23px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tv-hud-gm-nevi { font-size: 13px; font-weight: 800; color: var(--hud-pri); padding: 2px 9px; border-radius: 6px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); }
+.tv-hud-gm-pill { padding: 4px 14px; border-radius: 8px; font-size: 15px; font-weight: 900; letter-spacing: 0.5px; white-space: nowrap; }
+.tv-hud-gm-pill.is-ok { background: rgba(16, 185, 129, 0.25); border: 1.5px solid #34d399; color: #a7f3d0; }
+.tv-hud-gm-pill.is-bad { background: rgba(239, 68, 68, 0.28); border: 1.5px solid #f87171; color: #fecaca; }
+.tv-hud-gm-pill.is-wait { background: rgba(245, 158, 11, 0.24); border: 1.5px solid #fbbf24; color: #fef3c7; }
+
+.tv-hud-gm-bot { display: flex; align-items: center; gap: 16px; }
+.tv-hud-led-rail {
+  position: relative; flex: 1; height: 34px; padding: 5px 6px; border-radius: 8px;
+  background: rgba(3, 9, 20, 0.85); border: 1.5px solid rgba(148, 197, 240, 0.28);
+  display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; overflow: hidden;
+}
+.tv-hud-led {
+  border-radius: 3px; background: rgba(255, 255, 255, 0.08);
+  transition: background 0.35s ease;
+}
+.tv-hud-led.is-lit {
+  background: linear-gradient(180deg, #fef08a 0%, #eab308 55%, #b45309 100%);
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.55);
+}
+.tv-hud-led.is-lit-em {
+  background: linear-gradient(180deg, #a7f3d0 0%, #10b981 60%, #047857 100%);
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
+}
+.tv-hud-led.is-lit-red {
+  background: linear-gradient(180deg, #fca5a5 0%, #ef4444 65%, #991b1b 100%);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.72);
+}
+.tv-hud-led.is-wait-dim { background: rgba(251, 191, 36, 0.22); }
+.tv-hud-scan-beam {
+  position: absolute; top: 0; bottom: 0; width: 90px; left: -90px;
+  background: linear-gradient(90deg, transparent, rgba(253, 224, 71, 0.72), transparent);
+  animation: tvHudScan56 2.2s ease-in-out infinite;
+}
+@keyframes tvHudScan56 { 0% { left: -90px; } 100% { left: 105%; } }
+
+.tv-hud-node { width: 52px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tv-hud-pulse-dot { width: 16px; height: 16px; border-radius: 50%; position: relative; }
+.tv-hud-pulse-dot.is-ok { background: #34d399; box-shadow: 0 0 14px #34d399; }
+.tv-hud-pulse-dot.is-bad { background: #ef4444; box-shadow: 0 0 14px #ef4444; animation: tvLiveBlink 1s infinite; }
+.tv-hud-pulse-dot::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid currentColor; opacity: 0.45; }
+.tv-hud-pulse-dot.is-ok::after { border-color: #34d399; }
+.tv-hud-pulse-dot.is-bad::after { border-color: #f87171; }
+.tv-hud-gm-count { min-width: 78px; text-align: right; line-height: 1.08; flex-shrink: 0; }
+.tv-hud-gm-count strong { display: block; font-size: 24px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+.tv-hud-gm-count span { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #94a3b8; }
+
+.tv-hud-foot-strip {
+  padding: 9px 14px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 16px; font-weight: 800; color: #dbeafe;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tv-hud-foot-strip strong { color: var(--hud-sec); }
+
+/* --- 3. SLAYT: HAFTALIK GELİŞİM ARENASI (BU HAFTA vs GEÇEN HAFTA • 100% PRATİNJAU) --- */
+.tv-arena-head-pill {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 9px 24px; border-radius: 999px;
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.88), rgba(4, 38, 34, 0.94));
+  border: 2px solid #34d399; color: #a7f3d0;
+  font-size: 21px; font-weight: 900; letter-spacing: 0.8px;
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.32);
+}
+.tv-arena-head-pill.is-down {
+  background: linear-gradient(135deg, rgba(124, 45, 18, 0.88), rgba(50, 18, 8, 0.94));
+  border-color: #fb923c; color: #ffedd5; box-shadow: 0 0 24px rgba(249, 115, 22, 0.28);
+}
+
+.tv-arena-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 1255px minmax(0, 1fr); gap: 24px; padding-top: 12px; }
+.tv-arena-days { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; min-height: 0; align-items: stretch; }
+
+.tv-day-duel-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 18px 14px 16px; border-radius: 22px;
+  background: linear-gradient(180deg, rgba(14, 34, 62, 0.86) 0%, rgba(6, 16, 34, 0.95) 100%);
+  border: 2px solid rgba(125, 211, 252, 0.36);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.tv-day-duel-card.is-best-day {
+  background: linear-gradient(180deg, rgba(84, 54, 12, 0.88) 0%, rgba(36, 22, 6, 0.96) 100%);
+  border: 2.5px solid #fde047;
+  box-shadow: 0 0 42px rgba(250, 204, 21, 0.42), 0 20px 44px rgba(0, 0, 0, 0.65), inset 0 0 28px rgba(253, 224, 71, 0.20);
+}
+.tv-day-duel-card.is-future { opacity: 0.56; border-style: dashed; }
+
+.tv-best-day-crown {
+  position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+  padding: 5px 14px; border-radius: 999px; white-space: nowrap;
+  background: linear-gradient(135deg, #f59e0b, #b45309);
+  border: 2px solid #fef08a; color: #fffbeb;
+  font-size: 14px; font-weight: 900; letter-spacing: 0.7px;
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.65);
+}
+.tv-day-lbl { font-size: 20px; font-weight: 900; letter-spacing: 0.8px; color: #dbeafe; margin-top: 2px; }
+.tv-day-duel-card.is-best-day .tv-day-lbl { color: #fef08a; }
+
+.tv-meter-shell {
+  position: relative; width: 100%; flex: 1; min-height: 0; margin: 14px 0 12px;
+  display: flex; align-items: stretch; justify-content: center; gap: 10px; padding: 0 8px;
+}
+.tv-meter-tube {
+  width: 72px; padding: 8px 7px; border-radius: 12px;
+  background: rgba(3, 9, 20, 0.82); border: 2px solid rgba(148, 197, 240, 0.34);
+  display: flex; flex-direction: column-reverse; gap: 5px;
+}
+.tv-day-duel-card.is-best-day .tv-meter-tube { border-color: rgba(253, 224, 71, 0.72); background: rgba(24, 14, 4, 0.82); }
+.tv-meter-seg {
+  flex: 1; border-radius: 4px; background: rgba(255, 255, 255, 0.08);
+}
+.tv-meter-seg.is-on {
+  background: linear-gradient(90deg, #10b981 0%, #6ee7b7 50%, #34d399 100%);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.55);
+  opacity: 0; animation: tvSegLight56 0.32s ease forwards; animation-delay: var(--sd, 0ms);
+}
+.tv-day-duel-card.is-best-day .tv-meter-seg.is-on {
+  background: linear-gradient(90deg, #f59e0b 0%, #fef08a 52%, #fbbf24 100%);
+  box-shadow: 0 0 14px rgba(253, 224, 71, 0.75);
+}
+@keyframes tvSegLight56 { 0% { opacity: 0; transform: scaleX(0.75); } 100% { opacity: 1; transform: scaleX(1); } }
+
+.tv-meter-ticks {
+  width: 14px; display: flex; flex-direction: column; justify-content: space-between; padding: 6px 0;
+}
+.tv-meter-ticks i { display: block; height: 2px; background: rgba(148, 197, 240, 0.42); border-radius: 2px; }
+.tv-meter-ticks i:nth-child(3n+1) { width: 14px; background: rgba(253, 224, 71, 0.65); }
+.tv-meter-ticks i:not(:nth-child(3n+1)) { width: 8px; }
+
+.tv-day-pct { font-size: 46px; font-weight: 900; color: #ffffff; line-height: 1; font-variant-numeric: tabular-nums; margin-bottom: 10px; }
+.tv-day-duel-card.is-best-day .tv-day-pct { color: #fef08a; text-shadow: 0 0 22px rgba(250, 204, 21, 0.55); }
+
+.tv-day-vs-pill {
+  width: 100%; padding: 8px 8px; border-radius: 12px; text-align: center;
+  background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(148, 197, 240, 0.26);
+  line-height: 1.25;
+}
+.tv-day-vs-pill.is-up { background: rgba(16, 185, 129, 0.16); border-color: rgba(52, 211, 153, 0.55); }
+.tv-day-vs-pill.is-down { background: rgba(234, 88, 12, 0.18); border-color: rgba(251, 146, 60, 0.55); }
+.tv-day-vs-prev { display: block; font-size: 14px; font-weight: 700; color: #cbd5e1; }
+.tv-day-vs-diff { display: block; font-size: 19px; font-weight: 900; color: #6ee7b7; margin-top: 1px; }
+.tv-day-vs-pill.is-down .tv-day-vs-diff { color: #fdba74; }
+.tv-day-vs-pill.is-flat .tv-day-vs-diff { color: #e2e8f0; }
+
+/* Right Column: Duel Skorbord + En İyi Gün + En Hızlı Yükselen */
+.tv-arena-side { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.tv-duel-board {
+  flex: 1.25; padding: 18px 22px; border-radius: 22px;
+  background: linear-gradient(160deg, rgba(12, 30, 56, 0.88), rgba(5, 14, 30, 0.96));
+  border: 2px solid rgba(125, 211, 252, 0.45);
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+}
+.tv-duel-kicker {
+  padding: 5px 22px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(148, 197, 240, 0.35);
+  font-size: 17px; font-weight: 900; letter-spacing: 1.4px; color: #fffdf7;
+}
+.tv-duel-arcs { position: relative; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; }
+.tv-arc-col { position: relative; width: 222px; height: 186px; display: flex; align-items: center; justify-content: center; }
+.tv-arc-svg { width: 222px; height: 186px; display: block; }
+.tv-arc-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 12px; }
+.tv-arc-lbl { font-size: 14px; font-weight: 800; letter-spacing: 0.8px; color: #cbd5e1; }
+.tv-arc-val { font-size: 40px; font-weight: 900; color: #6ee7b7; line-height: 1.05; margin-top: 2px; }
+.tv-arc-col.is-prev .tv-arc-val { color: #fb923c; }
+.tv-duel-delta-hex {
+  padding: 10px 22px; border-radius: 14px; text-align: center;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.26), rgba(6, 78, 59, 0.65));
+  border: 2px solid #34d399; color: #a7f3d0;
+  font-size: 24px; font-weight: 900; letter-spacing: 0.6px;
+}
+.tv-duel-delta-hex.is-down { background: rgba(154, 52, 18, 0.45); border-color: #fb923c; color: #ffedd5; }
+
+.tv-arena-kpi {
+  flex: 0.82; padding: 18px 22px; border-radius: 20px;
+  display: flex; align-items: center; gap: 18px;
+  background: linear-gradient(145deg, rgba(16, 36, 66, 0.86), rgba(6, 16, 34, 0.95));
+  border: 2px solid rgba(253, 224, 71, 0.56);
+}
+.tv-arena-kpi.is-rise { border-color: rgba(56, 189, 248, 0.58); }
+.tv-arena-kpi-ico {
+  width: 64px; height: 64px; border-radius: 16px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 34px;
+  background: rgba(253, 224, 71, 0.16); border: 1.5px solid rgba(253, 224, 71, 0.55);
+}
+.tv-arena-kpi.is-rise .tv-arena-kpi-ico { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.55); }
+.tv-arena-kpi-kicker { font-size: 16px; font-weight: 900; letter-spacing: 1px; color: #fde047; }
+.tv-arena-kpi.is-rise .tv-arena-kpi-kicker { color: #7dd3fc; }
+.tv-arena-kpi-big { font-size: 27px; font-weight: 900; color: #ffffff; line-height: 1.15; margin-top: 3px; }
+.tv-arena-kpi-sub { font-size: 17px; font-weight: 600; color: #cbd5e1; margin-top: 4px; }
+
+/* --- 4. SLAYT: AYIN ÖZETİ (1–7. GÜN ÖZEL YAYIN • SIFIR ZAYİAT 5s ROTASYON) --- */
+.tv-month-grid {
+  flex: 1; min-height: 0; display: grid;
+  grid-template-columns: 560px minmax(0, 1fr) 500px;
+  grid-template-rows: minmax(0, 1fr) 174px;
+  gap: 22px;
+}
+.tv-m-card {
+  position: relative; border-radius: 24px; padding: 22px 26px; overflow: hidden;
+  background: linear-gradient(160deg, rgba(14, 30, 58, 0.88), rgba(6, 14, 30, 0.96));
+  border: 2px solid rgba(240, 194, 87, 0.52);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 245, 200, 0.25);
+  display: flex; flex-direction: column;
+}
+.tv-m-hero {
+  grid-row: 1 / span 2; align-items: center; justify-content: space-between; text-align: center;
+  background: linear-gradient(170deg, rgba(56, 42, 14, 0.86) 0%, rgba(14, 24, 46, 0.95) 65%, rgba(8, 16, 32, 0.98) 100%);
+  border: 2.5px solid #fde047;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.72), 0 0 40px rgba(240, 194, 87, 0.22);
+}
+.tv-m-kicker { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #fde047; text-transform: uppercase; }
+.tv-m-grp-big { font-family: var(--font-serif); font-size: 38px; font-weight: 800; color: #fffdf7; margin-top: 4px; }
+.tv-m-trophy-wrap { width: 240px; height: 220px; display: flex; align-items: center; justify-content: center; margin: 6px 0; filter: drop-shadow(0 0 26px rgba(253, 224, 71, 0.35)); }
+.tv-m-pct-big { font-size: 58px; font-weight: 900; color: #fef08a; line-height: 1.05; letter-spacing: 1px; }
+.tv-m-delta-pill {
+  padding: 7px 20px; border-radius: 999px; margin-top: 8px;
+  background: rgba(16, 185, 129, 0.24); border: 2px solid #34d399; color: #a7f3d0;
+  font-size: 21px; font-weight: 900;
+}
+.tv-m-hero-foot { font-size: 18px; font-weight: 600; color: #cbd5e1; line-height: 1.4; margin-top: 8px; }
+
+/* Top-Middle: SIFIR ZAYİAT Rotating 3-Star Showcase */
+.tv-m-sifir { align-items: center; justify-content: space-between; text-align: center; }
+.tv-m-sub { font-size: 17px; font-weight: 600; color: #cbd5e1; margin-top: 2px; }
+.tv-m-sifir-trio {
+  width: 100%; flex: 1; display: flex; align-items: center; justify-content: center; gap: 22px;
+  transition: opacity 0.35s ease;
+}
+.tv-m-sifir-trio.is-fading { opacity: 0.18; }
+.tv-m-star-item { display: flex; flex-direction: column; align-items: center; width: 190px; }
+.tv-m-star-item.is-center { width: 226px; transform: translateY(-10px); }
+.tv-m-star-av {
+  position: relative; width: 132px; height: 132px; border-radius: 50%; overflow: hidden;
+  border: 4px solid #f0c257; background: #0c1f3d;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+}
+.tv-m-star-item.is-center .tv-m-star-av { width: 164px; height: 164px; border-width: 5px; border-color: #fde047; box-shadow: 0 0 32px rgba(253, 224, 71, 0.42); }
+.tv-m-star-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tv-m-star-rk {
+  position: absolute; bottom: 4px; right: 6px; padding: 2px 9px; border-radius: 999px;
+  background: linear-gradient(135deg, #fde047, #d97706); color: #1c1304;
+  font-size: 14px; font-weight: 900; border: 1.5px solid #fffbeb;
+}
+.tv-m-star-nm { font-size: 21px; font-weight: 800; color: #fff; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tv-m-star-item.is-center .tv-m-star-nm { font-size: 24px; color: #fef08a; }
+.tv-m-star-meta { font-size: 15px; font-weight: 700; color: #a7f3d0; margin-top: 2px; }
+.tv-m-sifir-pill {
+  padding: 7px 22px; border-radius: 999px;
+  background: rgba(240, 194, 87, 0.16); border: 1.5px solid #fde047;
+  color: #fef08a; font-size: 20px; font-weight: 900;
+}
+
+/* Top-Right: Monthly Total Counter */
+.tv-m-total { align-items: center; justify-content: space-between; text-align: center; }
+.tv-m-giant-num {
+  font-size: 98px; font-weight: 900; line-height: 1; letter-spacing: 2px; margin: 16px 0;
+  background: linear-gradient(180deg, #fffbeb 0%, #fde047 52%, #d97706 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 8px 24px rgba(245, 158, 11, 0.35));
+}
+.tv-m-sub-pills { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.tv-m-sub-pill {
+  padding: 7px 16px; border-radius: 999px; font-size: 18px; font-weight: 900;
+  background: rgba(16, 185, 129, 0.22); border: 1.5px solid #34d399; color: #a7f3d0;
+}
+.tv-m-sub-pill.is-gold { background: rgba(245, 158, 11, 0.20); border-color: #fde047; color: #fef08a; }
+
+/* Bottom Wide Bar spanning Middle + Right */
+.tv-m-bottom {
+  grid-column: 2 / span 2; flex-direction: row; align-items: center; justify-content: space-between; gap: 28px;
+  background: linear-gradient(90deg, rgba(16, 36, 66, 0.90), rgba(54, 40, 14, 0.88));
+}
+.tv-m-bot-half { flex: 1; display: flex; align-items: center; gap: 18px; min-width: 0; }
+.tv-m-bot-div { width: 2px; height: 96px; background: rgba(240, 194, 87, 0.35); flex-shrink: 0; }
+.tv-m-bot-ico {
+  width: 72px; height: 72px; border-radius: 18px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 38px;
+  background: rgba(240, 194, 87, 0.16); border: 1.5px solid rgba(253, 224, 71, 0.52);
+}
+.tv-m-bot-kicker { font-size: 15px; font-weight: 900; letter-spacing: 0.9px; color: #fde047; }
+.tv-m-bot-val { font-size: 30px; font-weight: 900; color: #fff; line-height: 1.12; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-m-bot-sub { font-size: 17px; font-weight: 700; color: #a7f3d0; margin-top: 3px; }

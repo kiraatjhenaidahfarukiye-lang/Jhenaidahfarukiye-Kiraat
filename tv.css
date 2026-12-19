@@ -1,5 +1,5 @@
 /* ============================================================================
-   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist58)
+   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist60)
    7 Mevsim + Opsi A Header Ornameni (Kartlara 0% Temas!)
    6 Yarış Modu (Pilot Foto + Komik Balon) • 5 Vermeyen Konsepti • 4m Okunaklılık
    ============================================================================ */
@@ -2192,3 +2192,1015 @@ body[data-slide-mode="ders"][data-ders-theme="luffy"] { --tv-bg-img: url("tv-ass
   box-shadow: 0 0 14px var(--ders-glow); transition: width 0.8s ease;
 }
 .tv-ders-prog-pct { font-size: 16px; font-weight: 900; color: #fef08a; min-width: 125px; text-align: right; font-variant-numeric: tabular-nums; }
+
+
+/* ============================================================================
+   v=ist59 MASTER 3D OVERHAUL & FULL BUGFIX STYLESHEET
+   ============================================================================ */
+
+/* --- 0. CLEAN DEMO BAR (ZERO UGLY WHITE SCROLLBAR + COMPACT FIT) --- */
+.tv-demo-bar {
+  top: 150px !important;
+  left: 24px !important;
+  right: 24px !important;
+  max-width: 1872px;
+  gap: 5px !important;
+  padding: 5px 10px !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  backdrop-filter: blur(10px);
+}
+.tv-demo-bar::-webkit-scrollbar { display: none; }
+.tv-demo-bar select, .tv-demo-bar button {
+  padding: 3px 7px !important;
+  font-size: 11px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tv-demo-bar button.is-on {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  border-color: #fef08a !important;
+  color: #fff !important;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+}
+.tv-demo-restore-btn {
+  position: absolute; top: 152px; left: 24px; z-index: 62;
+  padding: 5px 12px; border-radius: 999px;
+  background: rgba(4, 12, 26, 0.88); border: 1.5px solid #fde047;
+  color: #fef08a; font-family: var(--font-sans); font-size: 12px; font-weight: 900; cursor: pointer;
+}
+
+/* --- 1. FOTO 1: SLIDE 1 FUTURİSTİK 3D HUD (VIVID GLASS + MICRO BARS + SCANLINE) --- */
+.tv-hud-panel.is-59 {
+  background:
+    linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(0deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px) 0 0 / 34px 34px,
+    radial-gradient(circle at 22% 20%, rgba(56, 189, 248, 0.16), transparent 56%),
+    linear-gradient(155deg, rgba(10, 26, 54, 0.90) 0%, rgba(4, 12, 28, 0.96) 100%) !important;
+  border: 1.8px solid rgba(125, 211, 252, 0.48) !important;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.62), 0 0 28px rgba(56, 189, 248, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+.tv-hud-scanline {
+  position: absolute; left: 0; right: 0; top: -18%; height: 22%; pointer-events: none; z-index: 1;
+  background: linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.10), transparent);
+  animation: tvHudScan59 7s linear infinite;
+}
+@keyframes tvHudScan59 { 0% { top: -22%; } 100% { top: 118%; } }
+.tv-hud-m-row.is-59 {
+  flex-direction: column !important; align-items: stretch !important; gap: 6px !important;
+  padding: 9px 14px 10px !important;
+  background: linear-gradient(135deg, rgba(14, 34, 68, 0.82), rgba(6, 16, 36, 0.92)) !important;
+  border: 1px solid rgba(125, 211, 252, 0.28) !important;
+  border-radius: 11px !important;
+}
+.tv-hud-m-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 17px; font-weight: 700; color: #dbeafe; }
+.tv-hud-m-top strong { font-size: 19px; font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; }
+.tv-hud-m-row.is-59.is-ok .tv-hud-m-top strong { color: #6ee7b7; }
+.tv-hud-m-row.is-59.is-gold .tv-hud-m-top strong { color: #fde047; }
+.tv-hud-m-row.is-59.is-bad .tv-hud-m-top strong { color: #fca5a5; }
+.tv-hud-m-bar {
+  height: 7px; border-radius: 99px; background: rgba(2, 8, 20, 0.85); overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+.tv-hud-m-bar i {
+  display: block; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, #10b981, #6ee7b7);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.72);
+  transition: width 0.8s ease;
+}
+.tv-hud-m-row.is-59.is-gold .tv-hud-m-bar i { background: linear-gradient(90deg, #d97706, #fde047); box-shadow: 0 0 10px rgba(250, 204, 21, 0.72); }
+.tv-hud-m-row.is-59.is-bad .tv-hud-m-bar i { background: linear-gradient(90deg, #b91c1c, #f87171); box-shadow: 0 0 10px rgba(239, 68, 68, 0.8); }
+
+/* --- 2. FOTO 2 FIX: SABAHIN İLKLERİ — 3D INTEGRATED TROPHY PEDESTAL STAGE (ZERO BOX ON DISC!) --- */
+.tv-morning-podium.is-3d-58 {
+  min-height: 405px !important;
+  align-items: flex-end !important;
+  gap: 38px !important;
+  padding: 26px 10px 4px !important;
+}
+.tv-mp-trophy-stage-59 {
+  position: relative;
+  width: 430px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.tv-mp-trophy-stage-59.is-rank-1 {
+  width: 500px;
+  z-index: 4;
+}
+.tv-mp-trophy-stage-59.is-rank-2,
+.tv-mp-trophy-stage-59.is-rank-3 {
+  transform: translateY(10px);
+  z-index: 3;
+}
+.tv-mp-dawn-rays-59 {
+  position: absolute; top: -64px; left: 50%; width: 520px; height: 520px; margin-left: -260px;
+  border-radius: 50%; pointer-events: none; z-index: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(253, 224, 71, 0.28) 0deg 10deg, rgba(251, 146, 60, 0.08) 10deg 18deg, transparent 18deg 28deg);
+  -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 66%);
+  mask-image: radial-gradient(circle, #000 18%, transparent 66%);
+  animation: tvHudSpinSlow 24s linear infinite;
+}
+.tv-mp-emblem-head {
+  position: relative; z-index: 5; display: flex; flex-direction: column; align-items: center; margin-bottom: -14px;
+}
+.tv-mp-crown-59 {
+  width: 82px; height: auto; margin-bottom: -18px; position: relative; z-index: 8;
+  filter: drop-shadow(0 6px 16px rgba(250, 204, 21, 0.85));
+  animation: tvCrownHover58 2.8s ease-in-out infinite alternate;
+}
+.tv-mp-ring-59 {
+  position: relative; width: 176px; height: 176px; display: flex; align-items: center; justify-content: center;
+}
+.tv-mp-trophy-stage-59.is-rank-1 .tv-mp-ring-59 { width: 222px; height: 222px; }
+.tv-mp-av-59 {
+  width: 128px; height: 128px; border-radius: 50%; overflow: hidden; z-index: 2;
+  background: radial-gradient(circle at 35% 30%, #1d4e89, #071630);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+}
+.tv-mp-trophy-stage-59.is-rank-1 .tv-mp-av-59 { width: 146px; height: 146px; }
+.tv-mp-av-59 img, .tv-mp-av-59 .tv-coin-avatar { width: 100%; height: 100%; object-fit: cover; font-size: 46px; }
+.tv-mp-wreath-59 {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 3; pointer-events: none;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 18px rgba(250, 204, 21, 0.45));
+}
+.tv-mp-metal-ring-59 {
+  position: absolute; inset: 14px; border-radius: 50%; z-index: 3; pointer-events: none;
+  border: 6px solid #e2e8f0;
+  box-shadow: 0 0 24px rgba(226, 232, 240, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.85), 0 8px 20px rgba(0, 0, 0, 0.75);
+}
+.tv-mp-ring-59.is-rank-3 .tv-mp-metal-ring-59 {
+  border-color: #fdba74;
+  box-shadow: 0 0 24px rgba(234, 88, 12, 0.48), inset 0 2px 6px rgba(255, 237, 213, 0.85), 0 8px 20px rgba(0, 0, 0, 0.75);
+}
+.tv-mp-medal-pin-59 {
+  position: absolute; right: 2px; bottom: 0; width: 64px; height: 74px; object-fit: contain; z-index: 6;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8));
+}
+.tv-mp-trophy-stage-59.is-rank-1 .tv-mp-medal-pin-59 { width: 76px; height: 84px; right: 6px; bottom: -2px; }
+
+/* Curved 3D Metallic Name Plaque Seated Directly on the 3D Gold/Silver/Bronze Pedestal */
+.tv-mp-plaque-59 {
+  position: relative; z-index: 4; width: 92%;
+  padding: 18px 20px 12px; border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(165deg, rgba(16, 36, 68, 0.94), rgba(6, 15, 32, 0.98));
+  border: 2.5px solid #cbd5e1;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.78), inset 0 2px 0 rgba(255, 255, 255, 0.42);
+}
+.tv-mp-plaque-59.is-rank-1 {
+  width: 96%;
+  background: linear-gradient(165deg, rgba(72, 46, 10, 0.95) 0%, rgba(26, 16, 4, 0.98) 100%);
+  border: 3px solid #fde047;
+  box-shadow: 0 0 38px rgba(250, 204, 21, 0.45), 0 18px 38px rgba(0, 0, 0, 0.85), inset 0 2px 0 rgba(255, 251, 235, 0.72);
+}
+.tv-mp-plaque-59.is-rank-3 {
+  background: linear-gradient(165deg, rgba(64, 34, 16, 0.95) 0%, rgba(24, 12, 6, 0.98) 100%);
+  border-color: #fdba74;
+}
+.tv-mp-rank-tag-59 {
+  font-size: 15px; font-weight: 900; letter-spacing: 1.5px; color: #e2e8f0; margin-bottom: 2px;
+}
+.tv-mp-plaque-59.is-rank-1 .tv-mp-rank-tag-59 { color: #fef08a; font-size: 16px; }
+.tv-mp-plaque-59.is-rank-3 .tv-mp-rank-tag-59 { color: #fed7aa; }
+.tv-mp-name-59 {
+  font-size: 31px; font-weight: 900; color: #ffffff; line-height: 1.12;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.75);
+}
+.tv-mp-plaque-59.is-rank-1 .tv-mp-name-59 { font-size: 35px; }
+.tv-mp-sub-row-59 {
+  margin-top: 7px; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: nowrap;
+}
+.tv-mp-grp-59 { font-size: 17px; font-weight: 700; color: #cbd5e1; white-space: nowrap; }
+.tv-mp-time-59 {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 13px; border-radius: 999px;
+  background: rgba(16, 185, 129, 0.24); border: 1.8px solid #34d399;
+  color: #a7f3d0; font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums;
+}
+.tv-mp-plaque-59.is-rank-1 .tv-mp-time-59 {
+  background: rgba(245, 158, 11, 0.28); border-color: #fde047; color: #fef9c3;
+}
+.tv-mp-pedestal-base-59 {
+  position: relative; z-index: 2; width: 100%; margin-top: -16px;
+  display: flex; justify-content: center; pointer-events: none;
+}
+.tv-mp-pedestal-59 {
+  width: 396px; height: 96px; object-fit: fill; display: block;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.85));
+}
+.tv-mp-trophy-stage-59.is-rank-1 .tv-mp-pedestal-59 {
+  width: 472px; height: 116px;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 28px rgba(250, 204, 21, 0.36));
+}
+
+/* Fix #4-#6 bottom cards so long names like "İbrahim Hamza" NEVER truncate! */
+.tv-morning-grid.is-single-row .tv-mg-row {
+  padding: 16px 20px !important;
+  min-height: 126px !important;
+}
+.tv-morning-grid.is-single-row .tv-mg-av { width: 72px !important; height: 72px !important; font-size: 24px !important; }
+.tv-morning-grid.is-single-row .tv-mg-name { font-size: 27px !important; }
+.tv-morning-grid.is-single-row .tv-mg-time { font-size: 21px !important; padding: 7px 13px !important; }
+.tv-mp-trophy-stage-59.is-live-enter {
+  animation: tvLivePodiumPop55 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* --- 3. FOTO 3 UPGRADE: EN UZUN SERİ — 3D HALL OF FLAME ARENA --- */
+.tv-title-ico.is-3d-flame-head { width: 46px; height: 46px; display: inline-flex; align-items: center; justify-content: center; background: transparent !important; border: none !important; }
+.tv-title-ico.is-3d-flame-head img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 12px rgba(249, 115, 22, 0.8)); }
+
+.tv-streak-3d-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 18px; padding-top: 12px; }
+.tv-streak-3d-podium { display: flex; align-items: flex-end; justify-content: center; gap: 28px; min-height: 392px; padding-top: 22px; }
+.tv-st3d-hero {
+  position: relative; width: 455px; padding: 18px 22px 18px; border-radius: 26px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; overflow: visible;
+  background:
+    radial-gradient(circle at 50% 10%, rgba(251, 146, 60, 0.24), transparent 60%),
+    linear-gradient(170deg, rgba(30, 44, 72, 0.92), rgba(8, 16, 34, 0.97));
+  border: 2.5px solid #cbd5e1;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.7), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+.tv-st3d-hero.is-rk-1 {
+  width: 520px; transform: translateY(-10px);
+  background:
+    radial-gradient(circle at 50% 12%, rgba(253, 224, 71, 0.34), rgba(249, 115, 22, 0.14) 48%, transparent 72%),
+    linear-gradient(170deg, rgba(78, 42, 10, 0.95), rgba(24, 12, 4, 0.98));
+  border: 3px solid #fde047;
+  box-shadow: 0 0 52px rgba(245, 158, 11, 0.45), 0 26px 52px rgba(0, 0, 0, 0.82), inset 0 2px 0 rgba(255, 251, 235, 0.7);
+}
+.tv-st3d-hero.is-rk-3 {
+  background:
+    radial-gradient(circle at 50% 10%, rgba(251, 146, 60, 0.26), transparent 60%),
+    linear-gradient(170deg, rgba(64, 32, 16, 0.93), rgba(22, 10, 6, 0.97));
+  border-color: #fdba74;
+}
+.tv-st3d-rays {
+  position: absolute; inset: -34px; border-radius: 50%; pointer-events: none; z-index: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(253, 224, 71, 0.16) 0deg 12deg, transparent 12deg 26deg);
+  -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 66%);
+  mask-image: radial-gradient(circle, #000 18%, transparent 66%);
+  animation: tvHudSpinSlow 26s linear infinite;
+}
+.tv-st3d-crown {
+  position: absolute; top: -46px; left: 50%; transform: translateX(-50%); width: 88px; height: auto; z-index: 10;
+  filter: drop-shadow(0 6px 18px rgba(250, 204, 21, 0.85));
+  animation: tvCrownHover58 2.8s ease-in-out infinite alternate;
+}
+.tv-st3d-top-meta {
+  position: relative; z-index: 3; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px;
+}
+.tv-st3d-medal { width: 44px; height: 50px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7)); }
+.tv-st3d-rk-pill {
+  padding: 4px 14px; border-radius: 999px; font-size: 14px; font-weight: 900; letter-spacing: 1px;
+  background: rgba(255, 255, 255, 0.10); border: 1.5px solid rgba(255, 255, 255, 0.35); color: #f8fafc;
+}
+.tv-st3d-hero.is-rk-1 .tv-st3d-rk-pill { background: linear-gradient(135deg, #f59e0b, #b45309); border-color: #fef08a; color: #fffbeb; }
+.tv-st3d-av-wrap {
+  position: relative; z-index: 3; width: 136px; height: 136px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px;
+}
+.tv-st3d-hero.is-rk-1 .tv-st3d-av-wrap { width: 168px; height: 168px; }
+.tv-st3d-av {
+  width: 112px; height: 112px; border-radius: 50%; overflow: hidden; z-index: 2;
+  border: 4px solid #cbd5e1; background: #0c1f3d; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+}
+.tv-st3d-hero.is-rk-1 .tv-st3d-av { width: 114px; height: 114px; border-width: 2px; border-color: #fde047; }
+.tv-st3d-hero.is-rk-3 .tv-st3d-av { border-color: #fdba74; }
+.tv-st3d-av img, .tv-st3d-av .tv-coin-avatar { width: 100%; height: 100%; object-fit: cover; font-size: 38px; }
+.tv-st3d-name { position: relative; z-index: 3; font-size: 30px; font-weight: 900; color: #fff; line-height: 1.1; }
+.tv-st3d-hero.is-rk-1 .tv-st3d-name { font-size: 34px; }
+.tv-st3d-grp { position: relative; z-index: 3; font-size: 17px; font-weight: 600; color: #cbd5e1; margin: 3px 0 10px; }
+.tv-st3d-score-box {
+  position: relative; z-index: 3; display: inline-flex; align-items: center; gap: 10px;
+  padding: 7px 20px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(234, 88, 12, 0.34), rgba(180, 83, 9, 0.42));
+  border: 2px solid #fb923c; box-shadow: 0 0 22px rgba(249, 115, 22, 0.45);
+}
+.tv-st3d-hero.is-rk-1 .tv-st3d-score-box {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.42), rgba(220, 38, 38, 0.35));
+  border-color: #fde047; box-shadow: 0 0 28px rgba(250, 204, 21, 0.55);
+}
+.tv-st3d-flame-ico { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.85)); }
+.tv-st3d-days { font-size: 30px; font-weight: 900; color: #fffbeb; font-variant-numeric: tabular-nums; }
+.tv-st3d-sub-lbl { font-size: 13px; font-weight: 800; color: #fed7aa; letter-spacing: 0.8px; }
+.tv-st3d-bar-rail {
+  position: relative; z-index: 3; width: 100%; height: 10px; border-radius: 99px; margin-top: 12px;
+  background: rgba(2, 8, 20, 0.82); border: 1px solid rgba(255, 255, 255, 0.16); padding: 1.5px; overflow: hidden;
+}
+.tv-st3d-bar-fill {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, #f97316, #fde047, #ffffff);
+  box-shadow: 0 0 12px rgba(251, 146, 60, 0.85);
+}
+
+.tv-streak-3d-grid {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 16px 24px;
+}
+.tv-streak-3d-grid.is-2 { grid-template-rows: 1fr; align-items: center; }
+.tv-streak-3d-grid.is-full { grid-template-rows: repeat(4, minmax(0, 1fr)); }
+.tv-st3d-row {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 16px 22px; border-radius: 20px;
+  background: linear-gradient(155deg, rgba(12, 30, 58, 0.90), rgba(5, 13, 28, 0.96));
+  border: 1.8px solid rgba(52, 211, 153, 0.48);
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.65), inset 0 -1px 0 rgba(52, 211, 153, 0.32), 0 14px 28px rgba(0, 0, 0, 0.55);
+}
+.tv-st3d-row-left { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
+.tv-st3d-num {
+  padding: 5px 12px; border-radius: 10px; font-size: 20px; font-weight: 900; color: #fde047;
+  background: linear-gradient(145deg, rgba(250, 204, 21, 0.20), rgba(180, 83, 9, 0.28));
+  border: 1px solid rgba(253, 224, 71, 0.52);
+}
+.tv-st3d-row-av {
+  width: 64px; height: 64px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+  border: 2.5px solid #34d399; background: #0c1f3d;
+  display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 22px; color: #fff;
+}
+.tv-st3d-row-av img { width: 100%; height: 100%; object-fit: cover; }
+.tv-st3d-row-nm { font-size: 26px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-st3d-row-grp { font-size: 16px; color: #94a3b8; margin-bottom: 6px; }
+.tv-st3d-mini-bar { height: 7px; border-radius: 99px; background: rgba(2, 8, 20, 0.8); overflow: hidden; max-width: 340px; }
+.tv-st3d-mini-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #10b981, #34d399, #fde047); box-shadow: 0 0 8px rgba(52, 211, 153, 0.7); }
+.tv-st3d-row-badge {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 14px; flex-shrink: 0;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(6, 95, 70, 0.42));
+  border: 2px solid #34d399; color: #ecfdf5; font-size: 23px; font-weight: 900;
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.35);
+}
+.tv-st3d-row-badge img { width: 28px; height: 28px; object-fit: contain; }
+
+/* --- 4. FOTO 4 FIX: HİCRİ TAKVİM PIXEL-PERFECT MOON ALIGNMENT + 3D COSMIC CARDS --- */
+.tv-moon-sphere {
+  width: 396px !important; height: 396px !important;
+  border-radius: 50%; overflow: hidden;
+  background: #020612;
+  box-shadow: 0 0 72px rgba(240, 194, 87, 0.34), inset 0 0 14px rgba(255, 250, 220, 0.25) !important;
+}
+.tv-moon-img {
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; object-position: center center !important;
+  transform: scale(1.015);
+}
+.tv-moon-phase-svg {
+  position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px);
+}
+.tv-hijri-card {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(250, 204, 21, 0.14), transparent 55%),
+    linear-gradient(155deg, rgba(16, 30, 62, 0.84), rgba(5, 10, 26, 0.94)) !important;
+  border: 2px solid rgba(240, 194, 87, 0.56) !important;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.65), 0 0 22px rgba(240, 194, 87, 0.14), inset 0 2px 0 rgba(255, 248, 214, 0.32) !important;
+}
+
+/* --- 5. FOTO 5 UPGRADE: AYIN ÖZETİ — 3D GALA AWARD STAGE --- */
+.tv-m-card.is-59 {
+  position: relative;
+  overflow: hidden;
+  border: 2.2px solid rgba(240, 194, 87, 0.56) !important;
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.72), inset 0 2px 0 rgba(255, 248, 214, 0.34) !important;
+}
+.tv-m-spot-beam {
+  position: absolute; top: -20px; left: 50%; width: 420px; height: 85%; transform: translateX(-50%);
+  pointer-events: none; z-index: 0;
+  background: conic-gradient(from 156deg at 50% 0%, transparent 0deg, rgba(253, 224, 71, 0.18) 18deg, rgba(255, 251, 235, 0.26) 24deg, rgba(245, 158, 11, 0.15) 30deg, transparent 48deg);
+  filter: blur(12px);
+}
+.tv-m-hero.is-59 {
+  justify-content: space-between !important;
+  padding: 20px 22px 18px !important;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(253, 224, 71, 0.30) 0%, rgba(245, 158, 11, 0.10) 44%, transparent 72%),
+    linear-gradient(170deg, rgba(64, 42, 10, 0.94) 0%, rgba(18, 26, 48, 0.96) 62%, rgba(7, 13, 26, 0.98) 100%) !important;
+  border: 3px solid #fde047 !important;
+}
+.tv-m-hero-head, .tv-m-hero-stats { position: relative; z-index: 4; }
+.tv-m-trophy-stage-59 {
+  position: relative; z-index: 3; width: 360px; height: 310px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+}
+.tv-m-holo-ring {
+  position: absolute; bottom: 26px; width: 310px; height: 74px; border-radius: 50%;
+  border: 2.5px solid rgba(253, 224, 71, 0.62);
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.55), inset 0 0 18px rgba(253, 224, 71, 0.35);
+  z-index: 1; pointer-events: none;
+}
+.tv-m-trophy-img.is-59 {
+  position: relative; z-index: 4; max-width: 248px !important; max-height: 256px !important;
+  margin-bottom: -36px;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 28px rgba(253, 224, 71, 0.52));
+}
+.tv-m-trophy-base-59 {
+  position: relative; z-index: 3; width: 330px; height: 86px; object-fit: fill; display: block;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.88));
+}
+.tv-m-sifir.is-59 {
+  background:
+    radial-gradient(circle at 50% 25%, rgba(250, 204, 21, 0.18), transparent 62%),
+    linear-gradient(170deg, rgba(16, 36, 72, 0.92), rgba(7, 16, 36, 0.97)) !important;
+}
+.tv-m-sifir-trio.is-59 {
+  position: relative; z-index: 3; align-items: flex-end !important; gap: 18px !important; padding-top: 22px;
+}
+.tv-m-star-item.is-59 { position: relative; display: flex; flex-direction: column; align-items: center; }
+.tv-m-star-crown-59 {
+  width: 64px; height: auto; margin-bottom: -14px; position: relative; z-index: 6;
+  filter: drop-shadow(0 5px 14px rgba(250, 204, 21, 0.85));
+}
+.tv-m-star-item.is-59 .tv-m-star-wreath { width: 178px !important; height: 178px !important; }
+.tv-m-star-item.is-59.is-center .tv-m-star-wreath { width: 218px !important; height: 218px !important; }
+.tv-m-star-item.is-59 .tv-m-star-av { width: 118px !important; height: 118px !important; }
+.tv-m-star-item.is-59.is-center .tv-m-star-av { width: 146px !important; height: 146px !important; }
+.tv-m-star-ped-59 {
+  width: 158px; height: 38px; object-fit: fill; margin-top: 4px;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.78));
+}
+.tv-m-star-item.is-59.is-center .tv-m-star-ped-59 { width: 196px; height: 48px; }
+
+.tv-m-total.is-59 {
+  background:
+    radial-gradient(circle at 50% 34%, rgba(245, 158, 11, 0.24), transparent 62%),
+    linear-gradient(170deg, rgba(24, 42, 74, 0.92), rgba(7, 16, 36, 0.97)) !important;
+}
+.tv-m-book-wrap.is-59 { width: 178px !important; height: 178px !important; }
+.tv-m-book-orbit {
+  position: absolute; inset: -6px; border-radius: 50%;
+  border: 2px dashed rgba(253, 224, 71, 0.55);
+  animation: tvHudSpinSlow 18s linear infinite;
+}
+.tv-m-book-img.is-59 { width: 162px !important; height: 162px !important; }
+.tv-m-giant-num.is-59 {
+  font-size: 102px !important; line-height: 1 !important; margin: 2px 0 6px !important;
+  filter: drop-shadow(0 8px 22px rgba(245, 158, 11, 0.55));
+}
+.tv-m-total-bar-59 {
+  width: 86%; height: 11px; border-radius: 99px; margin-bottom: 10px;
+  background: rgba(2, 8, 20, 0.85); border: 1px solid rgba(253, 224, 71, 0.35); padding: 1.5px; overflow: hidden;
+}
+.tv-m-total-bar-59 i {
+  display: block; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, #10b981, #fde047, #ffffff);
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.72);
+}
+.tv-m-bottom.is-59 {
+  background: linear-gradient(135deg, rgba(16, 38, 72, 0.92), rgba(7, 18, 38, 0.97)) !important;
+}
+
+/* --- 6. FOTO 6 UPGRADE: HAFTALIK GRUP YARIŞI — 3D STADIUM TRACK & 3D LEADERBOARD TOWER --- */
+.tv-track-panel.is-59 {
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 6px),
+    radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.16), transparent 55%),
+    linear-gradient(180deg, #162135 0%, #0a101d 50%, #162135 100%) !important;
+  border: 2.5px solid rgba(240, 194, 87, 0.82) !important;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.76), inset 0 0 42px rgba(0, 0, 0, 0.65) !important;
+}
+.tv-track-panel.is-59.mode-rocket { background: radial-gradient(ellipse at 25% 50%, #261b66 0%, #0b1030 55%, #030712 100%) !important; }
+.tv-track-panel.is-59.mode-horse { background: linear-gradient(180deg, #14532d 0%, #166534 50%, #0f3f22 100%) !important; }
+.tv-track-panel.is-59.mode-boat { background: linear-gradient(180deg, #0c4a6e 0%, #0369a1 50%, #082f49 100%) !important; }
+
+.tv-track-floodlights {
+  position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background:
+    radial-gradient(ellipse at 22% 0%, rgba(255, 250, 220, 0.14), transparent 45%),
+    radial-gradient(ellipse at 78% 0%, rgba(56, 189, 248, 0.14), transparent 45%);
+}
+.tv-start-gantry.is-59 {
+  background: linear-gradient(135deg, rgba(6, 16, 34, 0.94), rgba(15, 28, 52, 0.92)) !important;
+  border: 1.5px solid rgba(52, 211, 153, 0.62) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), 0 0 14px rgba(34, 197, 94, 0.35);
+}
+.tv-finish-line.is-59 {
+  box-shadow: 0 0 28px rgba(250, 204, 21, 0.58), inset 0 0 8px rgba(255, 255, 255, 0.45);
+}
+.tv-lane.is-59 {
+  height: 122px !important;
+  padding-left: 52px;
+  border-bottom: 2px solid rgba(148, 197, 240, 0.18) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 40%, rgba(0, 0, 0, 0.18));
+}
+.tv-lane.is-59.is-leader-lane {
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.10), rgba(250, 204, 21, 0.03) 65%, transparent);
+}
+.tv-lane-num-59 {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%); z-index: 4;
+  width: 34px; height: 34px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 900; color: #ffffff;
+  background: rgba(6, 14, 30, 0.88); border: 2px solid var(--racer-accent, #f0c257);
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.65);
+}
+.tv-lane-energy-line {
+  position: absolute; left: 52px; bottom: 8px; height: 5px; border-radius: 99px; z-index: 2;
+  background: linear-gradient(90deg, transparent, var(--racer-accent, #f0c257));
+  opacity: 0.62; box-shadow: 0 0 12px var(--racer-accent, #f0c257);
+}
+.tv-racer-tag.is-59 {
+  background: linear-gradient(135deg, rgba(8, 20, 42, 0.95), rgba(3, 10, 24, 0.96)) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65), 0 0 12px rgba(240, 194, 87, 0.22);
+}
+.tv-racer-img.is-59 {
+  height: 74px !important;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.82)) !important;
+}
+.tv-racer-img.is-59.is-moto { height: 84px !important; }
+.tv-racer-img.is-59.is-horse { height: 88px !important; }
+.tv-speed-trail.is-59 {
+  width: 112px !important; height: 14px !important; filter: blur(2px);
+}
+.tv-pilot-pod.is-59 { top: -8px !important; }
+
+/* 3D Broadcast Leaderboard Tower */
+.tv-podium-panel.is-59 {
+  background: linear-gradient(165deg, rgba(12, 28, 56, 0.92), rgba(5, 13, 28, 0.97)) !important;
+  border: 2.2px solid rgba(240, 194, 87, 0.62) !important;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.72), inset 0 2px 0 rgba(255, 248, 214, 0.28) !important;
+}
+.tv-race-tower-list { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 10px; }
+.tv-podium-row.is-59 {
+  flex-direction: column !important; align-items: stretch !important; gap: 8px !important;
+  padding: 13px 16px !important; border-radius: 16px !important;
+  border-left: 5px solid var(--racer-accent, #f0c257) !important;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.tv-pod59-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tv-pod59-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tv-pod59-rk { font-size: 24px; font-weight: 900; min-width: 34px; text-align: center; }
+.tv-pod59-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.tv-pod59-gap {
+  padding: 3px 9px; border-radius: 99px; font-size: 13px; font-weight: 900;
+  background: rgba(255, 255, 255, 0.10); color: #cbd5e1;
+}
+.tv-pod59-gap.is-lead {
+  background: linear-gradient(135deg, #fde047, #f59e0b); color: #2b1402; box-shadow: 0 0 12px rgba(250, 204, 21, 0.6);
+}
+.tv-pod59-bar {
+  height: 9px; border-radius: 99px; background: rgba(2, 8, 20, 0.85); overflow: hidden; padding: 1.5px;
+}
+.tv-pod59-bar i {
+  display: block; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--racer-accent, #f0c257), #ffffff);
+  box-shadow: 0 0 10px var(--racer-accent, #f0c257);
+}
+.tv-telemetry-box.is-59 {
+  background: linear-gradient(135deg, rgba(16, 40, 74, 0.85), rgba(8, 20, 42, 0.94)) !important;
+  border: 1.5px solid rgba(240, 194, 87, 0.52) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.tv-tel59-row { display: flex; justify-content: space-between; font-size: 17px; color: #fef08a; margin-bottom: 4px; }
+.tv-tel59-sub { font-size: 14.5px; color: #cbd5e1; font-weight: 600; }
+
+/* --- 7. BUG 7 FIX: KURTULDU 4-ACT OVERRIDE (HIGHER SPECIFICITY THAN .tv-podium-hero.is-rank1!) --- */
+.tv-podium-hero[data-freed-id].is-freed-green,
+.tv-podium-hero.is-rank1[data-freed-id].is-freed-green,
+.tv-podium-base[data-freed-id].is-freed-green {
+  background: linear-gradient(180deg, rgba(6, 95, 70, 0.96), rgba(4, 38, 30, 0.98)) !important;
+  border: 3.5px solid #34d399 !important;
+  box-shadow: 0 0 48px rgba(16, 185, 129, 0.88), 0 0 24px rgba(253, 224, 71, 0.55) !important;
+  animation: none !important;
+}
+.tv-podium-hero[data-freed-id].is-freed-green .tv-rank1-hazard-ring,
+.tv-podium-hero[data-freed-id].is-freed-green .tv-photo-stamp,
+.tv-podium-base[data-freed-id].is-freed-green .tv-base-stamp {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+.tv-podium-hero[data-freed-id].is-freed-green .tv-rank-badge,
+.tv-podium-hero.is-rank1[data-freed-id].is-freed-green .tv-rank-badge {
+  background: linear-gradient(135deg, #10b981, #047857) !important;
+  border-color: #a7f3d0 !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.78) !important;
+}
+.tv-podium-hero[data-freed-id].is-freed-flyup,
+.tv-podium-hero.is-rank1[data-freed-id].is-freed-flyup,
+.tv-podium-base[data-freed-id].is-freed-flyup {
+  transform: translate3d(0, -165%, 0) scale(0.80) !important;
+  opacity: 0 !important;
+  animation: none !important;
+}
+.tv-podium-hero[data-freed-id].is-freed-gone,
+.tv-podium-hero.is-rank1[data-freed-id].is-freed-gone,
+.tv-podium-base[data-freed-id].is-freed-gone {
+  display: none !important;
+}
+
+
+/* ============================================================================
+   v=ist60 LIVING 3D GALA, REACTOR ARENA & PERFECT PODIUM PROPORTIONS CSS
+   ============================================================================ */
+
+/* 0) HIDE BOTTOM CORNER ORNAMENTS ON FULL-BLEED 3D CARD SLIDES (0% TEXT OVERLAP!) */
+body[data-slide-key="morning"] .tv-bottom-ornaments,
+body[data-slide-key="weekly_arena"] .tv-bottom-ornaments,
+body[data-slide-key="monthly_recap"] .tv-bottom-ornaments,
+body[data-slide-key="streak"] .tv-bottom-ornaments {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* 0B) ULTRA-CLEAN SINGLE-LINE DEMO BAR (NO WRAPPED TEXT, ✕ ON LEFT, FITS 1920PX CLEANLY) */
+.tv-demo-bar {
+  top: 149px !important;
+  left: 20px !important;
+  right: 20px !important;
+  max-width: 1880px !important;
+  gap: 4px !important;
+  padding: 4px 8px !important;
+  border-radius: 10px !important;
+}
+.tv-demo-pill {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  font-size: 11px !important;
+  padding: 0 3px;
+}
+.tv-demo-x-btn {
+  background: rgba(239, 68, 68, 0.25) !important;
+  border-color: rgba(248, 113, 113, 0.7) !important;
+  color: #fecaca !important;
+  font-weight: 900 !important;
+  padding: 2px 7px !important;
+}
+.tv-demo-bar select, .tv-demo-bar button {
+  padding: 3px 6px !important;
+  font-size: 10.5px !important;
+}
+
+/* --- 1) FOTO 1 FIX: SABAHIN İLKLERİ — COMPACT 3D PODIUM + SPACIOUS #4-#9 BOTTOM GRID --- */
+.tv-morning-stage.is-3d-58 {
+  gap: 8px !important;
+}
+.tv-morning-stage.is-3d-58 .tv-fastest-banner {
+  padding: 6px 20px !important;
+  font-size: 19px !important;
+  border-radius: 13px !important;
+}
+.tv-morning-podium.is-3d-58 {
+  min-height: 0 !important;
+  flex: 0 0 auto !important;
+  padding: 16px 10px 0 !important;
+  gap: 34px !important;
+  align-items: flex-end !important;
+}
+.tv-mp-trophy-stage-59.is-60 {
+  width: 400px !important;
+}
+.tv-mp-trophy-stage-59.is-60.is-rank-1 {
+  width: 468px !important;
+}
+.tv-mp-trophy-stage-59.is-60.is-rank-2,
+.tv-mp-trophy-stage-59.is-60.is-rank-3 {
+  transform: translateY(6px) !important;
+}
+.tv-mp-dawn-rays-59.is-60 {
+  top: -54px !important;
+  width: 430px !important;
+  height: 430px !important;
+  margin-left: -215px !important;
+}
+.tv-mp-emblem-head.is-60 {
+  margin-bottom: -12px !important;
+}
+.tv-mp-crown-59.is-60 {
+  width: 64px !important;
+  margin-bottom: -15px !important;
+}
+.tv-mp-ring-59.is-60 {
+  width: 152px !important;
+  height: 152px !important;
+}
+.tv-mp-trophy-stage-59.is-60.is-rank-1 .tv-mp-ring-59.is-60 {
+  width: 178px !important;
+  height: 178px !important;
+}
+.tv-mp-av-59.is-60 {
+  width: 98px !important;
+  height: 98px !important;
+}
+.tv-mp-trophy-stage-59.is-60.is-rank-1 .tv-mp-av-59.is-60 {
+  width: 116px !important;
+  height: 116px !important;
+}
+.tv-mp-av-59.is-60 .tv-coin-avatar {
+  font-size: 36px !important;
+}
+.tv-mp-trophy-stage-59.is-60.is-rank-1 .tv-mp-av-59.is-60 .tv-coin-avatar {
+  font-size: 42px !important;
+}
+.tv-mp-medal-pin-59.is-60 {
+  width: 50px !important;
+  height: 58px !important;
+  right: -2px !important;
+  bottom: -2px !important;
+}
+.tv-mp-trophy-stage-59.is-60.is-rank-1 .tv-mp-medal-pin-59.is-60 {
+  width: 58px !important;
+  height: 66px !important;
+}
+.tv-mp-plaque-59.is-60 {
+  padding: 13px 16px 9px !important;
+  border-radius: 19px !important;
+}
+.tv-mp-plaque-59.is-60.is-rank-1 {
+  padding: 14px 18px 10px !important;
+}
+.tv-mp-rank-tag-59.is-60 { font-size: 13.5px !important; }
+.tv-mp-name-59.is-60 { font-size: 26px !important; }
+.tv-mp-plaque-59.is-60.is-rank-1 .tv-mp-name-59.is-60 { font-size: 30px !important; }
+.tv-mp-sub-row-59.is-60 { margin-top: 5px !important; gap: 10px !important; }
+.tv-mp-sub-row-59.is-60 .tv-mp-grp-59 { font-size: 15.5px !important; }
+.tv-mp-time-59.is-60 { font-size: 17px !important; padding: 3px 11px !important; }
+
+.tv-mp-pedestal-base-59.is-60 { margin-top: -11px !important; }
+.tv-mp-pedestal-59.is-60 { width: 348px !important; height: 58px !important; }
+.tv-mp-trophy-stage-59.is-60.is-rank-1 .tv-mp-pedestal-59.is-60 { width: 416px !important; height: 70px !important; }
+
+/* Spacious #4-#9 Bottom Grid (Zero Clipping!) */
+.tv-morning-stage.is-3d-58 .tv-morning-grid {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  gap: 12px 18px !important;
+  padding-top: 4px;
+}
+.tv-morning-stage.is-3d-58 .tv-morning-grid.is-two-rows {
+  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+  align-content: stretch !important;
+}
+.tv-morning-stage.is-3d-58 .tv-morning-grid.is-two-rows .tv-mg-row {
+  padding: 10px 18px !important;
+  border-radius: 17px !important;
+  min-height: 0 !important;
+}
+.tv-morning-stage.is-3d-58 .tv-morning-grid.is-two-rows .tv-mg-num { font-size: 19px !important; padding: 3px 9px !important; }
+.tv-morning-stage.is-3d-58 .tv-morning-grid.is-two-rows .tv-mg-av { width: 56px !important; height: 56px !important; font-size: 20px !important; }
+.tv-morning-stage.is-3d-58 .tv-morning-grid.is-two-rows .tv-mg-name { font-size: 25px !important; line-height: 1.15 !important; }
+.tv-morning-stage.is-3d-58 .tv-morning-grid.is-two-rows .tv-mg-grp { font-size: 16px !important; margin-top: 2px !important; }
+.tv-morning-stage.is-3d-58 .tv-morning-grid.is-two-rows .tv-mg-time { font-size: 19px !important; padding: 6px 12px !important; }
+
+/* --- 2) FOTO 2 UPGRADE: LIVING 60FPS REACTOR TUBES + DYNAMIC DUEL SKORBORD --- */
+.tv-cyl-glass::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -45%; height: 42%;
+  z-index: 4; pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.30) 50%, transparent 100%);
+  animation: tvCylWave60 3.6s ease-in-out infinite;
+}
+.tv-day-duel-card.is-best-day .tv-cyl-glass::before {
+  background: linear-gradient(180deg, transparent 0%, rgba(255, 251, 235, 0.48) 50%, transparent 100%);
+  animation-duration: 2.5s;
+}
+@keyframes tvCylWave60 {
+  0% { bottom: -45%; opacity: 0; }
+  20% { opacity: 0.9; }
+  80% { opacity: 0.9; }
+  100% { bottom: 115%; opacity: 0; }
+}
+.tv-day-duel-card.is-best-day .tv-cyl-disc.is-on {
+  animation: tvSegLight56 0.32s ease forwards, tvGoldDiscBreath60 2.4s ease-in-out 0.8s infinite alternate !important;
+}
+@keyframes tvGoldDiscBreath60 {
+  0% { filter: brightness(0.95); }
+  100% { filter: brightness(1.16); }
+}
+
+.tv-vs-wrap-60 {
+  position: relative; width: 96px; height: 100px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.tv-vs-aura-60 {
+  position: absolute; inset: -10px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.55) 0%, rgba(245, 158, 11, 0.16) 52%, transparent 74%);
+  animation: tvVsAura60 2.1s ease-in-out infinite alternate;
+}
+@keyframes tvVsAura60 {
+  0% { transform: scale(0.86); opacity: 0.55; }
+  100% { transform: scale(1.18); opacity: 1; }
+}
+.tv-3d-vs-img.is-60 {
+  position: relative; z-index: 4;
+  animation: tvVsPulse60 2.8s ease-in-out infinite alternate;
+}
+@keyframes tvVsPulse60 {
+  0% { transform: scale(0.97) rotate(-2deg); }
+  100% { transform: scale(1.06) rotate(2deg); }
+}
+.tv-duel-delta-hex.is-60 {
+  position: relative; overflow: hidden;
+}
+.tv-duel-delta-hex.is-60::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -120%; width: 70%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.34) 50%, transparent 80%);
+  animation: tvMetalSheen58 4.6s ease-in-out infinite;
+}
+
+/* Living Flame & Rocket KPI Icons (Used on Arena & Monthly Recap!) */
+.is-flame-live-60 img {
+  animation: tvFlameFlicker60 1.8s ease-in-out infinite alternate;
+}
+@keyframes tvFlameFlicker60 {
+  0% { transform: scale(0.96) rotate(-2deg); filter: drop-shadow(0 6px 14px rgba(249, 115, 22, 0.55)); }
+  100% { transform: scale(1.07) rotate(2.5deg) translateY(-2px); filter: drop-shadow(0 0 22px rgba(253, 224, 71, 0.9)); }
+}
+.is-rocket-live-60 {
+  position: relative; overflow: visible !important;
+}
+.tv-rocket-exhaust-60 {
+  position: absolute; left: 10px; bottom: 8px; width: 32px; height: 32px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.85) 0%, rgba(249, 115, 22, 0.55) 45%, transparent 74%);
+  filter: blur(4px);
+  animation: tvExhaustPulse60 0.75s ease-in-out infinite alternate;
+}
+@keyframes tvExhaustPulse60 {
+  0% { transform: scale(0.8); opacity: 0.6; }
+  100% { transform: scale(1.3); opacity: 1; }
+}
+.is-rocket-live-60 img {
+  position: relative; z-index: 2;
+  animation: tvRocketHover60 2.2s ease-in-out infinite alternate;
+}
+@keyframes tvRocketHover60 {
+  0% { transform: translate3d(-2px, 2px, 0) rotate(-2deg); }
+  100% { transform: translate3d(3px, -4px, 0) rotate(2deg); }
+}
+.is-medal-live-60 img {
+  animation: tvMedalFloat60 3.2s ease-in-out infinite alternate;
+}
+@keyframes tvMedalFloat60 {
+  0% { transform: translateY(2px) rotate(-3deg); filter: drop-shadow(0 8px 16px rgba(245, 158, 11, 0.45)); }
+  100% { transform: translateY(-4px) rotate(3deg); filter: drop-shadow(0 12px 22px rgba(253, 224, 71, 0.82)); }
+}
+
+/* --- 3) FOTO 3 UPGRADE: AYIN ÖZETİ LIVING 3D GALA + SPOTLIGHT / 3D PODIUM MODES --- */
+.tv-m-trophy-stage-59.is-60 {
+  position: relative;
+}
+.tv-m-trophy-shadow-60 {
+  position: relative; z-index: 4;
+  width: 158px; height: 22px; margin-top: -12px; margin-bottom: -14px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 78%);
+  filter: blur(3px);
+  pointer-events: none;
+}
+.tv-m-trophy-img.is-60 {
+  margin-bottom: -14px !important;
+  animation: tvTrophyFloat60 4.2s ease-in-out infinite alternate;
+}
+@keyframes tvTrophyFloat60 {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(-5px); }
+}
+.tv-m-holo-ring.is-60 {
+  bottom: 18px !important; width: 326px !important; height: 84px !important;
+  border: 2.5px solid rgba(253, 224, 71, 0.58) !important;
+  background: radial-gradient(ellipse at center, rgba(253, 224, 71, 0.16), transparent 68%);
+  animation: tvHoloBreath60 3s ease-in-out infinite alternate;
+}
+@keyframes tvHoloBreath60 {
+  0% { opacity: 0.65; transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1.04); }
+}
+.tv-m-sparkle {
+  position: absolute; z-index: 6; pointer-events: none; color: #fffbeb; font-size: 24px;
+  text-shadow: 0 0 14px #fde047, 0 0 24px #f59e0b;
+  animation: tvSparkleTwinkle60 2.2s ease-in-out infinite alternate;
+}
+.tv-m-sparkle.s1 { top: 44px; left: 52px; animation-delay: 0s; }
+.tv-m-sparkle.s2 { top: 26px; right: 56px; font-size: 19px; animation-delay: 0.7s; }
+.tv-m-sparkle.s3 { top: 130px; right: 34px; font-size: 22px; animation-delay: 1.4s; }
+@keyframes tvSparkleTwinkle60 {
+  0% { opacity: 0.2; transform: scale(0.65) rotate(0deg); }
+  100% { opacity: 1; transform: scale(1.22) rotate(35deg); }
+}
+
+/* Middle Panel: Plenty of room for Crown + Both Spotlight & 3D Podium Styles */
+.tv-m-sifir-head-60 { position: relative; z-index: 4; margin-bottom: 4px; }
+.tv-m-sifir-trio.is-60 {
+  position: relative; z-index: 3;
+  flex: 1; min-height: 0;
+  display: flex; align-items: flex-end !important; justify-content: center;
+  gap: 22px !important; padding: 34px 8px 4px !important;
+}
+.tv-m-star-item.is-60 {
+  position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
+  animation: tvSifirPop60 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--popd, 0ms);
+}
+@keyframes tvSifirPop60 {
+  0% { opacity: 0; transform: translateY(18px) scale(0.90); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.tv-m-star-crown-60 {
+  position: absolute; top: -46px; left: 50%; transform: translateX(-50%);
+  width: 68px; height: auto; z-index: 8; pointer-events: none;
+  filter: drop-shadow(0 6px 16px rgba(250, 204, 21, 0.88));
+  animation: tvCrownHover58 2.8s ease-in-out infinite alternate;
+}
+
+/* STYLE A: ✨ SAHNE IŞIĞI (SPOTLIGHT FLOOR — SUPER SPACIOUS GALA) */
+.tv-m-star-item.is-style-spotlight.is-center { transform: translateY(-14px); }
+.tv-m-star-item.is-style-spotlight .tv-m-star-wreath.is-60-spot {
+  width: 174px !important; height: 174px !important; margin-bottom: 6px;
+}
+.tv-m-star-item.is-style-spotlight.is-center .tv-m-star-wreath.is-60-spot {
+  width: 214px !important; height: 214px !important;
+}
+.tv-m-star-item.is-style-spotlight .tv-m-star-av { width: 112px !important; height: 112px !important; }
+.tv-m-star-item.is-style-spotlight.is-center .tv-m-star-av { width: 140px !important; height: 140px !important; }
+.tv-m-spot-aura {
+  position: absolute; inset: -14px; border-radius: 50%; pointer-events: none; z-index: 1;
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.28) 0%, transparent 68%);
+}
+.tv-m-star-item.is-tier-2 .tv-m-spot-aura { background: radial-gradient(circle, rgba(226, 232, 240, 0.24) 0%, transparent 68%); }
+.tv-m-star-item.is-tier-3 .tv-m-spot-aura { background: radial-gradient(circle, rgba(251, 146, 60, 0.24) 0%, transparent 68%); }
+.tv-m-spot-floor {
+  width: 172px; height: 26px; margin-top: 8px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(253, 224, 71, 0.42) 0%, rgba(245, 158, 11, 0.14) 52%, transparent 76%);
+  border-top: 1.5px solid rgba(254, 240, 138, 0.55);
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.35);
+}
+.tv-m-star-item.is-style-spotlight.is-center .tv-m-spot-floor { width: 218px; height: 30px; }
+.tv-m-star-item.is-tier-2 .tv-m-spot-floor {
+  background: radial-gradient(ellipse at center, rgba(226, 232, 240, 0.36) 0%, rgba(148, 163, 184, 0.12) 52%, transparent 76%);
+  border-top-color: rgba(226, 232, 240, 0.5); box-shadow: 0 0 18px rgba(203, 213, 225, 0.28);
+}
+.tv-m-star-item.is-tier-3 .tv-m-spot-floor {
+  background: radial-gradient(ellipse at center, rgba(251, 146, 60, 0.36) 0%, rgba(180, 83, 9, 0.12) 52%, transparent 76%);
+  border-top-color: rgba(253, 186, 116, 0.5); box-shadow: 0 0 18px rgba(234, 88, 12, 0.28);
+}
+
+/* STYLE B: 🏛️ 3D PODYUM (SCULPTED GOLD/SILVER/BRONZE PEDESTALS — CLEANLY PROPORTIONED!) */
+.tv-m-star-item.is-style-podium { width: 210px; }
+.tv-m-star-item.is-style-podium.is-center { width: 244px; transform: translateY(-6px); }
+.tv-m-star-item.is-style-podium .tv-m-star-wreath.is-60-pod {
+  width: 146px !important; height: 146px !important; margin-bottom: -6px; z-index: 4;
+}
+.tv-m-star-item.is-style-podium.is-center .tv-m-star-wreath.is-60-pod {
+  width: 174px !important; height: 174px !important;
+}
+.tv-m-star-item.is-style-podium .tv-m-star-av { width: 96px !important; height: 96px !important; }
+.tv-m-star-item.is-style-podium.is-center .tv-m-star-av { width: 114px !important; height: 114px !important; }
+.tv-m-pod60-plaque {
+  position: relative; z-index: 4; width: 96%; padding: 8px 10px 6px; border-radius: 14px;
+  background: linear-gradient(165deg, rgba(16, 36, 68, 0.92), rgba(6, 15, 32, 0.96));
+  border: 1.5px solid rgba(226, 232, 240, 0.55);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.65);
+}
+.tv-m-star-item.is-style-podium.is-center .tv-m-pod60-plaque {
+  background: linear-gradient(165deg, rgba(72, 46, 10, 0.94), rgba(24, 14, 4, 0.97));
+  border: 2px solid #fde047;
+}
+.tv-m-star-item.is-style-podium.is-tier-3 .tv-m-pod60-plaque {
+  background: linear-gradient(165deg, rgba(64, 34, 16, 0.94), rgba(22, 10, 6, 0.97));
+  border-color: #fdba74;
+}
+.tv-m-pod60-plaque .tv-m-star-nm { font-size: 20px !important; }
+.tv-m-star-item.is-style-podium.is-center .tv-m-pod60-plaque .tv-m-star-nm { font-size: 22px !important; }
+.tv-m-pod60-plaque .tv-m-star-meta { font-size: 13.5px !important; }
+.tv-m-pod60-base-wrap {
+  position: relative; z-index: 2; width: 100%; margin-top: -10px;
+  display: flex; justify-content: center; pointer-events: none;
+}
+.tv-m-pod60-shadow {
+  position: absolute; bottom: 2px; width: 84%; height: 12px; border-radius: 50%;
+  background: rgba(0, 0, 0, 0.72); filter: blur(6px);
+}
+.tv-m-pod60-img {
+  position: relative; z-index: 2; width: 196px; height: 52px; object-fit: fill; display: block;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.8));
+}
+.tv-m-star-item.is-style-podium.is-center .tv-m-pod60-img { width: 234px; height: 64px; }
+
+/* Right Panel: Dual Counter-Rotating Luminous Orbital Rings with Star Nodes */
+.tv-m-book-wrap.is-60 { width: 186px !important; height: 186px !important; }
+.tv-m-book-orbit-outer, .tv-m-book-orbit-inner {
+  position: absolute; border-radius: 50%; pointer-events: none;
+}
+.tv-m-book-orbit-outer {
+  inset: -4px;
+  border: 2px solid rgba(253, 224, 71, 0.42);
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.25);
+  animation: tvHudSpinSlow 16s linear infinite;
+}
+.tv-m-book-orbit-inner {
+  inset: 10px;
+  border: 1.5px solid rgba(52, 211, 153, 0.45);
+  animation: tvHudSpinRev60 11s linear infinite;
+}
+@keyframes tvHudSpinRev60 { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
+.tv-orbit-dot {
+  position: absolute; top: -5px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px;
+  border-radius: 50%; background: #fffbeb;
+  box-shadow: 0 0 12px #fde047, 0 0 22px #f59e0b;
+}
+.tv-m-book-orbit-inner .tv-orbit-dot {
+  top: auto; bottom: -4px; width: 7px; height: 7px; margin-left: -3.5px;
+  background: #d1fae5; box-shadow: 0 0 10px #34d399;
+}
+.tv-m-book-img.is-60 {
+  animation: tvTrophyFloat60 3.8s ease-in-out infinite alternate;
+}

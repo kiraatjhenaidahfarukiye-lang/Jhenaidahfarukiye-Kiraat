@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" />
-  <link rel="stylesheet" href="tv.css?v=ist58" />
+  <link rel="stylesheet" href="tv.css?v=ist60" />
 </head>
 <body data-tv-theme="gece" data-tv-anim="acik" data-slide-mode="normal" data-red-concept="storm" data-red-session="1" data-race-mode="f1" data-ders-theme="cyber">
 
@@ -82,7 +82,8 @@
 
       <!-- Demo Kontrol Çubuğu (?demo=1) -->
       <div id="tvDemoBar" class="tv-demo-bar hidden">
-        <span class="tv-demo-pill">DEMO • ist58</span>
+        <button id="demoBarHideBtn" class="tv-demo-x-btn" type="button" title="Demo Çubuğunu Gizle">✕</button>
+        <span class="tv-demo-pill">DEMO • ist60</span>
         <select id="demoThemeSel" title="7 Sinema 3D Tema">
           <option value="gece">🌙 Gece / Kandil</option>
           <option value="kis">❄️ Kış / Kar</option>
@@ -123,6 +124,11 @@
         <button id="demoHudBtn" type="button" title="Slayt 1 Futuristik HUD / Klasik">🤖 HUD</button>
         <button id="demoArenaBtn" type="button">⚡ Gelişim</button>
         <button id="demoMonthlyBtn" type="button">🏆 Ay Özeti</button>
+        <select id="demoMonthlyStyleSel" title="Ay Özeti Orta Panel Stili">
+          <option value="spotlight">✨ Sahne Işığı</option>
+          <option value="podium">🏛️ 3D Podyum</option>
+          <option value="auto">🔄 Oto Stil</option>
+        </select>
         <button id="demoVocabToggleBtn" type="button">10 Kelime</button>
         <button id="demoStarsToggleBtn" type="button">10 Yıldız</button>
         <button id="demoRedToggleBtn" type="button">Kırmızı</button>
@@ -139,6 +145,7 @@
         <button id="demoFreedBtn" type="button">🔓 Kurtuldu</button>
         <button id="demoBreakingBtn" type="button">🎉 Kutlama</button>
       </div>
+      <button id="demoBarShowBtn" class="tv-demo-restore-btn hidden" type="button">🎛️ DEMO</button>
 
       <!-- Katman 4: Ana Yayın İskeleti -->
       <div class="tv-shell">
@@ -149,7 +156,7 @@
             </div>
             <div class="tv-brand-text">
               <div class="tv-brand-title">JHENAİDAH FARUKİYE <span>• CANLI TAKİP PANOSU</span></div>
-              <div id="tvSubMeta" class="tv-brand-sub">Hafızlık • Hafızlık B • Hazırlık Ezber • Türkçe Köşesi • v.ist58</div>
+              <div id="tvSubMeta" class="tv-brand-sub">Hafızlık • Hafızlık B • Hazırlık Ezber • Türkçe Köşesi • v.ist60</div>
             </div>
           </div>
 
@@ -256,6 +263,6 @@
     </div>
   </div>
 
-  <script src="tv.js?v=ist58" defer></script>
+  <script src="tv.js?v=ist60" defer></script>
 </body>
 </html>

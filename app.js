@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist58 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist58";
+      ? `Jhenaidah Farukiye • v.ist60 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist60";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10762,7 +10762,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist58", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist60", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12918,7 +12918,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist58): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist60): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13175,7 +13175,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist58)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist60)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13241,7 +13241,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist58) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist60) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13375,7 +13375,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist58)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist60)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -16517,4 +16517,34 @@ populateYoneticiTvFields = function () {
   if ($("tvSleepStartInp")) $("tvSleepStartInp").value = meta.sleep_start || "21:45";
   if ($("tvSleepEndInp")) $("tvSleepEndInp").value = meta.sleep_end || "04:45";
   if ($("tvDersSlotsInput")) $("tvDersSlotsInput").value = formatDersSlotsToText58(meta.ders_custom_slots);
+};
+
+
+// ============================================================================
+// v=ist60 HP ENGINE UPGRADE:
+// - 🛡️ Yönetici -> 📺 TV & Görünüm -> 🎨 Tema & HUD: 🏆 Ayın Özeti Orta Panel Stili (Spotlight / 3D Podyum / Otomatik)
+// ============================================================================
+const _origPack58_60 = packTvMetaIntoConfig45;
+packTvMetaIntoConfig45 = function (cfg, readDom = false) {
+  const out = _origPack58_60(cfg, readDom);
+  const en = { ...(out.enabled_slides || {}) };
+  const prevMeta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  const mStyleRaw = (readDom && $("tvMonthlyStarStyleSel"))
+    ? $("tvMonthlyStarStyleSel").value
+    : (prevMeta.monthly_star_style || "spotlight");
+  const mStyle = (["spotlight", "podium", "auto"].includes(mStyleRaw)) ? mStyleRaw : "spotlight";
+  en._meta = { ...prevMeta, monthly_star_style: mStyle };
+  out.enabled_slides = en;
+  return out;
+};
+
+const _origPop58_60 = populateYoneticiTvFields;
+populateYoneticiTvFields = function () {
+  _origPop58_60();
+  const en = (tvAdminConfig && tvAdminConfig.enabled_slides) || {};
+  const meta = en._meta || {};
+  if ($("tvMonthlyStarStyleSel")) {
+    const val = ["spotlight", "podium", "auto"].includes(meta.monthly_star_style) ? meta.monthly_star_style : "spotlight";
+    $("tvMonthlyStarStyleSel").value = val;
+  }
 };

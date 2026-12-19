@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist48">
+  <link rel="stylesheet" href="style.css?v=ist50">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -657,7 +657,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist58</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist60</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -1737,12 +1737,22 @@
             </div>
           </div>
 
-          <div style="margin-top:8px;">
-            <span class="field-lbl">🤖 Slayt 1 Görünümü (Bugün Canlı Durum)</span>
-            <select id="tvS1HudModeSel" style="width:100%;">
-              <option value="hud">🤖 Futuristik Telemetri HUD (7 Mevsim Uyumlu)</option>
-              <option value="classic">📋 Klasik Daireler (Sade Mod)</option>
-            </select>
+          <div class="special-sched-row" style="margin-top:8px;">
+            <div>
+              <span class="field-lbl">🤖 Slayt 1 Görünümü (Bugün Canlı Durum)</span>
+              <select id="tvS1HudModeSel" style="width:100%;">
+                <option value="hud">🤖 Futuristik Telemetri HUD (7 Mevsim Uyumlu)</option>
+                <option value="classic">📋 Klasik Daireler (Sade Mod)</option>
+              </select>
+            </div>
+            <div>
+              <span class="field-lbl">🏆 Ayın Özeti Orta Panel Stili (Sıfır Zayiat)</span>
+              <select id="tvMonthlyStarStyleSel" style="width:100%;">
+                <option value="spotlight">✨ Sahne Işığı (Spotlight Floor • Ferah Gala)</option>
+                <option value="podium">🏛️ 3D Podyum (Altın / Gümüş / Bronz Kaide)</option>
+                <option value="auto">🔄 Otomatik Dönüşümlü (Her 5sn Değişir)</option>
+              </select>
+            </div>
           </div>
           <div style="margin-top:9px;padding-top:8px;border-top:1px dashed rgba(15,43,70,0.16);">
             <label class="donem-chk-item" style="width:100%;">
@@ -2240,7 +2250,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist58" defer></script>
+  <script src="app.js?v=ist60" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

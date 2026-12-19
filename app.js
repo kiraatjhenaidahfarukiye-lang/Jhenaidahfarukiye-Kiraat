@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist57 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist57";
+      ? `Jhenaidah Farukiye • v.ist58 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist58";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10762,7 +10762,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist57", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist58", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12918,7 +12918,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist57): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist58): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13175,7 +13175,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist57)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist58)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13241,7 +13241,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist57) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist58) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13375,7 +13375,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist57)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist58)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -16365,4 +16365,156 @@ closeTopOpenOverlay45 = function () {
     return true;
   }
   return _origCloseOverlay57();
+};
+
+
+// ============================================================================
+// v=ist58 HP ENGINE UPGRADE:
+// 1) 📺 Smart TV Kumandası: 🚨 Ders Devam Ediyor 1-Dokunuş Kontrol (🔒 Şimdi Aç / 🤖 Otomatik / ✅ Geçici Kapat) + 8 Karakter Seçici
+// 2) 🛡️ Yönetici -> 📺 TV & Görünüm -> ⏰ Saat & Link: Serbest Ders Saatleri, Karakter Döngüsü ve Uyku Saati Ayarları
+// ============================================================================
+
+const DEFAULT_DERS_SLOTS_TEXT_58 = "06:10-07:25, 08:20-09:50, 10:20-10:50, 10:50-12:20, 14:55-15:40, 15:40-16:15, 16:35-17:05, 18:15-19:55";
+
+function parseDersSlotsText58(rawText) {
+  const txt = String(rawText || "").trim();
+  if (!txt) return null;
+  const parts = txt.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+  const out = [];
+  parts.forEach((p, idx) => {
+    const m = p.match(/^(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})(?:\s*\(([^)]+)\))?$/);
+    if (m) {
+      const padT = (hm) => hm.split(":").map(x => x.padStart(2, "0")).join(":");
+      const st = padT(m[1]), en = padT(m[2]);
+      if (en > st) out.push({ start: st, end: en, title: (m[3] || "").trim() || `${idx + 1}. Ders Oturumu` });
+    }
+  });
+  return out.length ? out : null;
+}
+
+function formatDersSlotsToText58(slots) {
+  if (!Array.isArray(slots) || !slots.length) return DEFAULT_DERS_SLOTS_TEXT_58;
+  return slots
+    .filter(s => s && s.start && s.end)
+    .map(s => `${s.start}-${s.end}`)
+    .join(", ") || DEFAULT_DERS_SLOTS_TEXT_58;
+}
+
+function syncRemoteDersUi58(meta) {
+  const m = meta || {};
+  const ov = (m.ders_override && typeof m.ders_override === "object") ? m.ders_override : null;
+  let activeMode = "auto";
+  if (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt))) activeMode = "force_on";
+  else if (ov && ov.mode === "force_off" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt))) activeMode = "force_off";
+
+  if ($("remDersForceOnBtn")) $("remDersForceOnBtn").classList.toggle("is-active", activeMode === "force_on");
+  if ($("remDersAutoBtn")) $("remDersAutoBtn").classList.toggle("is-active", activeMode === "auto");
+  if ($("remDersForceOffBtn")) $("remDersForceOffBtn").classList.toggle("is-active", activeMode === "force_off");
+
+  const badge = $("remDersModeBadge");
+  if (badge) {
+    badge.classList.remove("is-force-on", "is-force-off");
+    if (activeMode === "force_on") {
+      badge.textContent = "🔒 Şimdi Açık";
+      badge.classList.add("is-force-on");
+    } else if (activeMode === "force_off") {
+      badge.textContent = "✅ Geçici Kapalı";
+      badge.classList.add("is-force-off");
+    } else {
+      badge.textContent = "🤖 Otomatik";
+    }
+  }
+  if ($("remDersThemeSel")) {
+    $("remDersThemeSel").value = String(m.ders_theme || "rotate");
+  }
+}
+
+const _origOpenTvRemote58 = openTvRemoteSheet50;
+openTvRemoteSheet50 = async function () {
+  await _origOpenTvRemote58();
+  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  syncRemoteDersUi58(meta);
+};
+
+if ($("remDersForceOnBtn")) {
+  $("remDersForceOnBtn").addEventListener("click", async () => {
+    const exp = Date.now() + 3 * 3600 * 1000; // 3 saat veya Otomatik/Kapat seçilene kadar
+    await sendTvRemotePatch50(m => {
+      m.ders_override = { mode: "force_on", expiresAt: exp, ts: Date.now() };
+    }, "🚨 TV: DERS DEVAM EDİYOR ekranı açıldı!");
+    syncRemoteDersUi58((tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {});
+  });
+}
+if ($("remDersAutoBtn")) {
+  $("remDersAutoBtn").addEventListener("click", async () => {
+    await sendTvRemotePatch50(m => {
+      m.ders_override = { mode: "auto", expiresAt: 0, ts: Date.now() };
+    }, "🤖 TV: Ders ekranı Otomatik Programa alındı");
+    syncRemoteDersUi58((tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {});
+  });
+}
+if ($("remDersForceOffBtn")) {
+  $("remDersForceOffBtn").addEventListener("click", async () => {
+    const exp = Date.now() + 95 * 60 * 1000; // Mevcut ders oturumu boyunca (~95 dk) geçici kapat
+    await sendTvRemotePatch50(m => {
+      m.ders_override = { mode: "force_off", expiresAt: exp, ts: Date.now() };
+    }, "✅ TV: Ders ekranı geçici kapatıldı (Slayt / Sabah Podyumu aktif)");
+    syncRemoteDersUi58((tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {});
+  });
+}
+if ($("remDersThemeSel")) {
+  $("remDersThemeSel").addEventListener("change", async (e) => {
+    const th = e.target.value || "rotate";
+    if ($("tvDersThemeSel")) $("tvDersThemeSel").value = th;
+    await sendTvRemotePatch50(m => {
+      m.ders_theme = th;
+    }, "🎭 TV Ders Karakter Teması güncellendi!");
+  });
+}
+if ($("tvResetDersSlotsBtn")) {
+  $("tvResetDersSlotsBtn").addEventListener("click", () => {
+    if ($("tvDersSlotsInput")) $("tvDersSlotsInput").value = DEFAULT_DERS_SLOTS_TEXT_58;
+    showToast("↺ Varsayılan ders saatleri yüklendi (Kaydet'e basın)");
+  });
+}
+
+const _origPack57_58 = packTvMetaIntoConfig45;
+packTvMetaIntoConfig45 = function (cfg, readDom = false) {
+  const out = _origPack57_58(cfg, readDom);
+  const en = { ...(out.enabled_slides || {}) };
+  const prevMeta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+
+  const dersScreenOn = (readDom && $("tvDersScreenChk")) ? Boolean($("tvDersScreenChk").checked) : (prevMeta.ders_screen_enabled !== false);
+  const dersTheme = (readDom && $("tvDersThemeSel")) ? ($("tvDersThemeSel").value || "rotate") : (prevMeta.ders_theme || "rotate");
+  const dersRotSec = (readDom && $("tvDersRotSecInp")) ? Math.min(300, Math.max(15, Number($("tvDersRotSecInp").value) || 45)) : (Number(prevMeta.ders_rot_sec) || 45);
+  const sleepStart = (readDom && $("tvSleepStartInp") && $("tvSleepStartInp").value) || prevMeta.sleep_start || "21:45";
+  const sleepEnd = (readDom && $("tvSleepEndInp") && $("tvSleepEndInp").value) || prevMeta.sleep_end || "04:45";
+  const customSlots = (readDom && $("tvDersSlotsInput"))
+    ? parseDersSlotsText58($("tvDersSlotsInput").value)
+    : (Array.isArray(prevMeta.ders_custom_slots) ? prevMeta.ders_custom_slots : null);
+
+  en._meta = {
+    ...prevMeta,
+    ders_screen_enabled: dersScreenOn,
+    ders_theme: dersTheme,
+    ders_rot_sec: dersRotSec,
+    ders_custom_slots: customSlots,
+    sleep_start: sleepStart,
+    sleep_end: sleepEnd
+  };
+  out.enabled_slides = en;
+  return out;
+};
+
+const _origPop57_58 = populateYoneticiTvFields;
+populateYoneticiTvFields = function () {
+  _origPop57_58();
+  const en = (tvAdminConfig && tvAdminConfig.enabled_slides) || {};
+  const meta = en._meta || {};
+  if ($("tvDersScreenChk")) $("tvDersScreenChk").checked = meta.ders_screen_enabled !== false;
+  if ($("tvDersThemeSel")) $("tvDersThemeSel").value = meta.ders_theme || "rotate";
+  if ($("tvDersRotSecInp")) $("tvDersRotSecInp").value = String(Number(meta.ders_rot_sec) || 45);
+  if ($("tvSleepStartInp")) $("tvSleepStartInp").value = meta.sleep_start || "21:45";
+  if ($("tvSleepEndInp")) $("tvSleepEndInp").value = meta.sleep_end || "04:45";
+  if ($("tvDersSlotsInput")) $("tvDersSlotsInput").value = formatDersSlotsToText58(meta.ders_custom_slots);
 };

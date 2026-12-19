@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist47">
+  <link rel="stylesheet" href="style.css?v=ist48">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -80,7 +80,7 @@
       <div class="sheet-head">
         <div>
           <div class="sheet-title" style="color:#fffdf7;">📺 Smart TV Kumandası</div>
-          <div class="sheet-sub" style="color:#cbd5e1;">Anlık Slayt Kontrolü • Misafir Modu • Duyuru</div>
+          <div class="sheet-sub" style="color:#cbd5e1;">Anlık Slayt Kontrolü • Ders Modu • Misafir • Duyuru</div>
         </div>
         <button id="closeTvRemoteBtn" class="sheet-close-btn" type="button" aria-label="Kapat">✕</button>
       </div>
@@ -89,6 +89,34 @@
           <button id="remTvPrevBtn" class="tv-rem-circle" type="button"><span>⏮</span><small>Önceki</small></button>
           <button id="remTvPauseBtn" class="tv-rem-circle is-main" type="button"><span>⏸</span><small>Durdur</small></button>
           <button id="remTvNextBtn" class="tv-rem-circle" type="button"><span>⏭</span><small>Sonraki</small></button>
+        </div>
+        <div class="tv-rem-ders-box">
+          <div class="tv-rem-ders-head">
+            <div>
+              <div style="font-weight:800; color:#fde047; font-size:0.9rem;">🚨 Ders Devam Ediyor Ekranı</div>
+              <div style="font-size:0.72rem; color:#cbd5e1;">Derste özel ekran • Teneffüste Sabahın İlkleri / Slayt</div>
+            </div>
+            <span id="remDersModeBadge" class="tv-rem-ders-pill">🤖 Otomatik</span>
+          </div>
+          <div class="tv-rem-ders-btns">
+            <button id="remDersForceOnBtn" class="tv-rem-ders-btn" type="button">🔒 Şimdi Aç</button>
+            <button id="remDersAutoBtn" class="tv-rem-ders-btn is-active" type="button">🤖 Otomatik</button>
+            <button id="remDersForceOffBtn" class="tv-rem-ders-btn" type="button">✅ Geçici Kapat</button>
+          </div>
+          <div style="margin-top:8px; display:flex; align-items:center; gap:7px;">
+            <span style="font-size:0.74rem; font-weight:700; color:#e2e8f0; white-space:nowrap;">🎭 Karakter:</span>
+            <select id="remDersThemeSel" style="flex:1; min-width:0;">
+              <option value="rotate">🔄 Otomatik Değiş (8 Karakter)</option>
+              <option value="cyber">🤖 Cyber Kahraman</option>
+              <option value="goku">⚡ Goku &amp; Vegeta Blue</option>
+              <option value="gojo">🔮 Gojo &amp; Yuji</option>
+              <option value="natsu">🔥 Natsu &amp; Gray</option>
+              <option value="naruto">🦊 Naruto &amp; Sasuke</option>
+              <option value="spongebob">🧽 SpongeBob Akademi</option>
+              <option value="tanjiro">⚔️ Tanjiro &amp; Zenitsu</option>
+              <option value="luffy">🏴‍☠️ Luffy &amp; Zoro</option>
+            </select>
+          </div>
         </div>
         <div class="tv-rem-guest-row">
           <div>
@@ -629,7 +657,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist57</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist58</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -1771,29 +1799,67 @@
 
         <div class="student-card import-card-box tv-sec-look tv-sub-time" style="margin-bottom:10px;">
           <div class="student-top">
-            <span class="student-name">🌅 Sabah Modu, Hicri Rukyat, Namaz &amp; Gece Uyku</span>
+            <span class="student-name">⏰ Ders Vakti, Sabah Modu, Namaz, Uyku &amp; Hicri Rukyat</span>
           </div>
           <div class="special-sched-row">
             <div>
-              <span class="field-lbl">🌙 Hicri Tarih Düzeltme (Rukyat)</span>
-              <select id="tvHijriOffsetSel" style="width:100%;">
-                <option value="-1">-1 Gün</option>
-                <option value="0" selected>0 (Standart)</option>
-                <option value="1">+1 Gün</option>
-              </select>
-            </div>
-            <div>
-              <span class="field-lbl">🌅 Sabahın İlkleri Saati</span>
+              <span class="field-lbl">🌅 Sabahın İlkleri Saati (Teneffüslerde)</span>
               <div style="display:flex;gap:4px;align-items:center;">
                 <input id="tvMorningStartInp" type="time" value="05:30" style="width:50%;" />
                 <input id="tvMorningEndInp" type="time" value="11:45" style="width:50%;" />
               </div>
             </div>
+            <div>
+              <span class="field-lbl">🌌 Gece Uyku Modu Saati (Anti Burn-in)</span>
+              <div style="display:flex;gap:4px;align-items:center;">
+                <input id="tvSleepStartInp" type="time" value="21:45" style="width:50%;" />
+                <input id="tvSleepEndInp" type="time" value="04:45" style="width:50%;" />
+              </div>
+            </div>
+          </div>
+          <div class="special-sched-row" style="margin-top:8px;">
+            <div>
+              <span class="field-lbl">🚨 Ders Devam Ediyor Karakter Teması</span>
+              <select id="tvDersThemeSel" style="width:100%;">
+                <option value="rotate">🔄 Otomatik Değiş (8 Karakter)</option>
+                <option value="cyber">🤖 Cyber Kahraman</option>
+                <option value="goku">⚡ Goku &amp; Vegeta Blue</option>
+                <option value="gojo">🔮 Gojo &amp; Yuji</option>
+                <option value="natsu">🔥 Natsu &amp; Gray</option>
+                <option value="naruto">🦊 Naruto &amp; Sasuke</option>
+                <option value="spongebob">🧽 SpongeBob Akademi</option>
+                <option value="tanjiro">⚔️ Tanjiro &amp; Zenitsu</option>
+                <option value="luffy">🏴‍☠️ Luffy &amp; Zoro</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <div style="flex:1;">
+                <span class="field-lbl">🔄 Karakter Süresi (sn)</span>
+                <input id="tvDersRotSecInp" type="number" min="15" max="300" value="45" style="width:100%;" />
+              </div>
+              <div style="flex:1;">
+                <span class="field-lbl">🌙 Hicri Rukyat</span>
+                <select id="tvHijriOffsetSel" style="width:100%;">
+                  <option value="-1">-1 Gün</option>
+                  <option value="0" selected>0 (Standart)</option>
+                  <option value="1">+1 Gün</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+              <span class="field-lbl" style="margin-bottom:0;">⏰ Günlük Ders Oturum Saatleri (Başlangıç-Bitiş, virgülle ayırın)</span>
+              <button id="tvResetDersSlotsBtn" class="st-btn" type="button" style="padding:3px 9px;font-size:0.72rem;">↺ Varsayılan</button>
+            </div>
+            <textarea id="tvDersSlotsInput" rows="2" placeholder="06:10-07:25, 08:20-09:50, 10:20-10:50, 10:50-12:20, 14:55-15:40, 15:40-16:15, 16:35-17:05, 18:15-19:55" style="width:100%;font-size:0.8rem;">06:10-07:25, 08:20-09:50, 10:20-10:50, 10:50-12:20, 14:55-15:40, 15:40-16:15, 16:35-17:05, 18:15-19:55</textarea>
+            <div class="privacy-mini-note" style="margin-top:3px;">Pilihan A aktif: Ders saatlerinde TV otomatik <strong>🚨 DERS DEVAM EDİYOR!</strong> ekranına geçer; sabah teneffüslerinde <strong>🌅 SABAHIN İLKLERİ</strong> podyumunu gösterir.</div>
           </div>
           <div class="tv-slides-chk-grid" style="margin-top:8px;">
-            <label class="donem-chk-item"><input type="checkbox" id="tvMorningEnabledChk" checked /><span>🌅 Sabahın İlkleri (Tek Slayt)</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvDersScreenChk" checked /><span>🚨 Ders Vaktinde "DERS DEVAM EDİYOR!"</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvMorningEnabledChk" checked /><span>🌅 Sabahın İlkleri (Teneffüslerde)</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvNamazScreenChk" checked /><span>🕌 Namaz Vakti Huşu Ekranı</span></label>
-            <label class="donem-chk-item"><input type="checkbox" id="tvSleepEnabledChk" checked /><span>🌌 Gece Uyku Modu (21:45–04:45)</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvSleepEnabledChk" checked /><span>🌌 Gece Uyku Modu</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvSoundChimeChk" checked /><span>🔔 Nazik Zil Sesi (5 Dk / Kutlama)</span></label>
           </div>
         </div>
@@ -2174,7 +2240,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist57" defer></script>
+  <script src="app.js?v=ist58" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

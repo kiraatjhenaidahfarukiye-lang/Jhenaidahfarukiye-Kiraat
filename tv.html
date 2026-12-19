@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" />
-  <link rel="stylesheet" href="tv.css?v=ist57" />
+  <link rel="stylesheet" href="tv.css?v=ist58" />
 </head>
-<body data-tv-theme="gece" data-tv-anim="acik" data-slide-mode="normal" data-red-concept="storm" data-red-session="1" data-race-mode="f1">
+<body data-tv-theme="gece" data-tv-anim="acik" data-slide-mode="normal" data-red-concept="storm" data-red-session="1" data-race-mode="f1" data-ders-theme="cyber">
 
   <!-- Erişim Anahtarı Kilidi -->
   <div id="tvLockOverlay" class="tv-lock-overlay hidden">
@@ -39,6 +39,7 @@
 
       <!-- Katman 2: 60fps Canvas -->
       <canvas id="tvAmbientCanvas" class="tv-ambient-canvas" width="1920" height="1080" aria-hidden="true"></canvas>
+      <canvas id="tvSpecialFxCanvas58" class="tv-ambient-canvas tv-special-fx-canvas" width="1920" height="1080" aria-hidden="true"></canvas>
 
       <!-- Katman 3: 7 Fotorealistis 3D Sağ Üst Köşe Mevsim Ornameni (OPSİ A: Header Sağ Üstü) -->
       <div id="tvCornerOrnament" class="tv-corner-ornament" aria-hidden="true">
@@ -81,7 +82,7 @@
 
       <!-- Demo Kontrol Çubuğu (?demo=1) -->
       <div id="tvDemoBar" class="tv-demo-bar hidden">
-        <span class="tv-demo-pill">DEMO • ist57</span>
+        <span class="tv-demo-pill">DEMO • ist58</span>
         <select id="demoThemeSel" title="7 Sinema 3D Tema">
           <option value="gece">🌙 Gece / Kandil</option>
           <option value="kis">❄️ Kış / Kar</option>
@@ -107,6 +108,18 @@
           <option value="pitstop">🏁 Pit Stop</option>
           <option value="classic">📋 Klasik Ciddi</option>
         </select>
+        <select id="demoDersThemeSel" title="8 Ders Karakter Teması">
+          <option value="rotate">🔄 8 Karakter Döngü</option>
+          <option value="cyber">🤖 Cyber Kahraman</option>
+          <option value="goku">⚡ Goku &amp; Vegeta</option>
+          <option value="gojo">🔮 Gojo &amp; Yuji</option>
+          <option value="natsu">🔥 Natsu &amp; Gray</option>
+          <option value="naruto">🦊 Naruto &amp; Sasuke</option>
+          <option value="spongebob">🧽 SpongeBob</option>
+          <option value="tanjiro">⚔️ Tanjiro &amp; Zenitsu</option>
+          <option value="luffy">🏴‍☠️ Luffy &amp; Zoro</option>
+        </select>
+        <button id="demoDersBtn" type="button" title="🚨 Ders Devam Ediyor Modu">🚨 Ders Modu</button>
         <button id="demoHudBtn" type="button" title="Slayt 1 Futuristik HUD / Klasik">🤖 HUD</button>
         <button id="demoArenaBtn" type="button">⚡ Gelişim</button>
         <button id="demoMonthlyBtn" type="button">🏆 Ay Özeti</button>
@@ -136,7 +149,7 @@
             </div>
             <div class="tv-brand-text">
               <div class="tv-brand-title">JHENAİDAH FARUKİYE <span>• CANLI TAKİP PANOSU</span></div>
-              <div id="tvSubMeta" class="tv-brand-sub">Hafızlık • Hafızlık B • Hazırlık Ezber • Türkçe Köşesi • v.ist57</div>
+              <div id="tvSubMeta" class="tv-brand-sub">Hafızlık • Hafızlık B • Hazırlık Ezber • Türkçe Köşesi • v.ist58</div>
             </div>
           </div>
 
@@ -243,6 +256,6 @@
     </div>
   </div>
 
-  <script src="tv.js?v=ist57" defer></script>
+  <script src="tv.js?v=ist58" defer></script>
 </body>
 </html>

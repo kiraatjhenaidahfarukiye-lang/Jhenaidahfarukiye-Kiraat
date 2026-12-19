@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist57)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist58)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -525,7 +525,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist57", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist58", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -4239,3 +4239,937 @@ renderMonthlyRecapSlide56 = function (an) {
     </div>`
   };
 };
+
+
+// ============================================================================
+// v=ist58 3D BROADCAST & DERS DEVAM EDİYOR STUDIO MODULE
+// ============================================================================
+const DERS_THEMES_58 = ["cyber", "goku", "gojo", "natsu", "naruto", "spongebob", "tanjiro", "luffy"];
+const DERS_THEME_META_58 = {
+  cyber:     { label: "🤖 CYBER KAHRAMAN • ODAK MODU",        motto: "Sessizliği koruyalım • Tam odakla ezber ve ders zamanı!", pMode: "cyber",   c1: "#38bdf8", c2: "#fde047" },
+  goku:      { label: "⚡ GOKU & VEGETA • MAKSİMUM GÜÇ",       motto: "Azimle çalışan hedefe ulaşır • Lütfen sessizce dersimize odaklanalım", pMode: "ki",      c1: "#38bdf8", c2: "#fb923c" },
+  gojo:      { label: "🔮 GOJO & YUJİ • SONSUZ KONSANTRASYON", motto: "Dikkatini topla, her ayeti kalbine nakşet • Ders devam ediyor", pMode: "cursed",  c1: "#c084fc", c2: "#22d3ee" },
+  natsu:     { label: "🔥 NATSU & GRAY • ATEŞ VE BUZ AZMİ",   motto: "Gayret ateşiyle çalış, serin zihinle ezberle • Sessizlik zamanı", pMode: "fireice", c1: "#fb923c", c2: "#7dd3fc" },
+  naruto:    { label: "🦊 NARUTO & SASUKE • ASLA PES ETME",   motto: "Sabır ve tekrar hafızlığın anahtarıdır • Ders vaktine hürmet edelim", pMode: "chakra",  c1: "#f59e0b", c2: "#c084fc" },
+  spongebob: { label: "🧽 SPONGEBOB • NEŞELİ İLİM SAATİ",     motto: "Kitabını aç, dikkatle oku • Şimdi verimli ders ve ezber vakti!", pMode: "bubbles", c1: "#fde047", c2: "#22d3ee" },
+  tanjiro:   { label: "⚔️ TANJİRO & ZENİTSU • TAM NEFES ODAK", motto: "Derin nefes al ve ezberine yoğunlaş • Ders tüm hızıyla sürüyor", pMode: "hinokami",c1: "#f97316", c2: "#fde047" },
+  luffy:     { label: "🏴‍☠️ LUFFY & ZORO • ZİRVEYE YOLCULUK",   motto: "Büyük hedefler disiplin ister • Sessizce dersimize devam edelim", pMode: "gear5",   c1: "#fef08a", c2: "#34d399" }
+};
+
+let tvDemoForceDers58 = false;
+let tvDemoDersTheme58 = "rotate";
+let tvActiveDersThemeIdx58 = 0;
+let tvLastDersRotMs58 = 0;
+let tvWasDersWindow58 = null;
+
+DEFAULT_TV_CONFIG.dersScreenEnabled = true;
+DEFAULT_TV_CONFIG.dersTheme = "rotate";
+DEFAULT_TV_CONFIG.dersRotSec = 45;
+DEFAULT_TV_CONFIG.dersCustomSlots = null;
+DEFAULT_TV_CONFIG.dersOverride = null;
+
+const _origNormalizeTvConfig58 = normalizeTvConfig;
+normalizeTvConfig = function (raw) {
+  const out = _origNormalizeTvConfig58(raw);
+  const c = raw || {};
+  const en = (c.enabled_slides && typeof c.enabled_slides === "object") ? c.enabled_slides : {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+
+  out.dersScreenEnabled = meta.ders_screen_enabled !== false;
+  const dtRaw = String(meta.ders_theme || "rotate").trim().toLowerCase();
+  out.dersTheme = (dtRaw === "rotate" || DERS_THEMES_58.includes(dtRaw)) ? dtRaw : "rotate";
+  out.dersRotSec = Math.min(300, Math.max(15, Number(meta.ders_rot_sec) || 45));
+  out.dersCustomSlots = Array.isArray(meta.ders_custom_slots) && meta.ders_custom_slots.length ? meta.ders_custom_slots : null;
+  out.dersOverride = (meta.ders_override && typeof meta.ders_override === "object") ? meta.ders_override : null;
+  out.sleepStart = String(meta.sleep_start || "21:45");
+  out.sleepEnd = String(meta.sleep_end || "04:45");
+  return out;
+};
+
+function getConfiguredWeekdayDersSlots58() {
+  if (Array.isArray(tvConfig.dersCustomSlots) && tvConfig.dersCustomSlots.length) {
+    const parsed = tvConfig.dersCustomSlots
+      .map(sl => ({ start: String(sl.start || "").trim(), end: String(sl.end || "").trim(), title: String(sl.title || "").trim() }))
+      .filter(sl => /^\d{1,2}:\d{2}$/.test(sl.start) && /^\d{1,2}:\d{2}$/.test(sl.end));
+    if (parsed.length) return parsed;
+  }
+  return WEEKDAY_GENERIC_DERS_SLOTS;
+}
+
+function computeDersScheduleState58(bdt) {
+  const isSatMorning = (bdt.dow === 6 && bdt.mins < 780);
+  const isWeekend = (bdt.dow === 0) || (bdt.dow === 6 && !isSatMorning);
+  const overrides = (tvSchedule.overrides && tvSchedule.overrides[bdt.iso]) || {};
+
+  const specials = (Array.isArray(tvSchedule.specials) && tvSchedule.specials.length ? tvSchedule.specials : DEFAULT_SPECIAL_SCHEDULE.specials)
+    .filter(sp => Array.isArray(sp.days) && sp.days.includes(bdt.dow))
+    .map(sp => {
+      const ov = overrides[sp.id] || {};
+      if (ov.cancelled) return null;
+      const startSec = parseHhMmToSec(sp.start || "14:30") + (Number(ov.shiftMin) || 0) * 60;
+      return { isSpecial: true, title: sp.title, startSec, endSec: startSec + (Number(sp.durMin) || 45) * 60, started: Boolean(ov.started) };
+    }).filter(Boolean);
+
+  if (bdt.dow === 6 && tvSchedule.saturday && tvSchedule.saturday.enabled) {
+    const ov = overrides["sp_sat"] || {};
+    if (!ov.cancelled) {
+      const startSec = parseHhMmToSec(tvSchedule.saturday.start || "14:30") + (Number(ov.shiftMin) || 0) * 60;
+      const durSec = (Number(tvSchedule.saturday.durMin) || 45) * 60;
+      specials.push({ isSpecial: true, title: tvSchedule.saturday.title || "Hafta Sonu Dersi", startSec, endSec: startSec + durSec, started: Boolean(ov.started) });
+    }
+  }
+
+  const allSlots = specials.slice();
+  if (!isWeekend) {
+    const baseSlots = getConfiguredWeekdayDersSlots58();
+    baseSlots.forEach((sl, idx) => {
+      const sSec = parseHhMmToSec(sl.start), eSec = parseHhMmToSec(sl.end);
+      if (eSec <= sSec) return;
+      if (isSatMorning && sSec >= 13 * 3600) return;
+      if (!specials.some(sp => !(eSec <= sp.startSec || sSec >= sp.endSec))) {
+        allSlots.push({ isSpecial: Boolean(sl.title), title: sl.title || `${idx + 1}. Ders Oturumu`, startSec: sSec, endSec: eSec, started: false, slotIdx: idx + 1 });
+      }
+    });
+  }
+  allSlots.sort((a, b) => a.startSec - b.startSec);
+
+  const activeSlot = allSlots.find(s => s.started || (bdt.secs >= s.startSec && bdt.secs < s.endSec)) || null;
+  const nextSlot = allSlots.find(s => s.startSec > bdt.secs) || null;
+  return { isWeekend, allSlots, activeSlot, nextSlot };
+}
+
+const _origUpdateProgramStrip58 = updateProgramAndNamazStrip;
+updateProgramAndNamazStrip = function () {
+  _origUpdateProgramStrip58();
+  if (Array.isArray(tvConfig.dersCustomSlots) && tvConfig.dersCustomSlots.length) {
+    const bdt = getBdtNow();
+    const st = computeDersScheduleState58(bdt);
+    const strip = $("tvProgramStrip"), dersEl = $("tvDersText");
+    let dersMode = "normal";
+    let dersMsg = st.isWeekend ? "Hafta Sonu • Serbest Program" : "Bugünkü ders programı tamamlandı";
+    if (st.activeSlot) {
+      dersMode = "active";
+      dersMsg = `DERS DEVAM EDİYOR: ${st.activeSlot.title} • Bitişe ${fmtSec(Math.max(0, st.activeSlot.endSec - bdt.secs))}`;
+    } else if (st.nextSlot) {
+      const rem = st.nextSlot.startSec - bdt.secs;
+      if (rem <= 600) dersMode = "soon";
+      dersMsg = `SIRADAKİ DERS: ${st.nextSlot.title} • ${fmtSecHhMm(st.nextSlot.startSec)} • ${fmtSec(rem)} kaldı`;
+    }
+    if (dersEl) dersEl.textContent = dersMsg;
+    if (strip) { strip.classList.toggle("is-soon", dersMode === "soon"); strip.classList.toggle("is-active", dersMode === "active"); }
+  }
+};
+
+function isDersActiveNow58(bdt) {
+  if (tvDemoForceDers58) return true;
+  if (IS_DEMO_MODE) return false;
+
+  const ov = tvConfig.dersOverride;
+  if (ov && ov.mode === "force_on") {
+    if (!ov.expiresAt || Date.now() < Number(ov.expiresAt)) return true;
+  }
+  if (ov && ov.mode === "force_off") {
+    if (ov.expiresAt && Date.now() < Number(ov.expiresAt)) return false;
+    if (!ov.expiresAt && ov.dateISO === bdt.iso) return false;
+  }
+  if (!tvConfig.dersScreenEnabled) return false;
+  const st = computeDersScheduleState58(bdt);
+  return Boolean(st.activeSlot);
+}
+
+function resolveCurrentDersTheme58() {
+  const pref = IS_DEMO_MODE ? tvDemoDersTheme58 : (tvConfig.dersTheme || "rotate");
+  if (pref !== "rotate" && DERS_THEMES_58.includes(pref)) return pref;
+  const rotMs = (IS_DEMO_MODE ? 14 : (tvConfig.dersRotSec || 45)) * 1000;
+  const now = Date.now();
+  if (!tvLastDersRotMs58) tvLastDersRotMs58 = now;
+  if (now - tvLastDersRotMs58 >= rotMs) {
+    tvActiveDersThemeIdx58 = (tvActiveDersThemeIdx58 + 1) % DERS_THEMES_58.length;
+    tvLastDersRotMs58 = now;
+  }
+  return DERS_THEMES_58[tvActiveDersThemeIdx58 % DERS_THEMES_58.length];
+}
+
+// 1) SLIDE 1 HUD 3D UPGRADE
+buildGyro3dHtml57 = function (pct, gradId, c1, c2, centerLbl, subCount, isEm) {
+  const R = 76, C = 2 * Math.PI * R;
+  const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+  const dashOff = (C * (1 - clamped / 100)).toFixed(1);
+  const rad = ((clamped / 100) * 360 - 90) * (Math.PI / 180);
+  const tipX = (102 + R * Math.cos(rad)).toFixed(1);
+  const tipY = (102 + R * Math.sin(rad)).toFixed(1);
+  const showTip = clamped > 0;
+  return `<div class="tv-gyro-wrap is-3d">
+    <div class="tv-gyro-3d-aura ${isEm ? "is-em" : ""}"></div>
+    <div class="tv-gyro-3d-core"></div>
+    <img src="tv-assets/tv-hud-gyro-3d.png?v=58" alt="" class="tv-gyro-3d-bezel" />
+    <svg class="tv-gyro-3d-svg" viewBox="0 0 204 204">
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}" />
+          <stop offset="100%" stop-color="${c2}" />
+        </linearGradient>
+      </defs>
+      <circle cx="102" cy="102" r="${R}" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="13" />
+      <circle cx="102" cy="102" r="${R}" fill="none" stroke="url(#${gradId})" stroke-width="13" stroke-linecap="round"
+        transform="rotate(-90 102 102)" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${dashOff}"
+        style="filter:drop-shadow(0 0 11px ${c2});" />
+      ${showTip ? `
+        <circle cx="${tipX}" cy="${tipY}" r="11" fill="${c1}" opacity="0.38" class="tv-gyro-tip-halo" />
+        <circle cx="${tipX}" cy="${tipY}" r="5.5" fill="#ffffff" style="filter:drop-shadow(0 0 9px ${c1});" />
+      ` : ""}
+    </svg>
+    <div class="tv-gyro-center">
+      <div class="tv-gyro-pct">%${clamped}</div>
+      <div class="tv-gyro-lbl">${esc(centerLbl)}</div>
+      <div class="tv-gyro-cnt">${esc(subCount)}</div>
+      <div class="tv-gyro-sub">TALEBE</div>
+    </div>
+  </div>`;
+};
+
+function resolveHudLeaderGroupId58(an) {
+  const perfect = (an.groupStatuses || []).filter(g => !g.waiting && g.vermedi === 0 && g.verdi > 0);
+  if (!perfect.length) return null;
+  const fg = (tvConfig.morningTaps && tvConfig.morningTaps.dateISO === an.bdt.iso && tvConfig.morningTaps.fastestGroup) ? tvConfig.morningTaps.fastestGroup : null;
+  if (fg) {
+    const match = perfect.find(g => g.id === fg.id || g.title === fg.title);
+    if (match) return match.id;
+  }
+  const sorted = perfect.slice().sort((a, b) => (b.verdi - a.verdi) || (b.total - a.total));
+  return sorted[0] ? sorted[0].id : null;
+}
+
+renderTodayHudSlide56 = function (an, subPage) {
+  const baseDur = (tvConfig.slideSec || 16) * 1000;
+  const totalGrps = an.groupStatuses.length;
+  const totalPages = totalGrps <= 6 ? 1 : Math.ceil(totalGrps / 6);
+  const perPage = totalPages === 1 ? Math.max(1, totalGrps) : Math.ceil(totalGrps / totalPages);
+  const curPage = subPage % totalPages;
+  const slice = an.groupStatuses.slice(curPage * perPage, (curPage + 1) * perPage);
+  const restFooter = an.groupStatuses.filter(g => !slice.includes(g));
+  const isDense56 = slice.length >= 5;
+  const leaderGroupId = resolveHudLeaderGroupId58(an);
+
+  let hafAV = 0, hafAT = 0, hafBV = 0, hafBT = 0;
+  an.groupStatuses.forEach(g => {
+    if (g.isHz) return;
+    if (g.neviLabel === "Hafızlık B") { hafBV += g.verdi; hafBT += g.total; }
+    else { hafAV += g.verdi; hafAT += g.total; }
+  });
+  const hafTotAct = an.haf.verdi + an.haf.vermedi;
+  const hzTotAct = an.hz.verdi + an.hz.vermedi;
+  const gearSvg = `<svg class="tv-hud-gear" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z"/></svg>`;
+
+  return {
+    totalPages, durMs: baseDur, slideMode: "normal", confetti: false, redzone: false, stinger: "DAİMİ • TELEMETRİ",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-hud-head">
+        <div class="tv-hud-title-box">
+          ${gearSvg}
+          <div>
+            <div class="tv-hud-title-main">BUGÜN CANLI DERS DURUMU <span>• SLAYT ${tvSlideIdx + 1}/${tvSlides.length || 1}</span></div>
+            <div class="tv-hud-title-sub">MEDRESE GENEL DURUMU • GERÇEK ZAMANLI 3D TELEMETRİ AKIŞI</div>
+          </div>
+        </div>
+        <div class="tv-hud-sig-pill">
+          <span class="tv-hud-sig-dot"></span>
+          <span>${an.allGroupsDone ? `TÜM YOKLAMALAR TAMAM • ${totalGrps} GRUP` : `SİNYAL AKTİF • ${an.waitingGroups.length} GRUP BEKLENİYOR`}</span>
+        </div>
+      </div>
+
+      <div class="tv-hud-grid">
+        <div class="tv-hud-left">
+          <div class="tv-hud-panel tv-stagger" style="--d:0ms;">
+            <span class="tv-hud-brk tl"></span><span class="tv-hud-brk tr"></span><span class="tv-hud-brk bl"></span><span class="tv-hud-brk br"></span>
+            <div class="tv-hud-panel-bar">
+              <div class="tv-hud-panel-title">HAFIZLIK &amp; HAFIZLIK B <span>• %${an.haf.pct}</span></div>
+              <span class="tv-hud-panel-tag">TELEMETRİ // HAF</span>
+            </div>
+            <div class="tv-hud-gauge-body">
+              ${buildGyro3dHtml57(an.haf.pct, "hudHafGrad58", "#fef08a", "#eab308", "VERDİ", `${an.haf.verdi}/${hafTotAct || 0}`, false)}
+              <div class="tv-hud-metrics">
+                <div class="tv-hud-m-row is-ok"><span>Hafızlık:</span><strong>${hafAV}/${hafAT}</strong></div>
+                <div class="tv-hud-m-row is-gold"><span>Hafızlık B:</span><strong>${hafBV}/${hafBT}</strong></div>
+                <div class="tv-hud-m-row ${an.haf.vermedi > 0 ? "is-bad" : "is-ok"}"><span>Vermedi / İzin:</span><strong>${an.haf.vermedi} / ${an.haf.izin}</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tv-hud-panel tv-stagger" style="--d:120ms;">
+            <span class="tv-hud-brk tl"></span><span class="tv-hud-brk tr"></span><span class="tv-hud-brk bl"></span><span class="tv-hud-brk br"></span>
+            <div class="tv-hud-panel-bar">
+              <div class="tv-hud-panel-title">HAZIRLIK EZBER <span>• %${an.hz.pct}</span></div>
+              <span class="tv-hud-panel-tag">TELEMETRİ // HZR</span>
+            </div>
+            <div class="tv-hud-gauge-body">
+              ${buildGyro3dHtml57(an.hz.pct, "hudHzGrad58", "#a7f3d0", "#10b981", "VERDİ", `${an.hz.verdi}/${hzTotAct || 0}`, true)}
+              <div class="tv-hud-metrics">
+                <div class="tv-hud-m-row is-ok"><span>Verdi:</span><strong>${an.hz.verdi}</strong></div>
+                <div class="tv-hud-m-row ${an.hz.vermedi > 0 ? "is-bad" : "is-ok"}"><span>Vermedi:</span><strong>${an.hz.vermedi}</strong></div>
+                <div class="tv-hud-m-row is-gold"><span>İzin / Hasta:</span><strong>${an.hz.izin}</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tv-hud-panel tv-stagger" style="--d:180ms;">
+          <span class="tv-hud-brk tl"></span><span class="tv-hud-brk tr"></span><span class="tv-hud-brk bl"></span><span class="tv-hud-brk br"></span>
+          <div class="tv-hud-panel-bar">
+            <div class="tv-hud-panel-title">${ICONS.chart} <span>GRUP YOKLAMA TELEMETRİSİ</span></div>
+            <span class="tv-hud-panel-tag">SAYFA ${curPage + 1}/${totalPages} • ${totalGrps} GRUP</span>
+          </div>
+          <div class="tv-hud-grp-body">
+            <div class="tv-hud-grp-list ${isDense56 ? "is-dense-56" : ""}">
+              ${slice.map((g, idx) => {
+                const stCls = g.waiting ? "is-wait" : (g.vermedi === 0 ? "is-ok" : "is-bad");
+                const isLeader = leaderGroupId && g.id === leaderGroupId;
+                const gPct = (g.verdi + g.vermedi) > 0 ? Math.round((g.verdi / (g.verdi + g.vermedi)) * 100) : 0;
+                const pillTxt = g.waiting ? "⏳ YOKLAMA BEKLENİYOR" : (g.vermedi === 0 ? `✅ SIFIR ZAYİAT • %100` : `⚠️ ${g.vermedi} VERMEDİ • %${gPct}`);
+                return `<div class="tv-hud-grp-mod ${stCls} ${isLeader ? "is-leader" : ""} tv-stagger-left" style="--d:${idx * 85}ms;">
+                  <div class="tv-hud-gm-top">
+                    <div class="tv-hud-gm-name">
+                      <span>${esc(g.title)}</span>
+                      <span class="tv-hud-gm-nevi">${esc(g.neviLabel)}</span>
+                      ${isLeader ? `<span class="tv-hud-leader-badge">🏆 LİDER</span>` : ""}
+                    </div>
+                    <span class="tv-hud-gm-pill ${stCls}">${pillTxt}</span>
+                  </div>
+                  <div class="tv-hud-gm-bot">
+                    ${buildLedBarHtml56(g)}
+                    <div class="tv-hud-radar-wrap ${stCls}">
+                      <span class="tv-hud-radar-pulse"></span>
+                      <img src="tv-assets/tv-hud-radar-3d.png?v=58" alt="" class="tv-hud-radar-3d ${stCls}" />
+                    </div>
+                    <div class="tv-hud-gm-count"><strong>${g.verdi}/${g.total}</strong><span>TALEBE</span></div>
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>
+            ${restFooter.length ? `<div class="tv-hud-foot-strip"><span>${restFooter.map(g => `${esc(g.title)}: <strong>${g.waiting ? "Bekleniyor" : `${g.verdi}/${g.total}`}</strong>`).join(" &nbsp;•&nbsp; ")}</span></div>` : ""}
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+// 2) SLIDE 3 HAFTALIK GELİŞİM ARENASI UPGRADE
+renderWeeklyArenaSlide56 = function (an) {
+  const ar = computeWeeklyArena56(an);
+  const baseDur = (tvConfig.slideSec || 16) * 1000;
+  const isUp = ar.totalDelta >= 0;
+  const scoreTxt = ar.hasPrev
+    ? (ar.totalDelta > 0 ? `+${ar.totalDelta}% ÖNDEYİZ` : (ar.totalDelta < 0 ? `${ar.totalDelta}% GERİDE` : "GEÇEN HAFTA İLE EŞİT"))
+    : `BU HAFTA ORTALAMA %${ar.curAvg}`;
+
+  const ticksHtml = `<div class="tv-cyl-ticks" aria-hidden="true">
+    <div class="tv-cyl-tick is-major"><span>100</span></div>
+    <div class="tv-cyl-tick"><span>75</span></div>
+    <div class="tv-cyl-tick is-major"><span>50</span></div>
+    <div class="tv-cyl-tick"><span>25</span></div>
+  </div>`;
+
+  return {
+    totalPages: 1, durMs: Math.max(baseDur, 18000), slideMode: "normal", confetti: false, redzone: false, stinger: "HAFTALIK GELİŞİM ARENASI",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head tv-arena-head-safe">
+        <div class="tv-slide-title"><span class="tv-title-ico">${ICONS.bolt}</span><span>HAFTALIK GELİŞİM ARENASI • BU HAFTA vs GEÇEN HAFTA</span></div>
+        <span class="tv-arena-head-pill ${!isUp ? "is-down" : ""}">⚡ HAFTALIK SKOR: ${esc(scoreTxt)}</span>
+      </div>
+
+      <div class="tv-arena-layout is-58">
+        <div class="tv-arena-days">
+          ${ar.days.map((d, di) => {
+            const isBest = ar.bestDay && ar.bestDay.idx === d.idx;
+            const isDownDay = d.diff !== null && d.diff < 0;
+            const litSegs = d.cPct !== null ? Math.max(1, Math.round((d.cPct / 100) * 12)) : 0;
+            const segs = Array.from({ length: 12 }, (_, si) => {
+              const on = si < litSegs;
+              return `<span class="tv-cyl-disc ${on ? "is-on" : ""} ${on && isDownDay && !isBest ? "is-down-disc" : ""}" style="--sd:${(di * 60 + si * 36)}ms;"></span>`;
+            }).join("");
+            const vsCls = d.diff === null ? "is-flat" : (d.diff > 0 ? "is-up" : (d.diff < 0 ? "is-down" : "is-flat"));
+            const diffTxt = d.isFuture ? "Bekleniyor" : (d.diff === null ? (d.cPct !== null ? "İlk Kayıt" : "—") : (d.diff > 0 ? `▲ +${d.diff}%` : (d.diff < 0 ? `▼ ${d.diff}%` : "• %0")));
+            return `<div class="tv-day-duel-card is-58 ${isBest ? "is-best-day" : ""} ${d.isFuture ? "is-future" : ""} tv-stagger" style="--d:${di * 70}ms;">
+              ${isBest ? `<div class="tv-best-day-beam" aria-hidden="true"></div>` : ""}
+              <div class="tv-day-lbl">${esc(d.name)}</div>
+              <div class="tv-cyl-wrap">
+                ${isBest ? `<img src="tv-assets/tv-3d-crown-flame.png?v=58" alt="" class="tv-3d-crown-img" />` : ""}
+                <div class="tv-cyl-cap is-top"></div>
+                <div class="tv-cyl-glass">${segs}</div>
+                <div class="tv-cyl-cap is-bot"></div>
+                ${ticksHtml}
+              </div>
+              ${isBest ? `<span class="tv-best-day-pill-in">🔥 EN İYİ GÜN</span>` : ""}
+              <div class="tv-day-pct">${d.cPct !== null ? `%${d.cPct}` : "—"}</div>
+              <div class="tv-day-vs-pill ${vsCls}">
+                <span class="tv-day-vs-prev">${d.pPct !== null ? `Geçen %${d.pPct}` : "Geçen —"}</span>
+                <span class="tv-day-vs-diff">${diffTxt}</span>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+
+        <div class="tv-arena-side">
+          <div class="tv-duel-board tv-stagger" style="--d:160ms;">
+            <div class="tv-duel-kicker">DUEL SKORBORD</div>
+            <div class="tv-duel-arcs">
+              ${buildDuelArcSvg56(ar.curAvg, "duelCur58", "#a7f3d0", "#10b981", "BU HAFTA", false)}
+              <img src="tv-assets/tv-3d-vs-shield.png?v=58" alt="VS" class="tv-3d-vs-img" />
+              ${buildDuelArcSvg56(ar.prevAvg, "duelPrev58", "#fed7aa", "#f97316", "GEÇEN HAFTA", true)}
+            </div>
+            <div class="tv-duel-delta-hex ${!isUp ? "is-down" : ""}">${ar.totalDelta >= 0 ? "▲" : "▼"} ${esc(scoreTxt)}</div>
+          </div>
+
+          <div class="tv-arena-kpi tv-stagger" style="--d:240ms;">
+            <div class="tv-arena-kpi-ico is-3d"><img src="tv-assets/tv-3d-flame-ico.png?v=58" alt="" /></div>
+            <div style="min-width:0;">
+              <div class="tv-arena-kpi-kicker">EN İYİ GÜN</div>
+              <div class="tv-arena-kpi-big">${ar.bestDay ? `${esc(ar.bestDay.name)} (%${ar.bestDay.cPct})` : "Hazırlanıyor"}</div>
+              <div class="tv-arena-kpi-sub">${ar.bestDay ? `${ar.bestDay.cVerdi}/${ar.bestDay.cTot} Talebe Dersini Verdi` : "Bu haftanın verileri toplanıyor"}</div>
+            </div>
+          </div>
+
+          <div class="tv-arena-kpi is-rise tv-stagger" style="--d:320ms;">
+            <div class="tv-arena-kpi-ico is-3d"><img src="tv-assets/tv-3d-rocket-ico.png?v=58" alt="" /></div>
+            <div style="min-width:0;">
+              <div class="tv-arena-kpi-kicker">EN HIZLI YÜKSELEN</div>
+              <div class="tv-arena-kpi-big">${ar.topRiser ? `${esc(ar.topRiser.title)} (${ar.topRiser.delta >= 0 ? "+" : ""}${ar.topRiser.delta}%)` : "Hazırlanıyor"}</div>
+              <div class="tv-arena-kpi-sub">${ar.topRiser ? `%${ar.topRiser.pp} → %${ar.topRiser.cp} • ${esc(ar.topRiser.neviLabel)}` : "Grup karşılaştırması bekleniyor"}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+// 3) SLIDE 2 SABAHIN İLKLERİ 3D PODYUM + MADALYA + ÇUKUR CAM
+function getMorningMedalAsset58(rank) {
+  if (rank === 1) return "tv-assets/tv-3d-sun-medal.png?v=58";
+  if (rank === 2) return "tv-assets/tv-3d-medal-silver.png?v=58";
+  return "tv-assets/tv-3d-medal-bronze.png?v=58";
+}
+function getMorningPedestalAsset58(rank) {
+  if (rank === 1) return "tv-assets/tv-3d-podium-gold.png?v=58";
+  if (rank === 2) return "tv-assets/tv-3d-podium-silver.png?v=58";
+  return "tv-assets/tv-3d-podium-bronze.png?v=58";
+}
+
+function buildMorning3dSlotHtml58(rank, st, isNew) {
+  return `<div class="tv-mp-slot-58 is-slot-${rank}" data-morn-slot="${rank}">
+    ${rank === 1 ? `<div class="tv-mp-dawn-rays" aria-hidden="true"></div>` : ""}
+    <div class="tv-mp-card is-rank-${rank} ${rank === 1 ? "is-first" : ""} ${isNew ? "is-live-enter" : ""}" data-morn-rank="${rank}" data-morn-id="${esc(st.id)}">
+      <div class="tv-mp-sheen" aria-hidden="true"></div>
+      <div class="tv-mp-top-row-58">
+        <img src="${getMorningMedalAsset58(rank)}" alt="" class="tv-mp-medal-3d" />
+        <div class="tv-mp-rank"><span>${rank}. İLK VEREN</span></div>
+      </div>
+      <div class="tv-mp-avatar">${st.photoUrl ? `<img src="${esc(st.photoUrl)}" />` : `<div class="tv-coin-avatar">${esc(getInitials(st.name))}</div>`}</div>
+      <div class="tv-mp-name">${esc(st.name)}</div>
+      <div class="tv-mp-grp">${esc(st.groupTitle)} • ${esc(st.neviLabel)}</div>
+      <span class="tv-mp-time">${SVG_ICO_54.clock}<span>${esc(st.timeStr)}</span></span>
+    </div>
+    <div class="tv-mp-pedestal-wrap">
+      <img src="${getMorningPedestalAsset58(rank)}" alt="" class="tv-mp-pedestal-img" />
+    </div>
+  </div>`;
+}
+
+renderMorningSlide50 = function (an, subPage) {
+  const ms = computeMorningAndStreaks50(an);
+  const list = ms.earlyList;
+  const top3 = list.slice(0, 3);
+  const rest = list.slice(3);
+  const totalPages = Math.max(1, Math.ceil(rest.length / 6));
+  const curPage = subPage % totalPages;
+  const restSlice = rest.slice(curPage * 6, (curPage + 1) * 6);
+  const gridCls = restSlice.length <= 3
+    ? `is-single-row ${restSlice.length <= 2 ? "is-count-12" : ""}`
+    : "is-two-rows";
+  const orderedTop = [];
+  if (top3[1]) orderedTop.push({ rank: 2, st: top3[1] });
+  if (top3[0]) orderedTop.push({ rank: 1, st: top3[0] });
+  if (top3[2]) orderedTop.push({ rank: 3, st: top3[2] });
+
+  tvRenderedMorningIds55 = new Set(list.map(x => x.id));
+  tvRenderedMorningTop55 = top3.map(x => x.id);
+  tvRenderedMorningCount55 = list.length;
+
+  return {
+    totalPages, durMs: 12000, slideMode: "morning", confetti: false, redzone: false, stinger: "SABAHIN İLKLERİ",
+    html: `<div class="tv-slide-wrap"><div id="tvMorningStageRoot" class="tv-morning-stage is-3d-58">
+      <div class="tv-slide-head tv-morning-head-safe">
+        <div class="tv-slide-title"><span class="tv-title-ico">${SVG_ICO_54.dawn}</span><span>SABAHIN İLKLERİ • İLK DERS VERENLER</span></div>
+        <span id="tvMorningPill" class="tv-slide-pill">${list.length} Talebe Verdi${totalPages > 1 ? ` • Sayfa ${curPage + 1}/${totalPages}` : " • Canlı Sıralama"}</span>
+      </div>
+      <div id="tvMorningFastestBanner" class="tv-fastest-banner ${ms.fastestGroup ? "" : "hidden"}">${ms.fastestGroup ? `⚡ GÜNÜN EN HIZLI GRUBU: ${esc(ms.fastestGroup.title)} • ${esc(ms.fastestGroup.time)}` : ""}</div>
+      ${list.length ? `
+        <div id="tvMorningPodium" class="tv-morning-podium is-3d-58">${orderedTop.map(({ rank, st }) => buildMorning3dSlotHtml58(rank, st, false)).join("")}</div>
+        <div id="tvMorningGrid" class="tv-morning-grid ${gridCls} ${restSlice.length ? "" : "hidden"}">${restSlice.map((st, idx) => buildMorningGridRowHtml55(curPage * 6 + idx + 4, st, false)).join("")}</div>
+      ` : `<div class="tv-center-state"><div class="tv-center-title">🌅 Hayırlı Sabahlar • İlk Ders Verenler Bekleniyor!</div><div class="tv-center-desc">İlk dersini veren talebeler 3D altın, gümüş ve bronz podyumda anında sıralanacaktır.</div></div>`}
+    </div></div>`
+  };
+};
+
+patchMorningStageInPlace55 = function (an) {
+  const root = $("tvMorningStageRoot");
+  const ms = computeMorningAndStreaks50(an);
+  const list = ms.earlyList;
+  if (!root || (tvRenderedMorningCount55 <= 0 && list.length > 0) || (list.length === 0 && tvRenderedMorningCount55 > 0)) {
+    showCurrentSlide(false, false);
+    return;
+  }
+  if (!list.length) return;
+
+  const newIds = new Set(list.filter(x => !tvRenderedMorningIds55.has(x.id)).map(x => x.id));
+  if (newIds.size > 0) triggerMorningGoldSparkBurst58(list.slice(0, 3).some(x => newIds.has(x.id)));
+
+  const top3 = list.slice(0, 3);
+  const rest = list.slice(3);
+  const totalPages = Math.max(1, Math.ceil(rest.length / 6));
+
+  let targetPage = tvSubPage % totalPages;
+  if (newIds.size > 0 && rest.length > 0) {
+    for (let i = rest.length - 1; i >= 0; i--) {
+      if (newIds.has(rest[i].id)) { targetPage = Math.floor(i / 6); break; }
+    }
+    tvSubPage = targetPage;
+  }
+
+  if ($("tvMorningPill")) {
+    $("tvMorningPill").textContent = `${list.length} Talebe Verdi${totalPages > 1 ? ` • Sayfa ${targetPage + 1}/${totalPages}` : " • Canlı Sıralama"}`;
+  }
+  if ($("tvMorningFastestBanner")) {
+    if (ms.fastestGroup) {
+      $("tvMorningFastestBanner").textContent = `⚡ GÜNÜN EN HIZLI GRUBU: ${ms.fastestGroup.title} • ${ms.fastestGroup.time}`;
+      $("tvMorningFastestBanner").classList.remove("hidden");
+    } else $("tvMorningFastestBanner").classList.add("hidden");
+  }
+
+  const pod = $("tvMorningPodium");
+  if (pod) {
+    const orderedTop = [];
+    if (top3[1]) orderedTop.push({ rank: 2, st: top3[1] });
+    if (top3[0]) orderedTop.push({ rank: 1, st: top3[0] });
+    if (top3[2]) orderedTop.push({ rank: 3, st: top3[2] });
+
+    const topIdsNow = top3.map(x => x.id).join(",");
+    const topIdsPrev = tvRenderedMorningTop55.join(",");
+    if (topIdsNow !== topIdsPrev) {
+      pod.innerHTML = orderedTop.map(({ rank, st }) => buildMorning3dSlotHtml58(rank, st, newIds.has(st.id))).join("");
+    } else {
+      orderedTop.forEach(({ rank, st }) => {
+        const card = pod.querySelector(`[data-morn-rank="${rank}"]`);
+        const tSpan = card && card.querySelector(".tv-mp-time span");
+        if (tSpan && tSpan.textContent !== st.timeStr) tSpan.textContent = st.timeStr;
+      });
+    }
+  }
+
+  const grid = $("tvMorningGrid");
+  if (grid) {
+    const restSlice = rest.slice(targetPage * 6, (targetPage + 1) * 6);
+    if (!restSlice.length) {
+      grid.classList.add("hidden");
+      grid.innerHTML = "";
+    } else {
+      const gridCls = restSlice.length <= 3
+        ? `is-single-row ${restSlice.length <= 2 ? "is-count-12" : ""}`
+        : "is-two-rows";
+      grid.className = `tv-morning-grid ${gridCls}`;
+      const existingDomIds = Array.from(grid.querySelectorAll("[data-morn-id]")).map(el => el.getAttribute("data-morn-id")).join(",");
+      const nextDomIds = restSlice.map(x => x.id).join(",");
+      if (existingDomIds !== nextDomIds) {
+        grid.innerHTML = restSlice.map((st, idx) => buildMorningGridRowHtml55(targetPage * 6 + idx + 4, st, newIds.has(st.id))).join("");
+      } else {
+        restSlice.forEach((st) => {
+          const row = grid.querySelector(`[data-morn-id="${CSS.escape(st.id)}"]`);
+          const tSpan = row && row.querySelector(".tv-mg-time span");
+          if (tSpan && tSpan.textContent !== st.timeStr) tSpan.textContent = st.timeStr;
+        });
+      }
+    }
+  }
+
+  tvRenderedMorningIds55 = new Set(list.map(x => x.id));
+  tvRenderedMorningTop55 = top3.map(x => x.id);
+  tvRenderedMorningCount55 = list.length;
+
+  if (!tvPaused && totalPages > 1 && isMorningWindowNow50(an.bdt) && newIds.size > 0) {
+    clearTimeout(tvSubPageTimer);
+    clearTimeout(tvSlideTimer);
+    tvSubPageTimer = setTimeout(() => { tvSubPage = (tvSubPage + 1) % totalPages; showCurrentSlide(false, false); }, 12000);
+  }
+};
+
+// 4) ÖZEL SLAYT: 🚨 DERS DEVAM EDİYOR! (Pilihan A + 8 Karakter + Canlı Sayaç)
+function getDersLiveMetrics58(bdt) {
+  const st = computeDersScheduleState58(bdt);
+  if (st.activeSlot) {
+    const dur = Math.max(60, st.activeSlot.endSec - st.activeSlot.startSec);
+    const elapsed = Math.max(0, Math.min(dur, bdt.secs - st.activeSlot.startSec));
+    const rem = Math.max(0, st.activeSlot.endSec - bdt.secs);
+    const pct = Math.max(2, Math.min(100, Math.round((elapsed / dur) * 100)));
+    return {
+      sessionLabel: `${st.activeSlot.title} • ${fmtSecHhMm(st.activeSlot.startSec)} – ${fmtSecHhMm(st.activeSlot.endSec)}`,
+      cdLabel: "TENEFFÜSE KALAN",
+      cdDigits: fmtSec(rem),
+      pct,
+      pctText: `%${pct} Tamamlandı`
+    };
+  }
+  const ov = tvConfig.dersOverride;
+  if (ov && ov.mode === "force_on" && ov.expiresAt && Number(ov.expiresAt) > Date.now()) {
+    const rem = Math.max(0, Math.floor((Number(ov.expiresAt) - Date.now()) / 1000));
+    return {
+      sessionLabel: "Özel Etüt & Ders Oturumu • Kumanda Kilidi Aktif",
+      cdLabel: "BİTİŞE KALAN",
+      cdDigits: fmtSec(rem),
+      pct: 68,
+      pctText: "Canlı Ders Aktif"
+    };
+  }
+  if (IS_DEMO_MODE) {
+    const demoRem = 2700 - (bdt.secs % 2700);
+    const demoPct = Math.max(8, Math.min(98, Math.round(((2700 - demoRem) / 2700) * 100)));
+    return {
+      sessionLabel: "Sabah Hafızlık & Ezber Oturumu • 08:20 – 09:50",
+      cdLabel: "TENEFFÜSE KALAN",
+      cdDigits: fmtSec(demoRem),
+      pct: demoPct,
+      pctText: `%${demoPct} Tamamlandı`
+    };
+  }
+  return {
+    sessionLabel: `Canlı Ders & Ezber Oturumu • Saat ${bdt.hh}:${bdt.mm}`,
+    cdLabel: "CANLI YAYIN",
+    cdDigits: `${bdt.hh}:${bdt.mm}`,
+    pct: 100,
+    pctText: "Ders Modu Açık"
+  };
+}
+
+function renderDersActiveSlide58(an) {
+  const thKey = resolveCurrentDersTheme58();
+  document.body.setAttribute("data-ders-theme", thKey);
+  const meta = DERS_THEME_META_58[thKey] || DERS_THEME_META_58.cyber;
+  const dm = getDersLiveMetrics58(an.bdt);
+  const totVerdi = (an.haf.verdi || 0) + (an.hz.verdi || 0);
+  const totAct = totVerdi + (an.haf.vermedi || 0) + (an.hz.vermedi || 0);
+
+  return {
+    totalPages: 1,
+    durMs: 16000,
+    slideMode: "ders",
+    confetti: false,
+    redzone: false,
+    stinger: "DERS DEVAM EDİYOR",
+    html: `<div class="tv-slide-wrap">
+      <div id="tvDersStageRoot58" class="tv-ders-stage-58">
+        <div class="tv-ders-top-bar">
+          <div class="tv-ders-siren-pill">
+            <span class="tv-ders-siren-dot"></span>
+            <span>🚨 DERS VAKTİ • LÜTFEN SESSİZLİĞİ KORUYALIM</span>
+          </div>
+          <div id="tvDersThemePill58" class="tv-ders-theme-pill">${esc(meta.label)}</div>
+        </div>
+
+        <div class="tv-ders-hud-console">
+          <div class="tv-ders-main-title">🚨 DERS DEVAM EDİYOR!</div>
+          <div id="tvDersSessionLine58" class="tv-ders-session-line">${esc(dm.sessionLabel)}</div>
+          <div id="tvDersMottoLine58" class="tv-ders-motto-line">${esc(meta.motto)}</div>
+
+          <div class="tv-ders-timer-row">
+            <div class="tv-ders-countdown-box">
+              <span id="tvDersCdLbl58" class="tv-ders-cd-lbl">${esc(dm.cdLabel)}</span>
+              <span id="tvDersCdDigits58" class="tv-ders-cd-digits">${esc(dm.cdDigits)}</span>
+            </div>
+            <div id="tvDersLiveStat58" class="tv-ders-live-stat">📖 Bugün Ders Veren: ${totVerdi}/${totAct || totVerdi} Talebe</div>
+          </div>
+
+          <div class="tv-ders-prog-wrap">
+            <div class="tv-ders-prog-rail">
+              <div id="tvDersProgFill58" class="tv-ders-prog-fill" style="width:${dm.pct}%;"></div>
+            </div>
+            <div id="tvDersProgPct58" class="tv-ders-prog-pct">${esc(dm.pctText)}</div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+}
+
+function tickDersStageInPlace58() {
+  if (!$("tvDersStageRoot58")) return;
+  const bdt = getBdtNow();
+  const thKey = resolveCurrentDersTheme58();
+  if (document.body.getAttribute("data-ders-theme") !== thKey) {
+    document.body.setAttribute("data-ders-theme", thKey);
+    const meta = DERS_THEME_META_58[thKey] || DERS_THEME_META_58.cyber;
+    if ($("tvDersThemePill58")) $("tvDersThemePill58").textContent = meta.label;
+    if ($("tvDersMottoLine58")) $("tvDersMottoLine58").textContent = meta.motto;
+  }
+  const dm = getDersLiveMetrics58(bdt);
+  if ($("tvDersSessionLine58")) $("tvDersSessionLine58").textContent = dm.sessionLabel;
+  if ($("tvDersCdLbl58")) $("tvDersCdLbl58").textContent = dm.cdLabel;
+  if ($("tvDersCdDigits58")) $("tvDersCdDigits58").textContent = dm.cdDigits;
+  if ($("tvDersProgFill58")) $("tvDersProgFill58").style.width = `${dm.pct}%`;
+  if ($("tvDersProgPct58")) $("tvDersProgPct58").textContent = dm.pctText;
+}
+
+const _origBuildSlides58 = buildActiveSlidesList;
+buildActiveSlidesList = function (an) {
+  if (isDersActiveNow58(an.bdt)) return ["ders_active"];
+  return _origBuildSlides58(an);
+};
+
+const _origRenderSlide58 = renderSlideHtml;
+renderSlideHtml = function (key, an, subPage) {
+  if (key === "ders_active") return renderDersActiveSlide58(an);
+  return _origRenderSlide58(key, an, subPage);
+};
+
+const _origShowSlide58 = showCurrentSlide;
+showCurrentSlide = function (resetSub = true, useStinger = true) {
+  const an = computeAllTvAnalytics();
+  const nextList = buildActiveSlidesList(an);
+  const nextKey = nextList[tvSlideIdx >= nextList.length ? 0 : tvSlideIdx];
+  if (nextKey === "ders_active" && $("tvDersStageRoot58")) {
+    tickDersStageInPlace58();
+    const totVerdi = (an.haf.verdi || 0) + (an.hz.verdi || 0);
+    const totAct = totVerdi + (an.haf.vermedi || 0) + (an.hz.vermedi || 0);
+    if ($("tvDersLiveStat58")) $("tvDersLiveStat58").textContent = `📖 Bugün Ders Veren: ${totVerdi}/${totAct || totVerdi} Talebe`;
+    tvSlideStartMs = Date.now();
+    clearTimeout(tvSlideTimer);
+    if (!tvPaused) tvSlideTimer = setTimeout(() => showCurrentSlide(false, false), 16000);
+    return;
+  }
+  const stayingSingle = (nextKey === "morning" && $("tvMorningStageRoot") && nextList.length === 1);
+  return _origShowSlide58(resetSub, stayingSingle ? false : useStinger);
+};
+
+const _origUpdateOverlays58 = updateIst50OverlaysAndModes;
+updateIst50OverlaysAndModes = function () {
+  _origUpdateOverlays58();
+  const bdt = getBdtNow();
+  const nowDers = isDersActiveNow58(bdt);
+  if (nowDers) tickDersStageInPlace58();
+  if (!tvUnlocked) return;
+  if (tvWasDersWindow58 !== null && nowDers !== tvWasDersWindow58) {
+    tvWasDersWindow58 = nowDers;
+    tvSlideIdx = 0;
+    showCurrentSlide(true, true);
+  } else if (tvWasDersWindow58 === null) {
+    tvWasDersWindow58 = nowDers;
+  }
+};
+
+const _origGetSig58 = getTvConfigSig54;
+getTvConfigSig54 = function () {
+  return [
+    _origGetSig58(),
+    tvConfig.dersScreenEnabled,
+    tvConfig.dersTheme,
+    tvConfig.dersRotSec,
+    tvConfig.sleepStart,
+    tvConfig.sleepEnd,
+    JSON.stringify(tvConfig.dersOverride || null),
+    JSON.stringify(tvConfig.dersCustomSlots || null)
+  ].join("|");
+};
+
+const _origShowBreaking58 = showBreakingNews;
+showBreakingNews = function (msg, isConfetti = false, pillLabel = "CANLI KAYIT") {
+  if (String(pillLabel || "").includes("SABAH") || isConfetti) {
+    triggerMorningGoldSparkBurst58(true);
+  }
+  return _origShowBreaking58(msg, isConfetti, pillLabel);
+};
+
+// 5) 60FPS SPECIAL FX CANVAS ENGINE
+const spFx58 = {
+  mornMotes: Array.from({ length: 52 }, () => ({
+    x: 160 + Math.random() * 1600,
+    y: 160 + Math.random() * 860,
+    r: 1.8 + Math.random() * 3.6,
+    vy: -(0.45 + Math.random() * 0.85),
+    vx: (Math.random() - 0.5) * 0.5,
+    phase: Math.random() * 6.28,
+    gold: Math.random() < 0.75
+  })),
+  sparks: [],
+  dersPts: Array.from({ length: 68 }, (_, i) => ({
+    idx: i,
+    x: Math.random() * 1920,
+    y: Math.random() * 1080,
+    r: 2 + Math.random() * 5.5,
+    vx: (Math.random() - 0.5) * 1.8,
+    vy: -(0.9 + Math.random() * 2.2),
+    phase: Math.random() * 6.28
+  }))
+};
+
+function triggerMorningGoldSparkBurst58(bigBurst = true) {
+  if (tvConfig.animMode === "sabit") return;
+  const count = bigBurst ? 78 : 42;
+  const origins = bigBurst ? [960, 520, 1400] : [960];
+  const palette = ["#fffbeb", "#fde047", "#f59e0b", "#34d399", "#fbcfe8"];
+  for (let i = 0; i < count; i++) {
+    const ox = origins[i % origins.length] + (Math.random() - 0.5) * 220;
+    const oy = 320 + (Math.random() - 0.5) * 140;
+    const ang = -Math.PI * 0.92 + Math.random() * Math.PI * 0.84;
+    const spd = 3.2 + Math.random() * 7.8;
+    spFx58.sparks.push({
+      x: ox, y: oy,
+      vx: Math.cos(ang) * spd + (Math.random() - 0.5) * 2.4,
+      vy: Math.sin(ang) * spd - 1.5,
+      g: 0.14 + Math.random() * 0.06,
+      w: 5 + Math.random() * 7, h: 8 + Math.random() * 10,
+      rot: Math.random() * 6.28, vrot: (Math.random() - 0.5) * 0.22,
+      life: 1.0, decay: 0.011 + Math.random() * 0.009,
+      isStar: i % 3 === 0, color: palette[i % palette.length]
+    });
+  }
+}
+
+function startSpecialFxCanvas58() {
+  const cv = $("tvSpecialFxCanvas58");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+
+  const step = () => {
+    requestAnimationFrame(step);
+    ctx.clearRect(0, 0, 1920, 1080);
+    if (tvConfig.animMode === "sabit") return;
+
+    const mode = document.body.getAttribute("data-slide-mode") || "normal";
+
+    if (mode === "morning") {
+      for (const m of spFx58.mornMotes) {
+        m.phase += 0.03;
+        m.y += m.vy;
+        m.x += m.vx + Math.sin(m.phase) * 0.45;
+        if (m.y < 115) { m.y = 1040; m.x = 140 + Math.random() * 1640; }
+        const alpha = (0.28 + 0.52 * Math.abs(Math.sin(m.phase))).toFixed(3);
+        ctx.save();
+        ctx.fillStyle = m.gold ? `rgba(254, 240, 138, ${alpha})` : `rgba(167, 243, 208, ${alpha})`;
+        ctx.shadowColor = m.gold ? "#fde047" : "#34d399";
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(m.x, p_safe(m.y), m.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    if (mode === "ders") {
+      const thKey = document.body.getAttribute("data-ders-theme") || "cyber";
+      const meta = DERS_THEME_META_58[thKey] || DERS_THEME_META_58.cyber;
+      for (const p of spFx58.dersPts) {
+        p.phase += 0.038;
+        if (meta.pMode === "bubbles") {
+          p.y += p.vy * 0.72;
+          p.x += Math.sin(p.phase) * 0.9;
+          if (p.y < -20) { p.y = 1090; p.x = Math.random() * 1920; }
+          const br = p.r * 2.1;
+          ctx.save();
+          ctx.strokeStyle = `rgba(224, 242, 254, ${(0.35 + 0.35 * Math.abs(Math.sin(p.phase))).toFixed(2)})`;
+          ctx.fillStyle = "rgba(186, 230, 253, 0.10)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, br, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          p.y += p.vy * 1.15;
+          p.x += p.vx + Math.sin(p.phase) * 0.85;
+          if (p.y < -20 || p.x < -30 || p.x > 1950) { p.y = 1085; p.x = Math.random() * 1920; }
+          const useLeftColor = meta.pMode === "fireice" ? (p.x < 960) : (p.idx % 2 === 0);
+          const col = useLeftColor ? meta.c1 : meta.c2;
+          const al = 0.38 + 0.55 * Math.abs(Math.sin(p.phase));
+          ctx.save();
+          ctx.globalAlpha = al;
+          ctx.fillStyle = col;
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+
+    for (let i = spFx58.sparks.length - 1; i >= 0; i--) {
+      const s = spFx58.sparks[i];
+      s.x += s.vx; s.y += s.vy; s.vy += s.g; s.rot += s.vrot; s.life -= s.decay;
+      if (s.life <= 0 || s.y > 1100) { spFx58.sparks.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, s.life * 1.15));
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.rot);
+      ctx.fillStyle = s.color;
+      ctx.shadowColor = s.color;
+      ctx.shadowBlur = 10;
+      if (s.isStar) { ctx.beginPath(); ctx.arc(0, 0, s.w * 0.62, 0, Math.PI * 2); ctx.fill(); }
+      else { ctx.fillRect(-s.w / 2, -s.h / 2, s.w, s.h); }
+      ctx.restore();
+    }
+  };
+  requestAnimationFrame(step);
+}
+function p_safe(v) { return Number.isFinite(v) ? v : 500; }
+
+// 6) DEMO CONTROLS (?demo=1)
+const _origDemoJump58 = demoJumpToSlide51;
+demoJumpToSlide51 = function (slideKey) {
+  tvDemoForceDers58 = false;
+  $("demoDersBtn")?.classList.remove("is-on");
+  return _origDemoJump58(slideKey);
+};
+
+if (IS_DEMO_MODE) {
+  $("demoDersBtn")?.addEventListener("click", () => {
+    tvDemoForceDers58 = !tvDemoForceDers58;
+    if (tvDemoForceDers58) {
+      tvDemoForceMorning50 = false;
+      $("demoMorningBtn")?.classList.remove("is-on");
+    }
+    $("demoDersBtn")?.classList.toggle("is-on", tvDemoForceDers58);
+    tvSlideIdx = 0;
+    showCurrentSlide(true, true);
+  });
+
+  $("demoDersThemeSel")?.addEventListener("change", (e) => {
+    tvDemoDersTheme58 = e.target.value || "rotate";
+    tvLastDersRotMs58 = Date.now();
+    if (!tvDemoForceDers58) {
+      tvDemoForceDers58 = true;
+      tvDemoForceMorning50 = false;
+      $("demoMorningBtn")?.classList.remove("is-on");
+      $("demoDersBtn")?.classList.add("is-on");
+      tvSlideIdx = 0;
+      showCurrentSlide(true, true);
+    } else {
+      tickDersStageInPlace58();
+    }
+  });
+
+  $("demoMorningBtn")?.addEventListener("click", () => {
+    if (tvDemoForceMorning50) {
+      tvDemoForceDers58 = false;
+      $("demoDersBtn")?.classList.remove("is-on");
+      tvSlideIdx = 0;
+      showCurrentSlide(true, false);
+      setTimeout(() => triggerMorningGoldSparkBurst58(true), 220);
+    }
+  });
+}
+
+if (document.readyState === "loading") {
+  window.addEventListener("DOMContentLoaded", startSpecialFxCanvas58);
+} else {
+  startSpecialFxCanvas58();
+}

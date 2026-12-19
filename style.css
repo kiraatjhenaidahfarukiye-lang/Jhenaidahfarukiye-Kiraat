@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS)
+   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist48)
    ========================================================================== */
 :root,
 body[data-theme="iznik"] {
@@ -7532,4 +7532,80 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   font-size: 0.86rem;
   font-weight: 600;
   line-height: 1.45;
+}
+
+
+/* ==========================================================================
+   v=ist48 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
+   ========================================================================== */
+.tv-rem-ders-box {
+  padding: 12px 13px;
+  border-radius: 16px;
+  margin-bottom: 11px;
+  background: linear-gradient(145deg, rgba(15, 34, 64, 0.88), rgba(7, 17, 36, 0.94));
+  border: 1.5px solid rgba(250, 204, 21, 0.42);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+}
+.tv-rem-ders-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+.tv-rem-ders-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #bae6fd;
+  white-space: nowrap;
+}
+.tv-rem-ders-pill.is-force-on {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: #fca5a5;
+  color: #fef2f2;
+}
+.tv-rem-ders-pill.is-force-off {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: #6ee7b7;
+  color: #d1fae5;
+}
+.tv-rem-ders-btns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.tv-rem-ders-btn {
+  padding: 8px 6px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: #e2e8f0;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: center;
+}
+.tv-rem-ders-btn.is-active {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  border-color: #fef08a;
+  color: #fffdf7;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.42);
+}
+.tv-rem-ders-box select {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fffdf7;
+  border: 1px solid rgba(240, 194, 87, 0.4);
+  border-radius: 10px;
+  padding: 6px 9px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.tv-rem-ders-box select option {
+  background: #0b1c36;
+  color: #fffdf7;
 }

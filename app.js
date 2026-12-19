@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist56 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist56";
+      ? `Jhenaidah Farukiye • v.ist57 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist57";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -2348,7 +2348,7 @@ function renderHomeDashboard() {
   const pdfBtn = $("hubPdfBtn");
   const activeWeeklyCount = currentHubSection === "hafizlik" ? hafCount : hzCount;
   if (pdfBtn) {
-    pdfBtn.classList.toggle("hidden", !(isWeekly && activeWeeklyCount > 0));
+    pdfBtn.classList.toggle("hidden", !isWeekly);
   }
 
   const box = $("hubListContainer");
@@ -10762,7 +10762,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist56", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist57", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12918,7 +12918,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist56): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist57): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13175,7 +13175,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist56)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist57)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13241,7 +13241,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist56) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist57) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13375,7 +13375,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist56)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist57)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -15803,3 +15803,566 @@ if ($("yonSubSwitchPills")) {
     }
   });
 }
+
+
+// ============================================================================
+// v=ist57 HP ENGINE UPGRADE:
+// 1) ⏰ 20:00 Otomatik Vermedi Ayarı (Yönetici -> Bildirim Saatleri) + Güvenli İstemci Yakalama
+// 2) 🖼️ Pano / PDF Bu Hafta — 2. Sayfa: Haftalık Gelişim (Bu Hafta vs Geçen Hafta • PDF 2 Sayfa / WA Ayrı Foto!)
+// 3) 🌅 Sabahın İlkleri Canlı TV Podyumu (Ana Sayfa Akıllı Takip Hub 3. Sekme • Opsi A)
+// ============================================================================
+
+// --- 1. OTOMATİK VERMEDİ 20:00 AYARI ---
+const _origPopNotif57 = typeof populateNotifSchedulesUi54 === "function" ? populateNotifSchedulesUi54 : null;
+populateNotifSchedulesUi54 = function () {
+  if (_origPopNotif57) _origPopNotif57();
+  const ns = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta && tvAdminConfig.enabled_slides._meta.notif_schedules) || {};
+  const av = (ns.auto_vermedi && typeof ns.auto_vermedi === "object") ? ns.auto_vermedi : { enabled: true, time: "20:00" };
+  if ($("nsChk_auto_vermedi")) $("nsChk_auto_vermedi").checked = av.enabled !== false;
+  if ($("nsTime_auto_vermedi")) $("nsTime_auto_vermedi").value = /^\d{1,2}:\d{2}$/.test(String(av.time || "")) ? av.time : "20:00";
+};
+
+// Capture auto_vermedi inside sendTvRemotePatch50 when #saveNotifSchedBtn saves notif_schedules
+if ($("saveNotifSchedBtn")) {
+  const _origSaveNsPatch57 = sendTvRemotePatch50;
+  sendTvRemotePatch50 = function (mutatorFn, toastMsg) {
+    return _origSaveNsPatch57((m) => {
+      mutatorFn(m);
+      if (m && m.notif_schedules && $("nsChk_auto_vermedi")) {
+        m.notif_schedules.auto_vermedi = {
+          enabled: Boolean($("nsChk_auto_vermedi").checked),
+          time: ($("nsTime_auto_vermedi") && $("nsTime_auto_vermedi").value) || "20:00"
+        };
+      }
+    }, toastMsg);
+  };
+}
+
+// --- 2. PANO / PDF BU HAFTA — 2. SAYFA: HAFTALIK GELİŞİM (BU HAFTA vs GEÇEN HAFTA) ---
+function computeWeeklyComparisonForPoster57(mode) {
+  const isHz = mode === "hazirlik_ezber";
+  const week = getCurrentWeekContext();
+  const curMon = week.mondayISO;
+  const prevMon = addDaysIsoLocal55(curMon, -7);
+  const todayISO = week.todayISO;
+  const dayNames = ["PAZARTESİ", "SALI", "ÇARŞAMBA", "PERŞEMBE", "CUMA", "CUMARTESİ"];
+
+  const srcLogs = isHz ? allHazirlikEzberLogs : allLogs;
+  const byDate = new Map();
+  for (let i = 0; i < srcLogs.length; i++) {
+    const l = srcLogs[i];
+    if (!l || !l.date) continue;
+    let b = byDate.get(l.date);
+    if (!b) { b = { v: 0, n: 0 }; byDate.set(l.date, b); }
+    if (l.status === "Setor" || l.status === "Verdi") b.v++;
+    else if (l.status === "Tidak Setor" || l.status === "Vermedi") b.n++;
+  }
+
+  const days = [];
+  let curV = 0, curA = 0, prevV = 0, prevA = 0;
+  let bestDay = null;
+  for (let i = 0; i < 6; i++) {
+    const cIso = addDaysIsoLocal55(curMon, i);
+    const pIso = addDaysIsoLocal55(prevMon, i);
+    const isFuture = cIso > todayISO;
+    const cs = byDate.get(cIso) || { v: 0, n: 0 };
+    const ps = byDate.get(pIso) || { v: 0, n: 0 };
+    const cTot = cs.v + cs.n, pTot = ps.v + ps.n;
+    const cPct = (!isFuture && cTot > 0) ? Math.round((cs.v / cTot) * 100) : null;
+    const pPct = pTot > 0 ? Math.round((ps.v / pTot) * 100) : null;
+    if (!isFuture && cTot > 0) {
+      curV += cs.v; curA += cTot;
+      if (pTot > 0) { prevV += ps.v; prevA += pTot; }
+    }
+    const diff = (cPct !== null && pPct !== null) ? (cPct - pPct) : null;
+    const obj = { idx: i, name: dayNames[i], cPct, pPct, diff, cVerdi: cs.v, cTot, isFuture };
+    days.push(obj);
+    if (cPct !== null && (!bestDay || cPct > bestDay.cPct || (cPct === bestDay.cPct && cs.v > bestDay.cVerdi))) {
+      bestDay = obj;
+    }
+  }
+  if (prevA === 0) {
+    for (let i = 0; i < 6; i++) {
+      const ps = byDate.get(addDaysIsoLocal55(prevMon, i)) || { v: 0, n: 0 };
+      prevV += ps.v; prevA += (ps.v + ps.n);
+    }
+  }
+
+  const curAvg = curA > 0 ? Number(((curV / curA) * 100).toFixed(1)) : 0;
+  const prevAvg = prevA > 0 ? Number(((prevV / prevA) * 100).toFixed(1)) : 0;
+  const totalDelta = prevA > 0 ? Number((curAvg - prevAvg).toFixed(1)) : 0;
+
+  // Group breakdown
+  const grpRows = [];
+  const targetGroups = isHz
+    ? (getHazirlikGroups().length ? getHazirlikGroups() : [{ id: "HAZIRLIK", title: "Hazırlık Ezber", nevi: "HAZIRLIK" }])
+    : getHafizlikGroups();
+
+  const stToGrp = new Map();
+  if (isHz) {
+    hazirlikStudents.forEach(h => stToGrp.set(h.id, getHazirlikEffectiveGroupIdForStudent(h) || "HAZIRLIK"));
+  } else {
+    students.forEach(s => stToGrp.set(s.id, s.group));
+  }
+  const grpMap = new Map();
+  targetGroups.forEach(g => grpMap.set(g.id, { title: g.title || g.id, neviLbl: getGroupNeviLabel(g.nevi), cv: 0, ca: 0, pv: 0, pa: 0 }));
+
+  const curSat = addDaysIsoLocal55(curMon, 5);
+  const prevSat = addDaysIsoLocal55(prevMon, 5);
+  for (let i = 0; i < srcLogs.length; i++) {
+    const l = srcLogs[i];
+    if (!l || !l.date) continue;
+    const gid = stToGrp.get(l.studentId);
+    const gm = grpMap.get(gid);
+    if (!gm) continue;
+    const v = (l.status === "Setor" || l.status === "Verdi") ? 1 : 0;
+    const n = (l.status === "Tidak Setor" || l.status === "Vermedi") ? 1 : 0;
+    if (!v && !n) continue;
+    if (l.date >= curMon && l.date <= curSat && l.date <= todayISO) { gm.cv += v; gm.ca += (v + n); }
+    else if (l.date >= prevMon && l.date <= prevSat) { gm.pv += v; gm.pa += (v + n); }
+  }
+
+  let topRiser = null;
+  grpMap.forEach(gm => {
+    const cp = gm.ca > 0 ? Number(((gm.cv / gm.ca) * 100).toFixed(1)) : 0;
+    const pp = gm.pa > 0 ? Number(((gm.pv / gm.pa) * 100).toFixed(1)) : cp;
+    const delta = gm.pa > 0 ? Number((cp - pp).toFixed(1)) : 0;
+    const row = { title: gm.title, neviLbl: gm.neviLbl, cp, pp, delta, hasCur: gm.ca > 0, hasPrev: gm.pa > 0 };
+    grpRows.push(row);
+    if (gm.ca > 0 && (!topRiser || delta > topRiser.delta || (delta === topRiser.delta && cp > topRiser.cp))) {
+      topRiser = row;
+    }
+  });
+
+  return { week, days, curAvg, prevAvg, totalDelta, curV, curA, prevV, prevA, hasPrev: prevA > 0, bestDay, topRiser, grpRows };
+}
+
+function buildWeeklyGrowthPosterPageHtml57(comp, pageNum, totalPages, meta) {
+  const isUp = comp.totalDelta >= 0;
+  const deltaStr = comp.hasPrev
+    ? `${comp.totalDelta >= 0 ? "+" : ""}${comp.totalDelta}% ${comp.totalDelta >= 0 ? "▲" : "▼"}`
+    : `%${comp.curAvg}`;
+  const logoBlock = meta.logoDataUrl
+    ? `<img src="${meta.logoDataUrl}" alt="Logo" style="width:54px;height:54px;object-fit:contain;border-radius:50%;background:#fffdf7;padding:4px;border:2px solid #c7993b;box-shadow:0 3px 10px rgba(0,0,0,0.24);" />`
+    : `<div style="width:54px;height:54px;border-radius:50%;background:#fffdf7;border:2px solid #c7993b;display:flex;align-items:center;justify-content:center;font-size:24px;color:#0a2640;font-weight:700;">☪</div>`;
+
+  const skylineSvg = `<svg viewBox="0 0 1200 110" width="746" height="28" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:-1px;width:100%;height:28px;pointer-events:none;"><path fill="#fffdf7" opacity="0.22" d="M0,110 L0,86 L38,86 Q54,68 70,86 L96,86 L98,26 L101,10 L104,26 L106,86 L132,86 Q152,60 176,60 Q196,34 240,32 L240,20 L243,20 L243,32 Q287,34 307,60 Q331,60 351,86 L374,86 L376,22 L379,8 L382,22 L384,86 L425,86 L427,36 L430,22 L433,36 L435,86 L490,90 L630,90 L638,82 L644,82 L646,60 L651,52 L656,60 L658,82 L666,82 L674,90 L835,88 Q865,70 898,82 L938,82 L938,44 L935,44 L954,18 L973,44 L970,44 L970,82 L1018,82 Q1048,60 1082,82 L1132,82 L1134,32 L1137,16 L1140,32 L1142,82 L1200,86 L1200,110 Z" /></svg>`;
+
+  const barsHtml = comp.days.map(d => {
+    const isBest = comp.bestDay && comp.bestDay.idx === d.idx;
+    const pH = d.pPct !== null ? Math.max(12, Math.round((d.pPct / 100) * 168)) : 6;
+    const cH = d.cPct !== null ? Math.max(12, Math.round((d.cPct / 100) * 168)) : 6;
+    const curBg = isBest
+      ? "linear-gradient(180deg,#facc15 0%,#d97706 100%)"
+      : (d.diff !== null && d.diff < 0 ? "linear-gradient(180deg,#fb923c 0%,#ea580c 100%)" : "linear-gradient(180deg,#10b981 0%,#047857 100%)");
+    const pillBg = d.diff === null ? "#f1f5f9" : (d.diff > 0 ? "#dcfce7" : (d.diff < 0 ? "#ffedd5" : "#f1f5f9"));
+    const pillCol = d.diff === null ? "#475569" : (d.diff > 0 ? "#166534" : (d.diff < 0 ? "#9a3412" : "#475569"));
+    const pillTxt = d.isFuture ? "—" : (d.diff === null ? (d.cPct !== null ? "Yeni" : "—") : (d.diff > 0 ? `+${d.diff}% ▲` : (d.diff < 0 ? `${d.diff}% ▼` : "%0")));
+    return `<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:8px 4px 8px;border-radius:11px;${isBest ? "background:#fffbeb;border:2px solid #eab308;box-shadow:0 4px 12px rgba(234,179,8,0.22);" : "border:1px solid #ece8dc;background:#ffffff;"}">
+      <div style="font-size:11px;font-weight:900;color:${isBest ? "#92400e" : "#0f2b46"};letter-spacing:0.3px;">${escHtml(d.name)}</div>
+      <div style="height:17px;margin-top:2px;display:flex;align-items:center;justify-content:center;">
+        ${isBest ? `<span style="background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff;font-size:9px;font-weight:900;padding:1.5px 7px;border-radius:999px;">🔥 EN İYİ GÜN</span>` : ""}
+      </div>
+      <div style="height:186px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:7px;padding:6px 4px 4px;border-bottom:1.5px solid #e2dfd5;">
+        <div style="display:flex;flex-direction:column;align-items:center;width:30px;">
+          <div style="font-size:10px;font-weight:700;color:#64748b;margin-bottom:2px;">${d.pPct !== null ? `%${d.pPct}` : "—"}</div>
+          <div style="width:24px;height:${pH}px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#94a3b8 0%,#64748b 100%);"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;width:30px;">
+          <div style="font-size:11px;font-weight:900;color:${isBest ? "#92400e" : "#0a2640"};margin-bottom:2px;">${d.cPct !== null ? `%${d.cPct}` : "—"}</div>
+          <div style="width:26px;height:${cH}px;border-radius:5px 5px 2px 2px;background:${curBg};"></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:8px;font-size:9px;font-weight:700;color:#64748b;margin-top:4px;">
+        <span>Geçen</span><span style="color:#0a2640;">Bu Hafta</span>
+      </div>
+      <div style="margin-top:5px;padding:2px 8px;border-radius:999px;background:${pillBg};color:${pillCol};font-size:10.5px;font-weight:900;">${escHtml(pillTxt)}</div>
+    </div>`;
+  }).join("");
+
+  const grpHtml = comp.grpRows.map(g => {
+    const dCol = g.delta > 0 ? "#15803d" : (g.delta < 0 ? "#c2410c" : "#475569");
+    const dStr = g.hasPrev ? `(${g.delta >= 0 ? "+" : ""}${g.delta}% ${g.delta > 0 ? "▲" : (g.delta < 0 ? "▼" : "•")})` : "(Yeni)";
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;border-radius:8px;background:#faf8f2;border:1px solid #e5dec9;font-size:11.5px;font-weight:700;">
+      <span style="color:#0a2640;font-weight:800;">• ${escHtml(g.title)}</span>
+      <span><strong style="color:#0f2b46;">%${g.cp}</strong> <span style="color:#64748b;font-weight:600;">(Geçen %${g.pp})</span> <strong style="color:${dCol};">${escHtml(dStr)}</strong></span>
+    </div>`;
+  }).join("");
+
+  return `<div style="width:794px;height:1123px;overflow:hidden;box-sizing:border-box;padding:18px 24px 14px;background-color:#ffffff;color:#18232e;font-family:'Outfit',-apple-system,BlinkMacSystemFont,sans-serif;display:flex;flex-direction:column;">
+    <div style="position:relative;overflow:hidden;background:linear-gradient(155deg,#0a2640 0%,#12436b 58%,#167284 100%);color:#fffdf7;border:2px solid #c7993b;border-radius:13px;padding:14px 18px 30px;margin-bottom:12px;">
+      <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#c7993b,#fff4d2,#c7993b,#b83b2b,#c7993b);"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          ${logoBlock}
+          <div>
+            <div style="font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#e5ce9a;">${escHtml(meta.kicker || "HAFTALIK GELİŞİM PANOSU")}</div>
+            <div style="font-family:'Playfair Display',Georgia,serif;font-size:26px;font-weight:700;line-height:1.06;color:#ffffff;">Jhenaidah Farukiye</div>
+            <div style="font-size:13px;font-weight:700;color:#fde68a;margin-top:2px;">📈 Haftalık Gelişim • Bu Hafta vs Geçen Hafta</div>
+          </div>
+        </div>
+        <div style="text-align:right;background:rgba(255,255,255,0.12);border:1px solid rgba(229,206,154,0.48);border-radius:8px;padding:6px 12px;">
+          <div style="font-size:9.5px;font-weight:700;color:#e5ce9a;text-transform:uppercase;">Sayfa ${pageNum}/${totalPages}</div>
+          <div style="font-size:12.5px;font-weight:800;color:#ffffff;margin-top:1px;">${escHtml(meta.rangeText)}</div>
+          <div style="font-size:10px;color:#e5ce9a;margin-top:1px;">Mading &amp; WhatsApp Panosu</div>
+        </div>
+      </div>
+      ${skylineSvg}
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:12px;">
+      <div style="flex:1;background:#ffffff;border:1.5px solid #a7f3d0;border-top:4px solid #10b981;border-radius:11px;padding:10px 8px;text-align:center;">
+        <div style="font-size:10.5px;font-weight:800;color:#065f46;letter-spacing:0.6px;">BU HAFTA</div>
+        <div style="font-size:28px;font-weight:900;color:#047857;line-height:1.1;margin-top:2px;">%${comp.curAvg}</div>
+        <div style="font-size:10.5px;font-weight:600;color:#475569;margin-top:2px;">${comp.curV}/${comp.curA} Ders Verdi</div>
+      </div>
+      <div style="flex:1;background:#ffffff;border:1.5px solid #cbd5e1;border-top:4px solid #64748b;border-radius:11px;padding:10px 8px;text-align:center;">
+        <div style="font-size:10.5px;font-weight:800;color:#475569;letter-spacing:0.6px;">GEÇEN HAFTA</div>
+        <div style="font-size:28px;font-weight:900;color:#334155;line-height:1.1;margin-top:2px;">${comp.hasPrev ? `%${comp.prevAvg}` : "—"}</div>
+        <div style="font-size:10.5px;font-weight:600;color:#64748b;margin-top:2px;">${comp.hasPrev ? `${comp.prevV}/${comp.prevA} Ders Verdi` : "Kayıt bekleniyor"}</div>
+      </div>
+      <div style="flex:1;background:${isUp ? "#f0fdf4" : "#fff7ed"};border:1.5px solid ${isUp ? "#4ade80" : "#fb923c"};border-top:4px solid ${isUp ? "#16a34a" : "#ea580c"};border-radius:11px;padding:10px 8px;text-align:center;">
+        <div style="font-size:10.5px;font-weight:800;color:${isUp ? "#166534" : "#9a3412"};letter-spacing:0.6px;">HAFTALIK GELİŞİM</div>
+        <div style="font-size:28px;font-weight:900;color:${isUp ? "#15803d" : "#c2410c"};line-height:1.1;margin-top:2px;">${escHtml(deltaStr)}</div>
+        <div style="font-size:10.5px;font-weight:700;color:${isUp ? "#166534" : "#9a3412"};margin-top:2px;">${comp.hasPrev ? (isUp ? "Geçen haftaya göre artış" : "Geçen haftaya göre değişim") : "İlk hafta ortalaması"}</div>
+      </div>
+    </div>
+
+    <div style="background:#ffffff;border:1.5px solid #d7c79e;border-radius:12px;padding:11px 12px 12px;margin-bottom:12px;">
+      <div style="text-align:center;font-size:13px;font-weight:900;color:#0a2640;letter-spacing:0.6px;margin-bottom:9px;padding-bottom:6px;border-bottom:1.5px dashed #e2d5b2;">
+        📊 GÜNLÜK KARŞILAŞTIRMA (PAZARTESİ – CUMARTESİ)
+      </div>
+      <div style="display:flex;gap:7px;align-items:stretch;">
+        ${barsHtml}
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:12px;">
+      <div style="flex:1;display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;background:#fffbeb;border:1.5px solid #f59e0b;">
+        <div style="font-size:26px;">🔥</div>
+        <div>
+          <div style="font-size:10px;font-weight:800;color:#b45309;letter-spacing:0.6px;">EN İYİ GÜN</div>
+          <div style="font-size:15px;font-weight:900;color:#0a2640;">${comp.bestDay ? `${escHtml(comp.bestDay.name)} (%${comp.bestDay.cPct})` : "Henüz kayıt yok"}</div>
+          <div style="font-size:11px;font-weight:600;color:#64748b;">${comp.bestDay ? `${comp.bestDay.cVerdi}/${comp.bestDay.cTot} Talebe dersini verdi` : ""}</div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;background:#f0f9ff;border:1.5px solid #38bdf8;">
+        <div style="font-size:26px;">🚀</div>
+        <div>
+          <div style="font-size:10px;font-weight:800;color:#0369a1;letter-spacing:0.6px;">EN HIZLI YÜKSELEN GRUP</div>
+          <div style="font-size:15px;font-weight:900;color:#0a2640;">${comp.topRiser ? `${escHtml(comp.topRiser.title)} (${comp.topRiser.delta >= 0 ? "+" : ""}${comp.topRiser.delta}%)` : "Hazırlanıyor"}</div>
+          <div style="font-size:11px;font-weight:600;color:#64748b;">${comp.topRiser ? `%${comp.topRiser.pp} → %${comp.topRiser.cp} • ${escHtml(comp.topRiser.neviLbl)}` : ""}</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:#ffffff;border:1.5px solid #d7c79e;border-radius:12px;padding:10px 12px;margin-bottom:10px;">
+      <div style="text-align:center;font-size:12.5px;font-weight:900;color:#0a2640;letter-spacing:0.6px;margin-bottom:8px;">
+        🏅 GRUP BAZLI GELİŞİM ÖZETİ
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;">
+        ${grpHtml || `<div style="grid-column:1/-1;text-align:center;color:#64748b;font-size:11.5px;">Grup verisi bekleniyor.</div>`}
+      </div>
+    </div>
+
+    <div style="margin-top:auto;padding-top:6px;">
+      <div style="background:#faf6ea;border:1.5px solid #c7993b;border-radius:10px;padding:9px 14px;text-align:center;margin-bottom:6px;">
+        <div style="font-size:12px;font-weight:800;color:#0a2640;">Hadis-i Şerif: “Sizin en hayırlınız Kur’an’ı öğrenen ve öğretendir.” (Buhârî)</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;color:#64748b;">
+        <span>Sayfa ${pageNum}/${totalPages} • Mading &amp; WhatsApp Panosu</span>
+        <span>Tarih: ${escHtml(meta.printDateTr)} • Jhenaidah Farukiye</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+// Override openWeeklyVermediPdfModal to bundle Page 2 Comparison (PDF 2 pages, PNG separate images!)
+openWeeklyVermediPdfModal = async function (triggerBtn, mode = "hafizlik") {
+  if (triggerBtn) {
+    triggerBtn.disabled = true;
+    triggerBtn.textContent = "⏳ Hazırlanıyor...";
+  }
+  const isHzEzber = mode === "hazirlik_ezber";
+  try {
+    const weekCheck = getCurrentWeekContext();
+    const monYm = weekCheck.mondayISO.slice(0, 7);
+    const prevMonYm = addDaysIsoLocal55(weekCheck.mondayISO, -7).slice(0, 7);
+    const todYm = weekCheck.todayISO.slice(0, 7);
+    const needYms = new Set([monYm, prevMonYm].filter(ym => ym && ym !== todYm));
+    for (const ym of needYms) {
+      if (isHzEzber) await ensureHazirlikEzberMonthLoaded(ym, false).catch(() => {});
+      else await ensureMonthLogsLoaded(ym, false).catch(() => {});
+    }
+
+    const { week, list } = isHzEzber ? getWeeklyHazirlikEzberVermediList() : getWeeklyVermediList();
+    const comp = computeWeeklyComparisonForPoster57(mode);
+
+    await ensurePdfLibsLoaded();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready.catch(() => {});
+    const logoDataUrl = await loadLogoDataUrl();
+
+    const meta = {
+      kicker: isHzEzber ? "HAZIRLIK BÖLÜMÜ • EZBER HAFTALIK PANO" : "HAFIZLIK BÖLÜMÜ • HAFTALIK PANO",
+      subtitle: isHzEzber ? "Haftalık Ezber Vermeyen Talebeler Listesi" : "Haftalık Ders Vermeyen Talebeler Listesi",
+      kpiStudentsLabel: isHzEzber ? "Ezber Vermeyen Talebe" : "Ders Vermeyen Talebe",
+      kpiMissesLabel: isHzEzber ? "Toplam Eksik Ezber" : "Toplam Eksik Ders",
+      rangeText: week.rangeText,
+      printDateTr: formatTurkishDate(week.todayISO),
+      hadithText: getEffectiveHadithText() || "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ",
+      logoDataUrl,
+      totalStudents: list.length,
+      totalMisses: list.reduce((sum, x) => sum + x.count, 0),
+      criticalCount: list.filter(x => x.count >= 3).length
+    };
+
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:-10000px;top:0;z-index:-1;pointer-events:none;";
+    document.body.appendChild(host);
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+    const previewImgs = [];
+    const pngBlobs = [];
+
+    try {
+      let vermediPages = [];
+      let density = PDF_DENSITY_PRESETS.normal;
+      if (list.length > 0) {
+        const activeZones = groupStudentsIntoZones(list);
+        const plan = planWeeklyPdfPages(host, activeZones, meta);
+        vermediPages = plan.pages;
+        density = plan.density;
+      }
+      const totalPages = vermediPages.length + 1;
+
+      // Render Page 1..N (Vermeyenler list)
+      for (let i = 0; i < vermediPages.length; i++) {
+        host.innerHTML = buildWeeklyPosterPageHtml(vermediPages[i], i + 1, totalPages, meta, density, false);
+        const pageEl = host.firstElementChild;
+        const canvas = await window.html2canvas(pageEl, { scale: 2.2, useCORS: true, backgroundColor: "#ffffff", width: 794, height: 1123 });
+        const imgData = canvas.toDataURL("image/jpeg", 0.94);
+        previewImgs.push(imgData);
+        const pngBlob = await canvasToPngBlob(canvas);
+        if (pngBlob) pngBlobs.push(pngBlob);
+        if (i > 0) pdf.addPage("a4", "portrait");
+        pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+      }
+
+      // Render Last Page (Haftalık Gelişim • Bu Hafta vs Geçen Hafta — always included!)
+      host.innerHTML = buildWeeklyGrowthPosterPageHtml57(comp, totalPages, totalPages, meta);
+      const compEl = host.firstElementChild;
+      const compCanvas = await window.html2canvas(compEl, { scale: 2.2, useCORS: true, backgroundColor: "#ffffff", width: 794, height: 1123 });
+      const compImgData = compCanvas.toDataURL("image/jpeg", 0.94);
+      previewImgs.push(compImgData);
+      const compPngBlob = await canvasToPngBlob(compCanvas);
+      if (compPngBlob) pngBlobs.push(compPngBlob);
+      if (vermediPages.length > 0) pdf.addPage("a4", "portrait");
+      pdf.addImage(compImgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+    } finally {
+      host.remove();
+    }
+
+    const filePrefix = isHzEzber ? "Jhenaidah_Farukiye_Hazirlik_Ezber" : "Jhenaidah_Farukiye_Haftalik";
+    _lastGeneratedPdfBlob = pdf.output("blob");
+    _lastGeneratedPdfName = `${filePrefix}_${week.todayISO}.pdf`;
+    _lastGeneratedImageBlobs = pngBlobs;
+    _lastGeneratedImageBaseName = `${filePrefix}_${week.todayISO}`;
+
+    const wrap = $("weeklyPdfPreviewWrap");
+    wrap.innerHTML = previewImgs.map((src, i) =>
+      `<img src="${src}" alt="Pano Sayfa ${i + 1}" class="pdf-preview-img" />`
+    ).join("");
+
+    $("weeklyPdfModal").classList.remove("hidden");
+  } catch (err) {
+    showToast("Pano oluşturma hatası: " + (err.message || err));
+  } finally {
+    if (triggerBtn) {
+      triggerBtn.disabled = false;
+      triggerBtn.textContent = "🖼️ Pano / PDF";
+    }
+  }
+};
+
+// --- 3. 🌅 SABAHIN İLKLERİ CANLI TV PODYUMU (ANA SAYFA 3. SEKME • OPSİ A) ---
+function getInitialsShort57(name) {
+  const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+function parseHhMmToSec57(s) {
+  const p = String(s || "").split(":").map(Number);
+  return ((p[0] || 0) * 3600) + ((p[1] || 0) * 60) + (p[2] || 0);
+}
+
+function renderSabahPodiumModal57() {
+  const todayISO = getTodayISO();
+  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  const mt = (meta.morning_taps && meta.morning_taps.dateISO === todayISO) ? meta.morning_taps : null;
+  const tapMap = (mt && mt.entries) || {};
+  const fastestGrp = (mt && mt.fastestGroup) || null;
+
+  const stLookup = new Map();
+  students.forEach(s => {
+    const g = groups.find(x => x.id === s.group);
+    stLookup.set(s.id, { name: s.name, groupTitle: g ? g.title : s.group, photoUrl: s.photoUrl || "" });
+  });
+  hazirlikStudents.forEach(h => {
+    const gid = getHazirlikEffectiveGroupIdForStudent(h);
+    const g = groups.find(x => x.id === gid);
+    stLookup.set(h.id, { name: h.name, groupTitle: g ? g.title : "Hazırlık", photoUrl: h.photoUrl || "" });
+  });
+
+  const earlyList = [];
+  const seen = new Set();
+  const pushFromLog = (l) => {
+    if (!l || l.date !== todayISO) return;
+    if (l.status !== "Setor" && l.status !== "Verdi") return;
+    if (seen.has(l.studentId)) return;
+    seen.add(l.studentId);
+    const info = stLookup.get(l.studentId);
+    if (!info) return;
+    const raw = tapMap[l.studentId];
+    let timeStr = "Verdi", sortSec = 999999, sortMs = Number.MAX_SAFE_INTEGER;
+    if (raw && typeof raw === "object" && raw.t) {
+      timeStr = String(raw.t).slice(0, 5);
+      sortSec = parseHhMmToSec57(raw.t);
+      if (Number(raw.ms) > 0) sortMs = Number(raw.ms);
+    } else if (typeof raw === "string" && raw) {
+      timeStr = raw.slice(0, 5);
+      sortSec = parseHhMmToSec57(raw);
+    }
+    earlyList.push({ id: l.studentId, ...info, timeStr, sortSec, sortMs });
+  };
+  allLogs.forEach(pushFromLog);
+  allHazirlikEzberLogs.forEach(pushFromLog);
+
+  earlyList.sort((a, b) => {
+    const am = a.sortMs < Number.MAX_SAFE_INTEGER, bm = b.sortMs < Number.MAX_SAFE_INTEGER;
+    if (am && bm && a.sortMs !== b.sortMs) return a.sortMs - b.sortMs;
+    if (a.sortSec !== b.sortSec) return a.sortSec - b.sortSec;
+    return a.name.localeCompare(b.name, "tr");
+  });
+
+  if ($("sabahPodiumCountBadge")) $("sabahPodiumCountBadge").textContent = `${earlyList.length} Talebe`;
+  const fBan = $("sabahPodiumFastestBanner");
+  if (fBan) {
+    if (fastestGrp && fastestGrp.title) {
+      fBan.textContent = `⚡ GÜNÜN EN HIZLI GRUBU: ${fastestGrp.title} • ${fastestGrp.time || ""}`;
+      fBan.classList.remove("hidden");
+    } else {
+      fBan.classList.add("hidden");
+    }
+  }
+
+  const podBox = $("sabahPodiumTop3");
+  const listBox = $("sabahPodiumList");
+  if (!podBox || !listBox) return;
+
+  if (!earlyList.length) {
+    podBox.className = "sabah-tv-podium is-empty";
+    podBox.innerHTML = `<div class="sabah-tv-empty">🌅 Hayırlı Sabahlar Hocam!<br/>Bugün ilk dersini veren talebeler anında burada Smart TV podyumunda sıralanacaktır.</div>`;
+    listBox.innerHTML = "";
+    return;
+  }
+
+  const top3 = earlyList.slice(0, 3);
+  const rest = earlyList.slice(3);
+  const ordered = [];
+  if (top3[1]) ordered.push({ rank: 2, st: top3[1] });
+  if (top3[0]) ordered.push({ rank: 1, st: top3[0] });
+  if (top3[2]) ordered.push({ rank: 3, st: top3[2] });
+
+  podBox.className = "sabah-tv-podium";
+  if (ordered.length === 1) podBox.style.gridTemplateColumns = "1fr";
+  else if (ordered.length === 2) podBox.style.gridTemplateColumns = "1fr 1.15fr";
+  else podBox.style.gridTemplateColumns = "1fr 1.16fr 1fr";
+
+  podBox.innerHTML = ordered.map(({ rank, st }) => {
+    const medal = rank === 1 ? "🥇 #1" : (rank === 2 ? "🥈 #2" : "🥉 #3");
+    return `<div class="sabah-pod-card ${rank === 1 ? "is-first" : ""}">
+      <div class="sabah-pod-rank">${medal}</div>
+      <div class="sabah-pod-av">${st.photoUrl ? `<img src="${escHtml(st.photoUrl)}" />` : escHtml(getInitialsShort57(st.name))}</div>
+      <div class="sabah-pod-name">${escHtml(st.name)}</div>
+      <div class="sabah-pod-grp">${escHtml(st.groupTitle)}</div>
+      <span class="sabah-pod-time">⏰ ${escHtml(st.timeStr)}</span>
+    </div>`;
+  }).join("");
+
+  listBox.innerHTML = rest.map((st, idx) => `
+    <div class="sabah-row-item">
+      <div class="sabah-row-left">
+        <span class="sabah-row-num">#${idx + 4}</span>
+        <div class="sabah-row-av">${st.photoUrl ? `<img src="${escHtml(st.photoUrl)}" />` : escHtml(getInitialsShort57(st.name))}</div>
+        <div style="min-width:0;flex:1;">
+          <div class="sabah-row-nm">${escHtml(st.name)}</div>
+          <div class="sabah-row-grp">${escHtml(st.groupTitle)}</div>
+        </div>
+      </div>
+      <span class="sabah-row-time">⏰ ${escHtml(st.timeStr)}</span>
+    </div>
+  `).join("");
+}
+
+async function openSabahPodiumModal57() {
+  const ov = $("sabahPodiumOverlay");
+  if (!ov) return;
+  ov.classList.remove("hidden");
+  ov.setAttribute("aria-hidden", "false");
+  renderSabahPodiumModal57();
+  pushNavHistoryState45("sabah_podium_57");
+  // Silent live sync so mobile shows latest morning_taps & logs
+  if (isSupabaseConfigured() && navigator.onLine) {
+    try {
+      await Promise.all([
+        typeof fetchTvConfigSilent50 === "function" ? fetchTvConfigSilent50().catch(() => {}) : Promise.resolve(),
+        syncLatestLogsFromServer(false).catch(() => {})
+      ]);
+      if (!ov.classList.contains("hidden")) renderSabahPodiumModal57();
+    } catch (_) {}
+  }
+}
+
+function closeSabahPodiumModal57() {
+  const ov = $("sabahPodiumOverlay");
+  if (!ov) return;
+  ov.classList.add("hidden");
+  ov.setAttribute("aria-hidden", "true");
+}
+
+if ($("filterBtnSabah")) {
+  $("filterBtnSabah").addEventListener("click", () => { void openSabahPodiumModal57(); });
+}
+if ($("closeSabahPodiumBtn")) {
+  $("closeSabahPodiumBtn").addEventListener("click", closeSabahPodiumModal57);
+}
+if ($("sabahPodiumOverlay")) {
+  $("sabahPodiumOverlay").addEventListener("click", (e) => {
+    if (e.target === $("sabahPodiumOverlay")) closeSabahPodiumModal57();
+  });
+}
+if ($("refreshSabahPodiumBtn")) {
+  $("refreshSabahPodiumBtn").addEventListener("click", async () => {
+    const btn = $("refreshSabahPodiumBtn");
+    if (btn) btn.style.opacity = "0.5";
+    try {
+      if (typeof fetchTvConfigSilent50 === "function") await fetchTvConfigSilent50().catch(() => {});
+      await syncLatestLogsFromServer(true).catch(() => {});
+      renderSabahPodiumModal57();
+    } finally {
+      if (btn) btn.style.opacity = "1";
+    }
+  });
+}
+
+// Integrate Sabah Podium Sheet into Android/iPhone Smart Back
+const _origCloseOverlay57 = closeTopOpenOverlay45;
+closeTopOpenOverlay45 = function () {
+  if ($("sabahPodiumOverlay") && !$("sabahPodiumOverlay").classList.contains("hidden")) {
+    closeSabahPodiumModal57();
+    return true;
+  }
+  return _origCloseOverlay57();
+};

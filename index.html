@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist46">
+  <link rel="stylesheet" href="style.css?v=ist47">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -115,6 +115,30 @@
             <button id="remClearNoticeBtn" class="st-btn" type="button">✕ Kaldır</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Sabahın İlkleri Canlı TV Podyumu (Ana Sayfa 🌅 Sabah Sekmesi • Opsi A) -->
+  <div id="sabahPodiumOverlay" class="sheet-overlay sabah-tv-overlay hidden" aria-hidden="true">
+    <div class="sheet-card sabah-tv-card" role="dialog" aria-modal="true" aria-label="Sabahın İlkleri Canlı Podyum">
+      <div class="sheet-handle"></div>
+      <div class="sabah-tv-head">
+        <div>
+          <div class="sabah-tv-kicker">🌅 CANLI PODYUM • SMART TV GÖRÜNÜMÜ</div>
+          <div class="sabah-tv-title">SABAHIN İLKLERİ</div>
+        </div>
+        <div class="sabah-tv-head-btns">
+          <span id="sabahPodiumCountBadge" class="sabah-tv-pill">0 Talebe</span>
+          <button id="refreshSabahPodiumBtn" class="sabah-tv-ico-btn" type="button" title="Yenile">🔄</button>
+          <button id="closeSabahPodiumBtn" class="sabah-tv-ico-btn" type="button" aria-label="Kapat">✕</button>
+        </div>
+      </div>
+      <div class="sheet-body sabah-tv-body">
+        <div id="sabahPodiumFastestBanner" class="sabah-tv-fastest hidden"></div>
+        <div id="sabahPodiumTop3" class="sabah-tv-podium"></div>
+        <div id="sabahPodiumList" class="sabah-tv-list"></div>
       </div>
     </div>
   </div>
@@ -605,7 +629,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist56</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist57</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -742,6 +766,7 @@
         <div class="hub-period-tabs" role="tablist">
           <button class="hub-period-tab active" id="filterBtnBugun" data-filter="bugun" type="button" role="tab">Bugün</button>
           <button class="hub-period-tab" id="filterBtnBuHafta" data-filter="buhafta" type="button" role="tab">Bu Hafta</button>
+          <button class="hub-period-tab hub-tab-sabah" id="filterBtnSabah" type="button" role="tab">🌅 Sabah</button>
         </div>
 
         <div class="hub-seg-row">
@@ -1551,6 +1576,10 @@
               <label class="notif-sched-lbl"><input type="checkbox" id="nsChk_saturday_hadis" checked /><span>🕌 Cumartesi • Haftalık Hadis Hatırlatması</span></label>
               <input type="time" id="nsTime_saturday_hadis" value="14:00" class="notif-time-inp" />
             </div>
+            <div class="notif-sched-row is-autovermedi-row">
+              <label class="notif-sched-lbl"><input type="checkbox" id="nsChk_auto_vermedi" checked /><span>⏰ Günlük Otomatik Vermedi (Hafızlık &amp; Hazırlık • Pzt–Cmt • Tatil Hariç)</span></label>
+              <input type="time" id="nsTime_auto_vermedi" value="20:00" class="notif-time-inp" />
+            </div>
           </div>
           <div class="tv-slides-chk-grid" style="margin-top:8px;">
             <label class="donem-chk-item"><input type="checkbox" id="nsChk_instant_daily" checked /><span>📊 Günlük Tamamlanma Özeti (Anlık)</span></label>
@@ -2145,7 +2174,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist56" defer></script>
+  <script src="app.js?v=ist57" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

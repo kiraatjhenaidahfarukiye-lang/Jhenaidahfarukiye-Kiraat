@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist56)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist57)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -525,7 +525,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist56", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist57", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -3759,3 +3759,483 @@ if (IS_DEMO_MODE) {
     demoJumpToSlide51("monthly_recap");
   });
 }
+
+
+// ============================================================================
+// v=ist57 3D BROADCAST UPGRADE MODULE:
+// 1) Slide 1 HUD: 3D Gyro Bezel + 3D Radar Orb + 3D Kapsül LED + Adaptif Sayfalama (<=6 grup tek sayfa!)
+// 2) Slide 3 Gelişim Arenası: 3D Cam Silindir Enerji Tüpleri + 3D Ateş Tacı + 3D VS Kalkanı + 3D İkonlar
+// 3) Slide 4 Kırmızı Bölge: TÜM kartlarda ARANIYOR/MOST WANTED damgası + #1 Süper Dramatik Taht
+// 4) Slide 5 Ayın Özeti: 3D Kupa + 3D Çelenk + 3D Kitap + 3D Madalya/Roket + "AYLIK TOPLAM DERS VEREN"
+// ============================================================================
+
+function buildGyro3dHtml57(pct, gradId, c1, c2, centerLbl, subCount, isEm) {
+  const R = 76, C = 2 * Math.PI * R;
+  const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+  const dashOff = (C * (1 - clamped / 100)).toFixed(1);
+  return `<div class="tv-gyro-wrap is-3d">
+    <div class="tv-gyro-3d-aura ${isEm ? "is-em" : ""}"></div>
+    <div class="tv-gyro-3d-core"></div>
+    <img src="tv-assets/tv-hud-gyro-3d.png?v=57" alt="" class="tv-gyro-3d-bezel" />
+    <svg class="tv-gyro-3d-svg" viewBox="0 0 204 204">
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}" />
+          <stop offset="100%" stop-color="${c2}" />
+        </linearGradient>
+      </defs>
+      <circle cx="102" cy="102" r="${R}" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="13" />
+      <circle cx="102" cy="102" r="${R}" fill="none" stroke="url(#${gradId})" stroke-width="13" stroke-linecap="round"
+        transform="rotate(-90 102 102)" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${dashOff}"
+        style="filter:drop-shadow(0 0 11px ${c2});" />
+    </svg>
+    <div class="tv-gyro-center">
+      <div class="tv-gyro-pct">%${clamped}</div>
+      <div class="tv-gyro-lbl">${esc(centerLbl)}</div>
+      <div class="tv-gyro-cnt">${esc(subCount)}</div>
+      <div class="tv-gyro-sub">TALEBE</div>
+    </div>
+  </div>`;
+}
+
+// 1) Override Slide 1 HUD with Adaptive Pagination (<=6 groups -> 1 page; >=7 -> balanced split, never 1 alone!) & 3D Assets
+renderTodayHudSlide56 = function (an, subPage) {
+  const baseDur = (tvConfig.slideSec || 16) * 1000;
+  const totalGrps = an.groupStatuses.length;
+  // Adaptive balanced pagination: <=6 groups ALL fit cleanly on 1 single page; >=7 split evenly (e.g. 7 -> 4+3, 8 -> 4+4)
+  const totalPages = totalGrps <= 6 ? 1 : Math.ceil(totalGrps / 6);
+  const perPage = totalPages === 1 ? Math.max(1, totalGrps) : Math.ceil(totalGrps / totalPages);
+  const curPage = subPage % totalPages;
+  const slice = an.groupStatuses.slice(curPage * perPage, (curPage + 1) * perPage);
+  const restFooter = an.groupStatuses.filter(g => !slice.includes(g));
+  const isDense56 = slice.length >= 5;
+
+  let hafAV = 0, hafAT = 0, hafBV = 0, hafBT = 0;
+  an.groupStatuses.forEach(g => {
+    if (g.isHz) return;
+    if (g.neviLabel === "Hafızlık B") { hafBV += g.verdi; hafBT += g.total; }
+    else { hafAV += g.verdi; hafAT += g.total; }
+  });
+  const hafTotAct = an.haf.verdi + an.haf.vermedi;
+  const hzTotAct = an.hz.verdi + an.hz.vermedi;
+  const gearSvg = `<svg class="tv-hud-gear" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z"/></svg>`;
+
+  return {
+    totalPages, durMs: baseDur, slideMode: "normal", confetti: false, redzone: false, stinger: "DAİMİ • TELEMETRİ",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-hud-head">
+        <div class="tv-hud-title-box">
+          ${gearSvg}
+          <div>
+            <div class="tv-hud-title-main">BUGÜN CANLI DERS DURUMU <span>• SLAYT ${tvSlideIdx + 1}/${tvSlides.length || 1}</span></div>
+            <div class="tv-hud-title-sub">MEDRESE GENEL DURUMU • GERÇEK ZAMANLI 3D TELEMETRİ AKIŞI</div>
+          </div>
+        </div>
+        <div class="tv-hud-sig-pill">
+          <span class="tv-hud-sig-dot"></span>
+          <span>${an.allGroupsDone ? `TÜM YOKLAMALAR TAMAM • ${totalGrps} GRUP` : `SİNYAL AKTİF • ${an.waitingGroups.length} GRUP BEKLENİYOR`}</span>
+        </div>
+      </div>
+
+      <div class="tv-hud-grid">
+        <div class="tv-hud-left">
+          <div class="tv-hud-panel tv-stagger" style="--d:0ms;">
+            <span class="tv-hud-brk tl"></span><span class="tv-hud-brk tr"></span><span class="tv-hud-brk bl"></span><span class="tv-hud-brk br"></span>
+            <div class="tv-hud-panel-bar">
+              <div class="tv-hud-panel-title">HAFIZLIK &amp; HAFIZLIK B <span>• %${an.haf.pct}</span></div>
+              <span class="tv-hud-panel-tag">TELEMETRİ // HAF</span>
+            </div>
+            <div class="tv-hud-gauge-body">
+              ${buildGyro3dHtml57(an.haf.pct, "hudHafGrad57", "#fef08a", "#eab308", "VERDİ", `${an.haf.verdi}/${hafTotAct || 0}`, false)}
+              <div class="tv-hud-metrics">
+                <div class="tv-hud-m-row is-ok"><span>Hafızlık:</span><strong>${hafAV}/${hafAT}</strong></div>
+                <div class="tv-hud-m-row is-gold"><span>Hafızlık B:</span><strong>${hafBV}/${hafBT}</strong></div>
+                <div class="tv-hud-m-row ${an.haf.vermedi > 0 ? "is-bad" : "is-ok"}"><span>Vermedi / İzin:</span><strong>${an.haf.vermedi} / ${an.haf.izin}</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tv-hud-panel tv-stagger" style="--d:120ms;">
+            <span class="tv-hud-brk tl"></span><span class="tv-hud-brk tr"></span><span class="tv-hud-brk bl"></span><span class="tv-hud-brk br"></span>
+            <div class="tv-hud-panel-bar">
+              <div class="tv-hud-panel-title">HAZIRLIK EZBER <span>• %${an.hz.pct}</span></div>
+              <span class="tv-hud-panel-tag">TELEMETRİ // HZR</span>
+            </div>
+            <div class="tv-hud-gauge-body">
+              ${buildGyro3dHtml57(an.hz.pct, "hudHzGrad57", "#a7f3d0", "#10b981", "VERDİ", `${an.hz.verdi}/${hzTotAct || 0}`, true)}
+              <div class="tv-hud-metrics">
+                <div class="tv-hud-m-row is-ok"><span>Verdi:</span><strong>${an.hz.verdi}</strong></div>
+                <div class="tv-hud-m-row ${an.hz.vermedi > 0 ? "is-bad" : "is-ok"}"><span>Vermedi:</span><strong>${an.hz.vermedi}</strong></div>
+                <div class="tv-hud-m-row is-gold"><span>İzin / Hasta:</span><strong>${an.hz.izin}</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tv-hud-panel tv-stagger" style="--d:180ms;">
+          <span class="tv-hud-brk tl"></span><span class="tv-hud-brk tr"></span><span class="tv-hud-brk bl"></span><span class="tv-hud-brk br"></span>
+          <div class="tv-hud-panel-bar">
+            <div class="tv-hud-panel-title">${ICONS.chart} <span>GRUP YOKLAMA TELEMETRİSİ</span></div>
+            <span class="tv-hud-panel-tag">SAYFA ${curPage + 1}/${totalPages} • ${totalGrps} GRUP</span>
+          </div>
+          <div class="tv-hud-grp-body">
+            <div class="tv-hud-grp-list ${isDense56 ? "is-dense-56" : ""}">
+              ${slice.map((g, idx) => {
+                const stCls = g.waiting ? "is-wait" : (g.vermedi === 0 ? "is-ok" : "is-bad");
+                const gPct = (g.verdi + g.vermedi) > 0 ? Math.round((g.verdi / (g.verdi + g.vermedi)) * 100) : 0;
+                const pillTxt = g.waiting ? "⏳ YOKLAMA BEKLENİYOR" : (g.vermedi === 0 ? `✅ SIFIR ZAYİAT • %100` : `⚠️ ${g.vermedi} VERMEDİ • %${gPct}`);
+                return `<div class="tv-hud-grp-mod ${stCls} tv-stagger-left" style="--d:${idx * 85}ms;">
+                  <div class="tv-hud-gm-top">
+                    <div class="tv-hud-gm-name"><span>${esc(g.title)}</span><span class="tv-hud-gm-nevi">${esc(g.neviLabel)}</span></div>
+                    <span class="tv-hud-gm-pill ${stCls}">${pillTxt}</span>
+                  </div>
+                  <div class="tv-hud-gm-bot">
+                    ${buildLedBarHtml56(g)}
+                    <img src="tv-assets/tv-hud-radar-3d.png?v=57" alt="" class="tv-hud-radar-3d ${stCls}" />
+                    <div class="tv-hud-gm-count"><strong>${g.verdi}/${g.total}</strong><span>TALEBE</span></div>
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>
+            ${restFooter.length ? `<div class="tv-hud-foot-strip"><span>${restFooter.map(g => `${esc(g.title)}: <strong>${g.waiting ? "Bekleniyor" : `${g.verdi}/${g.total}`}</strong>`).join(" &nbsp;•&nbsp; ")}</span></div>` : ""}
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+// 2) Override Slide 3 Weekly Arena with 3D Glass Cylinders + 3D Flame Crown + 3D VS Shield + 3D Flame/Rocket Icons
+renderWeeklyArenaSlide56 = function (an) {
+  const ar = computeWeeklyArena56(an);
+  const baseDur = (tvConfig.slideSec || 16) * 1000;
+  const isUp = ar.totalDelta >= 0;
+  const scoreTxt = ar.hasPrev
+    ? (ar.totalDelta > 0 ? `+${ar.totalDelta}% ÖNDEYİZ` : (ar.totalDelta < 0 ? `${ar.totalDelta}% GERİDE` : "GEÇEN HAFTA İLE EŞİT"))
+    : `BU HAFTA ORTALAMA %${ar.curAvg}`;
+
+  return {
+    totalPages: 1, durMs: Math.max(baseDur, 18000), slideMode: "normal", confetti: false, redzone: false, stinger: "HAFTALIK GELİŞİM ARENASI",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico">${ICONS.bolt}</span><span>HAFTALIK GELİŞİM ARENASI • BU HAFTA vs GEÇEN HAFTA</span></div>
+        <span class="tv-arena-head-pill ${!isUp ? "is-down" : ""}">⚡ HAFTALIK SKOR: ${esc(scoreTxt)}</span>
+      </div>
+
+      <div class="tv-arena-layout" style="padding-top:26px;">
+        <div class="tv-arena-days">
+          ${ar.days.map((d, di) => {
+            const isBest = ar.bestDay && ar.bestDay.idx === d.idx;
+            const isDownDay = d.diff !== null && d.diff < 0;
+            const litSegs = d.cPct !== null ? Math.max(1, Math.round((d.cPct / 100) * 12)) : 0;
+            const segs = Array.from({ length: 12 }, (_, si) => {
+              const on = si < litSegs;
+              return `<span class="tv-cyl-disc ${on ? "is-on" : ""} ${on && isDownDay && !isBest ? "is-down-disc" : ""}" style="--sd:${(di * 60 + si * 36)}ms;"></span>`;
+            }).join("");
+            const vsCls = d.diff === null ? "is-flat" : (d.diff > 0 ? "is-up" : (d.diff < 0 ? "is-down" : "is-flat"));
+            const diffTxt = d.isFuture ? "Bekleniyor" : (d.diff === null ? (d.cPct !== null ? "İlk Kayıt" : "—") : (d.diff > 0 ? `▲ +${d.diff}%` : (d.diff < 0 ? `▼ ${d.diff}%` : "• %0")));
+            return `<div class="tv-day-duel-card ${isBest ? "is-best-day" : ""} ${d.isFuture ? "is-future" : ""} tv-stagger" style="--d:${di * 70}ms;">
+              ${isBest ? `<img src="tv-assets/tv-3d-crown-flame.png?v=57" alt="" class="tv-3d-crown-img" />` : ""}
+              <div class="tv-day-lbl">${esc(d.name)}</div>
+              <div class="tv-cyl-wrap">
+                <div class="tv-cyl-cap is-top"></div>
+                <div class="tv-cyl-glass">${segs}</div>
+                <div class="tv-cyl-cap is-bot"></div>
+              </div>
+              ${isBest ? `<span class="tv-best-day-pill-in">🔥 EN İYİ GÜN</span>` : ""}
+              <div class="tv-day-pct">${d.cPct !== null ? `%${d.cPct}` : "—"}</div>
+              <div class="tv-day-vs-pill ${vsCls}">
+                <span class="tv-day-vs-prev">${d.pPct !== null ? `Geçen %${d.pPct}` : "Geçen —"}</span>
+                <span class="tv-day-vs-diff">${diffTxt}</span>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+
+        <div class="tv-arena-side">
+          <div class="tv-duel-board tv-stagger" style="--d:160ms;">
+            <div class="tv-duel-kicker">DUEL SKORBORD</div>
+            <div class="tv-duel-arcs">
+              ${buildDuelArcSvg56(ar.curAvg, "duelCur57", "#a7f3d0", "#10b981", "BU HAFTA", false)}
+              <img src="tv-assets/tv-3d-vs-shield.png?v=57" alt="VS" class="tv-3d-vs-img" />
+              ${buildDuelArcSvg56(ar.prevAvg, "duelPrev57", "#fed7aa", "#f97316", "GEÇEN HAFTA", true)}
+            </div>
+            <div class="tv-duel-delta-hex ${!isUp ? "is-down" : ""}">${ar.totalDelta >= 0 ? "▲" : "▼"} ${esc(scoreTxt)}</div>
+          </div>
+
+          <div class="tv-arena-kpi tv-stagger" style="--d:240ms;">
+            <div class="tv-arena-kpi-ico is-3d"><img src="tv-assets/tv-3d-flame-ico.png?v=57" alt="" /></div>
+            <div style="min-width:0;">
+              <div class="tv-arena-kpi-kicker">EN İYİ GÜN</div>
+              <div class="tv-arena-kpi-big">${ar.bestDay ? `${esc(ar.bestDay.name)} (%${ar.bestDay.cPct})` : "Hazırlanıyor"}</div>
+              <div class="tv-arena-kpi-sub">${ar.bestDay ? `${ar.bestDay.cVerdi}/${ar.bestDay.cTot} Talebe Dersini Verdi` : "Bu haftanın verileri toplanıyor"}</div>
+            </div>
+          </div>
+
+          <div class="tv-arena-kpi is-rise tv-stagger" style="--d:320ms;">
+            <div class="tv-arena-kpi-ico is-3d"><img src="tv-assets/tv-3d-rocket-ico.png?v=57" alt="" /></div>
+            <div style="min-width:0;">
+              <div class="tv-arena-kpi-kicker">EN HIZLI YÜKSELEN</div>
+              <div class="tv-arena-kpi-big">${ar.topRiser ? `${esc(ar.topRiser.title)} (${ar.topRiser.delta >= 0 ? "+" : ""}${ar.topRiser.delta}%)` : "Hazırlanıyor"}</div>
+              <div class="tv-arena-kpi-sub">${ar.topRiser ? `%${ar.topRiser.pp} → %${ar.topRiser.cp} • ${esc(ar.topRiser.neviLabel)}` : "Grup karşılaştırması bekleniyor"}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+// 3) Override Slide 4 Kırmızı Bölge: Stamp on ALL Cards (#1..#8+) + Ultra-Dramatic #1 Throne!
+renderRedZoneWithFreed55 = function (key, an, subPage) {
+  const baseDur = (tvConfig.slideSec || 16) * 1000;
+  const isS2 = key === "redzone_2";
+  const cKey = tvActiveConceptKey;
+  const cm = RED_CONCEPT_META[cKey] || RED_CONCEPT_META.storm;
+
+  if (!IS_DEMO_MODE && !an.hafGroupsDone) {
+    return {
+      totalPages: 1, durMs: baseDur, slideMode: "normal", concept: cKey, confetti: false, redzone: false, isRed: false, stinger: "YOKLAMA BEKLENİYOR",
+      html: `<div class="tv-slide-wrap"><div class="tv-center-state" style="border-color:var(--tv-gold);"><div class="tv-center-title" style="color:var(--tv-gold-bright);">YOKLAMA BEKLENİYOR</div><div class="tv-center-desc">Tüm Hafızlık &amp; Hafızlık B grupları tamamlandığında Kırmızı Bölge otomatik açılır.</div><div class="tv-wait-chips">${(an.waitingHafGroups || an.waitingGroups).map(g => `<span class="tv-status-pill is-wait">${esc(g.title)}</span>`).join("")}</div></div></div>`
+    };
+  }
+
+  const activeRed = (an.todayVermeyenler || []).slice();
+  const freedAll = getEffectiveFreedToday55(an);
+  const freedIds = new Set(freedAll.map(f => f.id));
+
+  const freedForScene = freedAll.slice(0, 4).map(f => ({
+    id: f.id, name: f.name, groupTitle: f.groupTitle, neviLabel: f.neviLabel, photoUrl: f.photoUrl || "",
+    streak: Math.max(2, Number(f.prevStreak) || 2), weeklyVermedi: Math.max(2, Number(f.prevVermedi) || 3),
+    missedDays: [], _isFreedToday: true, _freedLabel: f.label || "Kırmızı Bölgeden Çıktı!"
+  }));
+  const filteredActive = activeRed.filter(x => !freedIds.has(x.id));
+  const combined = freedForScene.concat(filteredActive);
+
+  if (!combined.length) {
+    return {
+      totalPages: 1, durMs: baseDur, slideMode: "normal", concept: cKey, confetti: true, redzone: false, isRed: false, stinger: "TEMİZ LİSTE",
+      html: `<div class="tv-slide-wrap"><div class="tv-center-state" style="border-color:#34d399;"><div class="tv-center-title" style="color:#a7f3d0;">ELHAMDÜLİLLAH • KIRMIZI BÖLGE BOŞ!</div></div></div>`
+    };
+  }
+
+  const totalPages = Math.max(1, Math.ceil(combined.length / 8));
+  const pageIdx = subPage % totalPages;
+  const slice = combined.slice(pageIdx * 8, (pageIdx + 1) * 8);
+  const hasFreedOnPage = pageIdx === 0 && freedForScene.length > 0;
+  const title = isS2 ? cm.s2Title : `${cm.s1Title}${cm.s1Stamp ? ` • ${cm.s1Stamp}` : ""}`;
+  const stamp = isS2 ? cm.s2Stamp : cm.s1Stamp;
+
+  const startRank = pageIdx * 8 + 1;
+  let bodyHtml = "";
+  const makeHeroCard = (st, rank, is1) => {
+    const b = getBadge(st, false);
+    const fAttr = st._isFreedToday ? ` data-freed-id="${esc(st.id)}"` : "";
+    const rankLabel = is1 ? (isS2 ? "🚨 #1 TOP MOST WANTED" : "🚨 #1 BAŞ ARANAN • EN KRİTİK") : `#${rank}`;
+    return `<div class="tv-podium-hero ${is1 ? "is-rank1" : ""}"${fAttr}>
+      <span class="tv-rank-badge">${rankLabel}</span>
+      ${st._isFreedToday ? `<div class="tv-kurtuldu-stamp">✅ KURTULDU!</div>` : ""}
+      <div class="tv-hero-photo">
+        ${is1 ? `<div class="tv-rank1-hazard-ring"></div>` : ""}
+        <div class="tv-hero-photo-in">${st.photoUrl ? `<img src="${esc(st.photoUrl)}" />` : `<div class="tv-coin-avatar is-crimson">${esc(getInitials(st.name))}</div>`}</div>
+        ${stamp ? `<span class="tv-photo-stamp">${esc(stamp)}</span>` : ""}
+      </div>
+      <div class="tv-hero-name">${esc(st.name)}</div>
+      <div class="tv-hero-grp">${esc(st.groupTitle)} • ${esc(st.neviLabel)}</div>
+      <span class="tv-alert-chip ${b.cls}">${esc(b.text)}</span>
+    </div>`;
+  };
+  const makeBaseCard = (st, rank) => {
+    const b = getBadge(st, false);
+    const fAttr = st._isFreedToday ? ` data-freed-id="${esc(st.id)}"` : "";
+    return `<div class="tv-podium-base"${fAttr}>
+      ${st._isFreedToday ? `<div class="tv-kurtuldu-stamp" style="font-size:19px;padding:7px 14px;">✅ KURTULDU!</div>` : ""}
+      <div class="tv-base-rank">#${rank}</div>
+      <div class="tv-base-photo-wrap">
+        <div class="tv-base-photo">${st.photoUrl ? `<img src="${esc(st.photoUrl)}" />` : `<div class="tv-coin-avatar is-crimson">${esc(getInitials(st.name))}</div>`}</div>
+        ${stamp ? `<span class="tv-base-stamp">${esc(stamp)}</span>` : ""}
+      </div>
+      <div class="tv-base-name">${esc(st.name)}</div>
+      <div class="tv-base-grp">${esc(st.groupTitle)} • ${esc(st.neviLabel)}</div>
+      <span class="tv-alert-chip ${b.cls}">${esc(b.text)}</span>
+    </div>`;
+  };
+
+  if (pageIdx === 0) {
+    const top3 = slice.slice(0, 3), bot5 = slice.slice(3, 8);
+    const orderedTop = [];
+    if (top3[1]) orderedTop.push({ rank: 2, st: top3[1] });
+    if (top3[0]) orderedTop.push({ rank: 1, st: top3[0] });
+    if (top3[2]) orderedTop.push({ rank: 3, st: top3[2] });
+    const topHtml = `<div class="tv-pyramid-top">${orderedTop.map(({ rank, st }) => makeHeroCard(st, rank, rank === 1)).join("")}</div>`;
+    const botHtml = bot5.length ? `<div class="tv-pyramid-bot">${bot5.map((st, i) => makeBaseCard(st, i + 4)).join("")}</div>` : "";
+    bodyHtml = `<div class="tv-pyramid-stage ${bot5.length ? "" : "is-top-only"}">${topHtml}${botHtml}</div>`;
+  } else if (slice.length <= 4) {
+    bodyHtml = `<div class="tv-red-row-few">${slice.map((st, i) => makeHeroCard(st, startRank + i, false)).join("")}</div>`;
+  } else {
+    bodyHtml = `<div class="tv-red-grid-8">${slice.map((st, i) => makeBaseCard(st, startRank + i)).join("")}</div>`;
+  }
+
+  const allClearedAfter = filteredActive.length === 0;
+  const pillStr = `${filteredActive.length} Talebe${freedForScene.length ? ` • ${freedForScene.length} Kurtuldu` : ""}${totalPages > 1 ? ` • Sayfa ${pageIdx + 1}/${totalPages}` : ""} • ${isS2 ? "2/2" : "1/2"}`;
+  const durMs = hasFreedOnPage ? Math.max(Math.round(baseDur * 1.5), 18500) : Math.round(baseDur * 1.5);
+
+  return {
+    totalPages, durMs, slideMode: "redzone", concept: cKey, confetti: false,
+    redzone: cKey === "storm" || cKey === "lava" || cKey === "radar", isRed: true,
+    stinger: isS2 ? cm.stinger2 : cm.stinger1,
+    hasFreedScene: hasFreedOnPage,
+    allClearedAfter,
+    html: `<div class="tv-slide-wrap"><div class="tv-redzone-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico is-red">${ICONS.bolt}</span><span>${esc(title)}</span></div>
+        <span class="tv-slide-pill">${esc(pillStr)}</span>
+      </div>
+      ${bodyHtml}
+      <div id="tvAllFreedBanner" class="tv-all-freed-banner hidden">
+        <div style="font-size:44px;font-weight:900;color:#fef08a;">ELHAMDÜLİLLAH!</div>
+        <div style="font-size:26px;font-weight:700;margin-top:8px;">Bugün Kırmızı Bölgedeki Herkes Kurtuldu!</div>
+      </div>
+      ${hasFreedOnPage ? buildFreedHeroOverlayHtml55(freedForScene) : ""}
+    </div></div>`
+  };
+};
+
+// 4) Override Slide 5 Monthly Recap with Full 3D Trophy, 3D Laurel Wreath Frames, 3D Book Shield, 3D Sun Medal/Rocket + "AYLIK TOPLAM DERS VEREN"
+buildSifirTrioHtml56 = function (list, offset) {
+  if (!list.length) {
+    return `<div style="font-size:24px;font-weight:800;color:#94a3b8;">Sıfır Zayiat listesi hazırlanıyor...</div>`;
+  }
+  const n = list.length;
+  const pick = [];
+  for (let i = 0; i < Math.min(3, n); i++) {
+    const absIdx = (offset + i) % n;
+    pick.push({ rank: absIdx + 1, st: list[absIdx] });
+  }
+  const visual = pick.length === 3 ? [pick[1], pick[0], pick[2]] : pick;
+  return visual.map((item, vi) => {
+    const isCenter = (pick.length === 3 && vi === 1) || (pick.length === 1);
+    return `<div class="tv-m-star-item ${isCenter ? "is-center" : ""}">
+      <div class="tv-m-star-wreath">
+        <div class="tv-m-star-av">
+          ${item.st.photoUrl ? `<img src="${esc(item.st.photoUrl)}" />` : `<div class="tv-coin-avatar" style="font-size:${isCenter ? 42 : 34}px;">${esc(getInitials(item.st.name))}</div>`}
+        </div>
+        <img src="tv-assets/tv-frame-gold.png" alt="" class="tv-gold-frame-img" />
+        <span class="tv-m-star-rk">#${item.rank}</span>
+      </div>
+      <div class="tv-m-star-nm">${esc(item.st.name)}</div>
+      <div class="tv-m-star-meta">${esc(item.st.groupTitle)} • ${item.st.v} Gün</div>
+    </div>`;
+  }).join("");
+};
+
+function buildMonthlyDotsHtml57(curIdx, pages) {
+  if (pages <= 1) return "";
+  return `<span class="tv-m-star-dots">${Array.from({ length: pages }, (_, i) => `<i class="${i === curIdx ? "is-on" : ""}"></i>`).join("")}</span>`;
+}
+
+startMonthlySifirRotation56 = function () {
+  clearInterval(tvMonthlyStarTimer56);
+  if (!tvLastMonthlySifir56 || tvLastMonthlySifir56.length <= 3 || tvPaused) return;
+  tvMonthlyStarTick56 = 0;
+  tvMonthlyStarTimer56 = setInterval(() => {
+    const box = $("tvMonthlySifirTrio");
+    const cnt = $("tvMonthlySifirPage");
+    if (!box) { clearInterval(tvMonthlyStarTimer56); return; }
+    const n = tvLastMonthlySifir56.length;
+    const pages = Math.ceil(n / 3);
+    tvMonthlyStarTick56 = (tvMonthlyStarTick56 + 1) % pages;
+    const offset = tvMonthlyStarTick56 * 3;
+    box.classList.add("is-fading");
+    setTimeout(() => {
+      if ($("tvMonthlySifirTrio")) {
+        $("tvMonthlySifirTrio").innerHTML = buildSifirTrioHtml56(tvLastMonthlySifir56, offset);
+        $("tvMonthlySifirTrio").classList.remove("is-fading");
+      }
+      if (cnt) cnt.innerHTML = `${n} Talebe • Sıfır Zayiat (${tvMonthlyStarTick56 + 1}/${pages})${buildMonthlyDotsHtml57(tvMonthlyStarTick56, pages)}`;
+    }, 240);
+  }, 5000);
+};
+
+renderMonthlyRecapSlide56 = function (an) {
+  const mr = computeMonthlyRecap56(an);
+  tvLastMonthlySifir56 = mr.sifirList;
+  const nSifir = mr.sifirList.length;
+  const pages = Math.max(1, Math.ceil(nSifir / 3));
+  const baseDur = (tvConfig.slideSec || 16) * 1000;
+  const durMs = nSifir > 3 ? Math.max(baseDur, Math.min(35000, pages * 5000)) : Math.max(baseDur, 18000);
+  const topStudent = mr.sifirList[0] || null;
+
+  return {
+    totalPages: 1, durMs, slideMode: "stars", confetti: true, redzone: false, stinger: "AYIN ÖZETİ • REKORLAR",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico">🏆</span><span>AYIN ÖZETİ • ${esc(mr.pmName)} REKORLARI</span></div>
+        <span class="tv-slide-pill">🗓️ Ayın İlk 7 Günü • Özel Yayın</span>
+      </div>
+
+      <div class="tv-month-grid">
+        <div class="tv-m-card tv-m-hero tv-stagger" style="--d:0ms;">
+          <div>
+            <div class="tv-m-kicker">🏆 AYIN ŞAMPİYON GRUBU</div>
+            <div class="tv-m-grp-big">${mr.champGroup ? esc(mr.champGroup.title) : "Hazırlanıyor"}</div>
+          </div>
+          <div class="tv-m-trophy-wrap">
+            <div class="tv-m-rays"></div>
+            <img src="tv-assets/tv-3d-trophy-podium.png?v=57" alt="" class="tv-m-trophy-img" />
+          </div>
+          <div>
+            <div class="tv-m-pct-big">${mr.champGroup ? `%${mr.champGroup.pct}` : "%0"}</div>
+            <div class="tv-m-delta-pill">${mr.champGroup ? (mr.champGroup.delta >= 0 ? `+${mr.champGroup.delta}% Rekor Artış` : `${mr.champGroup.delta}% Değişim`) : "Aylık Şampiyon"}</div>
+            <div class="tv-m-hero-foot">${mr.champGroup ? `${mr.champGroup.activeDays} Gün Aktif • Hocası: ${esc(mr.champGroup.leader)}` : "Veriler ay sonunda otomatik hesaplanır"}</div>
+          </div>
+        </div>
+
+        <div class="tv-m-card tv-m-sifir tv-stagger" style="--d:110ms;">
+          <div>
+            <div class="tv-m-kicker">🌟 AYIN SIFIR ZAYİAT YILDIZLARI</div>
+            <div class="tv-m-sub">Ay Boyunca Hiç Kaçırmayanlar (0 Vermedi)</div>
+          </div>
+          <div id="tvMonthlySifirTrio" class="tv-m-sifir-trio">${buildSifirTrioHtml56(mr.sifirList, 0)}</div>
+          <span id="tvMonthlySifirPage" class="tv-m-sifir-pill">${nSifir} Talebe • Sıfır Zayiat${pages > 1 ? ` (1/${pages})` : ""}${buildMonthlyDotsHtml57(0, pages)}</span>
+        </div>
+
+        <div class="tv-m-card tv-m-total tv-stagger" style="--d:190ms;">
+          <div>
+            <div class="tv-m-kicker">📖 AYLIK TOPLAM DERS VEREN</div>
+            <div class="tv-m-sub">Ay Boyunca Kaydedilen Dersler</div>
+          </div>
+          <div class="tv-m-book-wrap">
+            <div class="tv-m-book-glow"></div>
+            <img src="tv-assets/tv-3d-book-emblem.png?v=57" alt="" class="tv-m-book-img" />
+          </div>
+          <div class="tv-m-giant-num">${mr.totalVerdi.toLocaleString("tr-TR")}</div>
+          <div class="tv-m-sub-pills">
+            <span class="tv-m-sub-pill">%${mr.overallPct} Genel Başarı</span>
+            <span class="tv-m-sub-pill is-gold">${mr.totalActiveDays} Ders Günü</span>
+          </div>
+        </div>
+
+        <div class="tv-m-card tv-m-bottom tv-stagger" style="--d:270ms;">
+          <div class="tv-m-bot-half">
+            <div class="tv-m-bot-ico is-3d"><img src="tv-assets/tv-3d-sun-medal.png?v=57" alt="" /></div>
+            <div style="min-width:0;">
+              <div class="tv-m-bot-kicker">AYIN SIFIR ZAYİAT BİRİNCİSİ</div>
+              <div class="tv-m-bot-val">${topStudent ? esc(topStudent.name) : "Hazırlanıyor"}</div>
+              <div class="tv-m-bot-sub">${topStudent ? `${esc(topStudent.groupTitle)} • ${topStudent.v} Gün Kesintisiz (%100)` : "0 Vermedi • %80+ Katılım"}</div>
+            </div>
+          </div>
+          <div class="tv-m-bot-div"></div>
+          <div class="tv-m-bot-half">
+            <div class="tv-m-bot-ico is-3d"><img src="tv-assets/tv-3d-rocket-ico.png?v=57" alt="" /></div>
+            <div style="min-width:0;">
+              <div class="tv-m-bot-kicker">EN ÇOK YÜKSELEN GRUP</div>
+              <div class="tv-m-bot-val">${mr.riserGroup ? `${esc(mr.riserGroup.title)} (${mr.riserGroup.delta >= 0 ? "+" : ""}${mr.riserGroup.delta}%)` : "Hazırlanıyor"}</div>
+              <div class="tv-m-bot-sub">${mr.riserGroup ? `%${mr.riserGroup.p2Pct} → %${mr.riserGroup.pct} • ${esc(mr.riserGroup.neviLabel)}` : "Aylık gelişim karşılaştırması"}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+};

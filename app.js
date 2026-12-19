@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist61 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist61";
+      ? `Jhenaidah Farukiye • v.ist62 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist62";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10762,7 +10762,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist61", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist62", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12918,7 +12918,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist61): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist62): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13175,7 +13175,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist61)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist62)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13241,7 +13241,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist61) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist62) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13375,7 +13375,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist61)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist62)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -16547,4 +16547,90 @@ populateYoneticiTvFields = function () {
     const val = ["spotlight", "podium", "auto"].includes(meta.monthly_star_style) ? meta.monthly_star_style : "spotlight";
     $("tvMonthlyStarStyleSel").value = val;
   }
+};
+
+
+// ============================================================================
+// v=ist62 HP ENGINE UPGRADE:
+// - 🏖️ Pazar & Resmi Tatil Özel Ekranı (Yönetici Onay Kutusu + Smart TV Kumandası 1-Dokunuş Kontrol)
+// ============================================================================
+function syncRemoteHolUi62(meta) {
+  const m = meta || {};
+  const ov = (m.holiday_override && typeof m.holiday_override === "object") ? m.holiday_override : null;
+  let activeMode = "auto";
+  if (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt))) activeMode = "force_on";
+  else if (ov && ov.mode === "force_off" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt))) activeMode = "force_off";
+
+  if ($("remHolForceOnBtn")) $("remHolForceOnBtn").classList.toggle("is-active", activeMode === "force_on");
+  if ($("remHolAutoBtn")) $("remHolAutoBtn").classList.toggle("is-active", activeMode === "auto");
+  if ($("remHolForceOffBtn")) $("remHolForceOffBtn").classList.toggle("is-active", activeMode === "force_off");
+
+  const badge = $("remHolModeBadge");
+  if (badge) {
+    badge.classList.remove("is-force-on", "is-force-off");
+    if (activeMode === "force_on") {
+      badge.textContent = "🔒 Şimdi Açık";
+      badge.classList.add("is-force-on");
+    } else if (activeMode === "force_off") {
+      badge.textContent = "✅ Geçici Kapalı";
+      badge.classList.add("is-force-off");
+    } else {
+      badge.textContent = "🤖 Otomatik";
+    }
+  }
+}
+
+const _origOpenTvRemote62 = openTvRemoteSheet50;
+openTvRemoteSheet50 = async function () {
+  await _origOpenTvRemote62();
+  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  syncRemoteHolUi62(meta);
+};
+
+if ($("remHolForceOnBtn")) {
+  $("remHolForceOnBtn").addEventListener("click", async () => {
+    const exp = Date.now() + 12 * 3600 * 1000;
+    await sendTvRemotePatch50(m => {
+      m.holiday_override = { mode: "force_on", expiresAt: exp, ts: Date.now() };
+    }, "🏖️ TV: Pazar / Tatil Özel Ekranı açıldı!");
+    syncRemoteHolUi62((tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {});
+  });
+}
+if ($("remHolAutoBtn")) {
+  $("remHolAutoBtn").addEventListener("click", async () => {
+    await sendTvRemotePatch50(m => {
+      m.holiday_override = { mode: "auto", expiresAt: 0, ts: Date.now() };
+    }, "🤖 TV: Pazar / Tatil ekranı Otomatik Moda alındı");
+    syncRemoteHolUi62((tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {});
+  });
+}
+if ($("remHolForceOffBtn")) {
+  $("remHolForceOffBtn").addEventListener("click", async () => {
+    const exp = Date.now() + 12 * 3600 * 1000;
+    await sendTvRemotePatch50(m => {
+      m.holiday_override = { mode: "force_off", expiresAt: exp, ts: Date.now() };
+    }, "✅ TV: Tatil ekranı geçici kapatıldı (Normal Slaytlar aktif)");
+    syncRemoteHolUi62((tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {});
+  });
+}
+
+const _origPack60_62 = packTvMetaIntoConfig45;
+packTvMetaIntoConfig45 = function (cfg, readDom = false) {
+  const out = _origPack60_62(cfg, readDom);
+  const en = { ...(out.enabled_slides || {}) };
+  const prevMeta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  const holOn = (readDom && $("tvHolidayScreenChk"))
+    ? Boolean($("tvHolidayScreenChk").checked)
+    : (prevMeta.holiday_screen_enabled !== false);
+  en._meta = { ...prevMeta, holiday_screen_enabled: holOn };
+  out.enabled_slides = en;
+  return out;
+};
+
+const _origPop60_62 = populateYoneticiTvFields;
+populateYoneticiTvFields = function () {
+  _origPop60_62();
+  const en = (tvAdminConfig && tvAdminConfig.enabled_slides) || {};
+  const meta = en._meta || {};
+  if ($("tvHolidayScreenChk")) $("tvHolidayScreenChk").checked = meta.holiday_screen_enabled !== false;
 };

@@ -1,13 +1,13 @@
-// Jhenaidah Farukiye - Offline-First App Shell + Auto-Update Push SW (v=ist61)
-const SHELL_CACHE = "farukiye-shell-ist61";
+// Jhenaidah Farukiye - Offline-First App Shell + Auto-Update Push SW (v=ist62)
+const SHELL_CACHE = "farukiye-shell-ist62";
 const PRECACHE_ASSETS = [
   "./",
   "index.html",
-  "style.css?v=ist51",
-  "app.js?v=ist61",
+  "style.css?v=ist52",
+  "app.js?v=ist62",
   "tv.html",
-  "tv.css?v=ist61",
-  "tv.js?v=ist61",
+  "tv.css?v=ist62",
+  "tv.js?v=ist62",
   "manifest.json?v=3",
   "favicon-192x192.png?v=2",
   "favicon-32x32.png?v=2",
@@ -37,7 +37,7 @@ self.addEventListener("activate", (event) => {
       .then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }))
       .then((clients) => {
         clients.forEach((client) => {
-          try { client.postMessage({ type: "FARUKIYE_SW_UPDATED", version: "ist61" }); } catch (_) {}
+          try { client.postMessage({ type: "FARUKIYE_SW_UPDATED", version: "ist62" }); } catch (_) {}
         });
       })
   );

@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist51">
+  <link rel="stylesheet" href="style.css?v=ist52">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -117,6 +117,20 @@
               <option value="tanjiro">⚔️ Tanjiro &amp; Zenitsu</option>
               <option value="luffy">🏴‍☠️ Luffy &amp; Zoro</option>
             </select>
+          </div>
+        </div>
+        <div class="tv-rem-ders-box is-hol-62">
+          <div class="tv-rem-ders-head">
+            <div>
+              <div style="font-weight:800; color:#fef08a; font-size:0.88rem;">🏖️ Pazar / Tatil Günü Ekranı</div>
+              <div style="font-size:0.71rem; color:#cbd5e1;">Pazar ve Tatil günlerinde otomatik özel ekran &amp; Hadis</div>
+            </div>
+            <span id="remHolModeBadge" class="tv-rem-ders-pill">🤖 Otomatik</span>
+          </div>
+          <div class="tv-rem-ders-btns">
+            <button id="remHolForceOnBtn" class="tv-rem-ders-btn" type="button">🔒 Şimdi Aç</button>
+            <button id="remHolAutoBtn" class="tv-rem-ders-btn is-active" type="button">🤖 Otomatik</button>
+            <button id="remHolForceOffBtn" class="tv-rem-ders-btn" type="button">✅ Geçici Kapat</button>
           </div>
         </div>
         <div class="tv-rem-guest-row">
@@ -658,7 +672,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist61</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist62</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -1869,6 +1883,7 @@
           </div>
           <div class="tv-slides-chk-grid" style="margin-top:8px;">
             <label class="donem-chk-item"><input type="checkbox" id="tvDersScreenChk" checked /><span>🚨 Ders Vaktinde "DERS DEVAM EDİYOR!"</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvHolidayScreenChk" checked /><span>🏖️ Pazar &amp; Resmi Tatil Özel Ekranı</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvMorningEnabledChk" checked /><span>🌅 Sabahın İlkleri (Teneffüslerde)</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvNamazScreenChk" checked /><span>🕌 Namaz Vakti Huşu Ekranı</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvSleepEnabledChk" checked /><span>🌌 Gece Uyku Modu</span></label>
@@ -2252,7 +2267,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist61" defer></script>
+  <script src="app.js?v=ist62" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

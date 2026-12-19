@@ -1,5 +1,5 @@
 /* ============================================================================
-   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist61)
+   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist62)
    7 Mevsim + Opsi A Header Ornameni (Kartlara 0% Temas!)
    6 Yarış Modu (Pilot Foto + Komik Balon) • 5 Vermeyen Konsepti • 4m Okunaklılık
    ============================================================================ */
@@ -3255,4 +3255,295 @@ body[data-slide-mode="ders"][data-ders-theme="santri"] .tv-ders-cd-digits {
 }
 body[data-slide-mode="ders"][data-ders-theme="santri"] .tv-ders-prog-wrap {
   margin-top: 9px;
+}
+
+
+/* ============================================================================
+   v=ist62 PAZAR & RESMİ TATİL GÜNÜ ÖZEL YAYIN EKRANI (OPSİ A + ÜSTTE HADİS-İ ŞERİF)
+   ============================================================================ */
+body[data-slide-mode="holiday"] {
+  --tv-bg-img: url("tv-assets/tv-bg-pazar-tatil.jpg?v=62") !important;
+  --tv-scrim: linear-gradient(180deg, rgba(4, 12, 28, 0.50) 0%, rgba(5, 14, 30, 0.24) 38%, rgba(4, 10, 24, 0.56) 100%) !important;
+}
+body[data-slide-mode="holiday"] #tvAmbientCanvas { opacity: 0; }
+body[data-slide-mode="holiday"] .tv-corner-ornament,
+body[data-slide-mode="holiday"] .tv-bottom-ornaments { opacity: 0 !important; pointer-events: none; }
+body[data-slide-mode="holiday"] .tv-header { padding-right: 42px; }
+body[data-slide-mode="holiday"] .tv-photo-bg {
+  animation: tvDersHeroBreath58 22s ease-in-out infinite alternate !important;
+}
+
+.tv-hol-stage-62 {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 26px 14px;
+}
+
+/* ÜST BANT: HAFTANIN HADİS-İ ŞERİFİ (Metin veya PDF Auto-Crop Görsel Uyumlu) */
+.tv-hol-hadis-bar {
+  position: relative;
+  width: 100%;
+  max-width: 1460px;
+  padding: 13px 30px 14px;
+  border-radius: 22px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(253, 224, 71, 0.16), transparent 68%),
+    linear-gradient(160deg, rgba(7, 20, 44, 0.84) 0%, rgba(4, 12, 28, 0.92) 100%);
+  border: 1.8px solid rgba(240, 194, 87, 0.68);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 248, 214, 0.36);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+}
+.tv-hol-hadis-bar.is-pdf-ivory {
+  background: linear-gradient(160deg, rgba(255, 250, 236, 0.96) 0%, rgba(247, 236, 207, 0.94) 100%);
+  border-color: #d4a644;
+}
+.tv-hol-hadis-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 16px;
+  border-radius: 999px;
+  background: rgba(240, 194, 87, 0.16);
+  border: 1px solid rgba(253, 224, 71, 0.52);
+  color: #fef08a;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.tv-hol-hadis-bar.is-pdf-ivory .tv-hol-hadis-kicker {
+  background: rgba(146, 102, 20, 0.14);
+  border-color: rgba(146, 102, 20, 0.45);
+  color: #78350f;
+}
+.tv-hol-hadis-ar {
+  font-family: var(--font-ar);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.32;
+  direction: rtl;
+  color: #fffbeb;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.72);
+  max-width: 100%;
+}
+.tv-hol-hadis-tr {
+  font-size: 20px;
+  font-weight: 600;
+  color: #e2e8f0;
+  line-height: 1.3;
+  max-width: 1280px;
+}
+.tv-hol-hadis-img-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 138px;
+}
+.tv-hol-hadis-img {
+  max-height: 134px;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* ORTA SAHNE: 3D HİLAL & KANDİL EMBLEMİ + LÜKS BUZLU CAM TATİL KARTI */
+.tv-hol-card-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 76px;
+}
+.tv-hol-card {
+  position: relative;
+  width: 1120px;
+  max-width: 92%;
+  padding: 112px 54px 36px;
+  border-radius: 34px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(253, 224, 71, 0.16) 0%, transparent 56%),
+    linear-gradient(175deg, rgba(10, 26, 52, 0.86) 0%, rgba(5, 14, 30, 0.94) 100%);
+  border: 2.8px solid rgba(240, 194, 87, 0.85);
+  box-shadow:
+    0 28px 72px rgba(0, 0, 0, 0.76),
+    0 0 42px rgba(240, 194, 87, 0.22),
+    inset 0 2px 0 rgba(255, 250, 224, 0.45);
+  backdrop-filter: blur(14px);
+}
+/* İç Altın İnce Çerçeve */
+.tv-hol-card::before {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border-radius: 25px;
+  border: 1.2px solid rgba(240, 194, 87, 0.34);
+  pointer-events: none;
+}
+
+/* 3D Altın Hilal & Kandil Emblemi (Kartın Üst Merkezinde Yükselir) */
+.tv-hol-emblem-wrap {
+  position: absolute;
+  top: -102px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 212px;
+  height: 212px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 6;
+}
+.tv-hol-emblem-glow {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.55) 0%, rgba(245, 158, 11, 0.22) 45%, transparent 72%);
+  animation: tvSunPulse 4.2s ease-in-out infinite;
+}
+.tv-hol-emblem-img {
+  position: relative;
+  z-index: 2;
+  width: 196px;
+  height: 196px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 18px rgba(250, 204, 21, 0.45));
+  animation: tvHolEmblemFloat62 4.6s ease-in-out infinite alternate;
+}
+@keyframes tvHolEmblemFloat62 {
+  0% { transform: translateY(0px) rotate(-1.5deg); }
+  100% { transform: translateY(-7px) rotate(1.5deg); }
+}
+
+.tv-hol-title {
+  position: relative;
+  z-index: 3;
+  font-family: var(--font-serif);
+  font-size: 74px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  line-height: 1.06;
+  background: linear-gradient(180deg, #fffbeb 0%, #fde68a 46%, #d99b26 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.78));
+}
+.tv-hol-sub {
+  position: relative;
+  z-index: 3;
+  margin-top: 8px;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 2.2px;
+  color: #ffffff;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.75);
+}
+.tv-hol-orn-divider {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 18px auto 22px;
+  width: 68%;
+  color: #f0c257;
+  font-size: 16px;
+}
+.tv-hol-orn-divider::before,
+.tv-hol-orn-divider::after {
+  content: "";
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(240, 194, 87, 0.85), transparent);
+}
+
+/* Zümrüt-Altın Canlı Geri Sayım Kapsülü */
+.tv-hol-cd-pill {
+  position: relative;
+  z-index: 3;
+  width: 840px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 16px 32px 15px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(6, 58, 50, 0.92) 0%, rgba(4, 34, 34, 0.96) 100%);
+  border: 2px solid rgba(240, 194, 87, 0.85);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 250, 224, 0.36);
+  overflow: hidden;
+}
+.tv-hol-cd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.tv-hol-next-txt {
+  font-size: 25px;
+  font-weight: 800;
+  color: #fffdf7;
+  letter-spacing: 0.4px;
+}
+.tv-hol-cd-right {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.tv-hol-cd-lbl {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #fde68a;
+  text-transform: uppercase;
+}
+.tv-hol-cd-val {
+  font-size: 36px;
+  font-weight: 900;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1.4px;
+  text-shadow: 0 0 16px rgba(253, 224, 71, 0.55);
+}
+.tv-hol-prog-rail {
+  margin-top: 11px;
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(2, 12, 16, 0.85);
+  border: 1px solid rgba(240, 194, 87, 0.35);
+  padding: 1.5px;
+  overflow: hidden;
+}
+.tv-hol-prog-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981 0%, #f0c257 65%, #fffbeb 100%);
+  box-shadow: 0 0 14px rgba(253, 224, 71, 0.72);
+  transition: width 0.8s ease;
+}
+.tv-hol-foot-note {
+  position: relative;
+  z-index: 3;
+  margin-top: 14px;
+  font-size: 17px;
+  font-weight: 600;
+  color: #cbd5e1;
+  letter-spacing: 0.4px;
 }

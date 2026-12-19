@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist61)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist62)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -373,7 +373,7 @@ function startAmbientCanvasLoop() {
       for (const p of fx.particles) { p.phase += 0.026; ctx.fillStyle = `rgba(224, 242, 254, ${(0.25 + 0.55 * Math.abs(Math.sin(p.phase))).toFixed(2)})`; ctx.beginPath(); ctx.arc(p.x % 1920, p.y % 1040, Math.min(2.4, Math.max(1.1, p.r * 0.35)), 0, Math.PI * 2); ctx.fill(); }
     } else if (curSlideMode59 === "stars") {
       for (const p of fx.particles) { p.phase += 0.025; p.y -= 0.45; if (p.y < 110) { p.y = 1040; p.x = Math.random() * 1920; } ctx.fillStyle = `rgba(254, 240, 138, ${(0.22 + 0.48 * Math.abs(Math.sin(p.phase))).toFixed(2)})`; ctx.beginPath(); ctx.arc(p.x % 1920, p.y, Math.min(3.2, Math.max(1.4, p.r * 0.32)), 0, Math.PI * 2); ctx.fill(); }
-    } else if (curSlideMode59 !== "race" && curSlideMode59 !== "morning" && curSlideMode59 !== "ders") {
+    } else if (curSlideMode59 !== "race" && curSlideMode59 !== "morning" && curSlideMode59 !== "ders" && curSlideMode59 !== "holiday") {
       const th = fx.theme;
       if (th === "kis") {
         const wind = Math.sin(now * 0.0005) * 0.9;
@@ -532,7 +532,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist61", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist62", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -5088,6 +5088,9 @@ function startSpecialFxCanvas58() {
     if (mode === "ders") {
       if (typeof renderDersVfx61 === "function") renderDersVfx61(ctx, now || performance.now());
     }
+    if (mode === "holiday") {
+      if (typeof renderHolidayVfx62 === "function") renderHolidayVfx62(ctx, now || performance.now());
+    }
 
     for (let i = spFx58.sparks.length - 1; i >= 0; i--) {
       const s = spFx58.sparks[i];
@@ -6823,4 +6826,319 @@ function renderDersVfx61(ctx, now) {
     ctx.beginPath(); ctx.arc(p.x - br * 0.32, p.y - br * 0.32, Math.max(1.4, br * 0.22), 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
+}
+
+
+// ============================================================================
+// v=ist62 PAZAR & RESMİ TATİL GÜNÜ ÖZEL YAYIN MODÜLÜ (OPSİ A + ÜSTTE HADİS + 00:00 GERİ SAYIM)
+// ============================================================================
+let tvDemoForceHoliday62 = false;
+let tvWasHoliday62 = null;
+
+DEFAULT_TV_CONFIG.holidayScreenEnabled = true;
+DEFAULT_TV_CONFIG.holidayOverride = null;
+
+const _origNormalizeTvConfig62 = normalizeTvConfig;
+normalizeTvConfig = function (raw) {
+  const out = _origNormalizeTvConfig62(raw);
+  const c = raw || {};
+  const en = (c.enabled_slides && typeof c.enabled_slides === "object") ? c.enabled_slides : {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  out.holidayScreenEnabled = meta.holiday_screen_enabled !== false;
+  out.holidayOverride = (meta.holiday_override && typeof meta.holiday_override === "object") ? meta.holiday_override : null;
+  return out;
+};
+
+const _origGetSig62 = getTvConfigSig54;
+getTvConfigSig54 = function () {
+  return [
+    _origGetSig62(),
+    tvConfig.holidayScreenEnabled,
+    JSON.stringify(tvConfig.holidayOverride || null)
+  ].join("|");
+};
+
+function isOfficialMadrasahTatil62(iso) {
+  if (!Array.isArray(tvHolidays) || !tvHolidays.length) return false;
+  const activeHols = tvHolidays.filter(h => h && h.type !== "KONTROL_3AY" && h.start <= iso && iso <= h.end);
+  if (!activeHols.length) return false;
+  if (activeHols.some(h => !h.groupId || h.groupId === "ALL")) return true;
+  if (Array.isArray(tvGroups) && tvGroups.length) {
+    return tvGroups.every(g => activeHols.some(h => h.groupId === g.id));
+  }
+  return false;
+}
+
+function isFullDayOffDate62(iso) {
+  if (parseISO(iso).getUTCDay() === 0) return true;
+  return isOfficialMadrasahTatil62(iso);
+}
+
+function fmtHolidayCountdown62(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const days = Math.floor(s / 86400);
+  const rem = s % 86400;
+  const hhmmss = fmtSec(rem);
+  return days > 0 ? `${days} Gün ${hhmmss}` : hhmmss;
+}
+
+function getActiveHolidayInfo62(bdt) {
+  const isSunday = (bdt.dow === 0);
+  const isOfficial = !IS_DEMO_MODE && isOfficialMadrasahTatil62(bdt.iso);
+
+  let active = false;
+  if (tvDemoForceHoliday62) {
+    active = true;
+  } else if (!IS_DEMO_MODE) {
+    const ov = tvConfig.holidayOverride;
+    if (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt))) {
+      active = true;
+    } else if (ov && ov.mode === "force_off" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt))) {
+      active = false;
+    } else if (tvConfig.holidayScreenEnabled) {
+      active = isSunday || isOfficial;
+    }
+  }
+
+  // Find next active non-holiday day starting at 00:00 BDT (default Monday 00:00 for Sunday)
+  let daysAhead = 1;
+  let nextISO = addDaysISO(bdt.iso, 1);
+  if (!IS_DEMO_MODE) {
+    while (daysAhead < 14 && isFullDayOffDate62(nextISO)) {
+      daysAhead++;
+      nextISO = addDaysISO(bdt.iso, daysAhead);
+    }
+  } else if (isSunday) {
+    daysAhead = 1;
+    nextISO = addDaysISO(bdt.iso, 1);
+  }
+
+  const nextDt = parseISO(nextISO);
+  const nextDayName = (IS_DEMO_MODE && !isSunday) ? "Pazartesi" : (DAYS_TR[nextDt.getUTCDay()] || "Pazartesi");
+  const nextDateLabel = `${nextDt.getUTCDate()} ${MONTHS_TR[nextDt.getUTCMonth()]} ${nextDt.getUTCFullYear()}`;
+  const remSec = Math.max(0, daysAhead * 86400 - bdt.secs);
+  const pct = Math.max(2, Math.min(100, Math.round((bdt.secs / 86400) * 100)));
+
+  const showSundayTitle = isSunday || (IS_DEMO_MODE && tvDemoForceHoliday62);
+  return {
+    active,
+    isSunday: showSundayTitle,
+    isOfficial,
+    title: showSundayTitle ? "PAZAR • TATİL GÜNÜ" : "RESMİ TATİL GÜNÜ",
+    subtitle: "BUGÜN DERS YOKTUR",
+    nextLine: `Yeni Bilgiler ${nextDayName} Günü`,
+    countdownText: fmtHolidayCountdown62(remSec),
+    pct,
+    footNote: showSundayTitle
+      ? `Hayırlı Pazarlar • Canlı ders akışı ${nextDayName} günü (${nextDateLabel}) 00:00 itibarıyla yenilenecektir.`
+      : `Hayırlı Tatiller • Yeni ders programı ${nextDayName} günü (${nextDateLabel}) 00:00 itibarıyla başlayacaktır.`
+  };
+}
+
+function renderHolidaySlide62(an) {
+  const hi = getActiveHolidayInfo62(an.bdt);
+  const had = resolveMonthlyHadithForToday(an.bdt);
+  const isImg = Boolean(had && had.text && had.text.startsWith("img:data:image/"));
+  const hStyle = typeof resolveEffectiveHadisStyle52 === "function" ? resolveEffectiveHadisStyle52(an.bdt) : "dark";
+  const barCls = isImg && hStyle === "ivory" ? "is-pdf-ivory" : "";
+
+  let hadisInnerHtml = "";
+  if (isImg) {
+    const rawSrc = had.text.slice(4);
+    hadisInnerHtml = `
+      <div class="tv-hol-hadis-kicker">${esc(had.badge || "۞ HAFTANIN HADİS-İ ŞERİFİ ۞")}</div>
+      <div class="tv-hol-hadis-img-wrap">
+        <img id="tvHolHadisPdfImg62" src="${esc(rawSrc)}" data-raw-src="${esc(rawSrc)}" data-hstyle="${esc(hStyle)}" alt="Haftanın Hadisi" class="tv-hol-hadis-img" />
+      </div>`;
+  } else {
+    hadisInnerHtml = `
+      <div class="tv-hol-hadis-kicker">${esc(had.badge || "۞ HAFTANIN HADİS-İ ŞERİFİ ۞")}</div>
+      <div class="tv-hol-hadis-ar">${esc((had && had.text) || tvConfig.hadisAr || "")}</div>
+      ${tvConfig.hadisTr ? `<div class="tv-hol-hadis-tr">“${esc(tvConfig.hadisTr)}”</div>` : ""}`;
+  }
+
+  return {
+    totalPages: 1,
+    durMs: 20000,
+    slideMode: "holiday",
+    confetti: false,
+    redzone: false,
+    stinger: hi.isSunday ? "PAZAR • TATİL GÜNÜ" : "RESMİ TATİL GÜNÜ",
+    html: `<div class="tv-slide-wrap">
+      <div id="tvHolidayStageRoot62" class="tv-hol-stage-62">
+        <div class="tv-hol-hadis-bar ${barCls} tv-stagger" style="--d:0ms;">
+          ${hadisInnerHtml}
+        </div>
+
+        <div class="tv-hol-card-wrap">
+          <div class="tv-hol-card tv-stagger" style="--d:110ms;">
+            <div class="tv-mp-sheen" aria-hidden="true"></div>
+            <div class="tv-hol-emblem-wrap">
+              <div class="tv-hol-emblem-glow"></div>
+              <img src="tv-assets/tv-3d-pazar-emblem.png?v=62" alt="" class="tv-hol-emblem-img" />
+            </div>
+
+            <div id="tvHolTitle62" class="tv-hol-title">${esc(hi.title)}</div>
+            <div class="tv-hol-sub">${esc(hi.subtitle)}</div>
+            <div class="tv-hol-orn-divider" aria-hidden="true">❖ ۞ ❖</div>
+
+            <div class="tv-hol-cd-pill">
+              <div class="tv-hol-cd-row">
+                <div id="tvHolNextLine62" class="tv-hol-next-txt">${esc(hi.nextLine)}</div>
+                <div class="tv-hol-cd-right">
+                  <span class="tv-hol-cd-lbl">KALAN SÜRE:</span>
+                  <span id="tvHolCountdown62" class="tv-hol-cd-val">${esc(hi.countdownText)}</span>
+                </div>
+              </div>
+              <div class="tv-hol-prog-rail">
+                <div id="tvHolProgFill62" class="tv-hol-prog-fill" style="width:${hi.pct}%;"></div>
+              </div>
+            </div>
+
+            <div id="tvHolFootNote62" class="tv-hol-foot-note">${esc(hi.footNote)}</div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+}
+
+function hydrateHolidayHadisPdfImg62() {
+  const img = $("tvHolHadisPdfImg62");
+  if (!img) return;
+  const st = img.getAttribute("data-hstyle");
+  const rawSrc = img.getAttribute("data-raw-src");
+  if (st === "dark" && rawSrc && typeof applyDarkGlassCanvasToHadisImg52 === "function") {
+    applyDarkGlassCanvasToHadisImg52(img, rawSrc);
+  }
+}
+
+function tickHolidayStageInPlace62() {
+  if (!$("tvHolidayStageRoot62")) return;
+  const hi = getActiveHolidayInfo62(getBdtNow());
+  if ($("tvHolTitle62")) $("tvHolTitle62").textContent = hi.title;
+  if ($("tvHolNextLine62")) $("tvHolNextLine62").textContent = hi.nextLine;
+  if ($("tvHolCountdown62")) $("tvHolCountdown62").textContent = hi.countdownText;
+  if ($("tvHolProgFill62")) $("tvHolProgFill62").style.width = `${hi.pct}%`;
+  if ($("tvHolFootNote62")) $("tvHolFootNote62").textContent = hi.footNote;
+}
+
+// Opsi A Exclusive Slide Priority:
+// On Sunday or full-madrasah Tatil -> lock exclusively to ["holiday_day"]
+const _origBuildSlides62 = buildActiveSlidesList;
+buildActiveSlidesList = function (an) {
+  if (getActiveHolidayInfo62(an.bdt).active) return ["holiday_day"];
+  return _origBuildSlides62(an);
+};
+
+const _origRenderSlide62 = renderSlideHtml;
+renderSlideHtml = function (key, an, subPage) {
+  if (key === "holiday_day") return renderHolidaySlide62(an);
+  return _origRenderSlide62(key, an, subPage);
+};
+
+// Keep Holiday screen calm (no repeated stinger flashes every 20s) + hydrate PDF Hadith image
+const _origShowSlide62 = showCurrentSlide;
+showCurrentSlide = function (resetSub = true, useStinger = true) {
+  const an = computeAllTvAnalytics();
+  const nextList = buildActiveSlidesList(an);
+  const nextKey = nextList[tvSlideIdx >= nextList.length ? 0 : tvSlideIdx];
+  if (nextKey === "holiday_day" && $("tvHolidayStageRoot62")) {
+    tickHolidayStageInPlace62();
+    tvSlideStartMs = Date.now();
+    clearTimeout(tvSlideTimer);
+    if (!tvPaused) tvSlideTimer = setTimeout(() => showCurrentSlide(false, false), 20000);
+    return;
+  }
+  const res = _origShowSlide62(resetSub, useStinger);
+  if (nextKey === "holiday_day") {
+    const delay = (!useStinger || tvConfig.animMode === "sabit") ? 40 : 340;
+    setTimeout(hydrateHolidayHadisPdfImg62, delay);
+  }
+  return res;
+};
+
+// Live 1-second countdown tick + instant midnight/override transition in/out of Holiday Mode
+const _origUpdateOverlays62 = updateIst50OverlaysAndModes;
+updateIst50OverlaysAndModes = function () {
+  _origUpdateOverlays62();
+  const bdt = getBdtNow();
+  const nowHol = getActiveHolidayInfo62(bdt).active;
+  if (nowHol) tickHolidayStageInPlace62();
+  if (!tvUnlocked) return;
+  if (tvWasHoliday62 !== null && nowHol !== tvWasHoliday62) {
+    tvWasHoliday62 = nowHol;
+    tvSlideIdx = 0;
+    showCurrentSlide(true, true);
+  } else if (tvWasHoliday62 === null) {
+    tvWasHoliday62 = nowHol;
+  }
+};
+
+// 60fps Serene Dawn Sunbeams + Floating Golden Light Motes for Pazar / Tatil Mode
+function renderHolidayVfx62(ctx, now) {
+  const sway = Math.sin(now * 0.0006) * 65;
+  drawSunbeam61(ctx, 260 + sway * 0.4, 240, 620 + sway, 480, 0.14, "254, 240, 138");
+  drawSunbeam61(ctx, 960 + sway * 0.25, 220, 960 + sway * 0.6, 520, 0.10, "253, 224, 71");
+  drawSunbeam61(ctx, 1660 - sway * 0.4, 220, 1320 - sway, 440, 0.11, "251, 191, 36");
+
+  // Warm lantern glow pulsing softly near center-top emblem
+  drawAuraPlume61(ctx, 960, 440, 260, 180, "rgba(255, 251, 235, 0.15)", "rgba(253, 224, 71, 0.06)", now, 1.1);
+
+  for (const p of vfx61.motes) {
+    p.phase += 0.022;
+    p.y += p.vy * 0.48;
+    p.x += Math.sin(p.phase) * 0.45;
+    if (p.y < 105) { p.y = 1040; p.x = 100 + Math.random() * 1720; }
+    const al = 0.22 + 0.56 * Math.abs(Math.sin(p.phase));
+    ctx.save();
+    ctx.fillStyle = p.idx % 3 === 0 ? `rgba(255, 251, 235, ${al.toFixed(2)})` : `rgba(253, 224, 71, ${al.toFixed(2)})`;
+    ctx.shadowColor = "#fde047";
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+// Demo Bar Controls: 🏖️ Tatil toggle + clean reset on demoJumpToSlide51 / demoDersBtn / demoMorningBtn
+const _origDemoJump62 = demoJumpToSlide51;
+demoJumpToSlide51 = function (slideKey) {
+  tvDemoForceHoliday62 = false;
+  $("demoHolidayBtn")?.classList.remove("is-on");
+  return _origDemoJump62(slideKey);
+};
+
+if (IS_DEMO_MODE) {
+  $("demoHolidayBtn")?.addEventListener("click", () => {
+    tvDemoForceHoliday62 = !tvDemoForceHoliday62;
+    if (tvDemoForceHoliday62) {
+      tvDemoForceDers58 = false;
+      tvDemoForceMorning50 = false;
+      $("demoDersBtn")?.classList.remove("is-on");
+      $("demoMorningBtn")?.classList.remove("is-on");
+    }
+    $("demoHolidayBtn")?.classList.toggle("is-on", tvDemoForceHoliday62);
+    tvSlideIdx = 0;
+    showCurrentSlide(true, true);
+  });
+
+  $("demoDersBtn")?.addEventListener("click", () => {
+    if (tvDemoForceDers58) {
+      tvDemoForceHoliday62 = false;
+      $("demoHolidayBtn")?.classList.remove("is-on");
+      tvSlideIdx = 0;
+      showCurrentSlide(true, true);
+    }
+  });
+
+  $("demoMorningBtn")?.addEventListener("click", () => {
+    if (tvDemoForceMorning50) {
+      tvDemoForceHoliday62 = false;
+      $("demoHolidayBtn")?.classList.remove("is-on");
+      tvSlideIdx = 0;
+      showCurrentSlide(true, false);
+    }
+  });
 }

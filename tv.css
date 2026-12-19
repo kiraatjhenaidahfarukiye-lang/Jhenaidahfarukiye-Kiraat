@@ -1,5 +1,5 @@
 /* ============================================================================
-   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist60)
+   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist61)
    7 Mevsim + Opsi A Header Ornameni (Kartlara 0% Temas!)
    6 Yarış Modu (Pilot Foto + Komik Balon) • 5 Vermeyen Konsepti • 4m Okunaklılık
    ============================================================================ */
@@ -3203,4 +3203,56 @@ body[data-slide-key="streak"] .tv-bottom-ornaments {
 }
 .tv-m-book-img.is-60 {
   animation: tvTrophyFloat60 3.8s ease-in-out infinite alternate;
+}
+
+
+/* ============================================================================
+   v=ist61 DERS DEVAM EDİYOR: 9. TEMA (AYASOFYA SANTRİ • MİSAFİR ÖZEL) + 60FPS LIVE VFX
+   ============================================================================ */
+body[data-slide-mode="ders"][data-ders-theme="santri"] {
+  --tv-bg-img: url("tv-assets/tv-ders-santri.jpg?v=61") !important;
+  --ders-acc: #f0c257;
+  --ders-acc-2: #fef08a;
+  --ders-glow: rgba(240, 194, 87, 0.56);
+  --tv-scrim: linear-gradient(180deg, rgba(8, 16, 34, 0.34) 0%, rgba(8, 16, 34, 0.02) 22%, rgba(8, 16, 34, 0.04) 64%, rgba(4, 10, 24, 0.84) 100%) !important;
+}
+body[data-slide-mode="ders"][data-ders-theme="santri"] .tv-ders-siren-pill {
+  background: linear-gradient(135deg, rgba(12, 34, 68, 0.90), rgba(5, 16, 36, 0.94));
+  border-color: #fde047;
+  color: #fffbeb;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.62), 0 0 24px rgba(240, 194, 87, 0.45);
+}
+body[data-slide-mode="ders"][data-ders-theme="santri"] .tv-ders-siren-dot {
+  background: #34d399;
+  box-shadow: 0 0 12px #34d399, 0 0 22px #fde047;
+}
+/* Sleek compact console for Santri theme so the 3 Mushaf & Donghua students stay hero-framed */
+body[data-slide-mode="ders"][data-ders-theme="santri"] .tv-ders-hud-console {
+  width: 980px;
+  padding: 15px 32px 14px;
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(254, 240, 138, 0.14), transparent 62%),
+    linear-gradient(180deg, rgba(8, 20, 44, 0.78) 0%, rgba(4, 10, 24, 0.92) 100%);
+  border: 2.2px solid rgba(240, 194, 87, 0.85);
+}
+body[data-slide-mode="ders"][data-ders-theme="santri"] .tv-ders-main-title {
+  font-size: 46px;
+}
+body[data-slide-mode="ders"][data-ders-theme="santri"] .tv-ders-session-line {
+  font-size: 20px;
+  margin-top: 4px;
+}
+body[data-slide-mode="ders"][data-ders-theme="santri"] .tv-ders-motto-line {
+  font-size: 16.5px;
+  color: #fef3c7;
+}
+body[data-slide-mode="ders"][data-ders-theme="santri"] .tv-ders-timer-row {
+  margin-top: 10px;
+}
+body[data-slide-mode="ders"][data-ders-theme="santri"] .tv-ders-cd-digits {
+  font-size: 32px;
+}
+body[data-slide-mode="ders"][data-ders-theme="santri"] .tv-ders-prog-wrap {
+  margin-top: 9px;
 }

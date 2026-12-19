@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist60)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist61)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -532,7 +532,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist60", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist61", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -4892,7 +4892,7 @@ function renderDersActiveSlide58(an) {
         <div class="tv-ders-top-bar">
           <div class="tv-ders-siren-pill">
             <span class="tv-ders-siren-dot"></span>
-            <span>🚨 DERS VAKTİ • LÜTFEN SESSİZLİĞİ KORUYALIM</span>
+            <span id="tvDersSirenTxt61">${thKey === "santri" ? "🕌 DERS VAKTİ • MEDRESEMİZE HOŞ GELDİNİZ" : "🚨 DERS VAKTİ • LÜTFEN SESSİZLİĞİ KORUYALIM"}</span>
           </div>
           <div id="tvDersThemePill58" class="tv-ders-theme-pill">${esc(meta.label)}</div>
         </div>
@@ -5060,7 +5060,7 @@ function startSpecialFxCanvas58() {
   if (!cv) return;
   const ctx = cv.getContext("2d");
 
-  const step = () => {
+  const step = (now) => {
     requestAnimationFrame(step);
     ctx.clearRect(0, 0, 1920, 1080);
     if (tvConfig.animMode === "sabit") return;
@@ -5086,42 +5086,7 @@ function startSpecialFxCanvas58() {
     }
 
     if (mode === "ders") {
-      const thKey = document.body.getAttribute("data-ders-theme") || "cyber";
-      const meta = DERS_THEME_META_58[thKey] || DERS_THEME_META_58.cyber;
-      for (const p of spFx58.dersPts) {
-        p.phase += 0.038;
-        if (meta.pMode === "bubbles") {
-          p.y += p.vy * 0.72;
-          p.x += Math.sin(p.phase) * 0.9;
-          if (p.y < -20) { p.y = 1090; p.x = Math.random() * 1920; }
-          const br = p.r * 2.1;
-          ctx.save();
-          ctx.strokeStyle = `rgba(224, 242, 254, ${(0.35 + 0.35 * Math.abs(Math.sin(p.phase))).toFixed(2)})`;
-          ctx.fillStyle = "rgba(186, 230, 253, 0.10)";
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, br, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-        } else {
-          p.y += p.vy * 1.15;
-          p.x += p.vx + Math.sin(p.phase) * 0.85;
-          if (p.y < -20 || p.x < -30 || p.x > 1950) { p.y = 1085; p.x = Math.random() * 1920; }
-          const useLeftColor = meta.pMode === "fireice" ? (p.x < 960) : (p.idx % 2 === 0);
-          const col = useLeftColor ? meta.c1 : meta.c2;
-          const al = 0.38 + 0.55 * Math.abs(Math.sin(p.phase));
-          ctx.save();
-          ctx.globalAlpha = al;
-          ctx.fillStyle = col;
-          ctx.shadowColor = col;
-          ctx.shadowBlur = 12;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-      }
+      if (typeof renderDersVfx61 === "function") renderDersVfx61(ctx, now || performance.now());
     }
 
     for (let i = spFx58.sparks.length - 1; i >= 0; i--) {
@@ -6267,4 +6232,595 @@ if (IS_DEMO_MODE) {
     $("demoMonthlyBtn")?.classList.add("is-on");
     demoJumpToSlide51("monthly_recap");
   });
+}
+
+
+// ============================================================================
+// v=ist61 DERS DEVAM EDİYOR: 9. TEMA (AYASOFYA SANTRİ • MİSAFİR ÖZEL) + 60FPS PER-CHARACTER LIVE VFX
+// ============================================================================
+const ALL_DERS_THEMES_61 = DERS_THEMES_58.concat(["santri"]);
+
+DERS_THEME_META_58.santri = {
+  label: "🕌 AYASOFYA • MİSAFİR & İLİM SAATİ",
+  motto: "Medresemize hoş geldiniz • Hafızlarımız huzur ve edeple Kur'an dersine devam ediyor",
+  pMode: "santri",
+  c1: "#fde047",
+  c2: "#38bdf8"
+};
+
+// Allow "santri" to be preserved in normalizeTvConfig (while daily "rotate" remains strictly the 8 anime themes!)
+const _origNormalizeTvConfig61 = normalizeTvConfig;
+normalizeTvConfig = function (raw) {
+  const out = _origNormalizeTvConfig61(raw);
+  const c = raw || {};
+  const en = (c.enabled_slides && typeof c.enabled_slides === "object") ? c.enabled_slides : {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  const dtRaw = String(meta.ders_theme || "rotate").trim().toLowerCase();
+  if (dtRaw === "santri") out.dersTheme = "santri";
+  return out;
+};
+
+// Smart Guest-Mode Resolver:
+// - When Misafir Modu (guestMode) is ON -> automatically shows "santri" (Ayasofya Donghua)!
+// - When Misafir Modu is OFF -> "rotate" cycles ONLY the 8 daily anime themes; "santri" only appears if explicitly chosen!
+resolveCurrentDersTheme58 = function () {
+  const pref = IS_DEMO_MODE ? tvDemoDersTheme58 : (tvConfig.dersTheme || "rotate");
+  if (tvConfig.guestMode) {
+    if (!IS_DEMO_MODE || pref === "rotate" || pref === "santri") return "santri";
+  }
+  if (pref !== "rotate" && ALL_DERS_THEMES_61.includes(pref)) return pref;
+  const rotMs = (IS_DEMO_MODE ? 14 : (tvConfig.dersRotSec || 45)) * 1000;
+  const now = Date.now();
+  if (!tvLastDersRotMs58) tvLastDersRotMs58 = now;
+  if (now - tvLastDersRotMs58 >= rotMs) {
+    tvActiveDersThemeIdx58 = (tvActiveDersThemeIdx58 + 1) % DERS_THEMES_58.length;
+    tvLastDersRotMs58 = now;
+  }
+  return DERS_THEMES_58[tvActiveDersThemeIdx58 % DERS_THEMES_58.length];
+};
+
+// Keep siren pill text synced whenever theme changes (including Misafir Modu live toggle!)
+const _origTickDers61 = tickDersStageInPlace58;
+tickDersStageInPlace58 = function () {
+  _origTickDers61();
+  if (!$("tvDersStageRoot58")) return;
+  const thKey = document.body.getAttribute("data-ders-theme") || "cyber";
+  if ($("tvDersSirenTxt61")) {
+    $("tvDersSirenTxt61").textContent = thKey === "santri"
+      ? "🕌 DERS VAKTİ • MEDRESEMİZE HOŞ GELDİNİZ"
+      : "🚨 DERS VAKTİ • LÜTFEN SESSİZLİĞİ KORUYALIM";
+  }
+};
+
+// ============================================================================
+// 60FPS PER-CHARACTER LIVE-WALLPAPER VFX ENGINE (ZERO ALLOCATION HOT-LOOP)
+// ============================================================================
+const vfx61 = {
+  lastTheme: "",
+  bolts: [],
+  nextBoltAt: 0,
+  // Pre-allocated pools reused across all 9 themes
+  flames: Array.from({ length: 48 }, (_, i) => ({
+    side: i < 24 ? 0 : 1,
+    x: 0, y: 0, vx: 0, vy: 0, r: 10, life: Math.random(), decay: 0.012, phase: Math.random() * 6.28
+  })),
+  motes: Array.from({ length: 64 }, (_, i) => ({
+    idx: i,
+    x: Math.random() * 1920,
+    y: Math.random() * 1080,
+    r: 1.6 + Math.random() * 4.4,
+    vx: (Math.random() - 0.5) * 1.4,
+    vy: -(0.6 + Math.random() * 2.1),
+    rot: Math.random() * 6.28,
+    vrot: (Math.random() - 0.5) * 0.05,
+    phase: Math.random() * 6.28
+  })),
+  pebbles: Array.from({ length: 18 }, (_, i) => ({
+    side: i < 9 ? 0 : 1,
+    x: (i < 9 ? 420 : 1120) + Math.random() * 420,
+    y: 450 + Math.random() * 580,
+    w: 5 + Math.random() * 8,
+    h: 4 + Math.random() * 6,
+    vy: -(0.7 + Math.random() * 1.4),
+    rot: Math.random() * 6.28,
+    vrot: (Math.random() - 0.5) * 0.06
+  }))
+};
+
+function spawnVfxBolt61(x1, y1, x2, y2, disp, color, glow, width, lifeMs, now) {
+  const pts = subdivideBolt(x1, y1, x2, y2, disp, 4);
+  const branch = [];
+  if (pts.length > 5) {
+    const mid = pts[Math.floor(pts.length * 0.45)];
+    branch.push(subdivideBolt(mid.x, mid.y, mid.x + (Math.random() - 0.5) * 190, mid.y + 70 + Math.random() * 120, disp * 0.5, 3));
+  }
+  vfx61.bolts.push({ pts, branch, color, glow, width, born: now, life: lifeMs });
+}
+
+function drawVfxBolts61(ctx, now) {
+  if (!vfx61.bolts.length) return;
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (let i = vfx61.bolts.length - 1; i >= 0; i--) {
+    const b = vfx61.bolts[i];
+    const age = now - b.born;
+    if (age >= b.life) { vfx61.bolts.splice(i, 1); continue; }
+    const alpha = Math.max(0, 1 - age / b.life);
+    const drawLine = (pts, w) => {
+      if (pts.length < 2) return;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+      ctx.strokeStyle = b.glow;
+      ctx.globalAlpha = alpha * 0.48;
+      ctx.lineWidth = w * 5.2;
+      ctx.stroke();
+      ctx.strokeStyle = b.color;
+      ctx.globalAlpha = Math.min(1, alpha * 1.05);
+      ctx.lineWidth = w;
+      ctx.stroke();
+    };
+    drawLine(b.pts, b.width);
+    for (const br of b.branch) drawLine(br, b.width * 0.62);
+  }
+  ctx.restore();
+}
+
+function drawAuraPlume61(ctx, cx, cy, rx, ry, innerCol, midCol, t, seed) {
+  const pulse = 1 + Math.sin(t * 0.0055 + seed) * 0.11 + Math.sin(t * 0.013 + seed * 2) * 0.05;
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  ctx.translate(cx, cy);
+  ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx * pulse);
+  g.addColorStop(0, innerCol);
+  g.addColorStop(0.45, midCol);
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, rx * pulse, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSunbeam61(ctx, topX, topW, botX, botW, alpha, rgbStr) {
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  const g = ctx.createLinearGradient(topX, 0, botX, 1020);
+  g.addColorStop(0, `rgba(${rgbStr}, ${alpha.toFixed(3)})`);
+  g.addColorStop(0.58, `rgba(${rgbStr}, ${(alpha * 0.42).toFixed(3)})`);
+  g.addColorStop(1, `rgba(${rgbStr}, 0)`);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(topX - topW * 0.5, 0);
+  ctx.lineTo(topX + topW * 0.5, 0);
+  ctx.lineTo(botX + botW * 0.5, 1080);
+  ctx.lineTo(botX - botW * 0.5, 1080);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSnowCrystal61(ctx, x, y, r, rot, alpha) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.strokeStyle = `rgba(224, 242, 254, ${alpha.toFixed(2)})`;
+  ctx.lineWidth = 1.6;
+  for (let a = 0; a < 3; a++) {
+    ctx.rotate(Math.PI / 3);
+    ctx.beginPath();
+    ctx.moveTo(-r, 0);
+    ctx.lineTo(r, 0);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function resetFlameRibbon61(f, xCenter, spreadX, yBase) {
+  f.x = xCenter + (Math.random() - 0.5) * spreadX;
+  f.y = yBase + Math.random() * 140;
+  f.vx = (Math.random() - 0.5) * 1.1;
+  f.vy = -(2.4 + Math.random() * 3.8);
+  f.r = 16 + Math.random() * 28;
+  f.life = 1.0;
+  f.decay = 0.015 + Math.random() * 0.015;
+  f.phase = Math.random() * 6.28;
+}
+
+function renderDersVfx61(ctx, now) {
+  const th = document.body.getAttribute("data-ders-theme") || "cyber";
+  if (vfx61.lastTheme !== th) {
+    vfx61.lastTheme = th;
+    vfx61.bolts = [];
+    vfx61.nextBoltAt = now + 180;
+    vfx61.flames.forEach(f => { f.life = 0; });
+  }
+
+  // 1) 🕌 SANTRI / MİSAFİR (AYASOFYA GOLDEN SUNBEAMS + NUR SHIMMER AROUND MUSHAFS)
+  if (th === "santri") {
+    const sway = Math.sin(now * 0.0007) * 55;
+    drawSunbeam61(ctx, 180 + sway * 0.4, 210, 560 + sway, 460, 0.14, "254, 240, 138");
+    drawSunbeam61(ctx, 480 + sway * 0.3, 170, 960 + sway * 0.7, 390, 0.10, "253, 224, 71");
+    drawSunbeam61(ctx, 1680 - sway * 0.4, 180, 1340 - sway * 0.8, 360, 0.09, "251, 191, 36");
+
+    // Soft sacred Nur halos pulsing gently over the three Al-Qur'an mushafs
+    drawAuraPlume61(ctx, 435, 730, 145, 165, "rgba(255, 251, 235, 0.16)", "rgba(253, 224, 71, 0.06)", now, 0);
+    drawAuraPlume61(ctx, 960, 715, 170, 195, "rgba(255, 251, 235, 0.20)", "rgba(253, 224, 71, 0.08)", now, 1.8);
+    drawAuraPlume61(ctx, 1485, 730, 145, 165, "rgba(255, 251, 235, 0.16)", "rgba(253, 224, 71, 0.06)", now, 3.6);
+
+    for (const p of vfx61.motes) {
+      p.phase += 0.024;
+      p.y += p.vy * 0.52;
+      p.x += Math.sin(p.phase) * 0.45;
+      if (p.y < 105) { p.y = 1040; p.x = 120 + Math.random() * 1680; }
+      const al = 0.24 + 0.58 * Math.abs(Math.sin(p.phase));
+      ctx.save();
+      ctx.fillStyle = p.idx % 4 === 0 ? `rgba(255, 251, 235, ${al.toFixed(2)})` : `rgba(253, 224, 71, ${al.toFixed(2)})`;
+      ctx.shadowColor = "#fde047";
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * 0.82, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    return;
+  }
+
+  // 2) ⚡ GOKU & VEGETA BLUE (SURGING BLUE KI AURAS + CRACKLING KI LIGHTNING + FLOATING ROCKS)
+  if (th === "goku") {
+    // Surging twin Super Saiyan Blue Ki auras behind Goku (left) & Vegeta (right)
+    drawAuraPlume61(ctx, 625, 570, 310, 440, "rgba(186, 230, 253, 0.34)", "rgba(14, 165, 233, 0.18)", now, 0);
+    drawAuraPlume61(ctx, 1335, 560, 300, 430, "rgba(186, 230, 253, 0.34)", "rgba(2, 132, 199, 0.18)", now, 2.1);
+
+    // Rising translucent cyan Ki flame tongues around both warriors
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (const f of vfx61.flames) {
+      if (f.life <= 0) resetFlameRibbon61(f, f.side === 0 ? 625 : 1335, 310, 820);
+      f.phase += 0.08;
+      f.y += f.vy * 1.35;
+      f.x += Math.sin(f.phase) * 1.8;
+      f.life -= f.decay;
+      const g = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r * 1.45);
+      g.addColorStop(0, `rgba(224, 242, 254, ${(f.life * 0.42).toFixed(2)})`);
+      g.addColorStop(0.45, `rgba(56, 189, 248, ${(f.life * 0.28).toFixed(2)})`);
+      g.addColorStop(1, "rgba(2, 132, 199, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(f.x, f.y, f.r * 0.72, f.r * 1.85, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Anti-gravity levitating pebbles driven by Ki pressure
+    ctx.save();
+    for (const rk of vfx61.pebbles) {
+      rk.y += rk.vy;
+      rk.rot += rk.vrot;
+      if (rk.y < 180) { rk.y = 920 + Math.random() * 120; rk.x = (rk.side === 0 ? 410 : 1120) + Math.random() * 440; }
+      ctx.save();
+      ctx.translate(rk.x, rk.y);
+      ctx.rotate(rk.rot);
+      ctx.fillStyle = "rgba(30, 41, 59, 0.85)";
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.65)";
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(-rk.w / 2, -rk.h / 2, rk.w, rk.h);
+      ctx.strokeRect(-rk.w / 2, -rk.h / 2, rk.w, rk.h);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Crackling Super Saiyan Blue lightning arcs around Goku & Vegeta
+    if (now > vfx61.nextBoltAt) {
+      const cx = Math.random() < 0.5 ? 625 : 1335;
+      const sx = cx + (Math.random() - 0.5) * 320, sy = 210 + Math.random() * 240;
+      const ex = cx + (Math.random() - 0.5) * 360, ey = sy + 180 + Math.random() * 260;
+      spawnVfxBolt61(sx, sy, ex, ey, 58, "#e0f2fe", "#38bdf8", 2.3, 190 + Math.random() * 120, now);
+      vfx61.nextBoltAt = now + 220 + Math.random() * 340;
+    }
+    drawVfxBolts61(ctx, now);
+
+    // Rising high-energy cyan & white Ki sparks
+    for (const p of vfx61.motes) {
+      p.phase += 0.06;
+      p.y += p.vy * 1.75;
+      p.x += Math.sin(p.phase) * 1.1;
+      if (p.y < 100) { p.y = 1040; p.x = (p.idx % 2 === 0 ? 625 : 1335) + (Math.random() - 0.5) * 520; }
+      ctx.save();
+      ctx.fillStyle = p.idx % 3 === 0 ? "#ffffff" : "#38bdf8";
+      ctx.globalAlpha = 0.45 + 0.5 * Math.abs(Math.sin(p.phase));
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    return;
+  }
+
+  // 3) 🦊 NARUTO & SASUKE (KURAMA ORANGE FLAME AURA LEFT + PURPLE CHIDORI LIGHTNING RIGHT)
+  if (th === "naruto") {
+    drawAuraPlume61(ctx, 430, 560, 310, 420, "rgba(254, 240, 138, 0.30)", "rgba(249, 115, 22, 0.18)", now, 0);
+    drawAuraPlume61(ctx, 1460, 550, 290, 390, "rgba(233, 213, 255, 0.28)", "rgba(168, 85, 247, 0.16)", now, 1.7);
+
+    // Left: Kurama fiery chakra tongues
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (const f of vfx61.flames) {
+      if (f.side !== 0) continue;
+      if (f.life <= 0) resetFlameRibbon61(f, 430, 360, 840);
+      f.phase += 0.07; f.y += f.vy * 1.25; f.x += Math.sin(f.phase) * 1.6; f.life -= f.decay;
+      const g = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r * 1.5);
+      g.addColorStop(0, `rgba(255, 251, 235, ${(f.life * 0.38).toFixed(2)})`);
+      g.addColorStop(0.4, `rgba(249, 115, 22, ${(f.life * 0.30).toFixed(2)})`);
+      g.addColorStop(1, "rgba(234, 88, 12, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(f.x, f.y, f.r * 0.8, f.r * 1.7, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Right: Crackling purple Chidori bolts
+    if (now > vfx61.nextBoltAt) {
+      const sx = 1430 + (Math.random() - 0.5) * 120, sy = 500 + (Math.random() - 0.5) * 100;
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 170 + Math.random() * 210;
+      spawnVfxBolt61(sx, sy, sx + Math.cos(ang) * dist, sy + Math.sin(ang) * dist, 52, "#f3e8ff", "#a855f7", 2.4, 175 + Math.random() * 110, now);
+      vfx61.nextBoltAt = now + 180 + Math.random() * 280;
+    }
+    drawVfxBolts61(ctx, now);
+
+    for (const p of vfx61.motes) {
+      p.phase += 0.05; p.y += p.vy * 1.3; p.x += Math.sin(p.phase) * 1.1;
+      if (p.y < 100) { p.y = 1040; p.x = Math.random() * 1920; }
+      const isLeft = p.x < 960;
+      const col = isLeft ? "#fb923c" : "#c084fc";
+      ctx.save(); ctx.fillStyle = col; ctx.globalAlpha = 0.4 + 0.5 * Math.abs(Math.sin(p.phase));
+      ctx.shadowColor = col; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    return;
+  }
+
+  // 4) ⚔️ TANJIRO & ZENITSU (HINOKAMI FIRE DRAGON LEFT + THUNDER BREATHING LIGHTNING RIGHT)
+  if (th === "tanjiro") {
+    drawAuraPlume61(ctx, 410, 560, 330, 380, "rgba(254, 215, 170, 0.30)", "rgba(239, 68, 68, 0.18)", now, 0);
+    drawAuraPlume61(ctx, 1470, 560, 300, 360, "rgba(254, 249, 195, 0.30)", "rgba(234, 179, 8, 0.16)", now, 2.3);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (const f of vfx61.flames) {
+      if (f.side !== 0) continue;
+      if (f.life <= 0) resetFlameRibbon61(f, 380, 420, 820);
+      f.phase += 0.08; f.y += f.vy * 1.25; f.x += Math.cos(f.phase) * 2.4; f.life -= f.decay;
+      const g = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r * 1.5);
+      g.addColorStop(0, `rgba(254, 240, 138, ${(f.life * 0.42).toFixed(2)})`);
+      g.addColorStop(0.42, `rgba(239, 68, 68, ${(f.life * 0.30).toFixed(2)})`);
+      g.addColorStop(1, "rgba(185, 28, 28, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r * 1.25, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    if (now > vfx61.nextBoltAt) {
+      const sx = 1240 + Math.random() * 520, sy = 220 + Math.random() * 200;
+      const ex = 1180 + Math.random() * 620, ey = sy + 240 + Math.random() * 240;
+      spawnVfxBolt61(sx, sy, ex, ey, 64, "#fef9c3", "#facc15", 2.6, 170 + Math.random() * 100, now);
+      vfx61.nextBoltAt = now + 170 + Math.random() * 260;
+    }
+    drawVfxBolts61(ctx, now);
+
+    for (const p of vfx61.motes) {
+      p.phase += 0.055; p.y += p.vy * 1.45; p.x += (p.x < 960 ? 0.7 : -0.7) + Math.sin(p.phase) * 1.2;
+      if (p.y < 100) { p.y = 1040; p.x = Math.random() * 1920; }
+      const col = p.x < 960 ? "#f97316" : "#fde047";
+      ctx.save(); ctx.fillStyle = col; ctx.globalAlpha = 0.42 + 0.52 * Math.abs(Math.sin(p.phase));
+      ctx.shadowColor = col; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    return;
+  }
+
+  // 5) 🔥 NATSU & GRAY (FIRE DRAGON FLAMES LEFT + GLITTERING ICE CRYSTALS & FROST RIGHT)
+  if (th === "natsu") {
+    drawAuraPlume61(ctx, 430, 560, 330, 410, "rgba(254, 240, 138, 0.30)", "rgba(249, 115, 22, 0.18)", now, 0);
+    drawAuraPlume61(ctx, 1480, 560, 320, 400, "rgba(224, 242, 254, 0.28)", "rgba(56, 189, 248, 0.16)", now, 1.5);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (const f of vfx61.flames) {
+      if (f.side !== 0) continue;
+      if (f.life <= 0) resetFlameRibbon61(f, 410, 400, 840);
+      f.phase += 0.075; f.y += f.vy * 1.3; f.x += Math.sin(f.phase) * 1.9; f.life -= f.decay;
+      const g = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r * 1.45);
+      g.addColorStop(0, `rgba(255, 247, 237, ${(f.life * 0.36).toFixed(2)})`);
+      g.addColorStop(0.45, `rgba(251, 146, 60, ${(f.life * 0.28).toFixed(2)})`);
+      g.addColorStop(1, "rgba(234, 88, 12, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r * 0.78, f.r * 1.65, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    for (const p of vfx61.motes) {
+      p.phase += 0.04; p.rot += p.vrot;
+      if (p.idx < 32) {
+        // Left side hot rising embers
+        p.y += p.vy * 1.35; p.x += Math.sin(p.phase) * 1.1;
+        if (p.y < 110 || p.x > 960) { p.y = 1040; p.x = 60 + Math.random() * 820; }
+        ctx.save(); ctx.fillStyle = "#fb923c"; ctx.globalAlpha = 0.45 + 0.5 * Math.abs(Math.sin(p.phase));
+        ctx.shadowColor = "#f97316"; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      } else {
+        // Right side drifting rotating 6-point ice crystals!
+        p.y += Math.abs(p.vy) * 0.55; p.x -= 0.7 + Math.sin(p.phase) * 0.5;
+        if (p.y > 1050 || p.x < 980) { p.y = 110 + Math.random() * 140; p.x = 1120 + Math.random() * 780; }
+        drawSnowCrystal61(ctx, p.x, p.y, 4.5 + p.r * 1.4, p.rot, 0.42 + 0.45 * Math.abs(Math.sin(p.phase)));
+      }
+    }
+    return;
+  }
+
+  // 6) 🔮 GOJO & YUJI (ROTATING HOLLOW PURPLE ORB LEFT + CURSED CYAN FLAMES RIGHT)
+  if (th === "gojo") {
+    const gx = 560, gy = 545;
+    drawAuraPlume61(ctx, gx, gy, 240, 240, "rgba(243, 232, 255, 0.42)", "rgba(168, 85, 247, 0.22)", now, 0);
+    // Spinning Hollow Purple distortion rings
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.translate(gx, gy);
+    ctx.rotate(now * 0.0022);
+    ctx.strokeStyle = "rgba(216, 180, 254, 0.65)";
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash([28, 18]);
+    ctx.beginPath(); ctx.arc(0, 0, 86 + Math.sin(now * 0.006) * 8, 0, Math.PI * 2); ctx.stroke();
+    ctx.rotate(-now * 0.0048);
+    ctx.strokeStyle = "rgba(192, 132, 252, 0.48)";
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([18, 22]);
+    ctx.beginPath(); ctx.arc(0, 0, 128 + Math.cos(now * 0.005) * 10, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    // Right: Yuji cyan-teal cursed energy aura + flames
+    drawAuraPlume61(ctx, 1380, 560, 290, 380, "rgba(207, 250, 254, 0.30)", "rgba(34, 211, 238, 0.18)", now, 2.2);
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (const f of vfx61.flames) {
+      if (f.side !== 1) continue;
+      if (f.life <= 0) resetFlameRibbon61(f, 1380, 320, 760);
+      f.phase += 0.075; f.y += f.vy * 1.15; f.x += Math.sin(f.phase) * 1.5; f.life -= f.decay;
+      const g = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r * 1.35);
+      g.addColorStop(0, `rgba(207, 250, 254, ${(f.life * 0.36).toFixed(2)})`);
+      g.addColorStop(0.45, `rgba(34, 211, 238, ${(f.life * 0.28).toFixed(2)})`);
+      g.addColorStop(1, "rgba(8, 145, 178, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r * 0.72, f.r * 1.55, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    for (const p of vfx61.motes) {
+      p.phase += 0.045; p.y += p.vy * 1.1; p.x += Math.sin(p.phase) * 0.9;
+      if (p.y < 100) { p.y = 1040; p.x = Math.random() * 1920; }
+      const col = p.x < 960 ? "#c084fc" : "#22d3ee";
+      ctx.save(); ctx.fillStyle = col; ctx.globalAlpha = 0.38 + 0.52 * Math.abs(Math.sin(p.phase));
+      ctx.shadowColor = col; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    return;
+  }
+
+  // 7) 🏴‍☠️ LUFFY GEAR 5 & ZORO (WHITE-GOLD STEAM WISPS LEFT + GREEN ENMA CONQUEROR LIGHTNING RIGHT)
+  if (th === "luffy") {
+    drawAuraPlume61(ctx, 515, 500, 310, 370, "rgba(255, 255, 255, 0.28)", "rgba(254, 240, 138, 0.14)", now, 0);
+    drawAuraPlume61(ctx, 1460, 540, 300, 390, "rgba(167, 243, 208, 0.30)", "rgba(16, 185, 129, 0.18)", now, 1.9);
+
+    // Gear 5 drifting glowing cloud wisps around Luffy
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (const f of vfx61.flames) {
+      if (f.side !== 0) continue;
+      if (f.life <= 0) resetFlameRibbon61(f, 515, 360, 740);
+      f.phase += 0.045; f.y += f.vy * 0.65; f.x += Math.sin(f.phase) * 1.8; f.life -= f.decay * 0.72;
+      const g = ctx.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.r * 1.7);
+      g.addColorStop(0, `rgba(255, 255, 255, ${(f.life * 0.28).toFixed(2)})`);
+      g.addColorStop(0.55, `rgba(254, 249, 195, ${(f.life * 0.14).toFixed(2)})`);
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // Right: Zoro green Conqueror's Haki lightning flashes
+    if (now > vfx61.nextBoltAt) {
+      const sx = 1280 + Math.random() * 440, sy = 260 + Math.random() * 240;
+      const ex = sx + (Math.random() - 0.5) * 280, ey = sy + 180 + Math.random() * 220;
+      spawnVfxBolt61(sx, sy, ex, ey, 54, "#d1fae5", "#10b981", 2.5, 185 + Math.random() * 110, now);
+      vfx61.nextBoltAt = now + 210 + Math.random() * 320;
+    }
+    drawVfxBolts61(ctx, now);
+
+    for (const p of vfx61.motes) {
+      p.phase += 0.048; p.y += p.vy * 1.15; p.x += Math.sin(p.phase) * 1.0;
+      if (p.y < 100) { p.y = 1040; p.x = Math.random() * 1920; }
+      const col = p.x < 960 ? "#fef08a" : "#34d399";
+      ctx.save(); ctx.fillStyle = col; ctx.globalAlpha = 0.4 + 0.5 * Math.abs(Math.sin(p.phase));
+      ctx.shadowColor = col; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    return;
+  }
+
+  // 8) 🤖 CYBER HERO (SWEEPING HANGAR SPOTLIGHTS + CHEST ARC-REACTOR HUD RINGS + SCANLINE)
+  if (th === "cyber") {
+    const sw = Math.sin(now * 0.0009) * 140;
+    drawSunbeam61(ctx, 320, 120, 620 + sw, 360, 0.12, "56, 189, 248");
+    drawSunbeam61(ctx, 1600, 120, 1300 - sw, 360, 0.12, "56, 189, 248");
+
+    // Rotating holographic cyan HUD rings centered at chest reactor
+    const rx = 960, ry = 430;
+    drawAuraPlume61(ctx, rx, ry, 180, 180, "rgba(224, 242, 254, 0.30)", "rgba(56, 189, 248, 0.14)", now, 0);
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.translate(rx, ry);
+    ctx.rotate(now * 0.0009);
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.44)";
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([42, 24, 14, 24]);
+    ctx.beginPath(); ctx.arc(0, 0, 210, 0, Math.PI * 2); ctx.stroke();
+    ctx.rotate(-now * 0.0017);
+    ctx.strokeStyle = "rgba(253, 224, 71, 0.36)";
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([22, 34]);
+    ctx.beginPath(); ctx.arc(0, 0, 265, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    // Smooth horizontal telemetry scan beam
+    const scanY = 120 + ((now * 0.14) % 860);
+    const sg = ctx.createLinearGradient(0, scanY - 22, 0, scanY + 22);
+    sg.addColorStop(0, "rgba(56,189,248,0)");
+    sg.addColorStop(0.5, "rgba(56,189,248,0.16)");
+    sg.addColorStop(1, "rgba(56,189,248,0)");
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, scanY - 22, 1920, 44);
+
+    for (const p of vfx61.motes) {
+      p.phase += 0.04; p.y += p.vy * 0.9;
+      if (p.y < 100) { p.y = 1040; p.x = Math.random() * 1920; }
+      const col = p.idx % 3 === 0 ? "#fde047" : "#38bdf8";
+      ctx.save(); ctx.fillStyle = col; ctx.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(p.phase));
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.72, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    return;
+  }
+
+  // 9) 🧽 SPONGEBOB (UNDERWATER SWAYING GOD RAYS + GLOSSY TRANSLUCENT BUBBLES)
+  const wv = Math.sin(now * 0.0008) * 90;
+  drawSunbeam61(ctx, 420 + wv * 0.3, 180, 320 + wv, 380, 0.13, "186, 230, 253");
+  drawSunbeam61(ctx, 980 + wv * 0.2, 220, 960 + wv * 0.7, 440, 0.15, "224, 242, 254");
+  drawSunbeam61(ctx, 1520 - wv * 0.3, 190, 1620 - wv, 390, 0.13, "186, 230, 253");
+
+  for (const p of vfx61.motes) {
+    if (p.idx >= 44) continue;
+    p.phase += 0.032;
+    p.y += p.vy * 0.78;
+    p.x += Math.sin(p.phase) * 0.95;
+    if (p.y < 80) { p.y = 1080; p.x = 60 + Math.random() * 1800; }
+    const br = 5 + p.r * 2.4;
+    const al = 0.36 + 0.38 * Math.abs(Math.sin(p.phase));
+    ctx.save();
+    ctx.strokeStyle = `rgba(224, 242, 254, ${al.toFixed(2)})`;
+    ctx.fillStyle = `rgba(186, 230, 253, ${(al * 0.18).toFixed(2)})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(p.x, p.y, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Crisp specular glint inside bubble
+    ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.9, al + 0.25).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(p.x - br * 0.32, p.y - br * 0.32, Math.max(1.4, br * 0.22), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
 }

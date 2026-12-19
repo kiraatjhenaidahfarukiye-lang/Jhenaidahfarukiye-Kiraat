@@ -1,5 +1,5 @@
 /* ============================================================================
-   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist53)
+   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist55)
    7 Mevsim + Opsi A Header Ornameni (Kartlara 0% Temas!)
    6 Yarış Modu (Pilot Foto + Komik Balon) • 5 Vermeyen Konsepti • 4m Okunaklılık
    ============================================================================ */
@@ -898,3 +898,173 @@ body[data-slide-mode="redzone"][data-red-concept="classic"] .tv-photo-stamp { di
   font-size: 22px; font-weight: 900; border: 2px solid #fffbeb;
   box-shadow: 0 12px 30px rgba(245, 158, 11, 0.35);
 }
+
+
+/* ============================================================================
+   v=ist54 TV VISUAL POLISH:
+   - Sağ üst mevsim dalı butonlara (🔔 ⛶ ⏸) kesinlikle değmez
+   - Sabahın İlkleri: 1–2 kişi varken kartlar 840px genişler (isim kesilmez) + Keskin SVG ikonlar
+   ============================================================================ */
+.tv-header { padding-right: 248px !important; }
+body[data-slide-mode="redzone"] .tv-header,
+body[data-slide-mode="race"] .tv-header,
+body[data-slide-mode="hijri"] .tv-header { padding-right: 42px !important; }
+
+body[data-tv-theme="kis"] .tv-corner-kis { width: 154px !important; }
+body[data-tv-theme="yayla"] .tv-corner-yayla { width: 166px !important; }
+body[data-tv-theme="yaz"] .tv-corner-yaz { width: 162px !important; }
+body[data-tv-theme="gunesli"] .tv-corner-gunesli { width: 152px !important; }
+body[data-tv-theme="ilkbahar"] .tv-corner-ilkbahar { width: 166px !important; }
+
+.tv-mp-rank { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.tv-mp-time, .tv-mg-time { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.tv-svg-ico { width: 22px; height: 22px; display: inline-block; flex-shrink: 0; vertical-align: middle; }
+.tv-svg-ico.is-lg { width: 28px; height: 28px; }
+.tv-svg-ico.is-sm { width: 19px; height: 19px; }
+
+.tv-morning-grid.is-single-row.is-count-12 .tv-mg-row { max-width: 840px; }
+.tv-morning-grid.is-single-row .tv-mg-left { flex: 1; min-width: 0; }
+.tv-morning-grid.is-single-row .tv-mg-name { font-size: 33px; }
+
+
+/* ============================================================================
+   v=ist55 CANLI ANİMASYONLAR:
+   1) Sabahın İlkleri In-Place Live Giriş Animasyonu (.is-live-enter • 0% Kırpma)
+   2) Kırmızı Bölge 4 Perdeli Tekrarlayan "KURTULDU / TELAFİ" Sinema Sahnesi
+   ============================================================================ */
+.tv-mp-card.is-live-enter {
+  animation: tvLivePodiumPop55 0.65s cubic-bezier(0.22, 1, 0.36, 1) both, tvLiveGoldPulse55 2.8s ease-out 0.2s 1;
+}
+.tv-mg-row.is-live-enter {
+  animation: tvLiveRowSlide55 0.58s cubic-bezier(0.22, 1, 0.36, 1) both, tvLiveEmeraldGlow55 2.8s ease-out 0.2s 1;
+}
+@keyframes tvLivePodiumPop55 {
+  0% { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.86); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes tvLiveRowSlide55 {
+  0% { opacity: 0; transform: translate3d(38px, 0, 0) scale(0.95); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes tvLiveGoldPulse55 {
+  0% { box-shadow: 0 0 0 0 rgba(253, 224, 71, 0.9), 0 0 42px rgba(52, 211, 153, 0.75); border-color: #fde047; }
+  65% { box-shadow: 0 0 0 12px rgba(253, 224, 71, 0), 0 0 36px rgba(52, 211, 153, 0.45); border-color: #34d399; }
+  100% { box-shadow: 0 18px 38px rgba(0, 0, 0, 0.58); }
+}
+@keyframes tvLiveEmeraldGlow55 {
+  0% { border-color: #fde047; background: linear-gradient(145deg, rgba(16, 185, 129, 0.42), rgba(10, 34, 52, 0.95)); box-shadow: 0 0 32px rgba(52, 211, 153, 0.65); }
+  70% { border-color: #34d399; box-shadow: 0 0 18px rgba(52, 211, 153, 0.35); }
+  100% { border-color: rgba(240, 194, 87, 0.42); box-shadow: none; }
+}
+
+/* KIRMIZI BÖLGE 4 PERDELİ "KURTULDU / SERBEST" SİNEMA SAHNESİ */
+.tv-redzone-wrap { position: relative; }
+.tv-kurtuldu-stamp {
+  position: absolute; top: 50%; left: 50%; z-index: 12;
+  transform: translate(-50%, -50%) rotate(-8deg) scale(0.35);
+  opacity: 0; pointer-events: none;
+  padding: 10px 22px; border-radius: 14px;
+  background: linear-gradient(135deg, #10b981, #047857);
+  border: 3px solid #fef08a; color: #ffffff;
+  font-size: 24px; font-weight: 900; letter-spacing: 1.4px; white-space: nowrap;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.68), 0 0 28px rgba(52, 211, 153, 0.85);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+[data-freed-id] {
+  transition: transform 0.78s cubic-bezier(0.32, 0, 0.18, 1), opacity 0.65s ease, background 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease;
+}
+[data-freed-id].is-freed-green {
+  background: linear-gradient(180deg, rgba(6, 78, 59, 0.94), rgba(4, 34, 28, 0.97)) !important;
+  border-color: #34d399 !important;
+  box-shadow: 0 0 38px rgba(16, 185, 129, 0.75), 0 0 18px rgba(253, 224, 71, 0.45) !important;
+}
+[data-freed-id].is-freed-green .tv-kurtuldu-stamp {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(-6deg) scale(1);
+}
+[data-freed-id].is-freed-green .tv-photo-stamp { opacity: 0; }
+[data-freed-id].is-freed-green .tv-alert-chip {
+  background: linear-gradient(135deg, #10b981, #059669) !important;
+  border-color: #a7f3d0 !important; color: #fff !important;
+}
+[data-freed-id].is-freed-flyup {
+  transform: translate3d(0, -145%, 0) scale(0.82) !important;
+  opacity: 0 !important;
+}
+[data-freed-id].is-freed-gone { display: none !important; }
+
+/* Perde 3: Ön Plan Büyük Kutlama Kartı (Header & Footer Görünür Kalır) */
+.tv-freed-hero-overlay {
+  position: absolute; inset: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 45%, rgba(4, 32, 26, 0.86) 0%, rgba(2, 10, 20, 0.92) 82%);
+  backdrop-filter: blur(8px);
+  border-radius: inherit;
+  animation: tvFreedOvIn55 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tv-freed-hero-overlay.hidden { display: none !important; }
+.tv-freed-hero-overlay.is-closing { opacity: 0; transition: opacity 0.45s ease; }
+@keyframes tvFreedOvIn55 {
+  0% { opacity: 0; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.tv-freed-card-shell {
+  width: min(1460px, 94%); padding: 34px 44px 30px; border-radius: 30px; text-align: center;
+  background: linear-gradient(160deg, rgba(6, 70, 54, 0.96) 0%, rgba(5, 34, 32, 0.98) 100%);
+  border: 3px solid #fde047;
+  box-shadow: 0 30px 75px rgba(0, 0, 0, 0.8), 0 0 56px rgba(16, 185, 129, 0.38), inset 0 1px 0 rgba(255, 250, 210, 0.35);
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+}
+.tv-freed-top-kicker {
+  font-size: 28px; font-weight: 900; letter-spacing: 2.2px; color: #fef08a;
+  text-shadow: 0 4px 18px rgba(245, 158, 11, 0.45);
+}
+.tv-freed-shield-pill {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 24px; border-radius: 999px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  border: 2px solid #fef08a; color: #ffffff;
+  font-size: 22px; font-weight: 900; letter-spacing: 1px;
+}
+.tv-freed-roster {
+  display: flex; align-items: stretch; justify-content: center; gap: 28px;
+  width: 100%; flex-wrap: nowrap;
+}
+.tv-freed-person {
+  flex: 1 1 0; max-width: 560px; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 16px 20px; border-radius: 22px;
+  background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(253, 224, 71, 0.42);
+}
+.tv-freed-roster.is-single .tv-freed-person { max-width: 820px; background: transparent; border: none; padding: 6px; }
+.tv-freed-avatar {
+  width: 196px; height: 196px; border-radius: 50%; overflow: hidden;
+  border: 5px solid #fde047; background: #06362c;
+  box-shadow: 0 0 38px rgba(253, 224, 71, 0.48), 0 0 60px rgba(16, 185, 129, 0.45);
+  margin-bottom: 14px;
+}
+.tv-freed-roster:not(.is-single) .tv-freed-avatar { width: 152px; height: 152px; }
+.tv-freed-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tv-freed-name {
+  font-size: 52px; font-weight: 900; color: #fffdf7; line-height: 1.1; letter-spacing: 0.6px;
+  background: linear-gradient(135deg, #ffffff 0%, #fef08a 65%, #f59e0b 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.tv-freed-roster:not(.is-single) .tv-freed-name { font-size: 34px; }
+.tv-freed-meta { font-size: 23px; font-weight: 700; color: #d1fae5; margin-top: 6px; }
+.tv-freed-roster:not(.is-single) .tv-freed-meta { font-size: 18px; }
+.tv-freed-reason-pill {
+  margin-top: 12px; padding: 8px 22px; border-radius: 999px;
+  background: rgba(253, 224, 71, 0.16); border: 2px solid #fde047;
+  color: #fef9c3; font-size: 22px; font-weight: 900;
+}
+.tv-freed-roster:not(.is-single) .tv-freed-reason-pill { font-size: 17px; padding: 6px 14px; }
+
+.tv-all-freed-banner {
+  margin: auto; padding: 36px 52px; border-radius: 26px; text-align: center;
+  background: linear-gradient(145deg, rgba(6, 78, 59, 0.85), rgba(4, 30, 26, 0.94));
+  border: 2.5px solid #34d399; color: #ecfdf5;
+}
+.tv-all-freed-banner.hidden { display: none !important; }

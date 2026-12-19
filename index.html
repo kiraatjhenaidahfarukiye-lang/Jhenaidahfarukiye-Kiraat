@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist43">
+  <link rel="stylesheet" href="style.css?v=ist45">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -54,24 +54,22 @@
     <button id="pfbCloseBtn" class="pfb-close" type="button" aria-label="Kapat">✕</button>
   </div>
 
-  <div id="blessingOverlay" class="blessing-overlay hidden" aria-hidden="true">
-    <div id="blessingCard" class="blessing-card aurora-orb-card" role="dialog" aria-modal="true">
-      <div class="aurora-glow-bg" aria-hidden="true"></div>
-      <div class="aurora-orb-wrap">
-        <div class="aurora-ripple r1"></div>
-        <div class="aurora-ripple r2"></div>
-        <div class="aurora-orb-sphere">
-          <svg id="blessingSvgIcon" class="aurora-check-svg" viewBox="0 0 52 52" fill="none">
-            <path class="aurora-check-path" d="M14 27L22.5 35.5L39 18" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
+  <div id="blessingOverlay" class="blessing-overlay is-dynamic-island hidden" aria-hidden="true">
+    <div id="blessingCard" class="di-pill-card" role="status" aria-live="polite">
+      <div class="di-left-ico" aria-hidden="true">
+        <svg id="blessingSvgIcon" class="di-check-svg" viewBox="0 0 36 36" fill="none">
+          <circle class="di-check-ring" cx="18" cy="18" r="15" stroke="#34d399" stroke-width="2.5"/>
+          <path class="aurora-check-path" d="M11 18.5L15.8 23.2L25.5 13.2" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
       </div>
-      <div id="blessingArabic" class="aurora-ar">جزاكم الله خيراً</div>
-      <div id="blessingTitle" class="aurora-title">Allah Razı Olsun, Hocam!</div>
-      <div class="aurora-bar-track"><div class="aurora-bar-fill"></div></div>
-      <div id="blessingSub" class="aurora-sub">Yoklama %100 tamamlandı</div>
-      <div id="blessingBadge" class="aurora-pill">⚡ TV Canlı Yayınlandı</div>
-      <button id="closeBlessingBtn" class="aurora-close-btn" type="button">Tamam</button>
+      <div class="di-center-txt">
+        <div id="blessingTitle" class="di-title">Allah Razı Olsun, Hocam!</div>
+        <div id="blessingSub" class="di-sub">Yoklama %100 tamamlandı • TV Yayında</div>
+        <span id="blessingArabic" class="hidden">جزاكم الله خيراً</span>
+        <span id="blessingBadge" class="hidden">⚡ TV Yayında</span>
+      </div>
+      <div id="blessingRingBadge" class="di-pct-ring">100%</div>
+      <button id="closeBlessingBtn" class="hidden" type="button" aria-label="Kapat">✕</button>
     </div>
   </div>
 
@@ -607,7 +605,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist53</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist55</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -1294,6 +1292,20 @@
           </div>
         </div>
 
+        <div class="student-card" style="margin-bottom:10px;">
+          <span class="field-lbl">✨ Uygulama Genel Ayarları (Tüm Hocalar İçin Geçerli)</span>
+          <div class="setting-row" style="margin:6px 0 0; padding:0; border:none; background:transparent;">
+            <span>✨ Allah Razı Olsun Kapsülü (Grup %100)</span>
+            <select id="yonBlessingAnimSelect">
+              <option value="acik">Açık (Üst Kapsül • Tüm Hocalar)</option>
+              <option value="kapali">Kapalı (Tüm Hocalarda Gizle)</option>
+            </select>
+          </div>
+          <div class="privacy-mini-note" style="margin-top:6px;">
+            Bu ayar değiştirildiğinde tüm hocaların telefonlarına anında uygulanır.
+          </div>
+        </div>
+
       </div>
 
       <!-- SEKME 2: GRUPLAR -->
@@ -1493,6 +1505,60 @@
 
           <button id="saveSohbetPlansBtn" class="btn btn-primary btn-sm" type="button" style="width:100%; margin-top:9px;">💾 Sohbet Takvimini Sunucuya Kaydet</button>
         </div>
+
+        <div class="student-card import-card-box" style="margin-top:10px;">
+          <div class="student-top">
+            <span class="student-name">🔔 Bildirim Saatleri Yönetimi (Dakika Hassasiyetli)</span>
+            <span class="privacy-badge">BDT UTC+6</span>
+          </div>
+          <div class="privacy-mini-note" style="margin-bottom:8px;">
+            Tüm haftalık ve anlık bildirimlerin gün/saatlerini buradan özgürce ayarlayın. Dakika hassasiyeti için Supabase SQL Editor'de <strong>supabase_optional_pg_cron_push.sql</strong> (5 dk cron) betiğini 1 kez çalıştırmanız yeterlidir.
+          </div>
+          <div class="notif-sched-list">
+            <div class="notif-sched-row">
+              <label class="notif-sched-lbl"><input type="checkbox" id="nsChk_sohbet_mon" checked /><span>🎙️ Pazartesi • Çarşamba Sohbet Ön Hatırlatma</span></label>
+              <input type="time" id="nsTime_sohbet_mon" value="09:00" class="notif-time-inp" />
+            </div>
+            <div class="notif-sched-row">
+              <label class="notif-sched-lbl"><input type="checkbox" id="nsChk_asir_mon" checked /><span>📖 Pazartesi • Yarın Salı Aşır-ı Şerif</span></label>
+              <input type="time" id="nsTime_asir_mon" value="14:00" class="notif-time-inp" />
+            </div>
+            <div class="notif-sched-row">
+              <label class="notif-sched-lbl"><input type="checkbox" id="nsChk_asir_tue" checked /><span>📖 Salı • Bugün Salı Aşır-ı Şerif</span></label>
+              <input type="time" id="nsTime_asir_tue" value="14:00" class="notif-time-inp" />
+            </div>
+            <div class="notif-sched-row">
+              <label class="notif-sched-lbl"><input type="checkbox" id="nsChk_sohbet_wed" checked /><span>🎙️ Çarşamba • Bu Akşam Manevi Sohbet</span></label>
+              <input type="time" id="nsTime_sohbet_wed" value="09:00" class="notif-time-inp" />
+            </div>
+            <div class="notif-sched-row">
+              <label class="notif-sched-lbl"><input type="checkbox" id="nsChk_asir_thu" checked /><span>🎓 Perşembe • Yarın Cuma Aşır-ı Şerif</span></label>
+              <input type="time" id="nsTime_asir_thu" value="14:00" class="notif-time-inp" />
+            </div>
+            <div class="notif-sched-row">
+              <label class="notif-sched-lbl"><input type="checkbox" id="nsChk_burde_thu" checked /><span>🕌 Perşembe • Bugün Kaside-i Bürde</span></label>
+              <input type="time" id="nsTime_burde_thu" value="15:00" class="notif-time-inp" />
+            </div>
+            <div class="notif-sched-row">
+              <label class="notif-sched-lbl"><input type="checkbox" id="nsChk_asir_fri" checked /><span>🎓 Cuma • Bugün Cuma Aşır-ı Şerif</span></label>
+              <input type="time" id="nsTime_asir_fri" value="14:00" class="notif-time-inp" />
+            </div>
+            <div class="notif-sched-row">
+              <label class="notif-sched-lbl"><input type="checkbox" id="nsChk_saturday_mufredat" checked /><span>📋 Cumartesi • Müfredat Hatırlatması</span></label>
+              <input type="time" id="nsTime_saturday_mufredat" value="14:00" class="notif-time-inp" />
+            </div>
+            <div class="notif-sched-row">
+              <label class="notif-sched-lbl"><input type="checkbox" id="nsChk_saturday_hadis" checked /><span>🕌 Cumartesi • Haftalık Hadis Hatırlatması</span></label>
+              <input type="time" id="nsTime_saturday_hadis" value="14:00" class="notif-time-inp" />
+            </div>
+          </div>
+          <div class="tv-slides-chk-grid" style="margin-top:8px;">
+            <label class="donem-chk-item"><input type="checkbox" id="nsChk_instant_daily" checked /><span>📊 Günlük Tamamlanma Özeti (Anlık)</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="nsChk_instant_weekly_miss" checked /><span>⚠️ Haftalık 2x/3x+ Vermeyen Uyarısı (Anlık)</span></label>
+          </div>
+          <button id="saveNotifSchedBtn" class="btn btn-primary btn-sm" type="button" style="width:100%; margin-top:9px;">💾 Bildirim Saatlerini Kaydet</button>
+          <div id="notifSchedStatus" class="notif-hint-line hidden" style="margin-top:7px;"></div>
+        </div>
       </div>
 
       <!-- SEKME 5: TATİL & 3 AYLIK KONTROLÜ -->
@@ -1616,6 +1682,7 @@
 
           <div class="tv-slides-chk-grid" style="margin-top:9px;">
             <label class="donem-chk-item"><input type="checkbox" id="tvSlideTodayChk" checked /><span>📊 Bugün Durum &amp; Yoklama Bekleniyor</span></label>
+            <label class="donem-chk-item"><input type="checkbox" id="tvSlideMorningChk" checked /><span>🌅 Sabahın İlkleri (Öğleden Sonra Rotasyonda da Göster)</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvSlideRaceChk" checked /><span>🏎️ Haftalık Grup Yarışı (F1/MotoGP)</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvSlideStarsChk" checked /><span>🏆 Haftanın Yıldızları (%100 Full)</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvSlideRedzoneChk" checked /><span>🌫️ Bugün Vermeyenler (Tamamlanınca)</span></label>
@@ -2044,12 +2111,13 @@
           <option value="kapali">Kapalı (Hızlı)</option>
         </select>
       </div>
+
     </section>
   </div>
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist53" defer></script>
+  <script src="app.js?v=ist55" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist53 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist53";
+      ? `Jhenaidah Farukiye • v.ist55 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist55";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -5767,6 +5767,10 @@ function renderHazirlikTakibatDetail() {
     }
 
     if (waBtn) waBtn.textContent = "📲 WhatsApp'a Gönder";
+    if ($("saveHzTakibatBtn")) {
+      $("saveHzTakibatBtn").classList.add("hidden");
+      if ($("saveHzTakibatBtn").parentElement) $("saveHzTakibatBtn").parentElement.style.gridTemplateColumns = "1fr";
+    }
     renderHazirlikGroupSwitcher(ezberBar, selectedEzberGroupFilter, true);
 
     const list = getFilteredHazirlikStudents(selectedEzberGroupFilter);
@@ -5877,6 +5881,7 @@ function renderHazirlikTakibatDetail() {
             });
           }
           if (waPrevEl) waPrevEl.textContent = buildHazirlikEzberWhatsAppMessage();
+          if (typeof onHazirlikEzberTapAutoSave54 === "function") onHazirlikEzberTapAutoSave54(hs, opt);
         });
         btnRefs.push(btn);
         grpRow.appendChild(btn);
@@ -5898,6 +5903,10 @@ function renderHazirlikTakibatDetail() {
   if (waPrevCard) waPrevCard.classList.add("hidden");
   if (ezberBar) { ezberBar.classList.add("hidden"); ezberBar.innerHTML = ""; }
   if (waBtn) waBtn.textContent = "📜 Daimi Raporu & WA";
+  if ($("saveHzTakibatBtn")) {
+    $("saveHzTakibatBtn").classList.remove("hidden");
+    if ($("saveHzTakibatBtn").parentElement) $("saveHzTakibatBtn").parentElement.style.gridTemplateColumns = "";
+  }
 
   const slots = buildTakibatDailySlots(subj.key, targetVal);
   const checks = ensureChecksForSubject(entry, slots, hasSavedReport);
@@ -10753,7 +10762,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist53", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist55", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12909,7 +12918,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist53): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist55): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13166,7 +13175,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist53)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist55)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13232,7 +13241,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist53) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist55) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13366,7 +13375,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist53)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist55)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -13645,9 +13654,10 @@ if ($("saveTvConfigBtn")) {
 //    + Otomatik Namaz (Hafta İçi: Medrese Programı | Hafta Sonu: Jhenaidah Genel Vakitleri)
 // 3) Yönetici -> TV Panosu: Auto-Tema, Slayt Sırası (↑/↓), Aylık 10 Türkçe Kelime Excel/CSV
 // ============================================================================
-const TV_DEFAULT_ORDER_45 = ["today", "race", "stars", "streak", "hijri", "hadis", "gallery", "vocab", "weekly", "redzone", "manevi", "video"];
+const TV_DEFAULT_ORDER_45 = ["today", "morning", "race", "stars", "streak", "hijri", "hadis", "gallery", "vocab", "weekly", "redzone", "manevi", "video"];
 const TV_SLIDE_LABELS_45 = {
   today: "📊 Bugün Canlı Durum",
+  morning: "🌅 Sabahın İlkleri (İlk Verenler)",
   race: "🏎️ Haftalık Grup Yarışı",
   stars: "🏆 Haftanın Yıldızları",
   streak: "🔥 En Uzun Seri (30 Gün)",
@@ -13957,7 +13967,8 @@ function renderHomeDersQuickCard() {
   const y = bdtDt.getUTCFullYear(), m1 = bdtDt.getUTCMonth() + 1, d = bdtDt.getUTCDate(), dow = bdtDt.getUTCDay();
   const iso = `${y}-${String(m1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   const nowMin = bdtDt.getUTCHours() * 60 + bdtDt.getUTCMinutes();
-  const isWeekend = (dow === 0 || dow === 6);
+  const isSatMorning = (dow === 6 && nowMin < 780);
+  const isWeekend = (dow === 0) || (dow === 6 && !isSatMorning);
   const ovMap = (tvScheduleState45.overrides && tvScheduleState45.overrides[iso]) || {};
 
   const specials = (tvScheduleState45.specials || TV_DEFAULT_SCHEDULE_46.specials)
@@ -13981,6 +13992,7 @@ function renderHomeDersQuickCard() {
   if (!isWeekend) {
     WEEKDAY_SLOTS_46.forEach(sl => {
       const sM = _parseHhMm45(sl.start), eM = _parseHhMm45(sl.end);
+      if (isSatMorning && sM >= 780) return;
       if (!specials.some(sp => !(eM <= sp.stM || sM >= sp.enM))) allSlots.push({ isSpecial: false, title: "", stM: sM, enM: eM, started: false });
     });
   }
@@ -14683,8 +14695,6 @@ async function flushPendingGunlukAutoSave51() {
 
 function onGunlukStatusTapAutoSave50(st, opt) {
   if (!selectedGunlukGroupId || !st) return;
-  const nowT = getNowBdtHhMm50();
-  showToast(`✓ ${st.name} • ${opt.label} (${nowT.hhmm})`);
 
   const saveDate = currentDate;
   const saveGroup = selectedGunlukGroupId;
@@ -14710,8 +14720,6 @@ $("waGunlukBtn")?.addEventListener("click", () => { if (_gunlukAutoSaveTimer50) 
 
 function onHazirlikStatusTapAutoSave50(hs, opt) {
   if (!hs) return;
-  const nowT = getNowBdtHhMm50();
-  showToast(`✓ ${hs.name} • ${opt.label} (${nowT.hhmm})`);
   const hDate = (hazirlikDateInput && hazirlikDateInput.value) || getTodayISO();
   if (hDate === getTodayISO()) recordMorningTapAndMilestone50(hs.id, opt.key === "Setor", null, null);
 
@@ -15114,4 +15122,496 @@ performSmartBack45 = function (fromPopstate = false) {
   void flushPendingGunlukAutoSave51();
   void flushPendingHazirlikAutoSave53();
   return _origSmartBack53(fromPopstate);
+};
+
+
+// ============================================================================
+// v=ist54 HP ENGINE UPGRADE:
+// 1) Dynamic Island Allah Razı Olsun (Opsi A: Ekranı Kapatmaz • Opsi B: Sadece Grup %100 / Cüz-Tur + Ayarlar Anahtarı)
+// 2) Çoklu Telefon Güvenli Sabah Saat Senkronu (Her kayıtta sunucu ile birleştirir + milisaniye hassasiyet)
+// 3) Hazırlık Ezber Tek Dokunuş Auto-Save (Kaydet butonsuz)
+// 4) Bildirim Saatleri Yönetimi (Yönetici -> Manevi • Tüm Bildirimler Dakika Hassasiyetli)
+// ============================================================================
+const BLESSING_ANIM_KEY_54 = "farukiye_blessing_anim_v1";
+function isBlessingAnimEnabled54() {
+  try { return localStorage.getItem(BLESSING_ANIM_KEY_54) !== "kapali"; } catch (_) { return true; }
+}
+
+
+// Override playAllahRaziOlsun -> Opsi A Dynamic Island Pill + Opsi B (Only group_done / milestone!)
+playAllahRaziOlsun = function (opts = {}) {
+  const mode = opts && opts.mode;
+  // Opsi B: Sıradan ayar kayıtlarında rahatsız etme; yalnızca grup %100 bitince veya Cüz/Tur kutlamasında göster
+  if (mode !== "group_done" && mode !== "milestone") return;
+  if (!isBlessingAnimEnabled54()) return;
+
+  const ov = $("blessingOverlay"), card = $("blessingCard");
+  if (!ov) return;
+  const isMilestone = mode === "milestone";
+  if (card) card.classList.toggle("is-milestone", isMilestone);
+  if ($("blessingTitle")) $("blessingTitle").textContent = (opts && opts.title) || "Allah Razı Olsun, Hocam!";
+  if ($("blessingSub")) $("blessingSub").textContent = (opts && opts.subtitle) || "Bugünkü yoklama %100 tamamlandı";
+  if ($("blessingRingBadge")) $("blessingRingBadge").textContent = isMilestone ? "🎉" : "100%";
+
+  const path = ov.querySelector(".aurora-check-path");
+  if (path) { path.style.animation = "none"; void path.getBoundingClientRect(); path.style.animation = ""; }
+
+  ov.classList.remove("hidden");
+  ov.setAttribute("aria-hidden", "false");
+  clearTimeout(playAllahRaziOlsun._timer);
+  playAllahRaziOlsun._timer = setTimeout(() => {
+    ov.classList.add("hidden");
+    ov.setAttribute("aria-hidden", "true");
+  }, isMilestone ? 3000 : 2400);
+};
+if ($("blessingCard")) {
+  $("blessingCard").addEventListener("click", () => {
+    clearTimeout(playAllahRaziOlsun._timer);
+    if ($("blessingOverlay")) { $("blessingOverlay").classList.add("hidden"); $("blessingOverlay").setAttribute("aria-hidden", "true"); }
+  });
+}
+
+// 2) BULLETPROOF MULTI-PHONE MORNING_TAPS MERGE (Millisecond Epoch + Always Fetch Latest Server State!)
+let _pendingTapAdds54 = {}, _pendingTapRemoves54 = new Set(), _pendingFastGrp54 = null, _pendingMilestones54 = [];
+let _tapFlushInFlight54 = false, _tapNeedsReflush54 = false;
+
+async function flushMorningTapsToServer54() {
+  if (!isSupabaseConfigured() || !navigator.onLine) return;
+  if (_tapFlushInFlight54) { _tapNeedsReflush54 = true; return; }
+  _tapFlushInFlight54 = true;
+  const todayISO = getTodayISO();
+  const adds = { ..._pendingTapAdds54 };
+  const removes = new Set(_pendingTapRemoves54);
+  const fastGrp = _pendingFastGrp54;
+  const miles = _pendingMilestones54.slice();
+  _pendingTapAdds54 = {};
+  _pendingTapRemoves54.clear();
+  _pendingFastGrp54 = null;
+  _pendingMilestones54 = [];
+
+  try {
+    // ALWAYS fetch latest server tv_config so Hoca A & Hoca B NEVER overwrite each other's timestamps!
+    const rows = await sbFetch("/tv_config?id=eq.main&select=*").catch(() => []);
+    if (Array.isArray(rows) && rows[0]) {
+      tvAdminConfig = { ...tvAdminConfig, ...rows[0] };
+      _tvAdminLoaded = true;
+      ensureTvMetaHydrated45();
+    }
+    if (!tvAdminConfig.enabled_slides || typeof tvAdminConfig.enabled_slides !== "object") tvAdminConfig.enabled_slides = {};
+    if (!tvAdminConfig.enabled_slides._meta || typeof tvAdminConfig.enabled_slides._meta !== "object") tvAdminConfig.enabled_slides._meta = {};
+    const meta = tvAdminConfig.enabled_slides._meta;
+    const srvTaps = (meta.morning_taps && meta.morning_taps.dateISO === todayISO)
+      ? { dateISO: todayISO, entries: { ...(meta.morning_taps.entries || {}) }, fastestGroup: meta.morning_taps.fastestGroup || null }
+      : { dateISO: todayISO, entries: {}, fastestGroup: null };
+
+    // Remove students explicitly changed away from Setor
+    removes.forEach(sid => { delete srvTaps.entries[sid]; });
+
+    // Merge additions: ALWAYS preserve the EARLIEST timestamp so a student NEVER drops from #2 to #4!
+    Object.keys(adds).forEach(sid => {
+      const incoming = adds[sid];
+      const existing = srvTaps.entries[sid];
+      if (!existing) {
+        srvTaps.entries[sid] = incoming;
+      } else {
+        const exMs = (typeof existing === "object" && Number(existing.ms) > 0) ? Number(existing.ms) : Number.MAX_SAFE_INTEGER;
+        const inMs = (typeof incoming === "object" && Number(incoming.ms) > 0) ? Number(incoming.ms) : Number.MAX_SAFE_INTEGER;
+        if (inMs < exMs) srvTaps.entries[sid] = incoming;
+      }
+    });
+
+    if (fastGrp && !srvTaps.fastestGroup) srvTaps.fastestGroup = fastGrp;
+    meta.morning_taps = srvTaps;
+
+    if (miles.length) {
+      const prevM = Array.isArray(meta.juz_milestones) ? meta.juz_milestones : [];
+      meta.juz_milestones = prevM.concat(miles).filter((v, i, a) => a.findIndex(x => x.ts === v.ts) === i).slice(-15);
+    }
+
+    await persistTvConfigSafe45(tvAdminConfig);
+  } catch (_) {
+    // Re-queue on transient failure
+    Object.assign(_pendingTapAdds54, adds);
+    removes.forEach(r => _pendingTapRemoves54.add(r));
+    if (fastGrp && !_pendingFastGrp54) _pendingFastGrp54 = fastGrp;
+    if (miles.length) _pendingMilestones54 = miles.concat(_pendingMilestones54);
+  } finally {
+    _tapFlushInFlight54 = false;
+    if (_tapNeedsReflush54) {
+      _tapNeedsReflush54 = false;
+      setTimeout(() => { void flushMorningTapsToServer54(); }, 300);
+    }
+  }
+}
+
+recordMorningTapAndMilestone50 = function (studentId, isSetor, fastestGrpObj = null, milestoneObj = null) {
+  const todayISO = getTodayISO();
+  const nowMs = Date.now();
+  const nowT = getNowBdtHhMm50();
+  if (studentId) {
+    if (isSetor) {
+      _pendingTapRemoves54.delete(studentId);
+      if (!_pendingTapAdds54[studentId]) {
+        _pendingTapAdds54[studentId] = { t: nowT.hhmmss, ms: nowMs };
+      }
+    } else {
+      delete _pendingTapAdds54[studentId];
+      _pendingTapRemoves54.add(studentId);
+    }
+  }
+  if (fastestGrpObj && !_pendingFastGrp54) {
+    _pendingFastGrp54 = { ...fastestGrpObj, time: nowT.hhmm };
+  }
+  if (milestoneObj) {
+    _pendingMilestones54.push({ ...milestoneObj, dateISO: todayISO, ts: nowMs });
+  }
+  clearTimeout(_tvMetaFlushTimer50);
+  _tvMetaFlushTimer50 = setTimeout(() => { void flushMorningTapsToServer54(); }, 900);
+};
+
+// 3) HAZIRLIK EZBER TEK DOKUNUŞ AUTO-SAVE (Home -> Hazırlık Ezber)
+let _hzEzberAutoTimer54 = null, _hzEzberInFlight54 = false, _hzEzberNeedsResave54 = false;
+
+async function flushPendingHazirlikEzberAutoSave54() {
+  if (!_hzEzberAutoTimer54) return;
+  clearTimeout(_hzEzberAutoTimer54);
+  _hzEzberAutoTimer54 = null;
+  if (_hzEzberInFlight54) { _hzEzberNeedsResave54 = true; return; }
+  const { records, totalCount } = collectHazirlikEzberRecords();
+  if (!records.length) return;
+  const saveDate = currentEzberDate || getTodayISO();
+  const gid = selectedEzberGroupFilter || "HAZIRLIK";
+  _hzEzberInFlight54 = true;
+  try {
+    await executeHazirlikEzberSave(records, totalCount, false);
+    const doneKey = `hzez__${saveDate}__${gid}`;
+    if (totalCount > 0 && records.length >= totalCount && !_groupDoneCelebrated50.has(doneKey)) {
+      _groupDoneCelebrated50.add(doneKey);
+      const grpObj = getActiveHazirlikGroupObjForEzber();
+      const grpTitle = (grpObj && grpObj.title) || "Hazırlık Ezber";
+      if (saveDate === getTodayISO() && records.every(r => r.status === "Setor")) {
+        recordMorningTapAndMilestone50(null, false, { id: gid, title: grpTitle }, null);
+      }
+      playAllahRaziOlsun({ mode: "group_done", title: "Allah Razı Olsun, Hocam!", subtitle: `${grpTitle} • %100 tamamlandı • TV Yayında` });
+    }
+  } finally {
+    _hzEzberInFlight54 = false;
+    if (_hzEzberNeedsResave54) {
+      _hzEzberNeedsResave54 = false;
+      _hzEzberAutoTimer54 = setTimeout(() => { void flushPendingHazirlikEzberAutoSave54(); }, 250);
+    }
+  }
+}
+
+function onHazirlikEzberTapAutoSave54(hs, opt) {
+  if (!hs) return;
+  const saveDate = currentEzberDate || getTodayISO();
+  if (saveDate === getTodayISO()) {
+    recordMorningTapAndMilestone50(hs.id, opt.key === "Setor", null, null);
+  }
+  clearTimeout(_hzEzberAutoTimer54);
+  _hzEzberAutoTimer54 = setTimeout(() => { void flushPendingHazirlikEzberAutoSave54(); }, 1400);
+}
+
+$("waHzTakibatDetailBtn")?.addEventListener("click", () => { void flushPendingHazirlikEzberAutoSave54(); }, true);
+$("backFromHazirlikBtn")?.addEventListener("click", () => { void flushPendingHazirlikEzberAutoSave54(); }, true);
+
+const _origSmartBack54 = performSmartBack45;
+performSmartBack45 = function (fromPopstate = false) {
+  void flushPendingHazirlikEzberAutoSave54();
+  return _origSmartBack54(fromPopstate);
+};
+
+// 4) BİLDİRİM SAATLERİ YÖNETİMİ (Yönetici -> Manevi • Tüm 9 Slot + 2 Anlık Anahtar)
+const NOTIF_SLOT_DEFAULTS_54 = {
+  sohbet_mon: "09:00", asir_mon: "14:00", asir_tue: "14:00",
+  sohbet_wed: "09:00", asir_thu: "14:00", burde_thu: "15:00",
+  asir_fri: "14:00", saturday_mufredat: "14:00", saturday_hadis: "14:00"
+};
+
+async function populateNotifScheduleAdmin54() {
+  if (!_tvAdminLoaded && isSupabaseConfigured()) {
+    try {
+      const rows = await sbFetch("/tv_config?id=eq.main&select=*");
+      if (Array.isArray(rows) && rows[0]) { tvAdminConfig = { ...tvAdminConfig, ...rows[0] }; _tvAdminLoaded = true; ensureTvMetaHydrated45(); }
+    } catch (_) {}
+  }
+  const ns = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta && tvAdminConfig.enabled_slides._meta.notif_schedules) || {};
+  Object.keys(NOTIF_SLOT_DEFAULTS_54).forEach(k => {
+    const cfg = ns[k] || {};
+    const chk = $(`nsChk_${k}`), inp = $(`nsTime_${k}`);
+    if (chk) chk.checked = cfg.enabled !== false;
+    if (inp) inp.value = (cfg.time && /^\d{2}:\d{2}$/.test(cfg.time)) ? cfg.time : NOTIF_SLOT_DEFAULTS_54[k];
+  });
+  if ($("nsChk_instant_daily")) $("nsChk_instant_daily").checked = ns.instant_daily !== false;
+  if ($("nsChk_instant_weekly_miss")) $("nsChk_instant_weekly_miss").checked = ns.instant_weekly_miss !== false;
+}
+
+const _origRenderManevi54 = renderYoneticiManeviTab;
+renderYoneticiManeviTab = function () {
+  _origRenderManevi54();
+  void populateNotifScheduleAdmin54();
+};
+
+if ($("saveNotifSchedBtn")) {
+  $("saveNotifSchedBtn").addEventListener("click", async () => {
+    const nextNs = {
+      instant_daily: $("nsChk_instant_daily") ? Boolean($("nsChk_instant_daily").checked) : true,
+      instant_weekly_miss: $("nsChk_instant_weekly_miss") ? Boolean($("nsChk_instant_weekly_miss").checked) : true
+    };
+    Object.keys(NOTIF_SLOT_DEFAULTS_54).forEach(k => {
+      const chk = $(`nsChk_${k}`), inp = $(`nsTime_${k}`);
+      nextNs[k] = {
+        enabled: chk ? Boolean(chk.checked) : true,
+        time: (inp && /^\d{2}:\d{2}$/.test(inp.value)) ? inp.value : NOTIF_SLOT_DEFAULTS_54[k]
+      };
+    });
+    const btn = $("saveNotifSchedBtn");
+    btn.disabled = true;
+    setManeviAdminHint("notifSchedStatus", "⏳ Bildirim saatleri kaydediliyor...", "info");
+    try {
+      await sendTvRemotePatch50(m => { m.notif_schedules = nextNs; }, "");
+      setManeviAdminHint("notifSchedStatus", "✅ Tüm bildirim saatleri kaydedildi! Yeni saatler hemen aktif oldu.", "ok");
+    } catch (err) {
+      setManeviAdminHint("notifSchedStatus", "⚠️ Kaydedilemedi: " + (err.message || err), "err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+
+// ============================================================================
+// v=ist55 HP ENGINE UPGRADE:
+// 1) Merkezi "✨ Allah Razı Olsun" Anahtarı (Yönetici -> Güvenlik & PIN • Tüm Hocalara Anında Senkron)
+// 2) Sabahın İlkleri Slayt Sırası & Anahtarı (#tvSlideMorningChk)
+// 3) Kırmızı Bölgeden Kurtulan / Telafi Yapan Talebeleri Otomatik Algıla -> tv_config._meta.freed_today
+// ============================================================================
+
+// 1) Centralized Allah Razı Olsun setting (synced across ALL Hocas via tv_config._meta.blessing_anim_enabled)
+isBlessingAnimEnabled54 = function () {
+  const meta = tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta;
+  if (meta && typeof meta.blessing_anim_enabled === "boolean") {
+    return meta.blessing_anim_enabled;
+  }
+  try { return localStorage.getItem(BLESSING_ANIM_KEY_54) !== "kapali"; } catch (_) { return true; }
+};
+
+function syncCentralBlessingSettingCache55() {
+  const meta = tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta;
+  if (meta && typeof meta.blessing_anim_enabled === "boolean") {
+    try { localStorage.setItem(BLESSING_ANIM_KEY_54, meta.blessing_anim_enabled ? "acik" : "kapali"); } catch (_) {}
+    if ($("yonBlessingAnimSelect")) {
+      $("yonBlessingAnimSelect").value = meta.blessing_anim_enabled ? "acik" : "kapali";
+    }
+  }
+}
+
+const _origHydrate55 = ensureTvMetaHydrated45;
+ensureTvMetaHydrated45 = function () {
+  _origHydrate55();
+  syncCentralBlessingSettingCache55();
+};
+
+const _origPopulateYon55 = populateYoneticiPanelFields;
+populateYoneticiPanelFields = function () {
+  _origPopulateYon55();
+  if ($("yonBlessingAnimSelect")) {
+    $("yonBlessingAnimSelect").value = isBlessingAnimEnabled54() ? "acik" : "kapali";
+  }
+};
+
+if ($("yonBlessingAnimSelect")) {
+  $("yonBlessingAnimSelect").addEventListener("change", (e) => {
+    const enabled = e.target.value !== "kapali";
+    try { localStorage.setItem(BLESSING_ANIM_KEY_54, enabled ? "acik" : "kapali"); } catch (_) {}
+    void sendTvRemotePatch50(
+      m => { m.blessing_anim_enabled = enabled; },
+      enabled ? "✨ Allah Razı Olsun kapsülü tüm hocalarda AÇILDI" : "✨ Allah Razı Olsun kapsülü tüm hocalarda kapatıldı"
+    );
+  });
+}
+
+// 2) Morning Slide checkbox pack/pop
+const _origPack52_55 = packTvMetaIntoConfig45;
+packTvMetaIntoConfig45 = function (cfg, readDom = false) {
+  const out = _origPack52_55(cfg, readDom);
+  const en = { ...(out.enabled_slides || {}) };
+  en.morning = (readDom && $("tvSlideMorningChk")) ? Boolean($("tvSlideMorningChk").checked) : (en.morning !== false);
+  out.enabled_slides = en;
+  return out;
+};
+
+const _origPop52_55 = populateYoneticiTvFields;
+populateYoneticiTvFields = function () {
+  _origPop52_55();
+  const en = (tvAdminConfig && tvAdminConfig.enabled_slides) || {};
+  if ($("tvSlideMorningChk")) $("tvSlideMorningChk").checked = en.morning !== false;
+};
+
+// 3) KIRMIZI BÖLGEDEN KURTULAN / TELAFİ YAPAN TALEBE OTOMATİK ALGILAMA
+function addDaysIsoLocal55(iso, delta) {
+  const dt = new Date(`${iso}T00:00:00Z`);
+  dt.setUTCDate(dt.getUTCDate() + delta);
+  return dt.toISOString().slice(0, 10);
+}
+function getMondayIsoLocal55(iso) {
+  const dt = new Date(`${iso}T00:00:00Z`);
+  const dow = dt.getUTCDay();
+  const diff = dow === 0 ? -6 : (1 - dow);
+  dt.setUTCDate(dt.getUTCDate() + diff);
+  return dt.toISOString().slice(0, 10);
+}
+function isGroupHolLocal55(gid, iso) {
+  if (!Array.isArray(holidays)) return false;
+  return holidays.some(h => {
+    const hg = String(h.groupId || h.group || "ALL").trim();
+    const s = String(h.start || h.startDate || "").slice(0, 10);
+    const e = String(h.end || h.endDate || s).slice(0, 10);
+    return (hg === "ALL" || hg === gid) && s && iso >= s && iso <= e;
+  });
+}
+
+function evalStudentRedZoneStatus55(sid, gid, isHz) {
+  const todayISO = getTodayISO();
+  const weekMon = getMondayIsoLocal55(todayISO);
+  const weekSat = addDaysIsoLocal55(weekMon, 5);
+  const todayCap = todayISO <= weekSat ? todayISO : weekSat;
+  const logMap = isHz ? _hzEzberLogByDateSid : _logByDateSid;
+
+  let wVermedi = 0;
+  let d = weekMon;
+  while (d <= todayCap) {
+    if (!isGroupHolLocal55(gid, d)) {
+      const row = logMap && logMap.get(`${d}__${sid}`);
+      const st = row ? String(row.status || "") : "";
+      if (st === "Tidak Setor") wVermedi++;
+    }
+    d = addDaysIsoLocal55(d, 1);
+  }
+
+  let activeStreak = 0, foundLatest = false, cur = todayCap;
+  const lookbackMin = addDaysIsoLocal55(weekMon, -7);
+  while (cur >= lookbackMin) {
+    if (!isGroupHolLocal55(gid, cur)) {
+      const row = logMap && logMap.get(`${cur}__${sid}`);
+      const st = row ? String(row.status || "") : "";
+      if (!foundLatest) {
+        if (st) {
+          foundLatest = true;
+          if (st === "Tidak Setor") activeStreak = 1;
+          else if (st === "Setor") { activeStreak = 0; break; }
+          else foundLatest = false;
+        }
+      } else {
+        if (st === "Tidak Setor") activeStreak++;
+        else if (st === "Setor") break;
+      }
+    }
+    cur = addDaysIsoLocal55(cur, -1);
+  }
+  return { wVermedi, activeStreak, inRed: (wVermedi >= 3) || (activeStreak >= 2) };
+}
+
+let _pendingFreedAdds55 = {}, _pendingFreedRemoves55 = new Set(), _freedFlushTimer55 = null;
+async function flushFreedTodayToServer55() {
+  if (!isSupabaseConfigured() || !navigator.onLine) return;
+  const todayISO = getTodayISO();
+  const adds = { ..._pendingFreedAdds55 };
+  const removes = new Set(_pendingFreedRemoves55);
+  _pendingFreedAdds55 = {};
+  _pendingFreedRemoves55.clear();
+  if (!Object.keys(adds).length && !removes.size) return;
+
+  try {
+    const rows = await sbFetch("/tv_config?id=eq.main&select=*").catch(() => []);
+    if (Array.isArray(rows) && rows[0]) {
+      tvAdminConfig = { ...tvAdminConfig, ...rows[0] };
+      _tvAdminLoaded = true;
+      ensureTvMetaHydrated45();
+    }
+    if (!tvAdminConfig.enabled_slides || typeof tvAdminConfig.enabled_slides !== "object") tvAdminConfig.enabled_slides = {};
+    if (!tvAdminConfig.enabled_slides._meta || typeof tvAdminConfig.enabled_slides._meta !== "object") tvAdminConfig.enabled_slides._meta = {};
+    const meta = tvAdminConfig.enabled_slides._meta;
+    const prev = (meta.freed_today && meta.freed_today.dateISO === todayISO && Array.isArray(meta.freed_today.entries))
+      ? meta.freed_today.entries : [];
+
+    const byId = new Map();
+    prev.forEach(e => { if (e && e.id && !removes.has(e.id)) byId.set(e.id, e); });
+    Object.values(adds).forEach(e => { if (e && e.id) byId.set(e.id, e); });
+    meta.freed_today = { dateISO: todayISO, entries: Array.from(byId.values()).slice(-15) };
+    await persistTvConfigSafe45(tvAdminConfig);
+  } catch (_) {}
+}
+
+function queueFreedDiffCheck55(saveDate, records, isHz, beforeMap) {
+  const todayISO = getTodayISO();
+  const weekMon = getMondayIsoLocal55(todayISO);
+  if (!saveDate || saveDate < weekMon || saveDate > todayISO) return;
+
+  let changed = false;
+  records.forEach(r => {
+    const sid = String(r.id).trim();
+    const prev = beforeMap.get(sid);
+    if (!prev) return;
+    const after = evalStudentRedZoneStatus55(sid, prev.gid, isHz);
+    if (prev.inRed && !after.inRed) {
+      const isTelafi = (saveDate < todayISO) || (after.wVermedi < prev.wVermedi);
+      const label = isTelafi
+        ? `Telafi ile Kurtuldu (${prev.wVermedi} → ${after.wVermedi} Vermedi)`
+        : "Bugün Dersini Verdi • Serbest!";
+      _pendingFreedRemoves55.delete(sid);
+      _pendingFreedAdds55[sid] = {
+        id: sid, name: prev.name, groupTitle: prev.groupTitle, neviLabel: prev.neviLabel,
+        photoUrl: prev.photoUrl || "", prevVermedi: prev.wVermedi, nowVermedi: after.wVermedi,
+        prevStreak: prev.activeStreak, label, ts: Date.now()
+      };
+      changed = true;
+    } else if (!prev.inRed && after.inRed) {
+      delete _pendingFreedAdds55[sid];
+      _pendingFreedRemoves55.add(sid);
+      changed = true;
+    }
+  });
+  if (changed) {
+    clearTimeout(_freedFlushTimer55);
+    _freedFlushTimer55 = setTimeout(() => { void flushFreedTodayToServer55(); }, 1100);
+  }
+}
+
+// Wrap executeGunlukSave & executeHazirlikEzberSave to detect Freed / Telafi automatically!
+const _origExecGunluk55 = executeGunlukSave;
+executeGunlukSave = async function (records, totalCount, showBlessing = true) {
+  const saveDate = currentDate;
+  const saveGroup = selectedGunlukGroupId;
+  const grp = getGroupObj(saveGroup);
+  const grpTitle = (grp && grp.title) || saveGroup;
+  const neviLabel = (grp && String(grp.nevi || "").toUpperCase() === "HAFIZLIK_B") ? "Hafızlık B" : "Hafızlık";
+  const beforeMap = new Map();
+  (records || []).forEach(r => {
+    const sid = String(r.id).trim();
+    const stObj = (students || []).find(s => s.id === sid);
+    const ev = evalStudentRedZoneStatus55(sid, saveGroup, false);
+    beforeMap.set(sid, { ...ev, gid: saveGroup, name: (stObj && stObj.name) || r.name || "", groupTitle: grpTitle, neviLabel, photoUrl: (stObj && stObj.photoUrl) || "" });
+  });
+  const res = await _origExecGunluk55(records, totalCount, showBlessing);
+  queueFreedDiffCheck55(saveDate, records || [], false, beforeMap);
+  return res;
+};
+
+const _origExecHzEzber55 = executeHazirlikEzberSave;
+executeHazirlikEzberSave = async function (records, totalCount, showBlessing = true) {
+  const saveDate = currentEzberDate || getTodayISO();
+  const beforeMap = new Map();
+  (records || []).forEach(r => {
+    const sid = String(r.id).trim();
+    const hsObj = (hazirlikStudents || []).find(s => s.id === sid);
+    const gid = r.groupId || (hsObj && hsObj.groupId) || "HAZIRLIK";
+    const grp = getGroupObj(gid);
+    const ev = evalStudentRedZoneStatus55(sid, gid, true);
+    beforeMap.set(sid, { ...ev, gid, name: (hsObj && hsObj.name) || r.name || "", groupTitle: (grp && grp.title) || "Hazırlık", neviLabel: "Hazırlık", photoUrl: (hsObj && hsObj.photoUrl) || "" });
+  });
+  const res = await _origExecHzEzber55(records, totalCount, showBlessing);
+  queueFreedDiffCheck55(saveDate, records || [], true, beforeMap);
+  return res;
 };

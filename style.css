@@ -7086,3 +7086,68 @@ body[data-theme="gece"] .t-photo-placeholder {
   width: 100%; max-height: 240px; object-fit: contain; display: block;
   background: #ffffff; border-radius: 8px; padding: 6px; border: 1px solid rgba(15, 43, 70, 0.12);
 }
+
+
+/* ============================================================================
+   v=ist44: OPSİ A DYNAMİC İSLAND PİLL (EKRANI KAPATMAZ) + BİLDİRİM SAATLERİ
+   ============================================================================ */
+.blessing-overlay.is-dynamic-island {
+  position: fixed !important;
+  inset: 0 0 auto 0 !important;
+  z-index: 9999 !important;
+  display: flex !important;
+  justify-content: center;
+  align-items: flex-start;
+  padding: max(12px, env(safe-area-inset-top)) 14px 0;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  pointer-events: none !important;
+}
+.blessing-overlay.is-dynamic-island.hidden { display: none !important; }
+
+.di-pill-card {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: 12px;
+  width: min(372px, 94vw);
+  padding: 11px 14px 11px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(6, 12, 22, 0.96), rgba(14, 24, 42, 0.96));
+  border: 1.5px solid rgba(52, 211, 153, 0.72);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgba(16, 185, 129, 0.28);
+  animation: diSlideDrop54 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.di-pill-card.is-milestone {
+  border-color: rgba(253, 224, 71, 0.85);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 28px rgba(245, 158, 11, 0.36);
+}
+@keyframes diSlideDrop54 {
+  0% { opacity: 0; transform: translate3d(0, -26px, 0) scale(0.84); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.di-left-ico { width: 34px; height: 34px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.di-check-svg { width: 34px; height: 34px; display: block; }
+.di-pill-card.is-milestone .di-check-ring,
+.di-pill-card.is-milestone .aurora-check-path { stroke: #fde047; }
+.di-center-txt { flex: 1; min-width: 0; text-align: left; }
+.di-title { font-size: 0.92rem; font-weight: 800; color: #ffffff; line-height: 1.18; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.di-sub { font-size: 0.74rem; font-weight: 600; color: #a7f3d0; line-height: 1.2; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.di-pill-card.is-milestone .di-sub { color: #fef08a; }
+.di-pct-ring {
+  flex-shrink: 0; min-width: 44px; height: 34px; padding: 0 8px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(16, 185, 129, 0.22); border: 1.5px solid #34d399;
+  color: #ecfdf5; font-size: 0.74rem; font-weight: 900; letter-spacing: 0.2px;
+}
+.di-pill-card.is-milestone .di-pct-ring { background: rgba(245, 158, 11, 0.24); border-color: #fde047; color: #fffbeb; }
+
+/* Notification Schedule Manager */
+.notif-sched-list { display: flex; flex-direction: column; gap: 7px; }
+.notif-sched-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 12px;
+  background: rgba(15, 43, 70, 0.04); border: 1px solid rgba(15, 43, 70, 0.12);
+}
+.notif-sched-lbl { display: flex; align-items: center; gap: 7px; font-size: 0.80rem; font-weight: 700; color: #0f2b46; flex: 1; min-width: 0; cursor: pointer; }
+.notif-sched-lbl input[type="checkbox"] { width: 17px; height: 17px; accent-color: #0f2b46; flex-shrink: 0; }
+.notif-time-inp { width: 98px; flex-shrink: 0; padding: 5px 6px; border-radius: 9px; border: 1px solid rgba(15, 43, 70, 0.22); font-size: 0.82rem; font-weight: 800; color: #0f2b46; background: #fff; }

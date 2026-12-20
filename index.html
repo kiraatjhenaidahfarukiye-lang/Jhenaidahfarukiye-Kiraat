@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist52">
+  <link rel="stylesheet" href="style.css?v=ist53">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -132,6 +132,29 @@
             <button id="remHolAutoBtn" class="tv-rem-ders-btn is-active" type="button">🤖 Otomatik</button>
             <button id="remHolForceOffBtn" class="tv-rem-ders-btn" type="button">✅ Geçici Kapat</button>
           </div>
+        </div>
+        <div class="tv-rem-ders-box is-vocab-63">
+          <div class="tv-rem-ders-head" style="margin-bottom:6px;">
+            <div>
+              <div style="font-weight:800; color:#bae6fd; font-size:0.86rem;">📚 5 Kelime 3D Konsepti</div>
+              <div style="font-size:0.70rem; color:#cbd5e1;">12 farklı 3D sahne &amp; 60fps VFX (Sabit seçim)</div>
+            </div>
+          </div>
+          <select id="remVocabConceptSel" style="width:100%;">
+              <option value="iznik">🏛️ 1. İznik Sarayı 3D (Spotlight 1+4)</option>
+              <option value="cyber">🛸 2. Cyber Holografik Arena (3+2)</option>
+              <option value="rpg">🎮 3. RPG Kelime Görevi (3+2)</option>
+              <option value="cosmic">🌌 4. Kozmik Galaksi 3D (1+4)</option>
+              <option value="flip">🔄 5. 3D Flip-Card Studio (3+2)</option>
+              <option value="dojo">🏯 6. Anime Dojo 3D (3+2)</option>
+              <option value="library">📖 7. Osmanlı Kütüphanesi 3D (1+4)</option>
+              <option value="stadium">🏟️ 8. Şampiyonlar Arenası 3D (3+2)</option>
+              <option value="ocean">🌊 9. Derin Okyanus Kristali 3D (1+4)</option>
+              <option value="aurora">❄️ 10. Aurora Buz Sarayı 3D (3+2)</option>
+              <option value="forge">🌋 11. Molten Forge Obsidian 3D (3+2)</option>
+              <option value="garden">🌿 12. Zümrüt Bahçe 3D (1+4)</option>
+              <option value="rotate">🎲 Otomatik Değiş (12 Konsept Döngü)</option>
+          </select>
         </div>
         <div class="tv-rem-guest-row">
           <div>
@@ -672,7 +695,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist62</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist63</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -1769,6 +1792,32 @@
               </select>
             </div>
           </div>
+          <div class="special-sched-row" style="margin-top:8px;">
+            <div>
+              <span class="field-lbl">📚 Haftanın 5 Kelimesi • 3D Konsept (12 Stil)</span>
+              <select id="tvVocabConceptSel" style="width:100%;">
+              <option value="iznik">🏛️ 1. İznik Sarayı 3D (Spotlight 1+4)</option>
+              <option value="cyber">🛸 2. Cyber Holografik Arena (3+2)</option>
+              <option value="rpg">🎮 3. RPG Kelime Görevi (3+2)</option>
+              <option value="cosmic">🌌 4. Kozmik Galaksi 3D (1+4)</option>
+              <option value="flip">🔄 5. 3D Flip-Card Studio (3+2)</option>
+              <option value="dojo">🏯 6. Anime Dojo 3D (3+2)</option>
+              <option value="library">📖 7. Osmanlı Kütüphanesi 3D (1+4)</option>
+              <option value="stadium">🏟️ 8. Şampiyonlar Arenası 3D (3+2)</option>
+              <option value="ocean">🌊 9. Derin Okyanus Kristali 3D (1+4)</option>
+              <option value="aurora">❄️ 10. Aurora Buz Sarayı 3D (3+2)</option>
+              <option value="forge">🌋 11. Molten Forge Obsidian 3D (3+2)</option>
+              <option value="garden">🌿 12. Zümrüt Bahçe 3D (1+4)</option>
+              <option value="rotate">🎲 Otomatik Değiş (12 Konsept Döngü)</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <label class="donem-chk-item" style="width:100%;margin-bottom:2px;">
+                <input type="checkbox" id="tvVocabQuizChk" checked />
+                <span>🎯 Tahmin Slaytı (Haydi Tahmin Edelim!)</span>
+              </label>
+            </div>
+          </div>
           <div style="margin-top:9px;padding-top:8px;border-top:1px dashed rgba(15,43,70,0.16);">
             <label class="donem-chk-item" style="width:100%;">
               <input type="checkbox" id="tvAutoThemeChk" />
@@ -1902,7 +1951,7 @@
           <div style="margin-bottom:8px;">
             <span class="field-lbl">Hadis TV Görünümü (Tam Ekran Slayt)</span>
             <select id="tvHadisStyleSel" style="width:100%;">
-              <option value="auto">🌓 Otomatik (Gündüz Mushaf Ivory • 18:00+ Koyu Cam)</option>
+              <option value="auto">✨ Koyu Mushaf Camı (Önerilen • Beyaz Kutusuz Altın Kaligrafi)</option>
               <option value="ivory">📜 Mushaf Ivory (Gaya A • Asıl Kırmızı &amp; Mavi)</option>
               <option value="dark">✨ Dark Glass Luminous (Gaya B • Koyu Camda Parlayan)</option>
             </select>
@@ -1917,14 +1966,14 @@
 
         <div class="student-card import-card-box tv-sec-content tv-sub-vocab" style="margin-bottom:10px;">
           <div class="student-top">
-            <span class="student-name">🔤 Haftanın 10 Türkçe Kelimesi (Aylık Excel/CSV Yükle)</span>
+            <span class="student-name">🔤 Haftanın 5 Türkçe Kelimesi (Günlük Kelimeler.xlsx / CSV)</span>
           </div>
-          <div class="privacy-mini-note" style="margin-bottom:7px;">Ayda 1 kez yükleyin (1–4. Hafta × 10 kelime). Sistem her hafta otomatik sıradaki 10 kelimeye geçer. İşlem %100 tarayıcıda yerel yapılır.</div>
+          <div class="privacy-mini-note" style="margin-bottom:7px;">Medrese Excel dosyasını (Günlük Kelimeler.xlsx • 1–4. Hafta × 5 kelime + örnek cümle) doğrudan yükleyin. Sistem ayı ve haftayı otomatik algılar (%100 yerel).</div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
             <input id="tvVocabFileInput" type="file" accept=".csv,.xlsx,.xls" style="flex:1;min-width:170px;" />
             <button id="tvVocabTemplateBtn" class="st-btn" type="button">📥 Şablon İndir (.csv)</button>
           </div>
-          <div id="tvVocabStatus" class="privacy-mini-note" style="margin-top:6px;font-weight:700;">Varsayılan 10 kelime aktif (Kaydet butonuna basarak TV'ye gönderin)</div>
+          <div id="tvVocabStatus" class="privacy-mini-note" style="margin-top:6px;font-weight:700;">Varsayılan 20 kelime (Aralık • 1–4. Hafta × 5 kelime) aktif</div>
         </div>
 
         <div class="student-card import-card-box tv-sec-content tv-sub-hadis" style="margin-bottom:10px;">
@@ -2267,7 +2316,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist62" defer></script>
+  <script src="app.js?v=ist63" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

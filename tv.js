@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist62)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist63)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -373,7 +373,7 @@ function startAmbientCanvasLoop() {
       for (const p of fx.particles) { p.phase += 0.026; ctx.fillStyle = `rgba(224, 242, 254, ${(0.25 + 0.55 * Math.abs(Math.sin(p.phase))).toFixed(2)})`; ctx.beginPath(); ctx.arc(p.x % 1920, p.y % 1040, Math.min(2.4, Math.max(1.1, p.r * 0.35)), 0, Math.PI * 2); ctx.fill(); }
     } else if (curSlideMode59 === "stars") {
       for (const p of fx.particles) { p.phase += 0.025; p.y -= 0.45; if (p.y < 110) { p.y = 1040; p.x = Math.random() * 1920; } ctx.fillStyle = `rgba(254, 240, 138, ${(0.22 + 0.48 * Math.abs(Math.sin(p.phase))).toFixed(2)})`; ctx.beginPath(); ctx.arc(p.x % 1920, p.y, Math.min(3.2, Math.max(1.4, p.r * 0.32)), 0, Math.PI * 2); ctx.fill(); }
-    } else if (curSlideMode59 !== "race" && curSlideMode59 !== "morning" && curSlideMode59 !== "ders" && curSlideMode59 !== "holiday") {
+    } else if (curSlideMode59 !== "race" && curSlideMode59 !== "morning" && curSlideMode59 !== "ders" && curSlideMode59 !== "holiday" && curSlideMode59 !== "vocab" && curSlideMode59 !== "vocab_quiz") {
       const th = fx.theme;
       if (th === "kis") {
         const wind = Math.sin(now * 0.0005) * 0.9;
@@ -532,7 +532,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist62", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist63", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -5091,6 +5091,9 @@ function startSpecialFxCanvas58() {
     if (mode === "holiday") {
       if (typeof renderHolidayVfx62 === "function") renderHolidayVfx62(ctx, now || performance.now());
     }
+    if (mode === "vocab" || mode === "vocab_quiz") {
+      if (typeof renderVocabVfx63 === "function") renderVocabVfx63(ctx, now || performance.now());
+    }
 
     for (let i = spFx58.sparks.length - 1; i >= 0; i--) {
       const s = spFx58.sparks[i];
@@ -7140,5 +7143,844 @@ if (IS_DEMO_MODE) {
       tvSlideIdx = 0;
       showCurrentSlide(true, false);
     }
+  });
+}
+
+
+// ============================================================================
+// v=ist63 MASTER UPGRADE MODULE:
+// 1) HADİS-İ ŞERİF FIX (0% Beyaz Kutu!): Luminous Altın Kaligrafi Camı + Pazar/Tatil 2-Sütun Lüks Tasarım
+// 2) HAFTANIN 5 KELİMESİ: 12 Özel 3D Konsept (Varsayılan: iznik • Sabit!) + 60fps Özel VFX Motoru
+// 3) 2-SLAYT AKIŞI: Slayt A (5 Kelime Tam Görünüm ~23s) -> Slayt B (🎯 Haydi Tahmin Edelim! 3D Flip ~23.5s)
+// 4) Günlük Kelimeler.xlsx Matris Verisi (Aralık 1-4. Hafta × 5 Kelime Gerçek Varsayılan + Otomatik Ay/Hafta)
+// ============================================================================
+
+// --- 1. HADİS-İ ŞERİF FIX: ALWAYS LUMINOUS DARK MUSHAF GLASS (NO UGLY WHITE RECTANGLE!) ---
+resolveEffectiveHadisStyle52 = function () {
+  // Explicitly honor "ivory" ONLY if user deliberately forces ivory; "auto" and "dark" ALWAYS render luminous dark Mushaf calligraphy!
+  return (tvConfig.hadisStyle === "ivory") ? "ivory" : "dark";
+};
+
+// Upgrade pixel converter: cleaner white-paper removal + brighter gold/ivory calligraphy contrast!
+applyDarkGlassCanvasToHadisImg52 = function (imgEl, rawSrc) {
+  if (!imgEl || !rawSrc) return;
+  const cacheKey = "v63_" + rawSrc;
+  if (tvHadisDarkCache52.has(cacheKey)) {
+    imgEl.src = tvHadisDarkCache52.get(cacheKey);
+    imgEl.classList.add("is-converted-63");
+    return;
+  }
+  const tmp = new Image();
+  tmp.crossOrigin = "anonymous";
+  tmp.onload = () => {
+    try {
+      const cv = document.createElement("canvas");
+      cv.width = tmp.naturalWidth || tmp.width;
+      cv.height = tmp.naturalHeight || tmp.height;
+      const ctx = cv.getContext("2d");
+      ctx.drawImage(tmp, 0, 0);
+      const idata = ctx.getImageData(0, 0, cv.width, cv.height);
+      const d = idata.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+        const sat = maxC - minC;
+        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+        // Strip white & light cream paper completely to transparent
+        if (luma > 224 && sat < 28) {
+          d[i + 3] = 0;
+          continue;
+        }
+        const darkness = Math.max(0, Math.min(1, (236 - luma) / 115));
+        const alpha = Math.min(255, Math.round(Math.pow(Math.max(darkness, sat / 82), 0.82) * 255));
+        d[i + 3] = alpha;
+        if (r - b > 24 && r > 85) {
+          // Red / burgundy ink -> Luminous Champagne Gold
+          d[i] = 254; d[i + 1] = 228; d[i + 2] = 138;
+        } else if (b - r > 18 && b > 80) {
+          // Blue ink -> Bright Soft Ivory-Cyan
+          d[i] = 236; d[i + 1] = 248; d[i + 2] = 255;
+        } else {
+          // Dark / black ink -> Luminous Warm Pearl Ivory
+          d[i] = 255; d[i + 1] = 252; d[i + 2] = 240;
+        }
+      }
+      ctx.putImageData(idata, 0, 0);
+      const outUrl = cv.toDataURL("image/png");
+      tvHadisDarkCache52.set(cacheKey, outUrl);
+      if (document.body.contains(imgEl)) {
+        imgEl.src = outUrl;
+        imgEl.classList.add("is-converted-63");
+      }
+    } catch (_) {}
+  };
+  tmp.src = rawSrc;
+};
+
+// Upgrade Regular Full-Screen Hadis Slide with Ornate Gold Mushaf Frame (No Ugly White Sheet!)
+renderHadisFullSlide52 = function (an) {
+  const had = resolveMonthlyHadithForToday(an.bdt);
+  const isImg = Boolean(had && had.text && had.text.startsWith("img:data:image/"));
+  const style = resolveEffectiveHadisStyle52(an.bdt);
+  const isIvory = style === "ivory";
+
+  let innerHtml = "";
+  if (isImg) {
+    const rawSrc = had.text.slice(4);
+    const cacheKey = "v63_" + rawSrc;
+    const cachedSrc = (!isIvory && tvHadisDarkCache52.has(cacheKey)) ? tvHadisDarkCache52.get(cacheKey) : rawSrc;
+    innerHtml = `<img id="tvHadisFullImg" src="${esc(cachedSrc)}" data-raw-hadis="${esc(rawSrc)}" data-hadis-style="${style}" alt="Hadis-i Şerif" class="tv-hadis-full-img is-mushaf-63 ${!isIvory ? "is-dark-pending-63" : ""}" />`;
+  } else {
+    innerHtml = `
+      <div class="tv-hadis-ar-full">${esc((had && had.text) || tvConfig.hadisAr || "")}</div>
+      <div class="tv-hadis-sep">❖ ۞ ❖</div>
+      ${tvConfig.hadisTr ? `<div class="tv-hadis-tr-full">${esc(tvConfig.hadisTr)}</div>` : ""}
+      ${tvConfig.hadisBn ? `<div class="tv-hadis-bn-full">${esc(tvConfig.hadisBn)}</div>` : ""}
+    `;
+  }
+
+  return {
+    totalPages: 1,
+    durMs: Math.max((tvConfig.slideSec || 16) * 1000, 18000),
+    slideMode: "dense",
+    confetti: false,
+    redzone: false,
+    stinger: "HADİS-İ ŞERİF",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico">${ICONS.book}</span><span>HAFTANIN HADİS-İ ŞERİFİ</span></div>
+        <span class="tv-slide-pill">${esc((had && had.badge) || "۞ Haftanın Hadisi ۞")}</span>
+      </div>
+      <div class="tv-hadis-full-stage is-63">
+        <div class="tv-hadis-sheet is-63 ${isIvory ? "is-ivory" : "is-dark-mushaf"}">
+          <span class="tv-mushaf-cor tl"></span><span class="tv-mushaf-cor tr"></span>
+          <span class="tv-mushaf-cor bl"></span><span class="tv-mushaf-cor br"></span>
+          ${innerHtml}
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+// Upgrade PAZAR • TATİL GÜNÜ to 2-Column Luxury Layout (Left: Holiday Card + 3D Emblem + Live Countdown | Right: Tall Dark-Sapphire Gold Mushaf Hadith Frame — 0% White Box!)
+renderHolidaySlide62 = function (an) {
+  const hi = getActiveHolidayInfo62(an.bdt);
+  const had = resolveMonthlyHadithForToday(an.bdt);
+  const isImg = Boolean(had && had.text && had.text.startsWith("img:data:image/"));
+
+  let hadisInnerHtml = "";
+  if (isImg) {
+    const rawSrc = had.text.slice(4);
+    const cacheKey = "v63_" + rawSrc;
+    const cachedSrc = tvHadisDarkCache52.has(cacheKey) ? tvHadisDarkCache52.get(cacheKey) : rawSrc;
+    hadisInnerHtml = `
+      <div class="tv-hol63-pdf-wrap">
+        <img id="tvHolHadisPdfImg62" src="${esc(cachedSrc)}" data-raw-src="${esc(rawSrc)}" data-hstyle="dark" alt="Haftanın Hadisi" class="tv-hol63-pdf-img ${tvHadisDarkCache52.has(cacheKey) ? "is-converted-63" : "is-dark-pending-63"}" />
+      </div>`;
+  } else {
+    hadisInnerHtml = `
+      <div class="tv-hol63-ar">${esc((had && had.text) || tvConfig.hadisAr || "")}</div>
+      <div class="tv-hol63-sep" aria-hidden="true">❖ ۞ ❖</div>
+      ${tvConfig.hadisTr ? `<div class="tv-hol63-tr">${esc(tvConfig.hadisTr)}</div>` : ""}
+      ${tvConfig.hadisBn ? `<div class="tv-hol63-sep is-sm" aria-hidden="true">• ❖ •</div><div class="tv-hol63-bn">${esc(tvConfig.hadisBn)}</div>` : ""}`;
+  }
+
+  return {
+    totalPages: 1,
+    durMs: 20000,
+    slideMode: "holiday",
+    confetti: false,
+    redzone: false,
+    stinger: hi.isSunday ? "PAZAR • TATİL GÜNÜ" : "RESMİ TATİL GÜNÜ",
+    html: `<div class="tv-slide-wrap">
+      <div id="tvHolidayStageRoot62" class="tv-hol63-split">
+        <!-- SOL SÜTUN: PAZAR / TATİL KARTI + 3D HİLAL EMBLEMİ + CANLI GERİ SAYIM -->
+        <div class="tv-hol63-left tv-stagger" style="--d:0ms;">
+          <div class="tv-hol63-card">
+            <div class="tv-mp-sheen" aria-hidden="true"></div>
+            <span class="tv-mushaf-cor tl"></span><span class="tv-mushaf-cor tr"></span>
+            <span class="tv-mushaf-cor bl"></span><span class="tv-mushaf-cor br"></span>
+            <div class="tv-hol63-emblem-wrap">
+              <div class="tv-hol-emblem-glow"></div>
+              <img src="tv-assets/tv-3d-pazar-emblem.png?v=63" alt="" class="tv-hol63-emblem-img" />
+            </div>
+
+            <div id="tvHolTitle62" class="tv-hol63-title">${esc(hi.title)}</div>
+            <div class="tv-hol63-sub">${esc(hi.subtitle)}</div>
+            <div class="tv-hol-orn-divider" aria-hidden="true">❖ ۞ ❖</div>
+
+            <div class="tv-hol63-cd-pill">
+              <div class="tv-hol63-cd-row">
+                <div id="tvHolNextLine62" class="tv-hol63-next-txt">${esc(hi.nextLine)}</div>
+                <div class="tv-hol63-cd-right">
+                  <span class="tv-hol63-cd-lbl">KALAN SÜRE:</span>
+                  <span id="tvHolCountdown62" class="tv-hol63-cd-val">${esc(hi.countdownText)}</span>
+                </div>
+              </div>
+              <div class="tv-hol-prog-rail">
+                <div id="tvHolProgFill62" class="tv-hol-prog-fill" style="width:${hi.pct}%;"></div>
+              </div>
+            </div>
+
+            <div id="tvHolFootNote62" class="tv-hol63-foot">${esc(hi.footNote)}</div>
+          </div>
+        </div>
+
+        <!-- SAĞ SÜTUN: KOYU SAFİR & ALTIN MUSHAF HADİS-İ ŞERİF ÇERÇEVESİ (0% BEYAZ KUTU!) -->
+        <div class="tv-hol63-right tv-stagger" style="--d:110ms;">
+          <div class="tv-hol63-mushaf">
+            <span class="tv-mushaf-cor tl"></span><span class="tv-mushaf-cor tr"></span>
+            <span class="tv-mushaf-cor bl"></span><span class="tv-mushaf-cor br"></span>
+            <div class="tv-hol63-hadis-ribbon">۞ HAFTANIN HADİS-İ ŞERİFİ ۞</div>
+            <div class="tv-hol63-hadis-badge">${esc((had && had.badge) || "HAFTALIK HADİS")}</div>
+            <div class="tv-hol63-hadis-body">${hadisInnerHtml}</div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+// Always convert holiday PDF image to luminous dark calligraphy (never white!)
+hydrateHolidayHadisPdfImg62 = function () {
+  const img = $("tvHolHadisPdfImg62");
+  if (!img) return;
+  const rawSrc = img.getAttribute("data-raw-src");
+  if (rawSrc && typeof applyDarkGlassCanvasToHadisImg52 === "function") {
+    applyDarkGlassCanvasToHadisImg52(img, rawSrc);
+  }
+};
+
+// ============================================================================
+// 2. HAFTANIN 5 KELİMESİ — GERÇEK GÜNLÜK KELİMELER.XLSX VARSAYILAN VERİLERİ
+// ============================================================================
+const REAL_DEFAULT_VOCAB_63 = [
+  // ARALIK • 1. HAFTA
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 1, tr: "Bol", bn: "প্রচুর", ex: "Bol su içmek lazım." },
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 1, tr: "Bolluk", bn: "প্রাচুর্য", ex: "Bu yıl bolluk içinde yaşadık." },
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 1, tr: "Boş", bn: "খালি", ex: "Boş sandalyeye oturabilirsin." },
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 1, tr: "Büyük", bn: "বড়", ex: "Büyük ayakkabılar bana olmaz." },
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 1, tr: "Cesur", bn: "সাহসী", ex: "Cesur insanlar kolay pes etmez." },
+  // ARALIK • 2. HAFTA
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 2, tr: "Yağmur", bn: "বৃষ্টি", ex: "Dün çok yağmur yağdı." },
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 2, tr: "Bulut", bn: "মেঘলা", ex: "Gökyüzünde bembeyaz bulutlar var." },
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 2, tr: "Rüzgar", bn: "বাতাস", ex: "Bugün hava çok rüzgarlı." },
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 2, tr: "Küçük", bn: "ছোট", ex: "Küçük çocuklar oyun oynuyor." },
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 2, tr: "Tembel", bn: "অলস", ex: "Tembel insanlar az çalışır." },
+  // ARALIK • 3. HAFTA
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 3, tr: "Cömert", bn: "উদার", ex: "Peygamber Efendimiz çok cömertti." },
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 3, tr: "Çalışkan", bn: "পরিশ্রমী", ex: "Çalışkan insanlar başarılı olur." },
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 3, tr: "Çarpmak", bn: "আঘাত করা", ex: "Araba duvara çarptı." },
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 3, tr: "Dert", bn: "সমস্যা", ex: "Dert anlatmak bazen rahatlatır." },
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 3, tr: "Dik", bn: "সোজা", ex: "Dik ağaçlar sağlam olur." },
+  // ARALIK • 4. HAFTA
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 4, tr: "Erken", bn: "আগেভাগে বা সময়ের আগেই", ex: "Bugün çok erken uyandım." },
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 4, tr: "Evcil hayvan", bn: "পোষা প্রাণী", ex: "Evcil hayvanlar evde beslenir." },
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 4, tr: "Fazla", bn: "আরও", ex: "Fazla şeker zararlıdır." },
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 4, tr: "Gündüz", bn: "দিনের বেলা", ex: "Gündüzde insanlar çalışır." },
+  { month: "2026-12", monthLabel: "ARALIK 2026", week: 4, tr: "Gece", bn: "রাত", ex: "Gece yıldızlar parlıyor." }
+];
+
+DEFAULT_TV_CONFIG.vocabItems = REAL_DEFAULT_VOCAB_63;
+DEFAULT_TV_CONFIG.vocabConcept = "iznik"; // FIXED DEFAULT (NOT rotate!)
+DEFAULT_TV_CONFIG.vocabQuizEnabled = true;
+
+const VOCAB_CONCEPTS_LIST_63 = [
+  "iznik", "cyber", "rpg", "cosmic", "flip",
+  "dojo", "library", "stadium", "ocean", "aurora", "forge", "garden"
+];
+
+const VOCAB_CONCEPT_META_63 = {
+  iznik:   { name: "İZNİK SARAYI 3D",        badge: "TÜRKÇE KÖŞESİ",      layout: "hero4", vfx: "iznik",   acc: "#f0c257" },
+  cyber:   { name: "CYBER HOLOGRAFİK ARENA", badge: "KELİME ARENASI",     layout: "grid32", vfx: "cyber",   acc: "#38bdf8" },
+  rpg:     { name: "RPG KELİME GÖREVİ",      badge: "KELİME GÖREVİ",      layout: "grid32", vfx: "rpg",     acc: "#34d399" },
+  cosmic:  { name: "KOZMİK KELİME GALAKSİSİ",badge: "KOZMİK ÖĞRENİM",     layout: "hero4", vfx: "cosmic",  acc: "#fde047" },
+  flip:    { name: "3D FLİP-CARD STUDİO",    badge: "3D KART STÜDYOSU",   layout: "grid32", vfx: "flip",    acc: "#f59e0b" },
+  dojo:    { name: "ANİME DOJO 3D",          badge: "DOJO KELİME",        layout: "grid32", vfx: "dojo",    acc: "#f87171" },
+  library: { name: "OSMANLI KÜTÜPHANESİ 3D", badge: "İLİM KÜTÜPHANESİ",   layout: "hero4", vfx: "library", acc: "#f59e0b" },
+  stadium: { name: "ŞAMPİYONLAR ARENASI 3D", badge: "ŞAMPİYON KELİMELER", layout: "grid32", vfx: "stadium", acc: "#34d399" },
+  ocean:   { name: "DERİN OKYANUS KRİSTALİ", badge: "OKYANUS KÖŞESİ",     layout: "hero4", vfx: "ocean",   acc: "#22d3ee" },
+  aurora:  { name: "AURORA BUZ SARAYI 3D",   badge: "AURORA KRİSTAL",     layout: "grid32", vfx: "aurora",  acc: "#67e8f9" },
+  forge:   { name: "MOLTEN FORGE OBSİDYEN",  badge: "VOLKANİK ARENA",     layout: "grid32", vfx: "forge",   acc: "#fb923c" },
+  garden:  { name: "ZÜMRÜT BAHÇE 3D",        badge: "ZÜMRÜT KÖŞESİ",      layout: "hero4", vfx: "garden",  acc: "#4ade80" }
+};
+
+let tvActiveVocabConcept63 = "iznik";
+let tvVocabHeroTimer63 = null;
+let tvVocabQuizTimers63 = [];
+let tvVocabLastItems63 = [];
+let tvVocabActiveIdx63 = 0;
+
+function clearVocabTimers63() {
+  clearInterval(tvVocabHeroTimer63);
+  tvVocabHeroTimer63 = null;
+  tvVocabQuizTimers63.forEach(t => clearTimeout(t));
+  tvVocabQuizTimers63 = [];
+}
+
+// Normalize vocab_concept & vocab_quiz_enabled + smart upgrade from old 10-word default to real 20-word 5/week default
+const _origNormalizeTvConfig63 = normalizeTvConfig;
+normalizeTvConfig = function (raw) {
+  const out = _origNormalizeTvConfig63(raw);
+  const c = raw || {};
+  const en = (c.enabled_slides && typeof c.enabled_slides === "object") ? c.enabled_slides : {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+
+  const vcRaw = String(meta.vocab_concept || "iznik").trim().toLowerCase();
+  out.vocabConcept = (vcRaw === "rotate" || VOCAB_CONCEPTS_LIST_63.includes(vcRaw)) ? vcRaw : "iznik";
+  out.vocabQuizEnabled = meta.vocab_quiz_enabled !== false;
+
+  // If no custom vocab was uploaded (still old DEFAULT_VOCAB_ITEMS), upgrade smoothly to REAL_DEFAULT_VOCAB_63
+  if (!Array.isArray(c.vocab_items) || !c.vocab_items.length) {
+    if (!Array.isArray(meta.vocab_items) || !meta.vocab_items.length) {
+      out.vocabItems = REAL_DEFAULT_VOCAB_63;
+    }
+  }
+  return out;
+};
+
+const _origGetSig63 = getTvConfigSig54;
+getTvConfigSig54 = function () {
+  return [_origGetSig63(), tvConfig.vocabConcept, tvConfig.vocabQuizEnabled].join("|");
+};
+
+function resolveActiveVocabConcept63() {
+  const pref = tvConfig.vocabConcept || "iznik";
+  if (VOCAB_CONCEPTS_LIST_63.includes(pref)) {
+    tvActiveVocabConcept63 = pref;
+    return pref;
+  }
+  // Only rotates if user explicitly chose "rotate"
+  return VOCAB_CONCEPTS_LIST_63[tvTourCount % VOCAB_CONCEPTS_LIST_63.length];
+}
+
+// Pick the 5 words for the current month & week cleanly (supports Günlük Kelimeler.xlsx multi-month arrays!)
+function getWeekly5VocabBundle63(bdt) {
+  const all = (Array.isArray(tvConfig.vocabItems) && tvConfig.vocabItems.length) ? tvConfig.vocabItems : REAL_DEFAULT_VOCAB_63;
+  const wk = Math.min(4, Math.max(1, Math.ceil(bdt.d / 7)));
+  const ym = bdt.ym; // e.g., "2026-12"
+  const mm = ym.slice(5, 7);
+
+  // Filter by month if items carry month metadata
+  const withMonth = all.filter(v => v && v.month);
+  let monthPool = all;
+  let monthLabel = `${MONTHS_TR[bdt.m].toUpperCase()} ${bdt.y}`;
+  if (withMonth.length) {
+    let matched = withMonth.filter(v => String(v.month) === ym);
+    if (!matched.length) matched = withMonth.filter(v => String(v.month).endsWith("-" + mm) || String(v.month) === mm);
+    if (!matched.length) {
+      // Fallback to first month that has Bengali translations (or very first month in file)
+      const firstM = (withMonth.find(v => v.bn) || withMonth[0]).month;
+      matched = withMonth.filter(v => v.month === firstM);
+    }
+    if (matched.length) {
+      monthPool = matched;
+      if (matched[0].monthLabel) monthLabel = matched[0].monthLabel;
+    }
+  }
+
+  let weekPool = monthPool.filter(v => Number(v.week || 1) === wk);
+  if (!weekPool.length) weekPool = monthPool.slice(0, 5);
+  const items = weekPool.slice(0, 5).map((it, idx) => ({
+    idx,
+    num: `#${String(idx + 1).padStart(2, "0")}`,
+    tr: String(it.tr || "").trim(),
+    bn: String(it.bn || "").trim(),
+    ex: String(it.ex || "").trim()
+  }));
+  return { wk, monthLabel, items };
+}
+
+// Highlight the target Turkish vocabulary keyword inside its example sentence in glowing gold!
+function highlightVocabExample63(exText, trWord) {
+  const safeEx = esc(exText || "");
+  if (!safeEx || !trWord) return safeEx;
+  const baseWord = String(trWord).trim().split(/\s+/)[0];
+  if (!baseWord || baseWord.length < 2) return safeEx;
+  // Match root (first 4+ chars if verb like "çarpmak" -> "çarp") for Turkish suffixes
+  const stem = (baseWord.length >= 5 && /m[ae]k$/i.test(baseWord))
+    ? baseWord.slice(0, -3)
+    : baseWord;
+  const escaped = stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  try {
+    const re = new RegExp(`(${escaped}[a-zA-ZçğıöşüÇĞİÖŞÜ']*)`, "i");
+    return safeEx.replace(re, '<mark class="tv-v63-hl">$1</mark>');
+  } catch (_) {
+    return safeEx;
+  }
+}
+
+function buildVocabHeroInner63(it, conceptKey) {
+  const isLib = conceptKey === "library";
+  return `
+    <div class="tv-mp-sheen" aria-hidden="true"></div>
+    <span class="tv-v63-cor tl"></span><span class="tv-v63-cor tr"></span>
+    <span class="tv-v63-cor bl"></span><span class="tv-v63-cor br"></span>
+    <div class="tv-v63-hero-kicker">★ HAFTANIN KELİMESİ • ${esc(it.num)}</div>
+    <div class="tv-v63-hero-tr">${esc(it.tr)}</div>
+    ${it.bn ? `<div class="tv-v63-hero-bn-pill">${esc(it.bn)}</div>` : `<div class="tv-v63-hero-bn-pill is-empty">Türkçe Kelime</div>`}
+    ${isLib ? `<div class="tv-v63-lib-orn" aria-hidden="true">❖ ۞ ❖</div>` : ""}
+    ${it.ex ? `<div class="tv-v63-hero-ex">“${highlightVocabExample63(it.ex, it.tr)}”</div>` : ""}
+    <div class="tv-v63-hero-dots">
+      ${tvVocabLastItems63.map((_, i) => `<i class="${i === it.idx ? "is-on" : ""}"></i>`).join("")}
+    </div>
+  `;
+}
+
+// --- SLIDE A: 📚 HAFTANIN 5 TÜRKÇE KELİMESİ (ALL 5 WORDS IN FULL • 12 3D CONCEPTS!) ---
+function renderVocabSlide63(an) {
+  const concept = resolveActiveVocabConcept63();
+  const cm = VOCAB_CONCEPT_META_63[concept] || VOCAB_CONCEPT_META_63.iznik;
+  const bundle = getWeekly5VocabBundle63(an.bdt);
+  const items = bundle.items;
+  tvVocabLastItems63 = items;
+  tvVocabActiveIdx63 = 0;
+
+  let stageBody = "";
+  if (cm.layout === "hero4") {
+    // 1 Giant 3D Hero Card on Left + 4 Stacked / 2x2 Cards on Right (iznik, cosmic, library, ocean, garden)
+    const is2x2Right = (concept === "cosmic" || concept === "ocean");
+    const first = items[0] || { idx: 0, num: "#01", tr: "—", bn: "", ex: "" };
+    stageBody = `<div class="tv-v63-hero4-wrap ${is2x2Right ? "is-right-2x2" : "is-right-stack"}">
+      <div id="tvVocabHeroCard63" class="tv-v63-hero-card">
+        ${buildVocabHeroInner63(first, concept)}
+      </div>
+      ${concept === "cosmic" ? `<svg class="tv-v63-constellation-svg" viewBox="0 0 120 600" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="0" y1="300" x2="120" y2="140" class="tv-v63-const-line" />
+        <line x1="0" y1="300" x2="120" y2="460" class="tv-v63-const-line" />
+        <circle cx="58" cy="300" r="7" class="tv-v63-const-star" />
+      </svg>` : ""}
+      <div id="tvVocabSideList63" class="tv-v63-side-list ${is2x2Right ? "is-2x2" : "is-stack"}">
+        ${items.map((it, i) => `
+          <div class="tv-v63-side-card ${i === 0 ? "is-active" : ""} tv-stagger-left" data-v63-idx="${i}" style="--d:${i * 75}ms;">
+            <span class="tv-v63-badge">${esc(it.num)}</span>
+            <div class="tv-v63-side-main">
+              <div class="tv-v63-side-tr">${esc(it.tr)}</div>
+              ${it.bn ? `<div class="tv-v63-side-bn">${esc(it.bn)}</div>` : ""}
+            </div>
+            ${!is2x2Right && it.bn ? `<span class="tv-v63-side-pill">${esc(it.bn)}</span>` : ""}
+          </div>
+        `).join("")}
+      </div>
+    </div>`;
+  } else {
+    // 3 Top + 2 Bottom 3D Perspective Arena (cyber, rpg, flip, dojo, stadium, aurora, forge)
+    const top3 = items.slice(0, 3);
+    const bot2 = items.slice(3, 5);
+    const renderCard32 = (it, posIdx) => `
+      <div class="tv-v63-card32 ${it.idx === 0 ? "is-active" : ""} pos-${posIdx} tv-stagger" data-v63-idx="${it.idx}" style="--d:${it.idx * 75}ms;">
+        <div class="tv-mp-sheen" aria-hidden="true"></div>
+        <span class="tv-v63-cor tl"></span><span class="tv-v63-cor tr"></span>
+        <span class="tv-v63-cor bl"></span><span class="tv-v63-cor br"></span>
+        <span class="tv-v63-num32">${esc(it.num)}</span>
+        <div class="tv-v63-tr32">${esc(it.tr)}</div>
+        ${it.bn ? `<div class="tv-v63-bn32">${esc(it.bn)}</div>` : ""}
+        ${it.ex ? `<div class="tv-v63-ex32">“${highlightVocabExample63(it.ex, it.tr)}”</div>` : ""}
+      </div>`;
+    stageBody = `<div class="tv-v63-grid32-wrap">
+      <div class="tv-v63-row-top3">${top3.map((it, i) => renderCard32(it, i)).join("")}</div>
+      <div class="tv-v63-row-bot2">${bot2.map((it, i) => renderCard32(it, i + 3)).join("")}</div>
+    </div>`;
+  }
+
+  return {
+    totalPages: 1,
+    durMs: 23000,
+    slideMode: "vocab",
+    vocabConcept: concept,
+    confetti: false,
+    redzone: false,
+    stinger: `TÜRKÇE KÖŞESİ • ${cm.name}`,
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-v63-stage is-concept-${concept}">
+        <div class="tv-v63-head">
+          <div class="tv-v63-head-title">
+            <span class="tv-v63-head-ico">📚</span>
+            <div>
+              <div class="tv-v63-title-main">HAFTANIN 5 TÜRKÇE KELİMESİ</div>
+              <div class="tv-v63-title-sub">${esc(cm.name)} • TÜRKÇE &amp; BENGALCE HAFIZA KÖŞESİ</div>
+            </div>
+          </div>
+          <span class="tv-v63-head-pill">${esc(bundle.monthLabel)} • ${bundle.wk}. HAFTA • 5 KELİME</span>
+        </div>
+        ${stageBody}
+      </div>
+    </div>`
+  };
+}
+
+function startVocabSpotlight63() {
+  clearVocabTimers63();
+  const items = tvVocabLastItems63;
+  if (!items || items.length < 2) return;
+  const concept = document.body.getAttribute("data-vocab-concept") || "iznik";
+  const cm = VOCAB_CONCEPT_META_63[concept] || VOCAB_CONCEPT_META_63.iznik;
+  tvVocabActiveIdx63 = 0;
+
+  tvVocabHeroTimer63 = setInterval(() => {
+    if (tvPaused) return;
+    if (document.body.getAttribute("data-slide-mode") !== "vocab") {
+      clearVocabTimers63();
+      return;
+    }
+    tvVocabActiveIdx63 = (tvVocabActiveIdx63 + 1) % items.length;
+    const cur = items[tvVocabActiveIdx63];
+
+    document.querySelectorAll("[data-v63-idx]").forEach(el => {
+      el.classList.toggle("is-active", Number(el.getAttribute("data-v63-idx")) === tvVocabActiveIdx63);
+    });
+
+    if (cm.layout === "hero4") {
+      const hero = $("tvVocabHeroCard63");
+      if (hero && cur) {
+        hero.classList.remove("is-pop-in");
+        void hero.offsetWidth;
+        hero.innerHTML = buildVocabHeroInner63(cur, concept);
+        hero.classList.add("is-pop-in");
+      }
+    }
+  }, 4400);
+}
+
+// --- SLIDE B: 🎯 HAYDİ TAHMİN EDELİM! • এসো অনুমান করি! (BILINGUAL 3D FLIP QUIZ!) ---
+function renderVocabQuizSlide63(an) {
+  const concept = resolveActiveVocabConcept63();
+  const cm = VOCAB_CONCEPT_META_63[concept] || VOCAB_CONCEPT_META_63.iznik;
+  const bundle = getWeekly5VocabBundle63(an.bdt);
+  const items = bundle.items;
+  tvVocabLastItems63 = items;
+  const first = items[0] || { idx: 0, num: "#01", tr: "—", bn: "—", ex: "" };
+
+  return {
+    totalPages: 1,
+    durMs: 24000,
+    slideMode: "vocab_quiz",
+    vocabConcept: concept,
+    confetti: false,
+    redzone: false,
+    stinger: "🎯 HAYDİ TAHMİN EDELİM!",
+    html: `<div class="tv-slide-wrap">
+      <div id="tvVocabQuizRoot63" class="tv-vq63-stage is-concept-${concept}">
+        <!-- ÇİFT DİLLİ TALİMAT BANTI (TÜRKÇE + BENGALCE) -->
+        <div class="tv-vq63-instr-bar tv-stagger" style="--d:0ms;">
+          <div class="tv-vq63-instr-tr">🎯 HAYDİ BU KELİMEYİ VE CÜMLEYİ TAHMİN EDELİM!</div>
+          <div class="tv-vq63-instr-bn">এসো এই শব্দ ও বাক্যটির অর্থ অনুমান করি!</div>
+        </div>
+
+        <!-- ORTA 3D KUİZ SAHNESİ: SOLDA SORU (TÜRKÇE + CÜMLE) • SAĞDA 3D FLİP CEVAP (BENGALCE) -->
+        <div class="tv-vq63-arena">
+          <div id="tvVqPromptCard63" class="tv-vq63-prompt-card">
+            <div class="tv-mp-sheen" aria-hidden="true"></div>
+            <span class="tv-v63-cor tl"></span><span class="tv-v63-cor tr"></span>
+            <span class="tv-v63-cor bl"></span><span class="tv-v63-cor br"></span>
+            <div id="tvVqNumBadge63" class="tv-vq63-num-badge">SORU 1 / ${items.length} • ${esc(first.num)}</div>
+            <div id="tvVqTrWord63" class="tv-vq63-tr-big">${esc(first.tr)}</div>
+            <div id="tvVqExBox63" class="tv-vq63-ex-box">${first.ex ? `“${highlightVocabExample63(first.ex, first.tr)}”` : "Bu kelimenin Bengalce anlamı nedir?"}</div>
+            <div class="tv-vq63-timer-rail"><div id="tvVqTimerFill63" class="tv-vq63-timer-fill"></div></div>
+          </div>
+
+          <div class="tv-vq63-flip-scene">
+            <div id="tvVqFlipCard63" class="tv-vq63-flip-card">
+              <div class="tv-vq63-face is-front">
+                <div class="tv-vq63-q-orb">?</div>
+                <div class="tv-vq63-ask-tr">ANLAMI NEDİR?</div>
+                <div class="tv-vq63-ask-bn">এর বাংলা অর্থ কী?</div>
+                <div class="tv-vq63-ask-hint">⏳ Düşün ve Tahmin Et • ভেবে উত্তর দাও...</div>
+              </div>
+              <div class="tv-vq63-face is-back">
+                <div class="tv-mp-sheen" aria-hidden="true"></div>
+                <div class="tv-vq63-ans-kicker">✅ DOĞRU CEVAP • সঠিক উত্তর</div>
+                <div id="tvVqBnAns63" class="tv-vq63-ans-bn">${esc(first.bn || "—")}</div>
+                <div id="tvVqTrEcho63" class="tv-vq63-ans-tr">${esc(first.tr)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALT 5 KELİME İLERLEME ÇUBUĞU -->
+        <div id="tvVqPills63" class="tv-vq63-pills">
+          ${items.map((it, i) => `
+            <div class="tv-vq63-pill ${i === 0 ? "is-now" : ""}" data-vq-pill="${i}">
+              <span class="tv-vq63-p-num">${esc(it.num)}</span>
+              <span class="tv-vq63-p-tr">${esc(it.tr)}</span>
+              <span class="tv-vq63-p-bn">${esc(it.bn || "—")}</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>`
+  };
+}
+
+function startVocabQuizSequence63() {
+  clearVocabTimers63();
+  const items = tvVocabLastItems63;
+  if (!items || !items.length || !$("tvVocabQuizRoot63")) return;
+
+  const perWordMs = 4650; // 2500ms Guess + 2150ms 3D Flip Reveal
+  const revealAtMs = 2500;
+
+  const showWordStep = (idx) => {
+    const it = items[idx];
+    if (!it || !$("tvVocabQuizRoot63")) return;
+    const flipCard = $("tvVqFlipCard63");
+    const promptCard = $("tvVqPromptCard63");
+    const fill = $("tvVqTimerFill63");
+
+    if (flipCard) flipCard.classList.remove("is-flipped");
+    if ($("tvVqNumBadge63")) $("tvVqNumBadge63").textContent = `SORU ${idx + 1} / ${items.length} • ${it.num}`;
+    if ($("tvVqTrWord63")) $("tvVqTrWord63").textContent = it.tr;
+    if ($("tvVqExBox63")) $("tvVqExBox63").innerHTML = it.ex ? `“${highlightVocabExample63(it.ex, it.tr)}”` : "Bu kelimenin Bengalce anlamı nedir?";
+    if ($("tvVqBnAns63")) $("tvVqBnAns63").textContent = it.bn || "—";
+    if ($("tvVqTrEcho63")) $("tvVqTrEcho63").textContent = it.tr;
+
+    if (promptCard) {
+      promptCard.classList.remove("is-pop-in");
+      void promptCard.offsetWidth;
+      promptCard.classList.add("is-pop-in");
+    }
+    if (fill) {
+      fill.classList.remove("is-running");
+      void fill.offsetWidth;
+      fill.classList.add("is-running");
+    }
+
+    document.querySelectorAll("[data-vq-pill]").forEach(el => {
+      const pi = Number(el.getAttribute("data-vq-pill"));
+      el.classList.toggle("is-now", pi === idx);
+      if (pi < idx) el.classList.add("is-done");
+    });
+
+    // Flip 3D Reveal + Golden Spark Burst!
+    tvVocabQuizTimers63.push(setTimeout(() => {
+      if (!$("tvVocabQuizRoot63")) return;
+      if (flipCard) flipCard.classList.add("is-flipped");
+      const pill = document.querySelector(`[data-vq-pill="${idx}"]`);
+      if (pill) pill.classList.add("is-done");
+      if (typeof triggerMorningGoldSparkBurst58 === "function") triggerMorningGoldSparkBurst58(false);
+    }, revealAtMs));
+  };
+
+  items.forEach((_, idx) => {
+    tvVocabQuizTimers63.push(setTimeout(() => showWordStep(idx), idx * perWordMs));
+  });
+}
+
+// --- 3. WIRE 2-SLIDE VOCAB SEQUENCE INTO buildActiveSlidesList, renderSlideHtml & showCurrentSlide ---
+const _origBuildSlides63 = buildActiveSlidesList;
+buildActiveSlidesList = function (an) {
+  const list = _origBuildSlides63(an);
+  // Insert vocab_quiz immediately after vocab (only when not locked to Holiday / Ders / Morning single-slide modes)
+  if (tvConfig.vocabQuizEnabled !== false && list.includes("vocab") && !list.includes("vocab_quiz")) {
+    const vIdx = list.indexOf("vocab");
+    list.splice(vIdx + 1, 0, "vocab_quiz");
+  }
+  return list;
+};
+
+const _origRenderSlide63 = renderSlideHtml;
+renderSlideHtml = function (key, an, subPage) {
+  if (key === "vocab") return renderVocabSlide63(an);
+  if (key === "vocab_quiz") return renderVocabQuizSlide63(an);
+  return _origRenderSlide63(key, an, subPage);
+};
+
+const _origShowSlide63 = showCurrentSlide;
+showCurrentSlide = function (resetSub = true, useStinger = true) {
+  clearVocabTimers63();
+  const res = _origShowSlide63(resetSub, useStinger);
+  const key = tvSlides[tvSlideIdx];
+  const delay = (!useStinger || tvConfig.animMode === "sabit") ? 45 : 340;
+  if (key === "vocab" || key === "vocab_quiz") {
+    const cKey = resolveActiveVocabConcept63();
+    document.body.setAttribute("data-vocab-concept", cKey);
+    if (key === "vocab") {
+      tvVocabQuizTimers63.push(setTimeout(startVocabSpotlight63, delay));
+    } else {
+      tvVocabQuizTimers63.push(setTimeout(startVocabQuizSequence63, delay));
+    }
+  } else if (key === "hadis" || key === "hadis_gallery") {
+    setTimeout(() => {
+      const img = $("tvHadisFullImg");
+      if (img && img.getAttribute("data-hadis-style") === "dark") {
+        applyDarkGlassCanvasToHadisImg52(img, img.getAttribute("data-raw-hadis"));
+      }
+    }, delay);
+  }
+  return res;
+};
+
+// --- 4. 60FPS VOCABULARY VFX ENGINE FOR ALL 12 3D CONCEPTS (`renderVocabVfx63`) ---
+const vocabVfx63 = {
+  motes: Array.from({ length: 58 }, (_, i) => ({
+    idx: i,
+    x: Math.random() * 1920,
+    y: Math.random() * 1080,
+    r: 1.8 + Math.random() * 4.5,
+    vx: (Math.random() - 0.5) * 1.4,
+    vy: -(0.5 + Math.random() * 1.8),
+    rot: Math.random() * 6.28,
+    vrot: (Math.random() - 0.5) * 0.05,
+    phase: Math.random() * 6.28
+  })),
+  meteors: [],
+  nextMeteor: 0
+};
+
+function renderVocabVfx63(ctx, now) {
+  const c = document.body.getAttribute("data-vocab-concept") || "iznik";
+
+  // 1) 🏛️ IZNIK / 📖 LIBRARY / 🌿 GARDEN: Volumetric Sunbeams + Golden/Emerald Fireflies
+  if (c === "iznik" || c === "library" || c === "garden") {
+    const sway = Math.sin(now * 0.0007) * 65;
+    const rgb = c === "garden" ? "167, 243, 208" : "254, 240, 138";
+    drawSunbeam61(ctx, 210 + sway * 0.3, 220, 560 + sway, 460, 0.12, rgb);
+    drawSunbeam61(ctx, 1620 - sway * 0.3, 200, 1280 - sway, 420, 0.09, "253, 224, 71");
+    for (const p of vocabVfx63.motes) {
+      p.phase += 0.025; p.y += p.vy * 0.55; p.x += Math.sin(p.phase) * 0.55;
+      if (p.y < 100) { p.y = 1040; p.x = 80 + Math.random() * 1760; }
+      const al = 0.25 + 0.58 * Math.abs(Math.sin(p.phase));
+      const col = (c === "garden" && p.idx % 2 === 0) ? "#4ade80" : "#fde047";
+      ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.8, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    return;
+  }
+
+  // 2) 🛸 CYBER HOLOGRAFIK: Floor Projector Beams + Scanline + Cyan-Gold Data Sparks
+  if (c === "cyber") {
+    const sw = Math.sin(now * 0.001) * 40;
+    [320, 960, 1600].forEach((bx, bi) => {
+      drawSunbeam61(ctx, bx + sw * (bi - 1) * 0.3, 280, bx, 120, 0.11, bi === 1 ? "253, 224, 71" : "56, 189, 248");
+    });
+    const scanY = 120 + ((now * 0.16) % 860);
+    const sg = ctx.createLinearGradient(0, scanY - 18, 0, scanY + 18);
+    sg.addColorStop(0, "rgba(56,189,248,0)"); sg.addColorStop(0.5, "rgba(56,189,248,0.18)"); sg.addColorStop(1, "rgba(56,189,248,0)");
+    ctx.fillStyle = sg; ctx.fillRect(0, scanY - 18, 1920, 36);
+    for (const p of vocabVfx63.motes) {
+      p.phase += 0.045; p.y += p.vy * 1.1;
+      if (p.y < 100) { p.y = 1040; p.x = Math.random() * 1920; }
+      const col = p.idx % 3 === 0 ? "#fde047" : "#38bdf8";
+      ctx.save(); ctx.globalAlpha = 0.35 + 0.55 * Math.abs(Math.sin(p.phase)); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.78, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    return;
+  }
+
+  // 3) 🎮 RPG QUEST / 🌋 MOLTEN FORGE / 🔄 FLIP STUDIO: Rising Golden/Fiery Embers + Spotlights
+  if (c === "rpg" || c === "forge" || c === "flip") {
+    const sway = Math.sin(now * 0.0008) * 90;
+    drawSunbeam61(ctx, 300, 180, 720 + sway, 460, 0.11, c === "forge" ? "251, 146, 60" : "253, 224, 71");
+    drawSunbeam61(ctx, 1620, 180, 1200 - sway, 460, 0.11, c === "rpg" ? "52, 211, 153" : "245, 158, 11");
+    for (const p of vocabVfx63.motes) {
+      p.phase += 0.045; p.y += p.vy * 1.35; p.x += Math.sin(p.phase) * 1.1;
+      if (p.y < 100) { p.y = 1050; p.x = Math.random() * 1920; }
+      const col = c === "forge" ? (p.idx % 2 === 0 ? "#fb923c" : "#fde047") : (c === "rpg" && p.idx % 3 === 0 ? "#34d399" : "#fde047");
+      ctx.save(); ctx.globalAlpha = 0.38 + 0.55 * Math.abs(Math.sin(p.phase)); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    return;
+  }
+
+  // 4) 🌌 KOZMİK GALAKSİ: Twinkling Stars + Shooting Meteors
+  if (c === "cosmic") {
+    if (now > vocabVfx63.nextMeteor) {
+      vocabVfx63.meteors.push({ x: 350 + Math.random() * 1400, y: 120 + Math.random() * 200, vx: -12 - Math.random() * 5, vy: 4.5 + Math.random() * 3, life: 1.0 });
+      vocabVfx63.nextMeteor = now + 3400 + Math.random() * 3600;
+    }
+    for (let i = vocabVfx63.meteors.length - 1; i >= 0; i--) {
+      const m = vocabVfx63.meteors[i];
+      m.x += m.vx; m.y += m.vy; m.life -= 0.025;
+      if (m.life <= 0) { vocabVfx63.meteors.splice(i, 1); continue; }
+      ctx.save(); ctx.strokeStyle = `rgba(255, 248, 220, ${m.life.toFixed(2)})`; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 7, m.y - m.vy * 7); ctx.stroke(); ctx.restore();
+    }
+    for (const p of vocabVfx63.motes) {
+      p.phase += 0.03;
+      const al = 0.25 + 0.65 * Math.abs(Math.sin(p.phase));
+      ctx.save(); ctx.fillStyle = p.idx % 3 === 0 ? `rgba(253,224,71,${al.toFixed(2)})` : `rgba(224,242,254,${al.toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, Math.min(2.8, p.r * 0.55), 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    return;
+  }
+
+  // 5) 🏯 ANİME DOJO: Drifting Sakura Petals + Warm Lantern Fireflies
+  if (c === "dojo") {
+    for (const p of vocabVfx63.motes) {
+      p.phase += 0.03; p.rot += p.vrot;
+      if (p.idx < 28) {
+        p.x -= 1.1 + Math.sin(p.phase) * 0.6; p.y += 0.9 + Math.cos(p.phase) * 0.3;
+        if (p.y > 1070 || p.x < -30) { p.x = 1450 + Math.random() * 520; p.y = 80 + Math.random() * 240; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.idx % 2 === 0 ? "rgba(251, 207, 232, 0.72)" : "rgba(249, 168, 212, 0.66)";
+        ctx.beginPath(); ctx.ellipse(0, 0, 8, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      } else {
+        p.y += p.vy * 0.45; p.x += Math.sin(p.phase) * 0.5;
+        if (p.y < 100) { p.y = 1040; p.x = Math.random() * 1920; }
+        ctx.save(); ctx.fillStyle = "#fde047"; ctx.globalAlpha = 0.28 + 0.5 * Math.abs(Math.sin(p.phase));
+        ctx.shadowColor = "#f59e0b"; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.75, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+    }
+    return;
+  }
+
+  // 6) 🏟️ STADIUM: Sweeping Diagonal Floodlights + Stadium Sparkles
+  if (c === "stadium") {
+    const sw = Math.sin(now * 0.0011) * 160;
+    drawSunbeam61(ctx, 220, 150, 760 + sw, 460, 0.14, "224, 242, 254");
+    drawSunbeam61(ctx, 1700, 150, 1160 - sw, 460, 0.14, "167, 243, 208");
+    for (const p of vocabVfx63.motes) {
+      p.phase += 0.04; p.y += p.vy * 0.85;
+      if (p.y < 100) { p.y = 1040; p.x = Math.random() * 1920; }
+      const col = p.idx % 2 === 0 ? "#34d399" : "#ffffff";
+      ctx.save(); ctx.globalAlpha = 0.3 + 0.55 * Math.abs(Math.sin(p.phase)); ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.72, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    return;
+  }
+
+  // 7) 🌊 DEEP OCEAN: Underwater God Rays + Glossy Rising Bubbles
+  if (c === "ocean") {
+    const wv = Math.sin(now * 0.0008) * 85;
+    drawSunbeam61(ctx, 460 + wv * 0.3, 190, 360 + wv, 420, 0.13, "186, 230, 253");
+    drawSunbeam61(ctx, 1120 - wv * 0.2, 240, 1180 - wv, 480, 0.14, "103, 232, 249");
+    for (const p of vocabVfx63.motes) {
+      if (p.idx >= 40) continue;
+      p.phase += 0.03; p.y += p.vy * 0.72; p.x += Math.sin(p.phase) * 0.9;
+      if (p.y < 90) { p.y = 1070; p.x = 60 + Math.random() * 1800; }
+      const br = 4.5 + p.r * 2.2;
+      const al = 0.32 + 0.38 * Math.abs(Math.sin(p.phase));
+      ctx.save(); ctx.strokeStyle = `rgba(224,242,254,${al.toFixed(2)})`; ctx.fillStyle = `rgba(103,232,249,${(al*0.16).toFixed(2)})`;
+      ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.beginPath(); ctx.arc(p.x - br * 0.3, p.y - br * 0.3, Math.max(1.2, br * 0.2), 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    return;
+  }
+
+  // 8) ❄️ AURORA GLACIER: Breathing Aurora Curtain + Falling 6-Point Snow Crystals
+  const sway = Math.sin(now * 0.0006) * 110;
+  drawSunbeam61(ctx, 520 + sway, 320, 680 + sway * 0.5, 580, 0.11, "52, 211, 153");
+  drawSunbeam61(ctx, 1340 - sway, 300, 1220 - sway * 0.5, 560, 0.11, "103, 232, 249");
+  for (const p of vocabVfx63.motes) {
+    p.phase += 0.028; p.rot += p.vrot;
+    p.y += Math.abs(p.vy) * 0.55; p.x += Math.sin(p.phase) * 0.65;
+    if (p.y > 1070) { p.y = 90; p.x = Math.random() * 1920; }
+    if (p.idx % 2 === 0) drawSnowCrystal61(ctx, p.x, p.y, 4 + p.r * 1.25, p.rot, 0.38 + 0.45 * Math.abs(Math.sin(p.phase)));
+    else { ctx.save(); ctx.fillStyle = `rgba(224,242,254,${(0.35 + 0.45 * Math.abs(Math.sin(p.phase))).toFixed(2)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.65, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+  }
+}
+
+// --- 5. DEMO CONTROLS (?demo=1): 12-Concept Switcher + 5 Kelime + 🎯 Tahmin ---
+if (IS_DEMO_MODE) {
+  $("demoVocabConceptSel")?.addEventListener("change", (e) => {
+    const val = e.target.value || "iznik";
+    tvConfig.vocabConcept = val;
+    const curKey = tvSlides[tvSlideIdx];
+    demoJumpToSlide51(curKey === "vocab_quiz" ? "vocab_quiz" : "vocab");
+  });
+  $("demoVocabQuizBtn")?.addEventListener("click", () => {
+    demoJumpToSlide51("vocab_quiz");
   });
 }

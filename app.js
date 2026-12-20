@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist62 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist62";
+      ? `Jhenaidah Farukiye • v.ist63 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist63";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10762,7 +10762,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist62", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist63", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12918,7 +12918,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist62): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist63): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13175,7 +13175,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist62)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist63)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13241,7 +13241,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist62) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist63) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13375,7 +13375,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist62)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist63)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -13950,7 +13950,7 @@ if ($("tvVocabFileInput")) {
       }
       const parsed = parseVocabRows45(matrix);
       if (!parsed.length) throw new Error("Dosyada geçerli kelime satırı bulunamadı.");
-      tvVocabItems45 = parsed.slice(0, 60); tvVocabMonth45 = getTodayISO().slice(0, 7);
+      tvVocabItems45 = parsed.slice(0, 240); tvVocabMonth45 = getTodayISO().slice(0, 7);
       updateTvVocabStatus45(); showToast(`✅ ${tvVocabItems45.length} kelime yüklendi! Kaydet'e basın.`);
     } catch (err) {
       showToast("⚠️ Okunamadı: " + (err.message || err));
@@ -16633,4 +16633,186 @@ populateYoneticiTvFields = function () {
   const en = (tvAdminConfig && tvAdminConfig.enabled_slides) || {};
   const meta = en._meta || {};
   if ($("tvHolidayScreenChk")) $("tvHolidayScreenChk").checked = meta.holiday_screen_enabled !== false;
+};
+
+
+// ============================================================================
+// v=ist63 HP ENGINE UPGRADE:
+// 1) Günlük Kelimeler.xlsx Matris Parser (Aylık × 4 Hafta × 5 Kelime + Örnek Cümle • Dikey CSV de desteklenir!)
+// 2) 📚 5 Kelime 12 Konsept 3D Seçici (Varsayılan: iznik • Sabit!) + 🎯 Tahmin Slaytı Onayı
+// 3) 📺 Smart TV Kumandası'ndan Anlık 12 Konsept Değiştirme
+// ============================================================================
+const VOCAB_CONCEPTS_63 = ["iznik", "cyber", "rpg", "cosmic", "flip", "dojo", "library", "stadium", "ocean", "aurora", "forge", "garden", "rotate"];
+
+const TR_MONTH_MAP_63 = {
+  ocak: "01", subat: "02", mart: "03", nisan: "04", mayis: "05", haziran: "06",
+  temmuz: "07", agustos: "08", eylul: "09", ekim: "10", kasim: "11", aralik: "12"
+};
+
+function normTrAscii63(s) {
+  return String(s || "")
+    .replace(/İ/g, "i").replace(/I/g, "i").replace(/ı/g, "i")
+    .replace(/Ş/g, "s").replace(/ş/g, "s").replace(/Ğ/g, "g").replace(/ğ/g, "g")
+    .replace(/Ü/g, "u").replace(/ü/g, "u").replace(/Ö/g, "o").replace(/ö/g, "o")
+    .replace(/Ç/g, "c").replace(/ç/g, "c")
+    .toLowerCase().trim();
+}
+
+function parseTrMonthHeader63(raw) {
+  const norm = normTrAscii63(raw);
+  if (!norm) return "";
+  for (const [mKey, mNum] of Object.entries(TR_MONTH_MAP_63)) {
+    if (norm.includes(mKey)) {
+      const yM = norm.match(/(20\d{2})/);
+      return yM ? `${yM[1]}-${mNum}` : mNum;
+    }
+  }
+  const isoM = norm.match(/(20\d{2})[-./](\d{1,2})/);
+  if (isoM) return `${isoM[1]}-${isoM[2].padStart(2, "0")}`;
+  return "";
+}
+
+// Override parseVocabRows45 to natively support BOTH Günlük Kelimeler.xlsx horizontal matrix AND legacy vertical CSV/Excel!
+const _origParseVocab45_63 = parseVocabRows45;
+parseVocabRows45 = function (matrix) {
+  if (!Array.isArray(matrix) || !matrix.length) return [];
+
+  // Detect horizontal matrix layout ("1.HAFTA", "2.HAFTA", ... across rows with 5 TR/BN pairs in cols 1..10)
+  let hasMatrixHafta = false;
+  for (let r = 0; r < matrix.length; r++) {
+    const row = matrix[r];
+    if (!Array.isArray(row)) continue;
+    const c1 = normTrAscii63(row[1] || row[0] || "");
+    if (/^\d+\s*\.?\s*hafta/.test(c1)) {
+      hasMatrixHafta = true;
+      break;
+    }
+  }
+
+  if (hasMatrixHafta) {
+    const out = [];
+    let currentMonth = "";
+    let currentMonthLabel = "";
+    for (let r = 0; r < matrix.length; r++) {
+      const row = matrix[r];
+      if (!Array.isArray(row)) continue;
+      // Check if col 0 has a month header on this row or next row
+      const mHere = parseTrMonthHeader63(row[0]);
+      if (mHere) {
+        currentMonth = mHere;
+        currentMonthLabel = String(row[0] || "").trim();
+      }
+      const c1 = normTrAscii63(row[1] || row[0] || "");
+      const hm = c1.match(/^(\d+)\s*\.?\s*hafta/);
+      if (!hm) continue;
+
+      const week = Math.min(5, Math.max(1, Number(hm[1]) || 1));
+      const wordRow = matrix[r + 1];
+      const exRow = matrix[r + 2];
+      if (!Array.isArray(wordRow)) continue;
+
+      const mNext = parseTrMonthHeader63(wordRow[0]);
+      if (mNext) {
+        currentMonth = mNext;
+        currentMonthLabel = String(wordRow[0] || "").trim();
+      }
+      // Check if exRow is actually a sentence row (not another HAFTA header)
+      const exIsValid = Array.isArray(exRow) && !/^\d+\s*\.?\s*hafta/.test(normTrAscii63(exRow[1] || exRow[0] || ""));
+
+      // Scan pairs across columns (1,2), (3,4), (5,6), (7,8), (9,10) — also supports 0-indexed if no col A month
+      const startCol = (String(wordRow[1] || "").trim() || mNext) ? 1 : 0;
+      for (let c = startCol; c < wordRow.length; c += 2) {
+        const tr = String(wordRow[c] ?? "").trim();
+        if (!tr) continue;
+        const bn = String(wordRow[c + 1] ?? "").trim();
+        let ex = "";
+        if (exIsValid) {
+          ex = String(exRow[c] ?? "").trim() || String(exRow[c + 1] ?? "").trim();
+        }
+        out.push({
+          month: currentMonth,
+          monthLabel: currentMonthLabel,
+          week,
+          tr,
+          bn,
+          ex
+        });
+      }
+      r += exIsValid ? 2 : 1;
+    }
+    if (out.length) return out;
+  }
+
+  // Fallback to legacy vertical table parser (week, tr, bn, ex)
+  return _origParseVocab45_63(matrix);
+};
+
+// Update status label for 5-word weekly matrix
+const _origUpdateVocabStatus63 = typeof updateTvVocabStatus45 === "function" ? updateTvVocabStatus45 : null;
+if (typeof updateTvVocabStatus45 === "function") {
+  updateTvVocabStatus45 = function () {
+    const el = $("tvVocabStatus");
+    if (!el) return;
+    if (Array.isArray(tvVocabItems45) && tvVocabItems45.length) {
+      const months = Array.from(new Set(tvVocabItems45.map(v => v.monthLabel || v.month).filter(Boolean)));
+      const mInfo = months.length ? ` (${months.join(", ")})` : "";
+      el.textContent = `✅ ${tvVocabItems45.length} kelime yüklendi${mInfo} • Haftada 5 kelime + Tahmin slaytı hazır!`;
+    } else if (_origUpdateVocabStatus63) {
+      _origUpdateVocabStatus63();
+    }
+  };
+}
+
+// Remote HP instant switcher for 12 Vocab 3D Concepts
+const _origOpenTvRemote63 = openTvRemoteSheet50;
+openTvRemoteSheet50 = async function () {
+  await _origOpenTvRemote63();
+  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  const vc = VOCAB_CONCEPTS_63.includes(meta.vocab_concept) ? meta.vocab_concept : "iznik";
+  if ($("remVocabConceptSel")) $("remVocabConceptSel").value = vc;
+};
+
+if ($("remVocabConceptSel")) {
+  $("remVocabConceptSel").addEventListener("change", async (e) => {
+    const val = VOCAB_CONCEPTS_63.includes(e.target.value) ? e.target.value : "iznik";
+    if ($("tvVocabConceptSel")) $("tvVocabConceptSel").value = val;
+    await sendTvRemotePatch50(m => {
+      m.vocab_concept = val;
+    }, "📚 TV 5 Kelime 3D Konsepti güncellendi!");
+  });
+}
+
+// Pack & Populate vocab_concept & vocab_quiz_enabled
+const _origPack62_63 = packTvMetaIntoConfig45;
+packTvMetaIntoConfig45 = function (cfg, readDom = false) {
+  const out = _origPack62_63(cfg, readDom);
+  const en = { ...(out.enabled_slides || {}) };
+  const prevMeta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  const rawC = (readDom && $("tvVocabConceptSel"))
+    ? $("tvVocabConceptSel").value
+    : (prevMeta.vocab_concept || "iznik");
+  const vocabConcept = VOCAB_CONCEPTS_63.includes(rawC) ? rawC : "iznik";
+  const vocabQuizOn = (readDom && $("tvVocabQuizChk"))
+    ? Boolean($("tvVocabQuizChk").checked)
+    : (prevMeta.vocab_quiz_enabled !== false);
+  en._meta = {
+    ...prevMeta,
+    vocab_concept: vocabConcept,
+    vocab_quiz_enabled: vocabQuizOn
+  };
+  out.enabled_slides = en;
+  return out;
+};
+
+const _origPop62_63 = populateYoneticiTvFields;
+populateYoneticiTvFields = function () {
+  _origPop62_63();
+  const en = (tvAdminConfig && tvAdminConfig.enabled_slides) || {};
+  const meta = en._meta || {};
+  if ($("tvVocabConceptSel")) {
+    $("tvVocabConceptSel").value = VOCAB_CONCEPTS_63.includes(meta.vocab_concept) ? meta.vocab_concept : "iznik";
+  }
+  if ($("tvVocabQuizChk")) {
+    $("tvVocabQuizChk").checked = meta.vocab_quiz_enabled !== false;
+  }
 };

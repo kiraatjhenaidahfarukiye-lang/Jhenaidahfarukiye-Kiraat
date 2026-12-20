@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist52)
+   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist53)
    ========================================================================== */
 :root,
 body[data-theme="iznik"] {
@@ -7536,7 +7536,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist52 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
+   v=ist53 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
    ========================================================================== */
 .tv-rem-ders-box {
   padding: 12px 13px;
@@ -7610,8 +7610,14 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   color: #fffdf7;
 }
 
-/* v=ist52: Pazar / Tatil Remote Box Subtle Accent */
+/* v=ist53: Pazar / Tatil Remote Box Subtle Accent */
 .tv-rem-ders-box.is-hol-62 {
   background: linear-gradient(145deg, rgba(14, 42, 52, 0.88), rgba(6, 20, 34, 0.94));
   border-color: rgba(52, 211, 153, 0.45);
+}
+
+/* v=ist53: Vocab 3D Concept Remote Box */
+.tv-rem-ders-box.is-vocab-63 {
+  background: linear-gradient(145deg, rgba(12, 34, 68, 0.88), rgba(6, 16, 36, 0.94));
+  border-color: rgba(56, 189, 248, 0.45);
 }

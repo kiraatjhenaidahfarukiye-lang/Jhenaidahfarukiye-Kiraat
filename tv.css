@@ -1,5 +1,5 @@
 /* ============================================================================
-   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist62)
+   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist63)
    7 Mevsim + Opsi A Header Ornameni (Kartlara 0% Temas!)
    6 Yarış Modu (Pilot Foto + Komik Balon) • 5 Vermeyen Konsepti • 4m Okunaklılık
    ============================================================================ */
@@ -3547,3 +3547,488 @@ body[data-slide-mode="holiday"] .tv-photo-bg {
   color: #cbd5e1;
   letter-spacing: 0.4px;
 }
+
+
+/* ============================================================================
+   v=ist63 MASTER STYLESHEET:
+   1) HADİS-İ ŞERİF MUSHAF CAMI (0% BEYAZ KUTU!) + PAZAR/TATİL 2-SÜTUN LÜKS TASARIM
+   2) HAFTANIN 5 KELİMESİ — 12 ÖZEL 3D KONSEPT & 3D FLİP-CARD KUİZ SAHNESİ
+   ============================================================================ */
+
+/* --- 1. ORNATE GOLD MUSHAF CORNERS (SHARED) --- */
+.tv-mushaf-cor, .tv-v63-cor {
+  position: absolute; width: 28px; height: 28px; pointer-events: none; z-index: 6;
+  border-color: rgba(253, 224, 71, 0.85); border-style: solid; border-width: 0;
+}
+.tv-mushaf-cor.tl, .tv-v63-cor.tl { top: 10px; left: 10px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 10px; }
+.tv-mushaf-cor.tr, .tv-v63-cor.tr { top: 10px; right: 10px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 10px; }
+.tv-mushaf-cor.bl, .tv-v63-cor.bl { bottom: 10px; left: 10px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 10px; }
+.tv-mushaf-cor.br, .tv-v63-cor.br { bottom: 10px; right: 10px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 10px; }
+
+/* Regular Hadis Slide: Dark Mushaf Luminous Glass (Zero Harsh White Sheet!) */
+.tv-hadis-sheet.is-63.is-dark-mushaf {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(253, 224, 71, 0.16), transparent 62%),
+    linear-gradient(168deg, rgba(10, 26, 54, 0.90) 0%, rgba(4, 12, 28, 0.96) 100%) !important;
+  border: 2.5px solid rgba(240, 194, 87, 0.82) !important;
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.78), 0 0 38px rgba(240, 194, 87, 0.18), inset 0 2px 0 rgba(255, 250, 220, 0.36) !important;
+}
+.tv-hadis-full-img.is-mushaf-63 {
+  max-height: 670px !important;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.65));
+}
+.is-dark-pending-63 { opacity: 0.01; transition: opacity 0.25s ease; }
+.is-converted-63 { opacity: 1 !important; }
+
+/* --- 2. PAZAR • TATİL GÜNÜ 2-SÜTUN LÜKS TASARIM (SOLDA TATİL KARTI • SAĞDA MUSHAF HADİS) --- */
+.tv-hol63-split {
+  flex: 1; min-height: 0; width: 100%;
+  display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 30px;
+  align-items: stretch; padding: 14px 20px 14px;
+}
+.tv-hol63-left {
+  display: flex; flex-direction: column; justify-content: center; padding-top: 76px;
+}
+.tv-hol63-card {
+  position: relative; flex: 1; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  padding: 106px 40px 30px; border-radius: 32px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(253, 224, 71, 0.16) 0%, transparent 56%),
+    linear-gradient(175deg, rgba(10, 26, 52, 0.88) 0%, rgba(5, 14, 30, 0.95) 100%);
+  border: 2.6px solid rgba(240, 194, 87, 0.86);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 40px rgba(240, 194, 87, 0.22), inset 0 2px 0 rgba(255, 250, 224, 0.42);
+  backdrop-filter: blur(14px);
+}
+.tv-hol63-emblem-wrap {
+  position: absolute; top: -102px; left: 50%; transform: translateX(-50%);
+  width: 210px; height: 210px; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 8;
+}
+.tv-hol63-emblem-img {
+  position: relative; z-index: 2; width: 194px; height: 194px; object-fit: contain;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 18px rgba(250, 204, 21, 0.45));
+  animation: tvHolEmblemFloat62 4.6s ease-in-out infinite alternate;
+}
+.tv-hol63-title {
+  position: relative; z-index: 3; font-family: var(--font-serif); font-size: 62px; font-weight: 800;
+  letter-spacing: 2.4px; line-height: 1.08;
+  background: linear-gradient(180deg, #fffbeb 0%, #fde68a 46%, #d99b26 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 5px 18px rgba(0, 0, 0, 0.78));
+}
+.tv-hol63-sub {
+  position: relative; z-index: 3; margin-top: 10px; font-size: 31px; font-weight: 800;
+  letter-spacing: 2px; color: #ffffff; text-shadow: 0 3px 12px rgba(0, 0, 0, 0.75);
+}
+.tv-hol63-cd-pill {
+  position: relative; z-index: 3; width: 100%; padding: 15px 24px 14px; border-radius: 22px;
+  background: linear-gradient(135deg, rgba(6, 58, 50, 0.92) 0%, rgba(4, 34, 34, 0.96) 100%);
+  border: 2px solid rgba(240, 194, 87, 0.84);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 250, 224, 0.34);
+}
+.tv-hol63-cd-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.tv-hol63-next-txt { font-size: 22px; font-weight: 800; color: #fffdf7; }
+.tv-hol63-cd-right { display: inline-flex; align-items: baseline; gap: 10px; }
+.tv-hol63-cd-lbl { font-size: 13.5px; font-weight: 800; letter-spacing: 1.2px; color: #fde68a; }
+.tv-hol63-cd-val { font-size: 32px; font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; letter-spacing: 1.2px; text-shadow: 0 0 14px rgba(253, 224, 71, 0.55); }
+.tv-hol63-foot { position: relative; z-index: 3; margin-top: 16px; font-size: 16.5px; font-weight: 600; color: #cbd5e1; line-height: 1.4; }
+
+/* Sağ Sütun: Koyu Safir & Altın Mushaf Hadis Çerçevesi */
+.tv-hol63-right { display: flex; flex-direction: column; min-height: 0; padding-top: 12px; }
+.tv-hol63-mushaf {
+  position: relative; flex: 1; min-height: 0;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 28px 34px 26px; border-radius: 32px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(253, 224, 71, 0.14), transparent 58%),
+    linear-gradient(170deg, rgba(10, 26, 56, 0.88) 0%, rgba(4, 12, 28, 0.96) 100%);
+  border: 2.6px solid rgba(240, 194, 87, 0.86);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 36px rgba(240, 194, 87, 0.18), inset 0 2px 0 rgba(255, 250, 224, 0.36);
+  backdrop-filter: blur(14px);
+}
+.tv-hol63-hadis-ribbon {
+  padding: 7px 26px; border-radius: 999px;
+  background: linear-gradient(135deg, rgba(240, 194, 87, 0.24), rgba(146, 102, 20, 0.30));
+  border: 1.8px solid #fde047; color: #fffbeb;
+  font-size: 19px; font-weight: 900; letter-spacing: 1.8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.tv-hol63-hadis-badge {
+  margin-top: 8px; font-size: 15px; font-weight: 800; letter-spacing: 1.6px; color: #fde68a; text-transform: uppercase;
+}
+.tv-hol63-hadis-body {
+  flex: 1; min-height: 0; width: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 14px; padding-top: 10px;
+}
+.tv-hol63-pdf-wrap {
+  width: 100%; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+}
+.tv-hol63-pdf-img {
+  max-width: 100%; max-height: 580px; width: auto; height: auto; object-fit: contain; display: block;
+  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.65));
+}
+.tv-hol63-ar {
+  font-family: var(--font-ar); font-size: 46px; font-weight: 700; line-height: 1.48;
+  direction: rtl; color: #fef08a; text-shadow: 0 4px 18px rgba(0, 0, 0, 0.72);
+}
+.tv-hol63-sep { color: #f0c257; font-size: 18px; letter-spacing: 8px; }
+.tv-hol63-sep.is-sm { font-size: 14px; opacity: 0.75; }
+.tv-hol63-tr { font-size: 26px; font-weight: 600; color: #f8fafc; line-height: 1.42; max-width: 780px; }
+.tv-hol63-bn { font-family: var(--font-bn); font-size: 25px; font-weight: 600; color: #e2e8f0; line-height: 1.48; max-width: 780px; }
+
+/* ============================================================================
+   3. HAFTANIN 5 KELİMESİ — 12 ÖZEL 3D KONSEPT ARKA PLANLARI & ORTAK SAHNE
+   ============================================================================ */
+body[data-slide-mode="vocab"] #tvAmbientCanvas,
+body[data-slide-mode="vocab_quiz"] #tvAmbientCanvas { opacity: 0; }
+body[data-slide-mode="vocab"] .tv-corner-ornament,
+body[data-slide-mode="vocab"] .tv-bottom-ornaments,
+body[data-slide-mode="vocab_quiz"] .tv-corner-ornament,
+body[data-slide-mode="vocab_quiz"] .tv-bottom-ornaments { opacity: 0 !important; pointer-events: none; }
+body[data-slide-mode="vocab"] .tv-header,
+body[data-slide-mode="vocab_quiz"] .tv-header { padding-right: 42px; }
+
+body[data-slide-mode="vocab"], body[data-slide-mode="vocab_quiz"] {
+  --v63-acc: #f0c257; --v63-acc2: #fde047; --v63-glow: rgba(240, 194, 87, 0.45);
+  --v63-card-bg: linear-gradient(165deg, rgba(11, 28, 58, 0.88) 0%, rgba(5, 14, 32, 0.95) 100%);
+  --v63-hero-bg: radial-gradient(ellipse at 50% 0%, rgba(253, 224, 71, 0.18), transparent 60%), linear-gradient(168deg, rgba(12, 32, 66, 0.92), rgba(5, 14, 34, 0.97));
+  --tv-scrim: linear-gradient(180deg, rgba(4, 10, 24, 0.56) 0%, rgba(4, 10, 24, 0.34) 48%, rgba(4, 10, 24, 0.66) 100%) !important;
+}
+/* 12 Concept Backgrounds + Distinct Palette & Card Material Tokens */
+body[data-slide-mode^="vocab"][data-vocab-concept="iznik"]   { --tv-bg-img: url("tv-assets/tv-vocab-bg-iznik.jpg?v=63") !important;   --v63-acc: #f0c257; --v63-acc2: #fff1bf; --v63-glow: rgba(240, 194, 87, 0.50); }
+body[data-slide-mode^="vocab"][data-vocab-concept="cyber"]   { --tv-bg-img: url("tv-assets/tv-vocab-bg-cyber.jpg?v=63") !important;   --v63-acc: #38bdf8; --v63-acc2: #fde047; --v63-glow: rgba(56, 189, 248, 0.58); --v63-card-bg: linear-gradient(165deg, rgba(6, 22, 46, 0.84), rgba(3, 12, 28, 0.94)); }
+body[data-slide-mode^="vocab"][data-vocab-concept="rpg"]     { --tv-bg-img: url("tv-assets/tv-vocab-bg-rpg.jpg?v=63") !important;     --v63-acc: #34d399; --v63-acc2: #fde047; --v63-glow: rgba(52, 211, 153, 0.52); --v63-card-bg: linear-gradient(165deg, rgba(8, 36, 32, 0.88), rgba(4, 18, 18, 0.96)); }
+body[data-slide-mode^="vocab"][data-vocab-concept="cosmic"]  { --tv-bg-img: url("tv-assets/tv-bg-hijri-cosmic.jpg?v=50") !important;  --v63-acc: #fde047; --v63-acc2: #93c5fd; --v63-glow: rgba(253, 224, 71, 0.48); --v63-card-bg: linear-gradient(165deg, rgba(16, 24, 54, 0.82), rgba(6, 10, 26, 0.93)); }
+body[data-slide-mode^="vocab"][data-vocab-concept="flip"]    { --tv-bg-img: url("tv-assets/tv-bg-stage.jpg") !important;              --v63-acc: #f59e0b; --v63-acc2: #fef08a; --v63-glow: rgba(245, 158, 11, 0.55); --v63-card-bg: linear-gradient(165deg, rgba(24, 24, 48, 0.88), rgba(10, 12, 26, 0.96)); }
+body[data-slide-mode^="vocab"][data-vocab-concept="dojo"]    { --tv-bg-img: url("tv-assets/tv-vocab-bg-dojo.jpg?v=63") !important;    --v63-acc: #f59e0b; --v63-acc2: #fef08a; --v63-glow: rgba(245, 158, 11, 0.56); --v63-card-bg: linear-gradient(165deg, rgba(72, 16, 22, 0.90), rgba(34, 8, 12, 0.96)); }
+body[data-slide-mode^="vocab"][data-vocab-concept="library"] { --tv-bg-img: url("tv-assets/tv-vocab-bg-library.jpg?v=63") !important; --v63-acc: #d99b26; --v63-acc2: #fde68a; --v63-glow: rgba(217, 155, 38, 0.52); --v63-card-bg: linear-gradient(165deg, rgba(54, 32, 18, 0.92), rgba(28, 16, 9, 0.97)); --v63-hero-bg: linear-gradient(160deg, #faf1d9 0%, #ead8b1 100%); }
+body[data-slide-mode^="vocab"][data-vocab-concept="stadium"] { --tv-bg-img: url("tv-assets/tv-vocab-bg-stadium.jpg?v=63") !important; --v63-acc: #34d399; --v63-acc2: #fde047; --v63-glow: rgba(52, 211, 153, 0.56); --v63-card-bg: linear-gradient(165deg, rgba(10, 46, 46, 0.86), rgba(5, 22, 28, 0.95)); }
+body[data-slide-mode^="vocab"][data-vocab-concept="ocean"]   { --tv-bg-img: url("tv-assets/tv-vocab-bg-ocean.jpg?v=63") !important;   --v63-acc: #22d3ee; --v63-acc2: #fef08a; --v63-glow: rgba(34, 211, 238, 0.56); --v63-card-bg: linear-gradient(165deg, rgba(6, 56, 78, 0.82), rgba(4, 28, 46, 0.92)); --v63-hero-bg: radial-gradient(circle at 50% 0%, rgba(103, 232, 249, 0.24), transparent 62%), linear-gradient(165deg, rgba(8, 66, 90, 0.86), rgba(4, 30, 50, 0.95)); }
+body[data-slide-mode^="vocab"][data-vocab-concept="aurora"]  { --tv-bg-img: url("tv-assets/tv-vocab-bg-aurora.jpg?v=63") !important;  --v63-acc: #67e8f9; --v63-acc2: #a7f3d0; --v63-glow: rgba(103, 232, 249, 0.58); --v63-card-bg: linear-gradient(165deg, rgba(14, 48, 72, 0.78), rgba(7, 24, 44, 0.90)); }
+body[data-slide-mode^="vocab"][data-vocab-concept="forge"]   { --tv-bg-img: url("tv-assets/tv-vocab-bg-forge.jpg?v=63") !important;   --v63-acc: #fb923c; --v63-acc2: #fde047; --v63-glow: rgba(249, 115, 22, 0.62); --v63-card-bg: linear-gradient(165deg, rgba(44, 22, 16, 0.90), rgba(18, 10, 8, 0.97)); }
+body[data-slide-mode^="vocab"][data-vocab-concept="garden"]  { --tv-bg-img: url("tv-assets/tv-vocab-bg-garden.jpg?v=63") !important;  --v63-acc: #f0c257; --v63-acc2: #86efac; --v63-glow: rgba(74, 222, 128, 0.45); --v63-card-bg: linear-gradient(165deg, rgba(10, 44, 34, 0.88), rgba(5, 24, 20, 0.95)); --v63-hero-bg: radial-gradient(ellipse at 50% 0%, rgba(253, 224, 71, 0.16), transparent 62%), linear-gradient(168deg, rgba(12, 50, 38, 0.92), rgba(5, 24, 18, 0.97)); }
+
+.tv-v63-stage, .tv-vq63-stage {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px;
+}
+.tv-v63-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+}
+.tv-v63-head-title { display: flex; align-items: center; gap: 14px; }
+.tv-v63-head-ico {
+  width: 50px; height: 50px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 27px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.14), rgba(0,0,0,0.28));
+  border: 2px solid var(--v63-acc); box-shadow: 0 0 20px var(--v63-glow);
+}
+.tv-v63-title-main { font-family: var(--font-serif); font-size: 34px; font-weight: 800; color: #fffdf7; letter-spacing: 1px; line-height: 1.08; text-shadow: 0 3px 14px rgba(0,0,0,0.75); }
+.tv-v63-title-sub { font-size: 14px; font-weight: 800; letter-spacing: 2px; color: var(--v63-acc2); margin-top: 2px; }
+.tv-v63-head-pill {
+  padding: 9px 22px; border-radius: 999px; font-size: 17px; font-weight: 900; letter-spacing: 0.9px;
+  background: rgba(6, 15, 32, 0.82); border: 2px solid var(--v63-acc); color: #fffbeb;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.5), 0 0 18px var(--v63-glow);
+}
+
+/* Highlighted Turkish Keyword inside Example Sentence */
+.tv-v63-hl {
+  background: transparent;
+  color: #fde047;
+  font-weight: 900;
+  text-shadow: 0 0 12px rgba(250, 204, 21, 0.65);
+}
+
+/* --- LAYOUT A: 1+4 HERO SPOTLIGHT (iznik, cosmic, library, ocean, garden) --- */
+.tv-v63-hero4-wrap {
+  position: relative; flex: 1; min-height: 0;
+  display: grid; grid-template-columns: 1.06fr 0.94fr; gap: 28px; align-items: stretch;
+  perspective: 1400px;
+}
+.tv-v63-hero4-wrap.is-right-2x2 { grid-template-columns: 0.98fr 1.02fr; }
+.tv-v63-constellation-svg {
+  position: absolute; left: calc(49% - 60px); top: 0; width: 120px; height: 100%; z-index: 2; pointer-events: none;
+}
+.tv-v63-const-line { stroke: rgba(253, 224, 71, 0.55); stroke-width: 2.5; stroke-dasharray: 8 6; }
+.tv-v63-const-star { fill: #fffbeb; filter: drop-shadow(0 0 10px #fde047); }
+
+.tv-v63-hero-card {
+  position: relative; overflow: hidden; border-radius: 30px; padding: 34px 42px 26px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px;
+  background: var(--v63-hero-bg);
+  border: 3px solid var(--v63-acc);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.72), 0 0 42px var(--v63-glow), inset 0 2px 0 rgba(255, 255, 255, 0.36);
+  backdrop-filter: blur(14px);
+}
+.tv-v63-hero-card.is-pop-in { animation: tvV63HeroPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes tvV63HeroPop {
+  0% { opacity: 0.3; transform: rotateY(-12deg) scale(0.95); }
+  100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+}
+.tv-v63-hero-kicker {
+  padding: 6px 22px; border-radius: 999px; font-size: 16px; font-weight: 900; letter-spacing: 1.6px;
+  background: rgba(255, 255, 255, 0.10); border: 1.5px solid var(--v63-acc); color: var(--v63-acc2);
+}
+.tv-v63-hero-tr {
+  font-family: var(--font-serif); font-size: 86px; font-weight: 800; line-height: 1.05; letter-spacing: 1px;
+  background: linear-gradient(180deg, #ffffff 0%, var(--v63-acc2) 55%, var(--v63-acc) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.72));
+}
+.tv-v63-hero-bn-pill {
+  padding: 12px 34px; border-radius: 999px;
+  font-family: var(--font-bn); font-size: 46px; font-weight: 700; line-height: 1.25;
+  color: #fffdf7;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.28));
+  border: 2.2px solid var(--v63-acc);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 24px var(--v63-glow);
+}
+.tv-v63-hero-bn-pill.is-empty { font-family: var(--font-sans); font-size: 24px; opacity: 0.72; }
+.tv-v63-hero-ex {
+  width: 100%; padding: 18px 26px; border-radius: 20px;
+  background: rgba(3, 10, 22, 0.56); border: 1.5px solid rgba(255, 255, 255, 0.22);
+  font-size: 30px; font-weight: 600; font-style: italic; color: #f8fafc; line-height: 1.38;
+}
+.tv-v63-hero-dots { display: flex; gap: 10px; margin-top: 6px; }
+.tv-v63-hero-dots i { width: 11px; height: 11px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); transition: all 0.3s ease; }
+.tv-v63-hero-dots i.is-on { width: 32px; border-radius: 99px; background: var(--v63-acc2); box-shadow: 0 0 12px var(--v63-acc); }
+
+/* Special Parchment Book Styling for Concept 7: Grand Ottoman Library 3D */
+.is-concept-library .tv-v63-hero-card {
+  border: 4px solid #8c5a2b !important;
+  box-shadow: 0 28px 64px rgba(0,0,0,0.82), inset 0 0 42px rgba(139, 90, 43, 0.28) !important;
+}
+.is-concept-library .tv-v63-hero-kicker { background: rgba(120, 53, 15, 0.14); border-color: #92400e; color: #78350f; }
+.is-concept-library .tv-v63-hero-tr { background: linear-gradient(180deg, #78350f 0%, #451a03 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 3px 6px rgba(120,53,15,0.28)); }
+.is-concept-library .tv-v63-hero-bn-pill { background: linear-gradient(135deg, #065f46, #064e3b); border-color: #d99b26; color: #fffbeb; }
+.is-concept-library .tv-v63-lib-orn { color: #92400e; font-size: 20px; letter-spacing: 8px; }
+.is-concept-library .tv-v63-hero-ex { background: rgba(120, 53, 15, 0.10); border-color: rgba(146, 64, 14, 0.35); color: #29160a; }
+.is-concept-library .tv-v63-hero-ex .tv-v63-hl { color: #9a3412; text-shadow: none; }
+.is-concept-library .tv-v63-hero-dots i { background: rgba(120, 53, 15, 0.28); }
+.is-concept-library .tv-v63-hero-dots i.is-on { background: #92400e; }
+
+/* Right Column: 5 Stacked Cards (iznik, library, garden) OR 2x2+1 Grid (cosmic, ocean) */
+.tv-v63-side-list.is-stack {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-height: 0;
+}
+.tv-v63-side-list.is-2x2 {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 16px; min-height: 0;
+}
+.tv-v63-side-list.is-2x2 .tv-v63-side-card:last-child { grid-column: 1 / -1; }
+.tv-v63-side-card {
+  position: relative; flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px 24px; border-radius: 20px;
+  background: var(--v63-card-bg);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.tv-v63-side-list.is-2x2 .tv-v63-side-card {
+  flex-direction: column; justify-content: center; text-align: center; gap: 6px; padding: 14px 18px;
+}
+.tv-v63-side-card.is-active {
+  transform: translate3d(-8px, 0, 0) scale(1.025);
+  border-color: var(--v63-acc2);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.68), 0 0 28px var(--v63-glow), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+.tv-v63-side-list.is-2x2 .tv-v63-side-card.is-active { transform: translate3d(0, -5px, 0) scale(1.03); }
+.tv-v63-badge {
+  padding: 5px 14px; border-radius: 12px; font-size: 17px; font-weight: 900;
+  background: linear-gradient(135deg, var(--v63-acc), var(--v63-acc2)); color: #0f172a; flex-shrink: 0;
+}
+.tv-v63-side-main { flex: 1; min-width: 0; }
+.tv-v63-side-tr { font-family: var(--font-serif); font-size: 36px; font-weight: 800; color: #ffffff; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-v63-side-bn { font-family: var(--font-bn); font-size: 25px; font-weight: 700; color: var(--v63-acc2); margin-top: 2px; }
+.tv-v63-side-list.is-stack .tv-v63-side-bn { display: none; }
+.tv-v63-side-pill {
+  padding: 7px 20px; border-radius: 999px; font-family: var(--font-bn); font-size: 25px; font-weight: 700;
+  background: rgba(255, 255, 255, 0.08); border: 1.6px solid var(--v63-acc); color: var(--v63-acc2);
+  max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0;
+}
+
+/* --- LAYOUT B: 3 TOP + 2 BOTTOM 3D PERSPECTIVE ARENA (cyber, rpg, flip, dojo, stadium, aurora, forge) --- */
+.tv-v63-grid32-wrap {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 22px; perspective: 1600px;
+}
+.tv-v63-row-top3 {
+  flex: 1.06; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
+}
+.tv-v63-row-bot2 {
+  flex: 1; min-height: 0; display: flex; justify-content: center; gap: 28px;
+}
+.tv-v63-row-bot2 .tv-v63-card32 { width: 590px; max-width: 47%; }
+.tv-v63-card32 {
+  position: relative; overflow: hidden; border-radius: 26px; padding: 20px 26px 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
+  background: var(--v63-card-bg);
+  border: 2.2px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.62), inset 0 2px 0 rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(12px);
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+}
+/* 3D Perspective Tilt on Cyber & Aurora */
+.is-concept-cyber .tv-v63-card32.pos-0, .is-concept-aurora .tv-v63-card32.pos-0 { transform: rotateY(7deg); }
+.is-concept-cyber .tv-v63-card32.pos-2, .is-concept-aurora .tv-v63-card32.pos-2 { transform: rotateY(-7deg); }
+/* Dojo Scroll End Rods */
+.is-concept-dojo .tv-v63-card32 {
+  border-left: 10px solid #d99b26 !important;
+  border-right: 10px solid #d99b26 !important;
+  border-radius: 14px !important;
+}
+/* Forge Molten Cracked Border Glow */
+.is-concept-forge .tv-v63-card32 {
+  border-color: rgba(251, 146, 60, 0.62);
+}
+
+.tv-v63-card32.is-active {
+  transform: translate3d(0, -10px, 32px) scale(1.04) !important;
+  border: 3px solid var(--v63-acc2) !important;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.78), 0 0 42px var(--v63-glow), inset 0 2px 0 rgba(255, 255, 255, 0.55) !important;
+  z-index: 6;
+}
+.tv-v63-num32 {
+  padding: 4px 16px; border-radius: 999px; font-size: 16px; font-weight: 900; letter-spacing: 1px;
+  background: linear-gradient(135deg, var(--v63-acc), var(--v63-acc2)); color: #0f172a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+.tv-v63-tr32 {
+  font-family: var(--font-serif); font-size: 54px; font-weight: 800; line-height: 1.06; color: #ffffff;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.72);
+}
+.tv-v63-card32.is-active .tv-v63-tr32 {
+  background: linear-gradient(180deg, #ffffff 0%, var(--v63-acc2) 60%, var(--v63-acc) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.tv-v63-bn32 {
+  font-family: var(--font-bn); font-size: 36px; font-weight: 700; color: var(--v63-acc2); line-height: 1.25;
+}
+.tv-v63-ex32 {
+  width: 100%; padding: 10px 16px; border-radius: 14px;
+  background: rgba(2, 8, 20, 0.54); border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 21px; font-weight: 600; font-style: italic; color: #e2e8f0; line-height: 1.3;
+}
+
+/* ============================================================================
+   4. SLAYT B: 🎯 HAYDİ TAHMİN EDELİM! • এসো অনুমান করি! (3D FLİP KUİZ SAHNESİ)
+   ============================================================================ */
+.tv-vq63-instr-bar {
+  width: 100%; padding: 13px 28px; border-radius: 22px; text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(253, 224, 71, 0.20), transparent 68%),
+    linear-gradient(135deg, rgba(8, 24, 52, 0.90), rgba(4, 14, 30, 0.96));
+  border: 2.2px solid var(--v63-acc);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62), 0 0 26px var(--v63-glow);
+}
+.tv-vq63-instr-tr {
+  font-size: 32px; font-weight: 900; letter-spacing: 1.4px; color: #fffbeb;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.72);
+}
+.tv-vq63-instr-bn {
+  font-family: var(--font-bn); font-size: 28px; font-weight: 700; color: var(--v63-acc2); margin-top: 2px;
+}
+
+.tv-vq63-arena {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 30px; align-items: stretch;
+}
+.tv-vq63-prompt-card {
+  position: relative; overflow: hidden; border-radius: 30px; padding: 30px 40px 26px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
+  background: var(--v63-hero-bg); border: 3px solid var(--v63-acc);
+  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.74), 0 0 36px var(--v63-glow);
+  backdrop-filter: blur(14px);
+}
+.tv-vq63-prompt-card.is-pop-in { animation: tvV63HeroPop 0.48s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tv-vq63-num-badge {
+  padding: 7px 24px; border-radius: 999px; font-size: 18px; font-weight: 900; letter-spacing: 1.4px;
+  background: linear-gradient(135deg, var(--v63-acc), var(--v63-acc2)); color: #0f172a;
+}
+.tv-vq63-tr-big {
+  font-family: var(--font-serif); font-size: 92px; font-weight: 800; line-height: 1.04;
+  background: linear-gradient(180deg, #ffffff 0%, var(--v63-acc2) 55%, var(--v63-acc) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.75));
+}
+.tv-vq63-ex-box {
+  width: 100%; padding: 20px 28px; border-radius: 22px;
+  background: rgba(3, 10, 22, 0.62); border: 1.8px solid rgba(255, 255, 255, 0.22);
+  font-size: 32px; font-weight: 600; font-style: italic; color: #ffffff; line-height: 1.38;
+}
+.tv-vq63-timer-rail {
+  width: 100%; height: 11px; border-radius: 99px; background: rgba(2, 8, 20, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.22); overflow: hidden; padding: 1.5px;
+}
+.tv-vq63-timer-fill {
+  height: 100%; width: 0%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--v63-acc), #ffffff, var(--v63-acc2));
+  box-shadow: 0 0 14px var(--v63-glow);
+}
+.tv-vq63-timer-fill.is-running { animation: tvVqTimerSweep63 2.5s linear forwards; }
+@keyframes tvVqTimerSweep63 { 0% { width: 0%; } 100% { width: 100%; } }
+
+/* 3D FLIP-CARD ANSWER STAGE (180° TRUE PERSPECTIVE FLIP!) */
+.tv-vq63-flip-scene { perspective: 1600px; display: flex; }
+.tv-vq63-flip-card {
+  position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tv-vq63-flip-card.is-flipped { transform: rotateY(180deg); }
+.tv-vq63-face {
+  position: absolute; inset: 0; border-radius: 30px; padding: 30px 32px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px;
+  overflow: hidden;
+}
+.tv-vq63-face.is-front {
+  background: radial-gradient(circle at 50% 38%, rgba(253, 224, 71, 0.16), transparent 64%), linear-gradient(165deg, rgba(14, 30, 60, 0.92), rgba(5, 12, 28, 0.97));
+  border: 3px dashed var(--v63-acc);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.72), inset 0 0 36px var(--v63-glow);
+}
+.tv-vq63-q-orb {
+  width: 122px; height: 122px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 74px; font-weight: 900; color: #fffbeb;
+  background: linear-gradient(135deg, var(--v63-acc), #b45309);
+  border: 3px solid #fef08a; box-shadow: 0 0 36px var(--v63-glow);
+  animation: tvVsPulse60 1.4s ease-in-out infinite alternate;
+}
+.tv-vq63-ask-tr { font-size: 32px; font-weight: 900; color: #ffffff; letter-spacing: 1.4px; }
+.tv-vq63-ask-bn { font-family: var(--font-bn); font-size: 34px; font-weight: 700; color: var(--v63-acc2); }
+.tv-vq63-ask-hint { font-size: 19px; font-weight: 700; color: #cbd5e1; margin-top: 6px; }
+
+.tv-vq63-face.is-back {
+  transform: rotateY(180deg);
+  background: radial-gradient(circle at 50% 28%, rgba(52, 211, 153, 0.28), transparent 62%), linear-gradient(165deg, rgba(6, 78, 59, 0.95), rgba(4, 34, 30, 0.98));
+  border: 3.5px solid #fde047;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), 0 0 46px rgba(52, 211, 153, 0.52);
+}
+.tv-vq63-ans-kicker {
+  padding: 7px 22px; border-radius: 999px; font-size: 18px; font-weight: 900; letter-spacing: 1.2px;
+  background: rgba(253, 224, 71, 0.22); border: 1.8px solid #fde047; color: #fef9c3;
+}
+.tv-vq63-ans-bn {
+  font-family: var(--font-bn); font-size: 64px; font-weight: 700; line-height: 1.25; color: #ffffff;
+  text-shadow: 0 6px 22px rgba(0, 0, 0, 0.72), 0 0 24px rgba(52, 211, 153, 0.55);
+}
+.tv-vq63-ans-tr {
+  padding: 6px 24px; border-radius: 999px; font-size: 26px; font-weight: 800; color: #a7f3d0;
+  background: rgba(0, 0, 0, 0.30); border: 1.5px solid rgba(110, 231, 183, 0.55);
+}
+
+/* Bottom 5-Word Quiz Progress Pills */
+.tv-vq63-pills { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.tv-vq63-pill {
+  padding: 10px 14px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px;
+  background: rgba(6, 15, 32, 0.78); border: 1.8px solid rgba(255, 255, 255, 0.18);
+  transition: all 0.35s ease;
+}
+.tv-vq63-pill.is-now {
+  border-color: var(--v63-acc2); background: rgba(16, 38, 72, 0.92);
+  box-shadow: 0 0 22px var(--v63-glow); transform: translateY(-4px);
+}
+.tv-vq63-pill.is-done {
+  border-color: #34d399; background: rgba(6, 78, 59, 0.72);
+}
+.tv-vq63-p-num { font-size: 13px; font-weight: 900; color: var(--v63-acc2); }
+.tv-vq63-p-tr { font-size: 21px; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tv-vq63-p-bn { font-family: var(--font-bn); font-size: 18px; font-weight: 700; color: #a7f3d0; opacity: 0; max-height: 0; overflow: hidden; transition: all 0.35s ease; }
+.tv-vq63-pill.is-done .tv-vq63-p-bn { opacity: 1; max-height: 30px; }

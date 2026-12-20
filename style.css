@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist56)
+   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist57)
    ========================================================================== */
 :root,
 body[data-theme="iznik"] {
@@ -7157,7 +7157,7 @@ body[data-theme="gece"] .t-photo-placeholder {
    v=ist46 YÖNETİCİ İÇ DÜZENLEME (iOS SEGMENTED SUB-PİLL + TEK SATIR SLAYT LİSTESİ + AKORDEON)
    ============================================================================ */
 .yon-sub-pills {
-  display: flex !important;
+  display: flex;
   flex-wrap: nowrap;
   gap: 5px;
   padding: 4px;
@@ -7536,7 +7536,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist56 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
+   v=ist57 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
    ========================================================================== */
 .tv-rem-ders-box {
   padding: 12px 13px;
@@ -7610,13 +7610,13 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   color: #fffdf7;
 }
 
-/* v=ist56: Pazar / Tatil Remote Box Subtle Accent */
+/* v=ist57: Pazar / Tatil Remote Box Subtle Accent */
 .tv-rem-ders-box.is-hol-62 {
   background: linear-gradient(145deg, rgba(14, 42, 52, 0.88), rgba(6, 20, 34, 0.94));
   border-color: rgba(52, 211, 153, 0.45);
 }
 
-/* v=ist56: Vocab 3D Concept Remote Box */
+/* v=ist57: Vocab 3D Concept Remote Box */
 .tv-rem-ders-box.is-vocab-63 {
   background: linear-gradient(145deg, rgba(12, 34, 68, 0.88), rgba(6, 16, 36, 0.94));
   border-color: rgba(56, 189, 248, 0.45);
@@ -7624,7 +7624,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist56 / ist64 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
+   v=ist57 / ist64 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
    ========================================================================== */
 .wa-caption-box-64 {
   margin: 8px 0 4px;
@@ -7742,7 +7742,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist56 / ist65 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
+   v=ist57 / ist65 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
    ========================================================================== */
 .subpage-head { position: relative; z-index: 4; }
 .acc-btn.is-daimi-feat-65 {
@@ -8122,7 +8122,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist56 / ist66 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
+   v=ist57 / ist66 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
    ========================================================================== */
 .sig66-block {
   background: #fffdf7;
@@ -8217,4 +8217,65 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
     page-break-after: auto !important;
     break-after: auto !important;
   }
+}
+
+
+/* ==========================================================================
+   v=ist57 / ist67 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
+   ========================================================================== */
+.yon-sub-pills.hidden,
+#yonSubSwitchPills.hidden,
+.yonetici-tab-pane.hidden {
+  display: none !important;
+}
+.aylik67-manual-card {
+  background: #fffdf7;
+  border: 1.5px solid #d9c593;
+  border-radius: 16px;
+  padding: 11px 12px;
+  margin-bottom: 12px;
+}
+.aylik67-manual-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+.aylik67-manual-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #d9c593;
+}
+.aylik67-editor-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+  margin-top: 8px;
+}
+.aylik67-editor-tbl th {
+  background: #0a2640;
+  color: #fffdf7;
+  padding: 6px 5px;
+  text-align: center;
+  font-weight: 800;
+}
+.aylik67-editor-tbl th:first-child { text-align: left; border-radius: 7px 0 0 0; }
+.aylik67-editor-tbl th:last-child { border-radius: 0 7px 0 0; }
+.aylik67-editor-tbl td {
+  padding: 5px 4px;
+  border-bottom: 1px solid #e5dec9;
+  text-align: center;
+}
+.aylik67-editor-tbl td:first-child { text-align: left; }
+.aylik67-num-inp {
+  width: 52px;
+  padding: 4px 5px;
+  text-align: center;
+  border: 1.3px solid #cbd5e1;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 0.78rem;
+  background: #ffffff;
+  color: #0a2640;
 }

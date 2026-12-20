@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist56">
+  <link rel="stylesheet" href="style.css?v=ist57">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -713,7 +713,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist66</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist67</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -2266,6 +2266,47 @@
           </div>
           <button id="aylikRaporPosterBtn" class="btn btn-primary aylik65-poster-cta" type="button">🖼️ Mading Panosu Oluştur (A4 PDF • HD Foto • WA Metni)</button>
         </div>
+        <!-- MANUEL GEÇMİŞ AY ARŞİVİ YÜKLE / DÜZENLE (EKİM, KASIM, EYLÜL VB. • v=ist67) -->
+        <div class="aylik67-manual-card">
+          <div id="aylikManualToggleHead67" class="aylik67-manual-head">
+            <div>
+              <strong style="font-size:0.86rem;color:#0a2640;">📥 Manuel Geçmiş Ay Arşivi Yükle / Düzenle</strong>
+              <div style="font-size:0.70rem;color:#64748b;font-weight:600;">Örn: Ekim, Kasım veya Eylül verisini Excel ile yükleyin ya da ekrandan girin</div>
+            </div>
+            <button id="aylikManualToggleBtn67" class="hadis-mini-btn" type="button">➕ Aç</button>
+          </div>
+
+          <div id="aylikManualBody67" class="aylik67-manual-body hidden">
+            <div class="special-sched-row" style="margin-bottom:8px;">
+              <div>
+                <span class="field-lbl">🗓️ Kaydedilecek Ay (YYYY-AA)</span>
+                <input id="aylikArchMonthInp67" type="month" style="width:100%;" />
+              </div>
+              <div style="display:flex;align-items:flex-end;gap:6px;">
+                <button id="aylikArchTemplateBtn67" class="st-btn" type="button" style="flex:1;">📥 Şablon Excel</button>
+                <button id="aylikArchManualGridBtn67" class="st-btn" type="button" style="flex:1;">✏️ Ekrandan Gir</button>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
+              <label class="st-btn" style="flex:1;min-width:170px;text-align:center;cursor:pointer;background:linear-gradient(135deg,#fffdf5,#f5ecd3);border-color:#c7993b;">
+                📂 Excel / CSV Dosyası Yükle (.xlsx / .csv)
+                <input id="aylikArchFileInp67" type="file" accept=".xlsx,.xls,.csv" style="display:none;" />
+              </label>
+              <button id="aylikArchDeleteBtn67" class="hadis-mini-btn" type="button" title="Seçili ayın manuel arşivini sil">🗑️ Ay Arşivini Sil</button>
+            </div>
+            <div id="aylikArchStatus67" class="privacy-mini-note">Şablon indirip Verdi/Vermedi/İzin sayılarını doldurarak yükleyebilir veya "Ekrandan Gir" ile doğrudan kaydedebilirsiniz.</div>
+
+            <div id="aylikArchEditorWrap67" class="hidden" style="margin-top:8px;">
+              <div id="aylikArchEditorTableBox67" style="max-height:320px;overflow:auto;border:1px solid #e2d5b2;border-radius:10px;background:#ffffff;"></div>
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <button id="aylikArchCancelBtn67" class="st-btn" type="button">İptal</button>
+                <button id="aylikArchSaveBtn67" class="btn btn-primary btn-sm" type="button" style="flex:1;">💾 Sunucuya Kaydet (Arşive İşle)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div id="aylikRaporDashboardBox" class="aylik65-dash-wrap">
           <div class="privacy-mini-note" style="text-align:center;padding:16px;">📊 3 aylık veriler yükleniyor...</div>
         </div>
@@ -2594,8 +2635,8 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="karne-assets.js?v=ist66" defer></script>
-  <script src="app.js?v=ist66" defer></script>
+  <script src="karne-assets.js?v=ist67" defer></script>
+  <script src="app.js?v=ist67" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist66 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist66";
+      ? `Jhenaidah Farukiye • v.ist67 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist67";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -4083,7 +4083,7 @@ function computeMonthlyStatsForStudent(student, ym) {
   }
 
   const targetNorm = normName(student.name);
-  const mh = monthlyHistory.find(m => m.month === ym && ((m.studentId && m.studentId === student.id) || (targetNorm && normName(m.studentName) === targetNorm)));
+  const mh = monthlyHistory.find(m => m.month === ym && !String(m.group || "").startsWith("HZ::") && ((m.studentId && m.studentId === student.id) || (targetNorm && normName(m.studentName) === targetNorm)));
   const res = mh
     ? { verdi: mh.verdi || 0, vermedi: mh.vermedi || 0, hususi: mh.hususi || 0, totalWorkDays: (mh.verdi || 0) + (mh.vermedi || 0) + (mh.hususi || 0) }
     : { verdi: 0, vermedi: 0, hususi: 0, totalWorkDays: 0 };
@@ -10769,7 +10769,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist66", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist67", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12925,7 +12925,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist66): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist67): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13182,7 +13182,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist66)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist67)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13248,7 +13248,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist66) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist67) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13382,7 +13382,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist66)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist67)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -14832,10 +14832,13 @@ function showYoneticiBentoHub50() {
   _yonBentoActive50 = null;
   if ($("yoneticiBentoHub")) $("yoneticiBentoHub").classList.remove("hidden");
   if ($("yoneticiSubHeadBar")) $("yoneticiSubHeadBar").classList.add("hidden");
-  if ($("yonSubSwitchPills")) $("yonSubSwitchPills").classList.add("hidden");
+  if ($("yonSubSwitchPills")) {
+    $("yonSubSwitchPills").classList.add("hidden");
+    $("yonSubSwitchPills").innerHTML = "";
+  }
   if ($("yoneticiMainSaveBar")) $("yoneticiMainSaveBar").classList.add("hidden");
-  ["yoneticiTabGenel","yoneticiTabGruplar","yoneticiTabMufredat","yoneticiTabManevi","yoneticiTabTatil","yoneticiTabTv","yoneticiTabDonem"].forEach(id => {
-    if ($(id)) $(id).classList.add("hidden");
+  document.querySelectorAll("#pageYoneticiPanel .yonetici-tab-pane").forEach(el => {
+    el.classList.add("hidden");
   });
 }
 
@@ -14888,7 +14891,7 @@ if ($("yoneticiBentoHub")) {
     if (card) openYoneticiBentoSection50(card.getAttribute("data-ybento"));
   });
 }
-if ($("yonBackToHubBtn")) $("yonBackToHubBtn").addEventListener("click", showYoneticiBentoHub50);
+if ($("yonBackToHubBtn")) $("yonBackToHubBtn").addEventListener("click", () => showYoneticiBentoHub50());
 if ($("yonSubSwitchPills")) {
   $("yonSubSwitchPills").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-ysub]"); if (!btn) return;
@@ -17339,7 +17342,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist66</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist67</span>
       </div>
     </div>
   </div>`;
@@ -17662,7 +17665,7 @@ computeMonthly3MoReport64 = async function (targetYm, sectionMode) {
         moStats[ym].activeDays = daySet.size;
       } else {
         // Pull directly from monthly_history archive (Eylül, Ekim, Kasım, etc.!)
-        const mhRows = monthlyHistory.filter(m => m && m.month === ym);
+        const mhRows = monthlyHistory.filter(m => m && m.month === ym && !String(m.group || "").startsWith("HZ::"));
         moStats[ym].source = mhRows.length ? "arsiv" : "bos";
         let maxWorkDays = 0;
         for (let i = 0; i < mhRows.length; i++) {
@@ -17711,9 +17714,32 @@ computeMonthly3MoReport64 = async function (targetYm, sectionMode) {
       hzById.set(h.id, { id: h.id, name: h.name, groupId: gid, groupTitle: g ? g.title : "Hazırlık", neviLbl: "Hazırlık" });
     });
 
+    await loadHistoryIfNeeded(false).catch(() => {});
     for (const ym of yms) {
       const mLogs = allHazirlikEzberLogs.filter(l => l && l.date && l.date.slice(0, 7) === ym);
       const daySet = new Set();
+      if (mLogs.length === 0) {
+        const hzMhRows = monthlyHistory.filter(m => m && m.month === ym && String(m.group || "").startsWith("HZ::"));
+        let maxWork = 0;
+        hzMhRows.forEach((mh, idx) => {
+          const v = Number(mh.verdi) || 0, n = Number(mh.vermedi) || 0, iz = Number(mh.hususi) || 0;
+          if (v + n + iz <= 0) return;
+          moStats[ym].v += v; moStats[ym].n += n; moStats[ym].iz += iz;
+          if (v + n + iz > maxWork) maxWork = v + n + iz;
+          let gid = String(mh.group || "").replace(/^HZ::/, "") || "HAZIRLIK";
+          if (!grpMap.has(gid) && activeGroups.length) {
+            const fg = activeGroups.find(g => normName(g.title) === normName(gid) || normName(g.id) === normName(gid));
+            gid = fg ? fg.id : activeGroups[0].id;
+          }
+          if (grpMap.has(gid)) { grpMap.get(gid).m[ym].v += v; grpMap.get(gid).m[ym].n += n; }
+          if (ym === ym0) {
+            const gTitle = (grpMap.get(gid) && grpMap.get(gid).title) || gid;
+            curStMap.set("hzmh_" + idx, { id: "hzmh_" + idx, name: mh.studentName || "Talebe", groupId: gid, groupTitle: gTitle, v, n });
+          }
+        });
+        moStats[ym].activeDays = maxWork;
+        continue;
+      }
       for (let i = 0; i < mLogs.length; i++) {
         const l = mLogs[i];
         const info = hzById.get(l.studentId);
@@ -20511,4 +20537,328 @@ if ($("sinavStudentsList65")) {
     renderSinavList65();
     showToast("✅ Sınav kaydı güncellendi!");
   }, true);
+}
+
+
+// ============================================================================
+// v=ist67 MANUEL GEÇMİŞ AY ARŞİVİ YÜKLEYİCİ & DÜZENLEYİCİ (EKİM / KASIM / EYLÜL VB.)
+// - Hafızlık & Hafızlık B -> Supabase `monthly_history` (standart)
+// - Hazırlık Ezber        -> Supabase `monthly_history` (`HZ::` önekiyle, 0 SQL Patch!)
+// ============================================================================
+let _aylikArchDraftRows67 = []; // [{ month, groupId, groupTitle, studentId, studentName, verdi, vermedi, hususi }]
+
+function getActiveArchSection67() {
+  return (aylikActiveSection65 === "hazirlik") ? "hazirlik" : "hafizlik";
+}
+
+function syncArchMonthDefault67() {
+  const inp = $("aylikArchMonthInp67");
+  if (!inp) return;
+  if (!inp.value) {
+    inp.value = ($("aylikRaporMonthInp") && $("aylikRaporMonthInp").value) || shiftYearMonth64(getTodayISO().slice(0, 7), -1);
+  }
+}
+
+function buildManualArchRowsFromCurrentRoster67(targetYm, sec) {
+  const isHz = sec === "hazirlik";
+  const rows = [];
+  if (!isHz) {
+    const hafGrps = getHafizlikGroups();
+    hafGrps.forEach(g => {
+      getStudentsByGroup(g.id).forEach(st => {
+        const ex = monthlyHistory.find(m => m.month === targetYm && !String(m.group || "").startsWith("HZ::") && ((m.studentId && m.studentId === st.id) || normName(m.studentName) === normName(st.name)));
+        rows.push({
+          month: targetYm, groupId: g.id, groupTitle: g.title || g.id,
+          studentId: st.id, studentName: st.name,
+          verdi: ex ? (Number(ex.verdi) || 0) : 0,
+          vermedi: ex ? (Number(ex.vermedi) || 0) : 0,
+          hususi: ex ? (Number(ex.hususi) || 0) : 0
+        });
+      });
+    });
+  } else {
+    const hzGrps = getHazirlikGroups().length ? getHazirlikGroups() : [{ id: "HAZIRLIK", title: "Hazırlık Ezber" }];
+    hazirlikStudents.forEach(h => {
+      const gid = getHazirlikEffectiveGroupIdForStudent(h) || hzGrps[0].id;
+      const g = hzGrps.find(x => x.id === gid) || hzGrps[0];
+      const ex = monthlyHistory.find(m => m.month === targetYm && String(m.group || "").startsWith("HZ::") && ((m.studentId && m.studentId === ("HZ::" + h.id)) || normName(m.studentName) === normName(h.name)));
+      rows.push({
+        month: targetYm, groupId: gid, groupTitle: g ? g.title : gid,
+        studentId: h.id, studentName: h.name,
+        verdi: ex ? (Number(ex.verdi) || 0) : 0,
+        vermedi: ex ? (Number(ex.vermedi) || 0) : 0,
+        hususi: ex ? (Number(ex.hususi) || 0) : 0
+      });
+    });
+  }
+  return rows;
+}
+
+function renderAylikArchEditor67() {
+  const wrap = $("aylikArchEditorWrap67");
+  const box = $("aylikArchEditorTableBox67");
+  if (!wrap || !box) return;
+  if (!_aylikArchDraftRows67.length) {
+    wrap.classList.add("hidden");
+    return;
+  }
+  wrap.classList.remove("hidden");
+  box.innerHTML = `<table class="aylik67-editor-tbl">
+    <thead>
+      <tr>
+        <th>Talebe (Grup)</th>
+        <th>Ay</th>
+        <th>Verdi</th>
+        <th>Vermedi</th>
+        <th>İzin</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${_aylikArchDraftRows67.map((r, i) => `<tr>
+        <td><strong style="color:#0a2640;">${escHtml(r.studentName)}</strong><div style="font-size:0.65rem;color:#64748b;">${escHtml(r.groupTitle || r.groupId)}</div></td>
+        <td style="font-size:0.7rem;font-weight:800;color:#475569;white-space:nowrap;">${escHtml(r.month)}</td>
+        <td><input type="number" min="0" max="31" class="aylik67-num-inp" data-arch-idx="${i}" data-arch-f="verdi" value="${r.verdi}" /></td>
+        <td><input type="number" min="0" max="31" class="aylik67-num-inp" data-arch-idx="${i}" data-arch-f="vermedi" value="${r.vermedi}" /></td>
+        <td><input type="number" min="0" max="31" class="aylik67-num-inp" data-arch-idx="${i}" data-arch-f="hususi" value="${r.hususi}" /></td>
+      </tr>`).join("")}
+    </tbody>
+  </table>`;
+}
+
+function parseArchMonthCell67(raw, fallbackYm) {
+  const s = String(raw || "").trim();
+  if (!s) return fallbackYm;
+  const iso = s.match(/(20\d{2})[-./](\d{1,2})/);
+  if (iso) return `${iso[1]}-${iso[2].padStart(2, "0")}`;
+  if (typeof parseTrMonthHeader63 === "function") {
+    const tr = parseTrMonthHeader63(s);
+    if (tr && /^\d{4}-\d{2}$/.test(tr)) return tr;
+    if (tr && /^\d{2}$/.test(tr)) return `${fallbackYm.slice(0, 4)}-${tr}`;
+  }
+  return fallbackYm;
+}
+
+function parseMonthlyArchiveMatrix67(matrix, fallbackYm, sec) {
+  if (!Array.isArray(matrix) || matrix.length < 2) return [];
+  const isHz = sec === "hazirlik";
+  const hdr = (matrix[0] || []).map(x => String(x || "").toLowerCase().trim());
+
+  const findCol = (kws, defIdx) => {
+    const idx = hdr.findIndex(h => kws.some(k => h.includes(k)));
+    return idx >= 0 ? idx : defIdx;
+  };
+  const cMonth = findCol(["ay", "month", "dönem", "donem"], -1);
+  const cGrp = findCol(["grup", "group", "hoca"], 0);
+  const cName = findCol(["talebe", "isim", "name", "öğrenci", "ogrenci", "ad"], 1);
+  const cVerdi = findCol(["verdi", "setor", "okudu", "tam"], 2);
+  const cVermedi = findCol(["vermedi", "vermeyen", "tidak", "eksik"], 3);
+  const cIzin = findCol(["izin", "hususi", "mazeret", "sakit"], 4);
+
+  const activeGrps = isHz
+    ? (getHazirlikGroups().length ? getHazirlikGroups() : [{ id: "HAZIRLIK", title: "Hazırlık Ezber" }])
+    : getHafizlikGroups();
+
+  const out = [];
+  for (let r = 1; r < matrix.length; r++) {
+    const row = matrix[r] || [];
+    const name = String(row[cName] ?? "").trim();
+    if (!name) continue;
+    const rawGrp = String(row[cGrp] ?? "").trim();
+    const ym = cMonth >= 0 ? parseArchMonthCell67(row[cMonth], fallbackYm) : fallbackYm;
+    const verdi = Math.max(0, Number(row[cVerdi]) || 0);
+    const vermedi = Math.max(0, Number(row[cVermedi]) || 0);
+    const hususi = cIzin >= 0 ? Math.max(0, Number(row[cIzin]) || 0) : 0;
+
+    let matchedSt = null, matchedGrp = null;
+    if (!isHz) {
+      matchedSt = students.find(s => normName(s.name) === normName(name));
+      matchedGrp = activeGrps.find(g => (matchedSt && g.id === matchedSt.group) || (rawGrp && (normName(g.title) === normName(rawGrp) || normName(g.id) === normName(rawGrp))));
+    } else {
+      matchedSt = hazirlikStudents.find(h => normName(h.name) === normName(name));
+      const egid = matchedSt ? getHazirlikEffectiveGroupIdForStudent(matchedSt) : "";
+      matchedGrp = activeGrps.find(g => (egid && g.id === egid) || (rawGrp && (normName(g.title) === normName(rawGrp) || normName(g.id) === normName(rawGrp)))) || activeGrps[0];
+    }
+
+    out.push({
+      month: ym,
+      groupId: matchedGrp ? matchedGrp.id : (rawGrp || (isHz ? "HAZIRLIK" : "")),
+      groupTitle: matchedGrp ? matchedGrp.title : (rawGrp || "—"),
+      studentId: matchedSt ? matchedSt.id : "",
+      studentName: matchedSt ? matchedSt.name : name,
+      verdi, vermedi, hususi
+    });
+  }
+  return out;
+}
+
+async function saveAylikArchiveDraft67() {
+  if (!_aylikArchDraftRows67.length) return;
+  if (!isSupabaseConfigured()) { showToast("⚠️ Supabase yapılandırılmamış."); return; }
+  const btn = $("aylikArchSaveBtn67");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Sunucuya Kaydediliyor..."; }
+  const isHz = getActiveArchSection67() === "hazirlik";
+
+  try {
+    const monthsSet = Array.from(new Set(_aylikArchDraftRows67.map(r => r.month).filter(Boolean)));
+    for (const ym of monthsSet) {
+      const delPath = isHz
+        ? `/monthly_history?month_ym=eq.${encodeURIComponent(ym)}&group_id=like.HZ::*`
+        : `/monthly_history?month_ym=eq.${encodeURIComponent(ym)}&group_id=not.like.HZ::*`;
+      await sbFetch(delPath, { method: "DELETE" });
+
+      const payload = _aylikArchDraftRows67
+        .filter(r => r.month === ym && (r.verdi + r.vermedi + r.hususi > 0))
+        .map(r => {
+          const tot = r.verdi + r.vermedi;
+          return {
+            month_ym: ym,
+            group_id: isHz ? ("HZ::" + (r.groupId || "HAZIRLIK")) : (r.groupId || ""),
+            student_id: r.studentId ? (isHz ? ("HZ::" + r.studentId) : r.studentId) : "",
+            student_name: r.studentName,
+            verdi: r.verdi,
+            vermedi: r.vermedi,
+            hususi: r.hususi,
+            rate: tot > 0 ? Math.round((r.verdi / tot) * 100) : 0
+          };
+        });
+
+      if (payload.length) {
+        await sbFetch("/monthly_history", {
+          method: "POST",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify(payload)
+        });
+      }
+    }
+
+    await loadHistoryIfNeeded(true);
+    _aylikArchDraftRows67 = [];
+    if ($("aylikArchEditorWrap67")) $("aylikArchEditorWrap67").classList.add("hidden");
+    if ($("aylikArchStatus67")) $("aylikArchStatus67").textContent = `✅ ${monthsSet.map(formatYearMonthTr64).join(", ")} arşivi sunucuya kaydedildi!`;
+    showToast(`✅ Aylık arşiv kaydedildi (${monthsSet.join(", ")})!`);
+    await refreshAylikRaporDashboard64();
+  } catch (err) {
+    showToast("⚠️ Arşiv kaydedilemedi: " + (err.message || err));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "💾 Sunucuya Kaydet (Arşive İşle)"; }
+  }
+}
+
+// Wire Manual Monthly Archive UI controls
+if ($("aylikManualToggleHead67")) {
+  $("aylikManualToggleHead67").addEventListener("click", () => {
+    const body = $("aylikManualBody67");
+    if (!body) return;
+    const isHidden = body.classList.toggle("hidden");
+    if ($("aylikManualToggleBtn67")) $("aylikManualToggleBtn67").textContent = isHidden ? "➕ Aç" : "▲ Gizle";
+    if (!isHidden) syncArchMonthDefault67();
+  });
+}
+
+if ($("aylikArchTemplateBtn67")) {
+  $("aylikArchTemplateBtn67").addEventListener("click", async () => {
+    syncArchMonthDefault67();
+    const ym = $("aylikArchMonthInp67")?.value || getTodayISO().slice(0, 7);
+    const sec = getActiveArchSection67();
+    try {
+      await loadHistoryIfNeeded(false).catch(() => {});
+      await ensureXlsxLibLoaded();
+      const rows = buildManualArchRowsFromCurrentRoster67(ym, sec).map(r => ({
+        Ay: r.month,
+        Grup: r.groupTitle,
+        "Talebe İsmi": r.studentName,
+        Verdi: r.verdi,
+        Vermedi: r.vermedi,
+        "İzin": r.hususi
+      }));
+      const wb = window.XLSX.utils.book_new();
+      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(rows), sec === "hazirlik" ? "Hazirlik_Arsiv" : "Hafizlik_Arsiv");
+      window.XLSX.writeFile(wb, `Aylik_Arsiv_Sablon_${sec}_${ym}.xlsx`);
+      showToast("📥 Şablon Excel indirildi! Doldurup tekrar yükleyin.");
+    } catch (err) {
+      showToast("⚠️ Şablon oluşturulamadı: " + (err.message || err));
+    }
+  });
+}
+
+if ($("aylikArchManualGridBtn67")) {
+  $("aylikArchManualGridBtn67").addEventListener("click", async () => {
+    syncArchMonthDefault67();
+    const ym = $("aylikArchMonthInp67")?.value || getTodayISO().slice(0, 7);
+    const sec = getActiveArchSection67();
+    await loadHistoryIfNeeded(false).catch(() => {});
+    _aylikArchDraftRows67 = buildManualArchRowsFromCurrentRoster67(ym, sec);
+    if ($("aylikArchStatus67")) $("aylikArchStatus67").textContent = `✏️ ${formatYearMonthTr64(ym)} (${sec === "hazirlik" ? "Hazırlık" : "Hafızlık"}) için ${_aylikArchDraftRows67.length} talebe yüklendi. Sayıları girip Kaydet'e basın.`;
+    renderAylikArchEditor67();
+  });
+}
+
+if ($("aylikArchFileInp67")) {
+  $("aylikArchFileInp67").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    syncArchMonthDefault67();
+    const ym = $("aylikArchMonthInp67")?.value || getTodayISO().slice(0, 7);
+    const sec = getActiveArchSection67();
+    try {
+      let matrix = [];
+      if (/\.csv$/i.test(file.name)) {
+        const text = await file.text();
+        matrix = text.split(/\r?\n/).filter(Boolean).map(l => l.split(l.includes(";") && !l.includes(",") ? ";" : ",").map(c => c.replace(/^"|"$/g, "").trim()));
+      } else {
+        await ensureXlsxLibLoaded();
+        const wb = window.XLSX.read(await file.arrayBuffer(), { type: "array" });
+        matrix = window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+      }
+      const parsed = parseMonthlyArchiveMatrix67(matrix, ym, sec);
+      if (!parsed.length) throw new Error("Geçerli talebe satırı bulunamadı (Grup, Talebe İsmi, Verdi, Vermedi).");
+      _aylikArchDraftRows67 = parsed;
+      const ms = Array.from(new Set(parsed.map(r => r.month)));
+      if ($("aylikArchStatus67")) $("aylikArchStatus67").textContent = `✅ Dosyadan ${parsed.length} kayıt okundu (${ms.map(formatYearMonthTr64).join(", ")}). Kontrol edip Kaydet'e basın.`;
+      renderAylikArchEditor67();
+    } catch (err) {
+      showToast("⚠️ Okunamadı: " + (err.message || err));
+    } finally { e.target.value = ""; }
+  });
+}
+
+if ($("aylikArchEditorTableBox67")) {
+  $("aylikArchEditorTableBox67").addEventListener("input", (e) => {
+    const inp = e.target.closest("[data-arch-idx]");
+    if (!inp) return;
+    const idx = Number(inp.getAttribute("data-arch-idx"));
+    const f = inp.getAttribute("data-arch-f");
+    if (_aylikArchDraftRows67[idx] && f) {
+      _aylikArchDraftRows67[idx][f] = Math.max(0, Number(inp.value) || 0);
+    }
+  });
+}
+if ($("aylikArchCancelBtn67")) {
+  $("aylikArchCancelBtn67").addEventListener("click", () => {
+    _aylikArchDraftRows67 = [];
+    if ($("aylikArchEditorWrap67")) $("aylikArchEditorWrap67").classList.add("hidden");
+  });
+}
+if ($("aylikArchSaveBtn67")) {
+  $("aylikArchSaveBtn67").addEventListener("click", () => void saveAylikArchiveDraft67());
+}
+if ($("aylikArchDeleteBtn67")) {
+  $("aylikArchDeleteBtn67").addEventListener("click", async () => {
+    syncArchMonthDefault67();
+    const ym = $("aylikArchMonthInp67")?.value || "";
+    if (!ym || !isSupabaseConfigured()) return;
+    const isHz = getActiveArchSection67() === "hazirlik";
+    if (!confirm(`⚠️ ${formatYearMonthTr64(ym)} (${isHz ? "Hazırlık" : "Hafızlık"}) manuel arşiv kayıtları silinsin mi?`)) return;
+    try {
+      const delPath = isHz
+        ? `/monthly_history?month_ym=eq.${encodeURIComponent(ym)}&group_id=like.HZ::*`
+        : `/monthly_history?month_ym=eq.${encodeURIComponent(ym)}&group_id=not.like.HZ::*`;
+      await sbFetch(delPath, { method: "DELETE" });
+      await loadHistoryIfNeeded(true);
+      showToast(`🗑️ ${formatYearMonthTr64(ym)} arşivi silindi.`);
+      await refreshAylikRaporDashboard64();
+    } catch (err) {
+      showToast("⚠️ Silinemedi: " + (err.message || err));
+    }
+  });
 }

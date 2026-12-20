@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist65 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist65";
+      ? `Jhenaidah Farukiye • v.ist66 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist66";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10769,7 +10769,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist65", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist66", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12925,7 +12925,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist65): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist66): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13182,7 +13182,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist65)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist66)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13248,7 +13248,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist65) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist66) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13382,7 +13382,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist65)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist66)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -17339,7 +17339,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist65</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist66</span>
       </div>
     </div>
   </div>`;
@@ -19393,4 +19393,1122 @@ if ($("karneCatStudentsList65")) {
       }
     }
   });
+}
+
+
+// ============================================================================
+// v=ist66 ULTRA-SHARP OFFICIAL DUPLICATE ENGINE (SINAV BELGESİ + 2-SAYFA KARNE + DİJİTAL İMZA):
+// 1) Inline Official Smart Foundation Logo + Official Rotated Gold Ornamental Border (0% Missing!)
+// 2) Auto-Translate Turkish Açıklama -> Formal Polite Bengali (Local Tajwid/Hifz Engine + Online Fallback)
+// 3) Auto-Fill Missing Student Info in Sınav Belgesi from Karne/DB + Full Edit Support
+// 4) Digital Signatures Manager (Principal + Per-Teacher • Auto-Transparent White Removal)
+// 5) Exact 2-Page A4 Karne Duplicate (Word 1 & Word 2 • Zero Shifting • Fixed RTL Arabic Isolation)
+// 6) Ultra-Sharp 2.8x High-DPI PDF Download (JPEG 0.98 / NONE) + 100% Vector Native Print Option!
+// ============================================================================
+
+function getSmartFoundationLogoUrl66() {
+  if (typeof window.SMART_FOUNDATION_LOGO_B64_66 === "string" && window.SMART_FOUNDATION_LOGO_B64_66.startsWith("data:image/")) {
+    return window.SMART_FOUNDATION_LOGO_B64_66;
+  }
+  return _sfLogoCache65 || "smart-foundation-logo.png?v=66";
+}
+
+function getOfficialGoldFrameUrl66() {
+  if (typeof window.OFFICIAL_GOLD_FRAME_B64_66 === "string" && window.OFFICIAL_GOLD_FRAME_B64_66.startsWith("data:image/")) {
+    return window.OFFICIAL_GOLD_FRAME_B64_66;
+  }
+  return "official-gold-frame.jpg?v=66";
+}
+
+// Override loadSmartFoundationLogoDataUrl65 so it returns inline Base64 instantly!
+loadSmartFoundationLogoDataUrl65 = function () {
+  return Promise.resolve(getSmartFoundationLogoUrl66());
+};
+
+// Extend Karne Config to include `periodBn` (e.g. অক্টোবর-ডিসেম্বর) + Digital Signatures
+const _origGetKarneCfg66 = getKarneCfg65;
+getKarneCfg65 = function () {
+  const base = _origGetKarneCfg66();
+  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  let local = {};
+  try { local = JSON.parse(localStorage.getItem("farukiye_karne_cfg_65") || "{}"); } catch (_) {}
+  base.periodBn = String(meta.karne_period_bn || local.periodBn || "অক্টোবর-ডিসেম্বর").trim();
+  return base;
+};
+
+const _origPopKarneCfg66 = populateKarneCfgFields65;
+populateKarneCfgFields65 = function () {
+  _origPopKarneCfg66();
+  const cfg = getKarneCfg65();
+  if ($("karnePeriodBnInp66")) $("karnePeriodBnInp66").value = cfg.periodBn;
+  if ($("karneLivePeriodInp66")) $("karneLivePeriodInp66").value = cfg.periodBn;
+  renderDigitalSignaturesUi66();
+};
+
+// Update save button to also persist `periodBn` & signatures
+if ($("saveKarneCfgBtn65")) {
+  $("saveKarneCfgBtn65").addEventListener("click", async () => {
+    const periodBn = ($("karnePeriodBnInp66")?.value || "অক্টোবর-ডিসেম্বর").trim();
+    if ($("karneLivePeriodInp66")) $("karneLivePeriodInp66").value = periodBn;
+    let local = {};
+    try { local = JSON.parse(localStorage.getItem("farukiye_karne_cfg_65") || "{}"); } catch (_) {}
+    local.periodBn = periodBn;
+    try { localStorage.setItem("farukiye_karne_cfg_65", JSON.stringify(local)); } catch (_) {}
+    const sigStore = loadSigStore66();
+    if (typeof sendTvRemotePatch50 === "function" && isSupabaseConfigured()) {
+      await sendTvRemotePatch50(m => {
+        m.karne_period_bn = periodBn;
+        m.karne_principal_sig = sigStore.principal || "";
+        m.karne_teacher_sigs = sigStore.teachers || {};
+      }, "💾 Karne ayarları ve dijital imzalar kaydedildi!");
+    }
+  });
+}
+
+// ============================================================================
+// 1. DIGITAL SIGNATURE MANAGER (AUTO-REMOVE WHITE PAPER -> TRANSPARENT INK PNG)
+// ============================================================================
+function loadSigStore66() {
+  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  let local = { principal: "", teachers: {} };
+  try {
+    const raw = JSON.parse(localStorage.getItem("farukiye_karne_sigs_66") || "{}");
+    if (raw && typeof raw === "object") {
+      local.principal = String(raw.principal || "");
+      local.teachers = (raw.teachers && typeof raw.teachers === "object") ? raw.teachers : {};
+    }
+  } catch (_) {}
+  const principal = local.principal || String(meta.karne_principal_sig || "");
+  const teachers = { ...(meta.karne_teacher_sigs || {}), ...(local.teachers || {}) };
+  return { principal, teachers };
+}
+
+function saveSigStore66(store, syncServer = true) {
+  try { localStorage.setItem("farukiye_karne_sigs_66", JSON.stringify(store)); } catch (_) {}
+  if (syncServer && typeof sendTvRemotePatch50 === "function" && isSupabaseConfigured()) {
+    void sendTvRemotePatch50(m => {
+      m.karne_principal_sig = store.principal || "";
+      m.karne_teacher_sigs = store.teachers || {};
+    }, "✍️ Dijital imza sunucuya kaydedildi!");
+  }
+}
+
+function getPrincipalSig66() {
+  return loadSigStore66().principal || "";
+}
+
+function getTeacherSig66(hocaName) {
+  const key = normName(hocaName || "");
+  if (!key) return "";
+  const tMap = loadSigStore66().teachers || {};
+  for (const [k, v] of Object.entries(tMap)) {
+    if (!v) continue;
+    const nk = normName(k);
+    if (nk === key || nk.includes(key) || key.includes(nk)) return v;
+  }
+  return "";
+}
+
+// Clean white paper -> crisp transparent dark-ink signature PNG (auto-cropped!)
+function processSignatureImageToTransparent66(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Dosya okunamadı"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Görsel çözümlenemedi"));
+      img.onload = () => {
+        try {
+          const maxDim = 700;
+          const ratio = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+          const w = Math.max(20, Math.round((img.naturalWidth || 300) * ratio));
+          const h = Math.max(20, Math.round((img.naturalHeight || 120) * ratio));
+          const cv = document.createElement("canvas");
+          cv.width = w; cv.height = h;
+          const ctx = cv.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const id = ctx.getImageData(0, 0, w, h);
+          const d = id.data;
+          let minX = w, minY = h, maxX = 0, maxY = 0;
+
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const i = (y * w + x) * 4;
+              const a0 = d[i + 3];
+              if (a0 < 20) { d[i + 3] = 0; continue; }
+              const r = d[i], g = d[i + 1], b = d[i + 2];
+              const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+              if (luma > 212) {
+                d[i + 3] = 0;
+              } else {
+                const alpha = Math.min(255, Math.round(((222 - luma) / 145) * 255));
+                if (alpha > 24) {
+                  // Crisp dark navy-black ink
+                  d[i] = 10; d[i + 1] = 28; d[i + 2] = 62;
+                  d[i + 3] = alpha;
+                  if (x < minX) minX = x;
+                  if (x > maxX) maxX = x;
+                  if (y < minY) minY = y;
+                  if (y > maxY) maxY = y;
+                } else {
+                  d[i + 3] = 0;
+                }
+              }
+            }
+          }
+          ctx.putImageData(id, 0, 0);
+
+          if (maxX <= minX || maxY <= minY) {
+            minX = 0; minY = 0; maxX = w - 1; maxY = h - 1;
+          }
+          const pad = 8;
+          const cx0 = Math.max(0, minX - pad), cy0 = Math.max(0, minY - pad);
+          const cw = Math.min(w - cx0, (maxX - minX) + pad * 2);
+          const ch = Math.min(h - cy0, (maxY - minY) + pad * 2);
+
+          const scaleOut = Math.min(1, 340 / Math.max(1, cw), 125 / Math.max(1, ch));
+          const outW = Math.max(20, Math.round(cw * scaleOut));
+          const outH = Math.max(20, Math.round(ch * scaleOut));
+          const outCv = document.createElement("canvas");
+          outCv.width = outW; outCv.height = outH;
+          outCv.getContext("2d").drawImage(cv, cx0, cy0, cw, ch, 0, 0, outW, outH);
+          resolve(outCv.toDataURL("image/png"));
+        } catch (err) {
+          reject(err);
+        }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderDigitalSignaturesUi66() {
+  const store = loadSigStore66();
+  const pPrev = $("principalSigPreview66");
+  if (pPrev) {
+    pPrev.innerHTML = store.principal
+      ? `<img src="${store.principal}" alt="Baş Hoca İmzası" />`
+      : `Henüz imza yüklenmedi`;
+  }
+  const dl = $("karneTeacherSigDatalist66");
+  if (dl) {
+    const knownHocas = new Set();
+    groups.forEach(g => { if (g.leader) knownHocas.add(g.leader.trim()); });
+    karneState65.students.forEach(s => { if (s.hoca) knownHocas.add(s.hoca.trim()); });
+    sinavRecords65.forEach(r => { if (r.hoca) knownHocas.add(r.hoca.trim()); });
+    dl.innerHTML = Array.from(knownHocas).sort().map(h => `<option value="${escHtml(h)}"></option>`).join("");
+  }
+  const listEl = $("teacherSigsList66");
+  if (listEl) {
+    const entries = Object.entries(store.teachers || {}).filter(([, v]) => Boolean(v));
+    if (!entries.length) {
+      listEl.innerHTML = `<div class="privacy-mini-note">Henüz grup hocası imzası eklenmedi.</div>`;
+    } else {
+      listEl.innerHTML = entries.map(([name, src]) => `
+        <div class="sig66-row">
+          <span class="sig66-row-name">👨‍🏫 ${escHtml(name)}</span>
+          <img src="${src}" alt="${escHtml(name)}" />
+          <button type="button" class="hadis-mini-btn" data-del-teacher-sig="${escHtml(name)}">🗑️</button>
+        </div>
+      `).join("");
+    }
+  }
+}
+
+if ($("karnePrincipalSigInp66")) {
+  $("karnePrincipalSigInp66").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const pngUrl = await processSignatureImageToTransparent66(file);
+      const st = loadSigStore66();
+      st.principal = pngUrl;
+      saveSigStore66(st, true);
+      renderDigitalSignaturesUi66();
+      showToast("✅ Baş Hoca dijital imzası şeffaf olarak kaydedildi!");
+    } catch (err) {
+      showToast("⚠️ İmza işlenemedi: " + (err.message || err));
+    } finally { e.target.value = ""; }
+  });
+}
+if ($("clearPrincipalSigBtn66")) {
+  $("clearPrincipalSigBtn66").addEventListener("click", () => {
+    const st = loadSigStore66();
+    st.principal = "";
+    saveSigStore66(st, true);
+    renderDigitalSignaturesUi66();
+    showToast("🗑️ Baş Hoca imzası silindi");
+  });
+}
+if ($("karneTeacherSigFileInp66")) {
+  $("karneTeacherSigFileInp66").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const hoca = ($("karneTeacherSigNameInp66")?.value || "").trim();
+    if (!hoca) {
+      showToast("⚠️ Lütfen önce Hoca Adını yazın veya seçin.");
+      e.target.value = "";
+      return;
+    }
+    try {
+      const pngUrl = await processSignatureImageToTransparent66(file);
+      const st = loadSigStore66();
+      st.teachers[hoca] = pngUrl;
+      saveSigStore66(st, true);
+      renderDigitalSignaturesUi66();
+      showToast(`✅ ${hoca} imzası kaydedildi!`);
+    } catch (err) {
+      showToast("⚠️ İmza işlenemedi: " + (err.message || err));
+    } finally { e.target.value = ""; }
+  });
+}
+if ($("teacherSigsList66")) {
+  $("teacherSigsList66").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-del-teacher-sig]");
+    if (!btn) return;
+    const nm = btn.getAttribute("data-del-teacher-sig");
+    const st = loadSigStore66();
+    delete st.teachers[nm];
+    saveSigStore66(st, true);
+    renderDigitalSignaturesUi66();
+    showToast(`🗑️ ${nm} imzası silindi`);
+  });
+}
+
+// ============================================================================
+// 2. TURKISH -> FORMAL POLITE BENGALI TAJWID / HIFZ AUTO-TRANSLATOR
+// ============================================================================
+const TAJWID_DICT_66 = [
+  { re: /medd?i\s*tabi+i?/i,          bn: "মাদ্দে তাবীঈ" },
+  { re: /medd?i\s*muttas[ıi]l/i,      bn: "মাদ্দে মুত্তাসিল" },
+  { re: /medd?i\s*munfas[ıi]l/i,      bn: "মাদ্দে মুনফাসিল" },
+  { re: /medd?i\s*ar[ıi]z/i,          bn: "মাদ্দে আরিয" },
+  { re: /medd?i\s*laz[ıi]m/i,         bn: "মাদ্দে লাযিম" },
+  { re: /medd?i\s*lin/i,              bn: "মাদ্দে লীন" },
+  { re: /med(ler|lere|de|e)?\b/i,     bn: "মাদের নিয়ম" },
+  { re: /vak[ıi]f\s*(ve\s*)?ibtida/i, bn: "ওয়াকফ ও ইবতিদা" },
+  { re: /vak[ıi]f(lar|lara)?\b/i,     bn: "ওয়াকফের নিয়ম" },
+  { re: /[şs]edde(ler|lere|ye|de)?/i, bn: "তাশদীদের উচ্চারণ" },
+  { re: /gunne(ler|lere|ye|de)?/i,    bn: "গুন্নাহর প্রয়োগ" },
+  { re: /ihfa(ya|lar|lara)?/i,        bn: "ইখফার নিয়ম" },
+  { re: /idgam/i,                     bn: "ইদগামের নিয়ম" },
+  { re: /izhar/i,                     bn: "ইযহারের নিয়ম" },
+  { re: /iklab/i,                     bn: "ইকলাবের নিয়ম" },
+  { re: /kalkale/i,                   bn: "কলকলার উচ্চারণ" },
+  { re: /mahre[çc](ler|lere)?/i,      bn: "হরফের মাখরাজ" },
+  { re: /kal[ıi]n\s*harf(ler|lere)?/i,bn: "মোটা হরফের উচ্চারণ" },
+  { re: /ince\s*harf(ler|lere)?/i,    bn: "বারিক হরফের উচ্চারণ" },
+  { re: /peltek\s*harf(ler|lere)?/i,  bn: "নরম হরফের (ث، ذ، ظ) উচ্চারণ" },
+  { re: /ra\s*harf/i,                 bn: "‘রা’ হরফের হুকুম" },
+  { re: /burun\s*sesi|geniz/i,        bn: "তিলাওয়াতের সময় নাকিস্বর (খাইশুম) নিয়ন্ত্রণ" },
+  { re: /tecvid/i,                    bn: "তাজবীদের নিয়মাবলি" },
+  { re: /hareke(ler|lere)?/i,         bn: "হরকতের সঠিক উচ্চারণ" },
+  { re: /h[ıi]zl[ıi]\s*okuy|acele/i,  bn: "তাড়াহুড়ো না করে ধীরস্থিরভাবে তিলাওয়াত করা" },
+  { re: /yava[şs]\s*okuy/i,           bn: "সাবলীল গতিতে তিলাওয়াত করা" },
+  { re: /sesi?\s*(k[ıi]s[ıi]k|az)/i,  bn: "স্পষ্ট ও উচ্চস্বরে তিলাওয়াত করা" },
+  { re: /nefes/i,                     bn: "শ্বাস নিয়ন্ত্রণের অনুশীলন" },
+  { re: /eski\s*(sayfa|ezber|ders)/i, bn: "পুরাতন সবক নিয়মিত পুনরাবৃত্তি" },
+  { re: /yeni\s*(sayfa|ezber|ders)/i, bn: "নতুন সবক আরও মজবুতভাবে মুখস্থ করা" },
+  { re: /tekrar\s*(laz[ıi]m|etmeli|gerek)?/i, bn: "নিয়মিত পুনরাবৃত্তি (দোহরানো)" },
+  { re: /ezber(i|de)?\s*(zay[ıi]f|eksik)/i, bn: "মুখস্থ আরও দৃঢ় ও মজবুত করা" },
+  { re: /k[ıi]raat(i|ı|ta)?\s*(zay[ıi]f|eksik)/i, bn: "কিরাত ও তিলাওয়াতের মানোন্নয়ন" },
+  { re: /t[ıi]kan|tak[ıi]l/i,         bn: "আটকে না গিয়ে সাবলীলভাবে মুখস্থ বলা" }
+];
+
+function joinBengaliList66(items) {
+  if (!items.length) return "";
+  if (items.length === 1) return items[0];
+  return items.slice(0, -1).join(", ") + " এবং " + items[items.length - 1];
+}
+
+function translateSinavNoteToBengali66(rawTr) {
+  const txt = String(rawTr || "").trim();
+  if (!txt) return "";
+  // If already written in Bengali script, keep as is!
+  if (/[\u0980-\u09FF]/.test(txt)) return txt;
+
+  const low = txt.toLowerCase();
+  if (/^(ma[şs]allah|çok güzel|cok guzel|mükemmel|mukemmel|harika|başarılı|basarili|gayet iyi)$/i.test(low)) {
+    return "মাশাআল্লাহ, শিক্ষার্থীর তিলাওয়াত ও মুখস্থ অত্যন্ত প্রশংসনীয়। এই ধারাবাহিকতা বজায় রাখার আহ্বান রইল।";
+  }
+
+  const matched = [];
+  TAJWID_DICT_66.forEach(item => {
+    if (item.re.test(txt) && !matched.includes(item.bn)) {
+      matched.push(item.bn);
+    }
+  });
+
+  if (matched.length > 0) {
+    const joined = joinBengaliList66(matched);
+    if (/g[üu]zel|iyi|ma[şs]allah/i.test(low) && !/zay[ıi]f|dikkat|eksik|burun/i.test(low)) {
+      return `মাশাআল্লাহ, ${joined} সন্তোষজনক। আরও উন্নতির জন্য নিয়মিত অনুশীলন অব্যাহত রাখতে হবে।`;
+    }
+    return `${joined}-এর প্রতি বিশেষ মনোযোগ দিতে হবে এবং নিয়মিত অনুশীলন করতে হবে।`;
+  }
+
+  return ""; // Unmatched freeform Turkish -> trigger online translation helper!
+}
+
+async function ensureSinavBengaliTranslations66(records) {
+  for (const rec of records) {
+    if (!rec.note) { rec.noteBn = ""; continue; }
+    if (rec.noteBn) continue;
+    const localBn = translateSinavNoteToBengali66(rec.note);
+    if (localBn) {
+      rec.noteBn = localBn;
+      continue;
+    }
+    // Online fallback for custom freeform Turkish sentences
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=tr&tl=bn&dt=t&q=${encodeURIComponent(rec.note)}`;
+      const resp = await fetch(url);
+      if (resp.ok) {
+        const data = await resp.json();
+        const bn = Array.isArray(data && data[0]) ? data[0].map(p => (p && p[0]) || "").join("").trim() : "";
+        if (bn) { rec.noteBn = bn; continue; }
+      }
+    } catch (_) {}
+    rec.noteBn = rec.note;
+  }
+}
+
+// Auto-enrich Sınav Belgesi rows from Karne Sheet data + App DB (fills missing Start Date, Duration, ID No!)
+const _origParseSinav66 = parseSinavExcelMatrix65;
+parseSinavExcelMatrix65 = function (matrix) {
+  const out = _origParseSinav66(matrix);
+  out.forEach(rec => {
+    const kMatch = karneState65.students.find(k => normName(k.name) === normName(rec.name));
+    if (kMatch) {
+      if (!rec.idNo && kMatch.glodemyNo) rec.idNo = kMatch.glodemyNo;
+      if ((!rec.startDate || rec.startDate === "—") && kMatch.startDate) rec.startDate = kMatch.startDate;
+      if ((!rec.duration || rec.duration === "—") && kMatch.duration) rec.duration = kMatch.duration;
+      if (!rec.hoca && kMatch.hoca) rec.hoca = kMatch.hoca;
+      if ((!rec.cuz || rec.cuz === "—") && kMatch.cuz) rec.cuz = kMatch.cuz;
+      if ((!rec.tur || rec.tur === "—") && kMatch.tur) rec.tur = kMatch.tur;
+    }
+    rec.noteBn = translateSinavNoteToBengali66(rec.note);
+  });
+  // Trigger async online translation for any freeform notes
+  void ensureSinavBengaliTranslations66(out).then(() => renderSinavList65());
+  return out;
+};
+
+// Upgrade Sınav list rendering to show Bengali translation preview & enable Vector Print button
+const _origRenderSinavList66 = renderSinavList65;
+renderSinavList65 = function () {
+  _origRenderSinavList66();
+  const list = getFilteredSinavRecords65();
+  if ($("sinavVectorPrintBtn66")) $("sinavVectorPrintBtn66").disabled = !list.length;
+  // Also display Bengali translated comment nicely inside each card
+  const box = $("sinavStudentsList65");
+  if (!box || !list.length) return;
+  box.querySelectorAll(".sinav65-card").forEach((card, idx) => {
+    const r = list[idx];
+    if (!r || !r.noteBn) return;
+    if (!card.querySelector(".sinav66-bn-note")) {
+      const noteEl = document.createElement("div");
+      noteEl.className = "privacy-mini-note sinav66-bn-note";
+      noteEl.style.cssText = "margin-bottom:7px;color:#0f766e;font-weight:700;";
+      noteEl.textContent = `🇧🇩 ${r.noteBn}`;
+      const acts = card.querySelector(".sinav65-actions");
+      if (acts) card.insertBefore(noteEl, acts);
+    }
+  });
+};
+
+// ============================================================================
+// 3. EXACT PIXEL-FAITHFUL DUPLICATE OF `মাসিক মূল্যায়ন.pdf` (SINAV BELGESİ)
+// ============================================================================
+buildSinavCertHtml65 = function (rec) {
+  const cfg = getKarneCfg65();
+  const frameUrl = getOfficialGoldFrameUrl66();
+  const sfLogoUrl = getSmartFoundationLogoUrl66();
+  const examDate = ($("sinavExamDateInp65")?.value || "০৯ নভেম্বর ২০২৬").trim();
+  const division = ($("sinavDivSel65")?.value || "HAFIZLIK").trim();
+  const prevBn = mapSinavDurumBn65(rec.prevResult);
+  const durumBn = mapSinavDurumBn65(rec.durum) || (rec.totP >= 90 ? "খুব ভালো" : (rec.totP >= 80 ? "ভালো" : (rec.totP >= 65 ? "মাঝামাঝি" : "দুর্বল")));
+  const bnNote = rec.noteBn || translateSinavNoteToBengali66(rec.note) || "";
+  const principalSig = getPrincipalSig66();
+  const teacherSig = getTeacherSig66(rec.hoca);
+
+  const qCells = rec.qs.map(q => `
+    <td style="border:1.3px solid #1e293b;padding:8px 3px;text-align:center;font-size:15px;font-weight:800;color:#000000;">${q.e !== "" ? escHtml(String(q.e)) : "—"}</td>
+    <td style="border:1.3px solid #1e293b;padding:8px 3px;text-align:center;font-size:15px;font-weight:800;color:#000000;">${q.k !== "" ? escHtml(String(q.k)) : "—"}</td>
+  `).join("");
+
+  return `<div class="doc66-a4-page" style="position:relative;width:794px;height:1123px;overflow:hidden;box-sizing:border-box;background:#ffffff;color:#000000;font-family:'Hind Siliguri','Outfit',sans-serif;-webkit-font-smoothing:antialiased;">
+    <!-- OFFICIAL ROTATED GOLD ORNAMENTAL FRAME (100% INLINE BASE64) -->
+    <img src="${frameUrl}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0;pointer-events:none;" />
+
+    <!-- INNER SAFE CONTENT AREA MATCHING OFFICIAL PDF MARGINS -->
+    <div style="position:relative;z-index:2;width:100%;height:100%;box-sizing:border-box;padding:54px 92px 66px 92px;display:flex;flex-direction:column;">
+
+      <!-- TOP CENTER: OFFICIAL SMART FOUNDATION LOGO -->
+      <div style="text-align:center;margin-bottom:10px;">
+        <img src="${sfLogoUrl}" alt="Smart Foundation" style="height:98px;width:auto;object-fit:contain;display:block;margin:0 auto;" />
+      </div>
+
+      <!-- UNDERLINED TITLE (EXACT PDF MATCH) -->
+      <div style="text-align:center;margin-bottom:18px;">
+        <span style="display:inline-block;font-size:23px;font-weight:800;color:#000000;border-bottom:2px solid #000000;padding:0 10px 2px;line-height:1.25;">মাসিক মূল্যায়ন প্রতিবেদন</span>
+      </div>
+
+      <!-- STUDENT IDENTITY BLOCK (FIXED COLUMN ALIGNMENT - ZERO SHIFTING) -->
+      <table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;line-height:1.58;margin-bottom:16px;">
+        <colgroup>
+          <col style="width:170px;" />
+          <col style="width:16px;" />
+          <col style="width:240px;" />
+          <col style="width:184px;" />
+        </colgroup>
+        <tr>
+          <td style="font-weight:700;padding:2px 0;">শিক্ষার্থীর নাম</td>
+          <td style="font-weight:700;padding:2px 0;">:</td>
+          <td colspan="2" style="font-weight:800;padding:2px 0;color:#000000;">${escHtml(rec.name)}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;padding:2px 0;">প্রতিষ্ঠানের নাম</td>
+          <td style="font-weight:600;padding:2px 0;">:</td>
+          <td colspan="2" style="font-weight:700;padding:2px 0;">${escHtml(cfg.inst)}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;padding:2px 0;">বিভাগ</td>
+          <td style="font-weight:600;padding:2px 0;">:</td>
+          <td style="font-weight:700;padding:2px 0;">${escHtml(division)}</td>
+          <td style="font-weight:700;padding:2px 0;text-align:right;">${rec.idNo ? `আইডি নম্বর: ${escHtml(rec.idNo)}` : ""}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;padding:2px 0;">শ্রেণি শিক্ষক</td>
+          <td style="font-weight:600;padding:2px 0;">:</td>
+          <td colspan="2" style="font-weight:700;padding:2px 0;">${escHtml(rec.hoca || "—")}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;padding:2px 0;">হিফজ শুরুর তারিখ</td>
+          <td style="font-weight:600;padding:2px 0;">:</td>
+          <td colspan="2" style="font-weight:700;padding:2px 0;">${escHtml(rec.startDate || "—")}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;padding:2px 0;">হিফজের সময়কাল</td>
+          <td style="font-weight:600;padding:2px 0;">:</td>
+          <td colspan="2" style="font-weight:700;padding:2px 0;">${escHtml(rec.duration || "—")}</td>
+        </tr>
+      </table>
+
+      <!-- EXAM DETAILS BULLET LIST (EXACT PDF MATCH) -->
+      <div style="margin-bottom:18px;padding-left:28px;">
+        <div style="font-size:19.5px;font-weight:800;color:#000000;margin-bottom:8px;">❖ পরীক্ষা সংক্রান্ত বিবরণ (${escHtml(examDate)})</div>
+        <table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;line-height:1.6;">
+          <colgroup>
+            <col style="width:248px;" />
+            <col style="width:16px;" />
+            <col />
+          </colgroup>
+          <tr><td style="padding:1.5px 0;font-weight:600;">• পারা</td><td style="padding:1.5px 0;">:</td><td style="padding:1.5px 0;font-weight:700;">${escHtml(rec.cuz || "—")}</td></tr>
+          <tr><td style="padding:1.5px 0;font-weight:600;">• তুর</td><td style="padding:1.5px 0;">:</td><td style="padding:1.5px 0;font-weight:700;">${escHtml(rec.tur || "—")}</td></tr>
+          <tr><td style="padding:1.5px 0;font-weight:600;">• নতুন পৃষ্ঠা</td><td style="padding:1.5px 0;">:</td><td style="padding:1.5px 0;font-weight:700;">${escHtml(rec.yeni || "—")}</td></tr>
+          <tr><td style="padding:1.5px 0;font-weight:600;">• পুরান পৃষ্ঠা</td><td style="padding:1.5px 0;">:</td><td style="padding:1.5px 0;font-weight:700;">${escHtml(rec.eski || "—")}</td></tr>
+          <tr><td style="padding:1.5px 0;font-weight:600;">• পূর্ববর্তী সেমিস্টারের গড় ফলাফল</td><td style="padding:1.5px 0;">:</td><td style="padding:1.5px 0;font-weight:700;">${escHtml(prevBn || "—")}</td></tr>
+        </table>
+      </div>
+
+      <!-- 5-QUESTION OFFICIAL PEACH-GOLD TABLE (#fabf8f HEADER + #002859 BOLD TEXT) -->
+      <table style="width:100%;table-layout:fixed;border-collapse:collapse;background:#ffffff;margin-bottom:14px;">
+        <thead>
+          <tr style="background:#fabf8f;color:#002859;font-size:13.5px;font-weight:800;">
+            <th colspan="2" style="border:1.3px solid #1e293b;padding:7px 2px;">প্রশ্ন-১ (১০)</th>
+            <th colspan="2" style="border:1.3px solid #1e293b;padding:7px 2px;">প্রশ্ন-২ (১০)</th>
+            <th colspan="2" style="border:1.3px solid #1e293b;padding:7px 2px;">প্রশ্ন-৩ (১০)</th>
+            <th colspan="2" style="border:1.3px solid #1e293b;padding:7px 2px;">প্রশ্ন-৪ (১০)</th>
+            <th colspan="2" style="border:1.3px solid #1e293b;padding:7px 2px;">প্রশ্ন-৫ (১০)</th>
+            <th rowspan="2" style="border:1.3px solid #1e293b;padding:7px 4px;width:72px;">মোট</th>
+          </tr>
+          <tr style="background:#fff7ed;color:#000000;font-size:12px;font-weight:700;">
+            <th style="border:1.3px solid #1e293b;padding:5px 2px;">মুখস্ত</th><th style="border:1.3px solid #1e293b;padding:5px 2px;">কেরাত</th>
+            <th style="border:1.3px solid #1e293b;padding:5px 2px;">মুখস্ত</th><th style="border:1.3px solid #1e293b;padding:5px 2px;">কেরাত</th>
+            <th style="border:1.3px solid #1e293b;padding:5px 2px;">মুখস্ত</th><th style="border:1.3px solid #1e293b;padding:5px 2px;">কেরাত</th>
+            <th style="border:1.3px solid #1e293b;padding:5px 2px;">মুখস্ত</th><th style="border:1.3px solid #1e293b;padding:5px 2px;">কেরাত</th>
+            <th style="border:1.3px solid #1e293b;padding:5px 2px;">মুখস্ত</th><th style="border:1.3px solid #1e293b;padding:5px 2px;">কেরাত</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            ${qCells}
+            <td style="border:1.3px solid #1e293b;padding:8px 4px;text-align:center;font-size:18px;font-weight:900;color:#002859;">${escHtml(String(rec.totP))}</td>
+          </tr>
+          <tr>
+            <td colspan="4" style="border:1.3px solid #1e293b;padding:8px 6px;text-align:center;font-size:13px;font-weight:700;background:#fffdf8;">মুখস্ত: ${escHtml(String(rec.totE))}/50 &nbsp;|&nbsp; কেরাত: ${escHtml(String(rec.totK))}/50</td>
+            <td colspan="4" style="border:1.3px solid #1e293b;padding:8px 6px;text-align:center;font-size:17px;font-weight:800;color:#000000;background:#fabf8f;">সামগ্রিক অগ্রগতি</td>
+            <td colspan="3" style="border:1.3px solid #1e293b;padding:8px 6px;text-align:center;font-size:16.5px;font-weight:900;color:#002859;">${escHtml(durumBn)}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- AUTO-TRANSLATED BENGALI TEACHER COMMENT -->
+      ${bnNote ? `<div style="margin-bottom:14px;padding:9px 14px;border:1.3px solid #d9b55c;border-radius:8px;background:rgba(255,253,245,0.92);font-size:14px;line-height:1.5;color:#111827;">
+        <strong style="color:#002859;">শিক্ষকের মন্তব্য:</strong> ${escHtml(bnNote)}
+      </div>` : ""}
+
+      <!-- CLOSING DUA & DIGITAL SIGNATURES -->
+      <div style="margin-top:auto;">
+        <div style="font-size:14.5px;font-weight:700;color:#000000;line-height:1.65;text-align:left;margin-bottom:26px;">
+          মহান আল্লাহ তা'য়ালা পবিত্র কুরআনুল কারিমকে শিক্ষা করার, মুখস্ত করার এবং উম্মতে মোহাম্মাদকে শিক্ষা দেওয়ার জন্য তৌফিক দান করুন আমিন, আমিন ইয়া রাব্বাল 'আলামিন।
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:0 16px;">
+          <div style="text-align:center;width:210px;">
+            <div style="height:56px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:3px;">
+              ${teacherSig ? `<img src="${teacherSig}" alt="" style="max-height:54px;max-width:170px;object-fit:contain;" />` : ""}
+            </div>
+            <div style="border-top:1.4px solid #000000;padding-top:4px;font-size:14.5px;font-weight:800;color:#000000;">গ্রুপ শিক্ষক</div>
+            <div style="font-size:13.5px;font-weight:600;color:#111827;">ফারুকিয়া স্মার্ট মাদরাসা</div>
+          </div>
+
+          <div style="text-align:center;width:210px;">
+            <div style="height:56px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:3px;">
+              ${principalSig ? `<img src="${principalSig}" alt="" style="max-height:54px;max-width:170px;object-fit:contain;" />` : ""}
+            </div>
+            <div style="border-top:1.4px solid #000000;padding-top:4px;font-size:14.5px;font-weight:800;color:#000000;">প্রধান শিক্ষক</div>
+            <div style="font-size:13.5px;font-weight:600;color:#111827;">ফারুকিয়া স্মার্ট মাদরাসা</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+};
+
+// Update WA caption for Sınav Belgesi to also use formal Bengali note!
+buildSinavWaCaption65 = function (rec) {
+  const examDate = ($("sinavExamDateInp65")?.value || "০৯ নভেম্বর ২০২৬").trim();
+  const durumBn = mapSinavDurumBn65(rec.durum);
+  const bnNote = rec.noteBn || translateSinavNoteToBengali66(rec.note) || "";
+  return [
+    `🏅 *ঝিনাইদহ ফারুকিয়া স্মার্ট মাদরাসা*`,
+    `📜 *মাসিক মূল্যায়ন প্রতিবেদন (${examDate})*`,
+    ``,
+    `👤 *শিক্ষার্থী:* ${rec.name}`,
+    `👨‍🏫 *শ্রেণি শিক্ষক:* ${rec.hoca || "—"}`,
+    `📖 *পারা / তুর:* পারা ${rec.cuz} • তুর ${rec.tur}`,
+    `📊 *ফলাফল:* মুখস্ত ${rec.totE}/50 • কেরাত ${rec.totK}/50 • *মোট ${rec.totP}/100*`,
+    `⭐ *সামগ্রিক অগ্রগতি:* ${durumBn}`,
+    bnNote ? `📝 *শিক্ষকের মন্তব্য:* ${bnNote}` : "",
+    ``,
+    `🤲 _মহান আল্লাহ তা'য়ালা পবিত্র কুরআনুল কারিম মুখস্ত করার তৌফিক দান করুন, আমিন।_`
+  ].filter(Boolean).join("\n");
+};
+
+// Upgrade Sınav single preview & bulk PDF to ULTRA-SHARP 2.8x DPI (zero blur!)
+openSinavSinglePreview65 = async function (rec) {
+  showToast("⏳ Ultra Net Sertifika hazırlanıyor...");
+  try {
+    await ensureSinavBengaliTranslations66([rec]);
+    await ensurePdfLibsLoaded();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready.catch(() => {});
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:-10000px;top:0;z-index:-1;pointer-events:none;";
+    document.body.appendChild(host);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+    let imgData = "", pngBlob = null;
+    try {
+      host.innerHTML = buildSinavCertHtml65(rec);
+      const canvas = await window.html2canvas(host.firstElementChild, { scale: 2.8, useCORS: true, backgroundColor: "#ffffff", width: 794, height: 1123 });
+      imgData = canvas.toDataURL("image/jpeg", 0.98);
+      pngBlob = await canvasToPngBlob(canvas);
+      pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "NONE");
+    } finally { host.remove(); }
+
+    const safeNm = rec.name.replace(/[^a-zA-Z0-9ğüşöçıİĞÜŞÖÇ]+/g, "_").slice(0, 32) || "Talebe";
+    _lastGeneratedPdfBlob = pdf.output("blob");
+    _lastGeneratedPdfName = `Sinav_Belgesi_${safeNm}.pdf`;
+    _lastGeneratedImageBlobs = pngBlob ? [pngBlob] : [];
+    _lastGeneratedImageBaseName = `Sinav_Belgesi_${safeNm}`;
+
+    if ($("weeklyPdfModalTitle")) $("weeklyPdfModalTitle").textContent = `🏅 ${rec.name} • Sınav Sertifikası (HD)`;
+    if ($("weeklyPdfPreviewWrap")) $("weeklyPdfPreviewWrap").innerHTML = `<img src="${imgData}" alt="Sınav Belgesi" class="pdf-preview-img" />`;
+    if ($("weeklyWaCaptionInput")) $("weeklyWaCaptionInput").value = buildSinavWaCaption65(rec);
+    $("weeklyPdfModal").classList.remove("hidden");
+  } catch (err) {
+    showToast("⚠️ Sertifika oluşturulamadı: " + (err.message || err));
+  }
+};
+
+downloadAllSinavCertPdf65 = async function () {
+  const list = getFilteredSinavRecords65();
+  if (!list.length) return;
+  const btn = $("sinavDownloadAllPdfBtn65");
+  if (btn) { btn.disabled = true; btn.textContent = `⏳ 0/${list.length} HD PDF...`; }
+  try {
+    await ensureSinavBengaliTranslations66(list);
+    await ensurePdfLibsLoaded();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready.catch(() => {});
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:-10000px;top:0;z-index:-1;pointer-events:none;";
+    document.body.appendChild(host);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+    try {
+      for (let i = 0; i < list.length; i++) {
+        if (btn) btn.textContent = `⏳ ${i + 1}/${list.length} HD...`;
+        host.innerHTML = buildSinavCertHtml65(list[i]);
+        const canvas = await window.html2canvas(host.firstElementChild, { scale: 2.7, useCORS: true, backgroundColor: "#ffffff", width: 794, height: 1123 });
+        const imgData = canvas.toDataURL("image/jpeg", 0.98);
+        if (i > 0) pdf.addPage("a4", "portrait");
+        pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "NONE");
+      }
+    } finally { host.remove(); }
+
+    const blob = pdf.output("blob");
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Jhenaidah_Farukiye_Aylik_Sinav_Sertifikalari_HD_${getTodayISO()}.pdf`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(`✅ ${list.length} talebenin Ultra Net Sertifika PDF'i indirildi!`);
+  } catch (err) {
+    showToast("⚠️ Toplu PDF hatası: " + (err.message || err));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "⬇️ Tümünü HD PDF İndir"; }
+  }
+};
+
+// ============================================================================
+// 4. EXACT 2-PAGE A4 KARNE DUPLICATE (MATCHING WORD 1 & WORD 2 • ZERO SHIFTING!)
+// ============================================================================
+function rtlAr66(txt) {
+  return `<span dir="rtl" style="unicode-bidi:isolate;display:inline-block;font-family:'Amiri',serif;font-weight:700;">${escHtml(txt || "-")}</span>`;
+}
+
+function buildKarneTwoPagesHtml66(rec) {
+  const cfg = getKarneCfg65();
+  const frameUrl = getOfficialGoldFrameUrl66();
+  const sfLogoUrl = getSmartFoundationLogoUrl66();
+  const titleBn = ($("karneLiveTitleInp65")?.value || cfg.titleBn || "১ম সেমিস্টারের ফলাফল ২০২৬").trim();
+  const dateBn = ($("karneLiveDateInp65")?.value || cfg.dateBn || "৩০ আগস্ট ২০২৬").trim();
+  const periodBn = ($("karneLivePeriodInp66")?.value || cfg.periodBn || "অক্টোবর-ডিসেম্বর").trim();
+  const principalSig = getPrincipalSig66();
+  const drv = computeKarneDerived65(rec);
+
+  // ---- PAGE 1: HIFZ + DAIMI + PERSONALITY + KANAAT NOTE (EXACT WORD 1 / WORD 2) ----
+  let hifzBlockHtml = "";
+  if (rec.isHz) {
+    const hzHeadTitle = periodBn ? `হিফজ মূল্যায়ন (${escHtml(periodBn)})` : `হিফজ মূল্যায়ন`;
+    hifzBlockHtml = `
+      <div style="font-size:17px;font-weight:800;color:#000000;margin-bottom:7px;">${hzHeadTitle}</div>
+      <table style="width:100%;table-layout:fixed;border-collapse:collapse;background:#ffffff;margin-bottom:16px;font-size:12.5px;">
+        <thead>
+          <tr style="background:#fffdf7;color:#c00000;font-weight:800;text-align:center;">
+            <th style="border:1.3px solid #1e293b;padding:7px 4px;width:15%;">তাহকীক পড়া</th>
+            <th style="border:1.3px solid #1e293b;padding:7px 4px;width:18%;">৩০ নং পারা<br/>(পারা আম্মা)</th>
+            <th style="border:1.3px solid #1e293b;padding:7px 4px;width:17%;">সুরা ইয়াসিন<br/>(سورة يس)</th>
+            <th style="border:1.3px solid #1e293b;padding:7px 4px;width:16%;">সুরা মুলক<br/>(سورة الملك)</th>
+            <th style="border:1.3px solid #1e293b;padding:7px 4px;width:18%;">সুরা আর-রহমান<br/>(سورة الرحمن)</th>
+            <th style="border:1.3px solid #1e293b;padding:7px 4px;width:16%;">হিফযের ফলাফল</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="text-align:center;font-weight:800;font-size:13.5px;color:#000000;">
+            <td style="border:1.3px solid #1e293b;padding:9px 4px;">${escHtml(rec.tahkik || "-")}</td>
+            <td style="border:1.3px solid #1e293b;padding:9px 4px;">${escHtml(rec.cuz30 || "-")}</td>
+            <td style="border:1.3px solid #1e293b;padding:9px 4px;">${escHtml(rec.yasin || "-")}</td>
+            <td style="border:1.3px solid #1e293b;padding:9px 4px;">${escHtml(rec.mulk || "-")}</td>
+            <td style="border:1.3px solid #1e293b;padding:9px 4px;">${escHtml(rec.rahman || "-")}</td>
+            <td style="border:1.3px solid #1e293b;padding:9px 4px;color:#00377f;">${escHtml(drv.hifzResult || "-")}</td>
+          </tr>
+        </tbody>
+      </table>`;
+  } else {
+    const startDisp = rec.isHafB ? "-" : (rec.startDate || "-");
+    const durDisp = rec.isHafB ? "-" : (rec.duration || "-");
+    const subMeta = periodBn
+      ? `${escHtml(periodBn)}, মোট সবক - ${escHtml(rec.vermesiGereken || "-")}`
+      : `মোট সবক - ${escHtml(rec.vermesiGereken || "-")}`;
+    hifzBlockHtml = `
+      <div style="font-size:17px;font-weight:800;color:#000000;margin-bottom:7px;">হিফজ মূল্যায়ন (${subMeta})</div>
+      <table style="width:100%;table-layout:fixed;border-collapse:collapse;background:#ffffff;margin-bottom:16px;font-size:12.5px;">
+        <thead>
+          <tr style="background:#fffdf7;color:#c00000;font-weight:800;text-align:center;">
+            <th style="border:1.3px solid #1e293b;padding:7px 4px;width:16%;">পড়া দিতে পেরেছে</th>
+            <th style="border:1.3px solid #1e293b;padding:7px 4px;width:16%;">পড়া দিতে পারেনি</th>
+            <th style="border:1.3px solid #1e293b;padding:7px 4px;width:17%;">হেফজ শুরু</th>
+            <th style="border:1.3px solid #1e293b;padding:7px 4px;width:23%;">হেফজের সময়কাল</th>
+            <th style="border:1.3px solid #1e293b;padding:7px 4px;width:11%;">তুর</th>
+            <th style="border:1.3px solid #1e293b;padding:7px 4px;width:17%;">হিফযের ফলাফল</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="text-align:center;font-weight:800;font-size:14px;color:#000000;">
+            <td style="border:1.3px solid #1e293b;padding:9px 4px;">${escHtml(rec.verdigi || "-")}</td>
+            <td style="border:1.3px solid #1e293b;padding:9px 4px;">${escHtml(rec.vermedigi || "-")}</td>
+            <td style="border:1.3px solid #1e293b;padding:9px 4px;font-size:13px;">${escHtml(startDisp)}</td>
+            <td style="border:1.3px solid #1e293b;padding:9px 4px;font-size:12.5px;">${escHtml(durDisp)}</td>
+            <td style="border:1.3px solid #1e293b;padding:9px 4px;">${escHtml(rec.tur || "-")}</td>
+            <td style="border:1.3px solid #1e293b;padding:9px 4px;color:#00377f;">${escHtml(drv.hifzResult || "-")}</td>
+          </tr>
+        </tbody>
+      </table>`;
+  }
+
+  const page1Html = `<div class="doc66-a4-page" style="position:relative;width:794px;height:1123px;overflow:hidden;box-sizing:border-box;background:#ffffff;color:#000000;font-family:'Hind Siliguri','Outfit',sans-serif;-webkit-font-smoothing:antialiased;">
+    <img src="${frameUrl}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0;pointer-events:none;" />
+
+    <div style="position:relative;z-index:2;width:100%;height:100%;box-sizing:border-box;padding:52px 92px 64px 92px;display:flex;flex-direction:column;">
+      <!-- OFFICIAL SMART FOUNDATION LOGO -->
+      <div style="text-align:center;margin-bottom:6px;">
+        <img src="${sfLogoUrl}" alt="Smart Foundation" style="height:92px;width:auto;object-fit:contain;display:block;margin:0 auto;" />
+      </div>
+
+      <!-- SEMESTER TITLE -->
+      <div style="text-align:center;margin-bottom:16px;">
+        <span style="display:inline-block;font-size:23px;font-weight:800;color:#000000;border-bottom:2px solid #000000;padding:0 12px 2px;line-height:1.25;">${escHtml(titleBn)}</span>
+      </div>
+
+      <!-- STUDENT IDENTITY (FIXED COLUMNS - ZERO SHIFT) -->
+      <table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;line-height:1.62;margin-bottom:18px;">
+        <colgroup>
+          <col style="width:142px;" />
+          <col style="width:14px;" />
+          <col style="width:248px;" />
+          <col style="width:206px;" />
+        </colgroup>
+        <tr>
+          <td style="font-weight:800;padding:2px 0;">শিক্ষার্থীর নাম</td>
+          <td style="font-weight:800;padding:2px 0;">:</td>
+          <td colspan="2" style="font-weight:900;padding:2px 0;color:#000000;">${escHtml(rec.name)}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;padding:2px 0;">প্রতিষ্ঠানের নাম</td>
+          <td style="padding:2px 0;">:</td>
+          <td colspan="2" style="font-weight:700;padding:2px 0;">${escHtml(rec.kurs || cfg.inst)}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;padding:2px 0;">বিভাগ</td>
+          <td style="padding:2px 0;">:</td>
+          <td style="font-weight:700;padding:2px 0;">${escHtml(rec.seviye)}</td>
+          <td style="font-weight:700;padding:2px 0;text-align:right;">আইডি নম্বর: ${escHtml(rec.glodemyNo || "-")}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:600;padding:2px 0;">শ্রেণি শিক্ষক</td>
+          <td style="padding:2px 0;">:</td>
+          <td colspan="2" style="font-weight:700;padding:2px 0;">${escHtml(rec.hoca)}</td>
+        </tr>
+      </table>
+
+      <!-- HIFZ EVALUATION TABLE -->
+      ${hifzBlockHtml}
+
+      <!-- DAIMI EVALUATION BOX (WORD-FAITHFUL NAVY BORDER + ISOLATED RTL ARABIC!) -->
+      <div style="border:1.6px solid #1f497d;border-radius:10px;background:rgba(248,251,255,0.92);padding:12px 18px 13px;margin-bottom:8px;">
+        <div style="font-size:17px;font-weight:800;color:#00377f;text-align:center;border-bottom:1.4px solid #cbd5e1;padding-bottom:6px;margin-bottom:10px;">দায়িমী দরসের মূল্যায়ন</div>
+        <table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;">
+          <colgroup>
+            <col style="width:31%;" />
+            <col style="width:4%;" />
+            <col style="width:15%;" />
+            <col style="width:31%;" />
+            <col style="width:4%;" />
+            <col style="width:15%;" />
+          </colgroup>
+          <tr>
+            <td style="padding:5px 2px;font-weight:700;color:#111827;">কেরাত এবং মশক</td>
+            <td style="padding:5px 2px;font-weight:700;">:</td>
+            <td style="padding:5px 4px;font-size:18px;color:#00377f;">${rtlAr66(rec.qiraat)}</td>
+            <td style="padding:5px 2px;font-weight:700;color:#111827;">জরুরী মাসআলা/ফিক্বহ</td>
+            <td style="padding:5px 2px;font-weight:700;">:</td>
+            <td style="padding:5px 4px;font-size:18px;color:#00377f;">${rtlAr66(rec.fikah)}</td>
+          </tr>
+          <tr>
+            <td style="padding:5px 2px;font-weight:700;color:#111827;">আরবি হাতের লেখা</td>
+            <td style="padding:5px 2px;font-weight:700;">:</td>
+            <td style="padding:5px 4px;font-size:18px;color:#00377f;">${rtlAr66(rec.rika)}</td>
+            <td style="padding:5px 2px;font-weight:700;color:#111827;">তুর্কীশ ভাষা</td>
+            <td style="padding:5px 2px;font-weight:700;">:</td>
+            <td style="padding:5px 4px;font-size:18px;color:#00377f;">${rtlAr66(rec.turkce)}</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- ARABIC GRADE LEGEND (EXACT WORD LINE) -->
+      <div style="text-align:center;font-size:13px;font-weight:700;color:#1e293b;margin-bottom:18px;">
+        ${rtlAr66("علي الأعلى")} = খুব ভালো &nbsp;&nbsp;&nbsp;&nbsp; ${rtlAr66("علي")} = ভালো &nbsp;&nbsp;&nbsp;&nbsp; ${rtlAr66("جيد")} = মধ্যম &nbsp;&nbsp;&nbsp;&nbsp; ${rtlAr66("ضعيف")} = দুর্বল
+      </div>
+
+      <!-- PERSONALITY BOX (7 TRAITS + RESULT • EXACT WORD LAYOUT) -->
+      <div style="border:1.6px solid #1f497d;border-radius:10px;background:rgba(255,255,255,0.94);padding:12px 18px 14px;margin-bottom:18px;">
+        <div style="font-size:17px;font-weight:800;color:#1f497d;text-align:center;border-bottom:1.4px solid #cbd5e1;padding-bottom:6px;margin-bottom:10px;">শিক্ষার্থীর ব্যক্তিত্বের বিবরণ</div>
+        <table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px;">
+          <colgroup>
+            <col style="width:33%;" />
+            <col style="width:3%;" />
+            <col style="width:14%;" />
+            <col style="width:33%;" />
+            <col style="width:3%;" />
+            <col style="width:14%;" />
+          </colgroup>
+          <tr>
+            <td style="padding:5px 2px;font-weight:600;">1. ব্যক্তিত্ব</td><td>:</td><td style="font-weight:800;color:#00377f;">${escHtml(rec.temsil || "-")}</td>
+            <td style="padding:5px 2px;font-weight:600;">5. ভ্রাতৃত্ব</td><td>:</td><td style="font-weight:800;color:#00377f;">${escHtml(rec.kardeslik || "-")}</td>
+          </tr>
+          <tr>
+            <td style="padding:5px 2px;font-weight:600;">2. তাকওয়া ও আল্লাহর ভয়</td><td>:</td><td style="font-weight:800;color:#00377f;">${escHtml(rec.takva || "-")}</td>
+            <td style="padding:5px 2px;font-weight:600;">6. নৈপুণ্য/শিক্ষার চেতন</td><td>:</td><td style="font-weight:800;color:#00377f;">${escHtml(rec.gayret || "-")}</td>
+          </tr>
+          <tr>
+            <td style="padding:5px 2px;font-weight:600;">3. আনুগত্য</td><td>:</td><td style="font-weight:800;color:#00377f;">${escHtml(rec.itaat || "-")}</td>
+            <td style="padding:5px 2px;font-weight:600;">7. শৃঙ্খলা/কর্তব্য</td><td>:</td><td style="font-weight:800;color:#00377f;">${escHtml(rec.hizmet || "-")}</td>
+          </tr>
+          <tr>
+            <td style="padding:5px 2px;font-weight:600;">4. পরিচ্ছন্নতা</td><td>:</td><td style="font-weight:800;color:#00377f;">${escHtml(rec.temizlik || "-")}</td>
+            <td style="padding:5px 2px;font-weight:800;color:#000000;">ফলাফল</td><td style="font-weight:800;">:</td><td style="font-weight:900;color:#15803d;">${escHtml(drv.kanaatTot || "-")}</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- KANAAT NOTE DUA AT BOTTOM OF PAGE 1 -->
+      <div style="margin-top:auto;text-align:center;padding:8px 10px;">
+        <div style="font-size:15.5px;font-weight:800;color:#00377f;margin-bottom:6px;">শিক্ষকের সামগ্রিক মূল্যায়ন (কানাআত নোট)</div>
+        <div style="font-size:14.5px;font-weight:700;color:#000000;line-height:1.65;">
+          মহান আল্লাহ তা'য়ালা পবিত্র কুরআনুল কারিমকে শিক্ষা করার, মুখস্ত করার এবং উম্মতে মোহাম্মাদকে শিক্ষা দেওয়ার জন্য তৌফিক দান করুন আমিন, আমিন ইয়া রাব্বাল ‘আলামিন।
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  // ---- PAGE 2: ACADEMIC 1-COLUMN TABLE (16 SUBJECTS) + OVERALL GRADE + COMMENT + PRINCIPAL SIGNATURE ----
+  const subjRowsHtml = drv.displaySubjects.map((s, idx) => `
+    <tr style="background:${idx % 2 === 0 ? "rgba(255,255,255,0.92)" : "rgba(248,250,252,0.92)"};">
+      <td style="padding:5.5px 12px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#111827;">${escHtml(s.bn)}</td>
+      <td style="padding:5.5px 4px;border-bottom:1px solid #e2e8f0;text-align:center;font-weight:700;width:24px;">:</td>
+      <td style="padding:5.5px 12px;border-bottom:1px solid #e2e8f0;text-align:center;font-weight:800;color:#00377f;width:130px;font-size:15.5px;">${escHtml(s.disp)}</td>
+    </tr>
+  `).join("");
+
+  const overallDisp = rec.isHz
+    ? `<span style="font-weight:900;color:#00377f;">${escHtml(drv.overallGrade)}</span>`
+    : `<span style="font-size:22px;color:#00377f;">${rtlAr66(drv.overallGrade)}</span>`;
+
+  const page2Html = `<div class="doc66-a4-page" style="position:relative;width:794px;height:1123px;overflow:hidden;box-sizing:border-box;background:#ffffff;color:#000000;font-family:'Hind Siliguri','Outfit',sans-serif;-webkit-font-smoothing:antialiased;">
+    <img src="${frameUrl}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0;pointer-events:none;" />
+
+    <div style="position:relative;z-index:2;width:100%;height:100%;box-sizing:border-box;padding:64px 96px 64px 96px;display:flex;flex-direction:column;">
+      <!-- PAGE 2 TITLE -->
+      <div style="text-align:center;margin-bottom:12px;">
+        <span style="display:inline-block;font-size:22px;font-weight:800;color:#000000;border-bottom:2px solid #000000;padding:0 12px 2px;">একাডেমিক মূল্যায়ন</span>
+      </div>
+
+      <!-- SCHOOL / CLASS / ROLL BAR -->
+      <div style="border:1.5px solid #1f497d;border-radius:8px;background:rgba(248,251,255,0.94);padding:8px 14px;margin-bottom:12px;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <span><strong>মাদরাসা :</strong> ${escHtml(cfg.schoolBn)}</span>
+        <span><strong>শ্রেণি :</strong> ${escHtml(rec.okulSinif && rec.okulSinif !== "0" ? rec.okulSinif : "-")}</span>
+        <span><strong>রোল :</strong> -</span>
+      </div>
+
+      <!-- 1-COLUMN VERTICAL LIST OF ALL 16 (OR 14) SUBJECTS (EXACT WORD FORMAT!) -->
+      <div style="border:1.4px solid #cbd5e1;border-radius:8px;overflow:hidden;background:rgba(255,255,255,0.94);margin-bottom:12px;">
+        <table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:14.5px;">
+          <tbody>${subjRowsHtml}</tbody>
+        </table>
+      </div>
+
+      <!-- TOTAL OBTAINED MARKS & PASS/FAIL BOX -->
+      <div style="border:1.6px solid #17365d;border-radius:8px;background:#eef4fb;padding:9px 18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;font-size:15.5px;font-weight:800;color:#17365d;">
+        <span>সর্বমোট প্রাপ্ত নম্বর : <strong style="color:#000000;font-size:17px;">${escHtml(drv.schoolTotalDisp)}</strong></span>
+        <span>মোট ফলাফল : <strong style="color:${drv.schoolPassFail === "PASS" ? "#15803d" : "#17365d"};font-size:17px;">${escHtml(drv.schoolPassFail)}</strong></span>
+      </div>
+
+      <!-- OVERALL GRADE LINE -->
+      <div style="text-align:center;font-size:18px;font-weight:800;color:#000000;margin-bottom:12px;">
+        সামগ্রিক ফলাফল : &nbsp;${overallDisp}
+      </div>
+
+      <!-- CLASS TEACHER COMMENT BOX -->
+      <div style="border:1.6px solid #1f497d;border-radius:10px;background:rgba(255,255,255,0.95);padding:11px 16px;margin-bottom:16px;">
+        <div style="font-size:15.5px;font-weight:800;color:#00377f;margin-bottom:4px;">শ্রেণি শিক্ষকের মতামত</div>
+        <div style="font-size:14.5px;font-weight:600;color:#111827;line-height:1.55;">${escHtml(drv.commentBn)}</div>
+      </div>
+
+      <!-- FOOTER: DATE LEFT + PRINCIPAL DIGITAL SIGNATURE RIGHT -->
+      <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px;">
+        <div style="font-size:15px;font-weight:800;color:#000000;padding-bottom:8px;">${escHtml(dateBn)}</div>
+        <div style="text-align:center;width:215px;">
+          <div style="height:56px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:3px;">
+            ${principalSig ? `<img src="${principalSig}" alt="" style="max-height:54px;max-width:175px;object-fit:contain;" />` : ""}
+          </div>
+          <div style="border-top:1.5px solid #000000;padding-top:4px;font-size:15px;font-weight:800;color:#000000;">প্রধান শিক্ষক</div>
+          <div style="font-size:13.5px;font-weight:600;color:#111827;">ফারুকিয়া স্মার্ট মাদরাসা</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  return [page1Html, page2Html];
+}
+
+// ============================================================================
+// 5. ULTRA-SHARP 2-PAGE PDF GENERATOR + 100% NATIVE VECTOR PRINT ENGINE
+// ============================================================================
+async function openVectorPrintSheet66(pagesHtmlArray) {
+  const host = $("nativePrintSheetHost66");
+  if (!host || !Array.isArray(pagesHtmlArray) || !pagesHtmlArray.length) return;
+  if (document.fonts && document.fonts.ready) await document.fonts.ready.catch(() => {});
+  host.innerHTML = pagesHtmlArray.join("");
+  document.body.classList.add("is-printing-doc-66");
+  const cleanup = () => {
+    document.body.classList.remove("is-printing-doc-66");
+    host.innerHTML = "";
+    window.removeEventListener("afterprint", cleanup);
+  };
+  window.addEventListener("afterprint", cleanup);
+  setTimeout(() => {
+    window.print();
+    // Fallback cleanup for mobile browsers that don't fire afterprint reliably
+    setTimeout(() => {
+      if (document.body.classList.contains("is-printing-doc-66")) cleanup();
+    }, 8000);
+  }, 220);
+}
+
+// Override printKarneGroupPdf65 -> 2 FULL PAGES PER STUDENT + ULTRA-SHARP 2.8x DPI (0% BLUR!)
+printKarneGroupPdf65 = async function (groupKey, triggerBtn) {
+  const g = getKarneGroupsSummary65().find(x => x.key === groupKey);
+  if (!g) return;
+  if (!g.isComplete) {
+    const previewMiss = g.missingDetails.slice(0, 6).map(m => `• ${m.name}: ${m.missing.join(", ")}`).join("\n");
+    alert(`🔒 PDF Yazdırma Kilitli!\n\n"${g.hoca}" grubunda henüz tamamlanmamış ${g.missingDetails.length} talebe var:\n\n${previewMiss}${g.missingDetails.length > 6 ? "\n...ve diğerleri" : ""}\n\nLütfen tüm eksik notları (okul sınavına girmeyenler için Sheet'te 0) tamamladıktan sonra tekrar deneyin.`);
+    return;
+  }
+
+  const origTxt = triggerBtn ? triggerBtn.textContent : "";
+  const totalPages = g.students.length * 2;
+  if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = `⏳ 0/${totalPages} HD Sayfa...`; }
+  try {
+    await ensurePdfLibsLoaded();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready.catch(() => {});
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:-10000px;top:0;z-index:-1;pointer-events:none;";
+    document.body.appendChild(host);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+    let pageCounter = 0;
+    try {
+      for (let i = 0; i < g.students.length; i++) {
+        const twoPages = buildKarneTwoPagesHtml66(g.students[i]);
+        for (let p = 0; p < twoPages.length; p++) {
+          pageCounter++;
+          if (triggerBtn) triggerBtn.textContent = `⏳ ${pageCounter}/${totalPages} HD...`;
+          host.innerHTML = twoPages[p];
+          const canvas = await window.html2canvas(host.firstElementChild, { scale: 2.7, useCORS: true, backgroundColor: "#ffffff", width: 794, height: 1123 });
+          const imgData = canvas.toDataURL("image/jpeg", 0.98);
+          if (pageCounter > 1) pdf.addPage("a4", "portrait");
+          pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "NONE");
+        }
+      }
+    } finally { host.remove(); }
+
+    const safeG = g.hoca.replace(/[^a-zA-Z0-9ğüşöçıİĞÜŞÖÇ]+/g, "_");
+    const blob = pdf.output("blob");
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Karne_HD_${g.sheet.replace(/\s+/g, "_")}_${safeG}_${getTodayISO()}.pdf`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(`✅ ${g.students.length} talebe (${totalPages} sayfa) Ultra Net Karne PDF indirildi!`);
+  } catch (err) {
+    showToast("⚠️ Karne PDF hatası: " + (err.message || err));
+  } finally {
+    if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = origTxt || "🖨️ Karne PDF İndir"; }
+  }
+};
+
+function printKarneGroupVector66(groupKey) {
+  const g = getKarneGroupsSummary65().find(x => x.key === groupKey);
+  if (!g) return;
+  if (!g.isComplete) {
+    const previewMiss = g.missingDetails.slice(0, 6).map(m => `• ${m.name}: ${m.missing.join(", ")}`).join("\n");
+    alert(`🔒 Vektör Yazdırma Kilitli!\n\n"${g.hoca}" grubunda eksik ${g.missingDetails.length} talebe var:\n\n${previewMiss}`);
+    return;
+  }
+  const pages = [];
+  g.students.forEach(st => {
+    const [p1, p2] = buildKarneTwoPagesHtml66(st);
+    pages.push(p1, p2);
+  });
+  void openVectorPrintSheet66(pages);
+}
+
+// Add 1-click Vector Print button directly onto each Group Card in Karne Step 1
+const _origRenderKarneGroups66 = renderKarneGroupsScreen65;
+renderKarneGroupsScreen65 = function () {
+  _origRenderKarneGroups66();
+  const grid = $("karneGroupsGrid65");
+  if (!grid) return;
+  const groupsList = getKarneGroupsSummary65();
+  grid.querySelectorAll(".karne65-grp-card").forEach((card, idx) => {
+    const g = groupsList[idx];
+    const acts = card.querySelector(".karne65-grp-actions");
+    if (!g || !acts || acts.querySelector("[data-karne-vec-grp]")) return;
+    if (g.isComplete) {
+      acts.classList.add("is-tri-66");
+      const vecBtn = document.createElement("button");
+      vecBtn.type = "button";
+      vecBtn.className = "st-btn is-vec-btn";
+      vecBtn.setAttribute("data-karne-vec-grp", g.key);
+      vecBtn.textContent = "🖨️ Vektör Yazdır / PDF Kaydet (Sonsuz Netlik • 2 Sayfa)";
+      acts.appendChild(vecBtn);
+    }
+  });
+};
+
+if ($("karneGroupsGrid65")) {
+  $("karneGroupsGrid65").addEventListener("click", (e) => {
+    const vecBtn = e.target.closest("[data-karne-vec-grp]");
+    if (vecBtn) printKarneGroupVector66(vecBtn.getAttribute("data-karne-vec-grp"));
+  });
+}
+if ($("karneVectorPrintActiveBtn66")) {
+  $("karneVectorPrintActiveBtn66").addEventListener("click", () => {
+    if (karneState65.activeGroupKey) printKarneGroupVector66(karneState65.activeGroupKey);
+  });
+}
+if ($("sinavVectorPrintBtn66")) {
+  $("sinavVectorPrintBtn66").addEventListener("click", async () => {
+    const list = getFilteredSinavRecords65();
+    if (!list.length) return;
+    await ensureSinavBengaliTranslations66(list);
+    const pages = list.map(r => buildSinavCertHtml65(r));
+    void openVectorPrintSheet66(pages);
+  });
+}
+
+// Upgrade Sınav "✏️ Düzenle" button so teacher can also fill Start Date, Duration, Prev Result, ID & Bengali Note!
+if ($("sinavStudentsList65")) {
+  $("sinavStudentsList65").addEventListener("click", (e) => {
+    const editBtn = e.target.closest("[data-sinav-edit]");
+    if (!editBtn) return;
+    e.stopImmediatePropagation();
+    const rec = sinavRecords65.find(x => x.uid === editBtn.getAttribute("data-sinav-edit"));
+    if (!rec) return;
+    const nName = prompt("1/6 Talebe Adı Soyadı:", rec.name);
+    if (nName === null) return;
+    rec.name = nName.trim() || rec.name;
+    const nHoca = prompt("2/6 Grup Hocası:", rec.hoca);
+    if (nHoca !== null) rec.hoca = nHoca.trim();
+    const nStart = prompt("3/6 Hıfz Başlama Tarihi (Örn: 28 NOVEMBER 2026):", rec.startDate === "—" ? "" : rec.startDate);
+    if (nStart !== null) rec.startDate = nStart.trim() || "—";
+    const nDur = prompt("4/6 Hıfz Müddeti (Örn: 2 YEARS 2 MONTH):", rec.duration === "—" ? "" : rec.duration);
+    if (nDur !== null) rec.duration = nDur.trim() || "—";
+    const nPrev = prompt("5/6 Önceki Dönem Sonucu (Örn: İyi / Orta / Zayıf):", rec.prevResult === "—" ? "" : rec.prevResult);
+    if (nPrev !== null) rec.prevResult = nPrev.trim() || "—";
+    const nNoteTr = prompt("6/6 Açıklama (Türkçe — otomatik Bengalce'ye çevrilir):", rec.note);
+    if (nNoteTr !== null) {
+      rec.note = nNoteTr.trim();
+      rec.noteBn = translateSinavNoteToBengali66(rec.note);
+      if (rec.note && !rec.noteBn) void ensureSinavBengaliTranslations66([rec]).then(() => renderSinavList65());
+    }
+    renderSinavList65();
+    showToast("✅ Sınav kaydı güncellendi!");
+  }, true);
 }

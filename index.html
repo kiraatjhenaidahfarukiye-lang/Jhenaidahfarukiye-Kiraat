@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist55">
+  <link rel="stylesheet" href="style.css?v=ist56">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -713,7 +713,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist65</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist66</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -2305,11 +2305,53 @@
               <input id="karneSchoolBnInp65" type="text" value="শৈলকূপা ফাযিল মাদরাসা" style="width:100%;" />
             </div>
           </div>
+          <div style="margin-bottom:10px;">
+            <span class="field-lbl">🗓️ Varsayılan Hıfz Dönem Aralığı (Bengalce • Örn: অক্টোবর-ডিসেম্বর)</span>
+            <input id="karnePeriodBnInp66" type="text" value="অক্টোবর-ডিসেম্বর" style="width:100%;" />
+          </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="saveKarneCfgBtn65" class="btn btn-primary btn-sm" type="button" style="flex:1;">💾 Karne Ayarlarını Kaydet (Sunucuya)</button>
             <button id="testKarneSheetBtn65" class="st-btn" type="button">🔌 Bağlantıyı Test Et</button>
           </div>
           <div id="karneCfgStatus65" class="privacy-mini-note" style="margin-top:7px;"></div>
+        </div>
+
+        <!-- DİJİTAL İMZA YÖNETİMİ (BAŞ HOCA + GRUP HOCALARI • OTOMATİK ŞEFFAF ARKA PLAN) -->
+        <div class="student-card import-card-box" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">✍️ Dijital İmza Ayarları (Sertifika &amp; Karne)</span>
+            <span class="privacy-badge">✨ Oto Şeffaf</span>
+          </div>
+          <div class="privacy-mini-note" style="margin-bottom:9px;">
+            Beyaz kağıda atılan imzanın fotoğrafını yükleyin — sistem beyaz arka planı <strong>otomatik temizleyip şeffaf dijital imzaya</strong> dönüştürür ve hem Sınav Sertifikası hem de Dönem Karnesi'ne yerleştirir.
+          </div>
+
+          <div class="sig66-block">
+            <div class="sig66-block-head">
+              <strong>🕌 Baş Hoca / Müdür İmzası (প্রধান শিক্ষক)</strong>
+              <button id="clearPrincipalSigBtn66" class="hadis-mini-btn" type="button">🗑️ Sil</button>
+            </div>
+            <input id="karnePrincipalSigInp66" type="file" accept="image/*" style="width:100%;margin-bottom:6px;" />
+            <div id="principalSigPreview66" class="sig66-preview-box">Henüz imza yüklenmedi</div>
+          </div>
+
+          <div class="sig66-block" style="margin-top:10px;">
+            <div class="sig66-block-head">
+              <strong>👨‍🏫 Grup Hocası İmzaları (গ্রুপ শিক্ষক • Sınav Belgesi)</strong>
+            </div>
+            <div class="special-sched-row" style="margin-bottom:6px;">
+              <div>
+                <span class="field-lbl">Hoca Adı (Excel/Grup ile aynı)</span>
+                <input id="karneTeacherSigNameInp66" list="karneTeacherSigDatalist66" type="text" placeholder="Örn: AHMET ŞERİF / MASUDUR RAHMAN" style="width:100%;" />
+                <datalist id="karneTeacherSigDatalist66"></datalist>
+              </div>
+              <div>
+                <span class="field-lbl">İmza Görseli Seçin</span>
+                <input id="karneTeacherSigFileInp66" type="file" accept="image/*" style="width:100%;" />
+              </div>
+            </div>
+            <div id="teacherSigsList66" class="sig66-list"></div>
+          </div>
         </div>
       </div>
 
@@ -2356,7 +2398,8 @@
             <option value="ALL">Tüm Gruplar</option>
           </select>
           <input id="sinavSearchInp65" type="search" placeholder="🔍 Talebe ara..." style="flex:1;min-width:130px;" />
-          <button id="sinavDownloadAllPdfBtn65" class="btn btn-primary btn-sm" type="button" disabled>🖨️ Tümünü Sertifika PDF İndir</button>
+          <button id="sinavDownloadAllPdfBtn65" class="btn btn-primary btn-sm" type="button" disabled>⬇️ Tümünü HD PDF İndir</button>
+          <button id="sinavVectorPrintBtn66" class="st-btn" type="button" disabled title="Tarayıcı Vektör PDF / Direkt Yazdır">🖨️ Vektör Yazdır</button>
         </div>
         <div id="sinavStatusNote65" class="privacy-mini-note" style="margin-top:6px;font-weight:700;">Henüz dosya yüklenmedi. Excel yükleyin veya manuel ekleyin.</div>
       </div>
@@ -2395,6 +2438,10 @@
               <span class="field-lbl">📅 Karne Tarihi (PDF Alt)</span>
               <input id="karneLiveDateInp65" type="text" value="৩০ আগস্ট ২০২৬" style="width:100%;" />
             </div>
+          </div>
+          <div style="margin-top:7px;">
+            <span class="field-lbl">🗓️ Hıfz Dönem Aralığı (Bengalce • Örn: অক্টোবর-ডিসেম্বর)</span>
+            <input id="karneLivePeriodInp66" type="text" value="অক্টোবর-ডিসেম্বর" style="width:100%;" />
           </div>
           <div id="karneGlobalHint65" class="privacy-mini-note" style="margin-top:6px;">
             Bir grup seçin ve kategori bazlı tek tıkla doldurun. <strong>Tüm notlar %100 dolmadan PDF yazdırma kilidi açılmaz.</strong> (Okul sınavına girmeyen ders/talebeler için Sheet'te <strong>0</strong> yazılması yeterlidir; karnede <strong>-</strong> olarak basılır.)
@@ -2448,6 +2495,7 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
             <button id="karneRefreshFromSheetBtn65" class="st-btn" type="button">🔄 Sheet'ten Yenile</button>
             <button id="karnePrintActiveGrpPdfBtn65" class="btn btn-primary btn-sm" type="button" style="flex:1;">🔒 Eksik Var — PDF Kilitli</button>
+            <button id="karneVectorPrintActiveBtn66" class="st-btn" type="button" title="Sonsuz Çözünürlük Vektör Yazdır / PDF Kaydet">🖨️ Vektör Yazdır</button>
           </div>
         </div>
       </div>
@@ -2546,12 +2594,14 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist65" defer></script>
+  <script src="karne-assets.js?v=ist66" defer></script>
+  <script src="app.js?v=ist66" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>
     <span id="floatingBackLabel" class="fbp-lbl">Geri</span>
   </button>
 
+  <div id="nativePrintSheetHost66" class="native-print-sheet-66" aria-hidden="true"></div>
 </body>
 </html>

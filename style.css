@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist55)
+   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist56)
    ========================================================================== */
 :root,
 body[data-theme="iznik"] {
@@ -7536,7 +7536,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist55 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
+   v=ist56 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
    ========================================================================== */
 .tv-rem-ders-box {
   padding: 12px 13px;
@@ -7610,13 +7610,13 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   color: #fffdf7;
 }
 
-/* v=ist55: Pazar / Tatil Remote Box Subtle Accent */
+/* v=ist56: Pazar / Tatil Remote Box Subtle Accent */
 .tv-rem-ders-box.is-hol-62 {
   background: linear-gradient(145deg, rgba(14, 42, 52, 0.88), rgba(6, 20, 34, 0.94));
   border-color: rgba(52, 211, 153, 0.45);
 }
 
-/* v=ist55: Vocab 3D Concept Remote Box */
+/* v=ist56: Vocab 3D Concept Remote Box */
 .tv-rem-ders-box.is-vocab-63 {
   background: linear-gradient(145deg, rgba(12, 34, 68, 0.88), rgba(6, 16, 36, 0.94));
   border-color: rgba(56, 189, 248, 0.45);
@@ -7624,7 +7624,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist55 / ist64 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
+   v=ist56 / ist64 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
    ========================================================================== */
 .wa-caption-box-64 {
   margin: 8px 0 4px;
@@ -7742,7 +7742,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist55 / ist65 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
+   v=ist56 / ist65 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
    ========================================================================== */
 .subpage-head { position: relative; z-index: 4; }
 .acc-btn.is-daimi-feat-65 {
@@ -8119,3 +8119,102 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   border: 1.4px solid #d9c593;
 }
 .karne65-okul-status { font-size: 0.76rem; font-weight: 800; color: #0a2640; }
+
+
+/* ==========================================================================
+   v=ist56 / ist66 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
+   ========================================================================== */
+.sig66-block {
+  background: #fffdf7;
+  border: 1.4px solid #dfd2b2;
+  border-radius: 13px;
+  padding: 10px 11px;
+}
+.sig66-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.8rem;
+  color: #0a2640;
+}
+.sig66-preview-box {
+  min-height: 62px;
+  border-radius: 10px;
+  border: 1.3px dashed #cbd5e1;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  font-size: 0.74rem;
+  color: #64748b;
+  font-weight: 700;
+}
+.sig66-preview-box img {
+  max-height: 54px;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+}
+.sig66-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 6px;
+}
+.sig66-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #ffffff;
+  border: 1.2px solid #e2d5b2;
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+.sig66-row-name { font-size: 0.78rem; font-weight: 800; color: #0a2640; }
+.sig66-row img { height: 34px; max-width: 110px; object-fit: contain; }
+
+.karne65-grp-actions.is-tri-66 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.karne65-grp-actions.is-tri-66 .is-vec-btn {
+  grid-column: 1 / -1;
+}
+
+/* Native 100% Vector A4 Print Sheet (Zero Blur Print / Save as PDF!) */
+.native-print-sheet-66 { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.is-printing-doc-66 > *:not(#nativePrintSheetHost66) {
+    display: none !important;
+  }
+  body.is-printing-doc-66 #nativePrintSheetHost66 {
+    display: block !important;
+    width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .doc66-a4-page {
+    width: 210mm !important;
+    height: 297mm !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    overflow: hidden !important;
+  }
+  .doc66-a4-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+}

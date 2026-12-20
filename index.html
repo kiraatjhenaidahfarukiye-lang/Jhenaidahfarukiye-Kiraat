@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist54">
+  <link rel="stylesheet" href="style.css?v=ist55">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -351,7 +351,7 @@
             <span class="sheet-group-icon icon-navy">📜</span>
             <div>
               <div class="sheet-group-title">Daimi İşlemleri</div>
-              <div class="sheet-group-sub">Müfredat Takibi • Müfredat Listesi • Hadis</div>
+              <div class="sheet-group-sub">Müfredat • Hadis • Aylık Sınav Belgesi • Dönem Karnesi</div>
             </div>
           </div>
           <div class="accordion-content sheet-grid">
@@ -366,6 +366,16 @@
             <button id="menuDaimiHadisBtn" class="acc-btn" type="button">
               <span class="acc-btn-icon">🕌</span>
               <span class="acc-btn-lbl">Haftalık Hadis</span>
+            </button>
+          </div>
+          <div class="accordion-content sheet-grid sheet-grid-2" style="margin-top:8px;">
+            <button id="menuDaimiSinavBtn" class="acc-btn is-daimi-feat-65" type="button">
+              <span class="acc-btn-icon">🏅</span>
+              <span class="acc-btn-lbl">Sınav Belgesi (WA/PDF)</span>
+            </button>
+            <button id="menuDaimiKarneBtn" class="acc-btn is-daimi-feat-65" type="button">
+              <span class="acc-btn-icon">📜</span>
+              <span class="acc-btn-lbl">Dönem Karnesi (PDF)</span>
             </button>
           </div>
         </div>
@@ -703,7 +713,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist64</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist65</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -1347,15 +1357,20 @@
           <strong class="yon-bento-title">Manevi &amp; Müfredat</strong>
           <span class="yon-bento-sub">Nöbet, Sohbet, Bildirim, Excel</span>
         </button>
+        <button type="button" class="yon-bento-card" data-ybento="monthly_report">
+          <span class="yon-bento-ico">📊</span>
+          <strong class="yon-bento-title">Aylık Rapor &amp; Mading</strong>
+          <span class="yon-bento-sub">3 Aylık Karşılaştırma • PDF/Foto</span>
+        </button>
+        <button type="button" class="yon-bento-card" data-ybento="karne_cfg">
+          <span class="yon-bento-ico">📋</span>
+          <strong class="yon-bento-title">Karne &amp; Sınav Ayarı</strong>
+          <span class="yon-bento-sub">Google Sheets Bağlantısı &amp; Dönem</span>
+        </button>
         <button type="button" class="yon-bento-card" data-ybento="security">
           <span class="yon-bento-ico">🔐</span>
           <strong class="yon-bento-title">Güvenlik &amp; PIN</strong>
           <span class="yon-bento-sub">Giriş ve Yönetici PIN</span>
-        </button>
-        <button type="button" class="yon-bento-card is-highlight-64" data-ybento="monthly_report" style="grid-column: 1 / -1;">
-          <span class="yon-bento-ico">📊</span>
-          <strong class="yon-bento-title">Aylık Rapor &amp; 3 Aylık Karşılaştırma (Mading PDF/Foto)</strong>
-          <span class="yon-bento-sub">Bu Ay vs Geçen Ay vs 2 Ay Önce • Mading A4 PDF, HD Foto &amp; WA Metni</span>
         </button>
         <button type="button" class="yon-bento-card" data-ybento="donem">
           <span class="yon-bento-ico">🎓</span>
@@ -2231,44 +2246,210 @@
         </details>
       </div>
 
-      <!-- SEKME 8: AYLIK REKAPAN & 3 AYLIK KARŞILAŞTIRMA + MADİNG PANOSU (v=ist64) -->
+      <!-- SEKME 8: AYLIK REKAPAN & 3 AYLIK KARŞILAŞTIRMA + MADİNG PANOSU (v=ist65 • AYRI HAFIZLIK / HAZIRLIK) -->
       <div id="yoneticiTabAylikRapor" class="yonetici-tab-pane hidden">
-        <div class="student-card import-card-box" style="margin-bottom:10px;">
-          <div class="student-top">
-            <span class="student-name">📊 Aylık Rekapan &amp; 2 Ay Önceyle Karşılaştırma</span>
-            <span class="privacy-badge">🖼️ Mading A4</span>
+        <div class="aylik65-ctrl-card">
+          <div class="aylik65-sec-tabs" role="tablist">
+            <button id="aylikTabHafBtn65" type="button" class="aylik65-sec-tab active" data-aylik-sec="hafizlik">📖 Hafızlık &amp; Hafızlık B</button>
+            <button id="aylikTabHzBtn65" type="button" class="aylik65-sec-tab" data-aylik-sec="hazirlik">🌱 Hazırlık Ezber</button>
           </div>
-          <div class="privacy-mini-note" style="margin-bottom:9px;">
-            Seçtiğiniz ayı <strong>Geçen Ay</strong> ve <strong>2 Ay Önce</strong> ile otomatik karşılaştırır; Mading için <strong>Açık Fildişi–Altın–Lacivert A4 PDF</strong>, <strong>HD Fotoğraf (PNG)</strong> ve <strong>hazır WhatsApp metni</strong> üretir.
-          </div>
-          <div class="special-sched-row">
-            <div>
-              <span class="field-lbl">🗓️ Rapor Ayı Seçin</span>
+          <div class="aylik65-bar-row">
+            <div class="aylik65-month-wrap">
+              <span class="field-lbl" style="margin-bottom:3px;">🗓️ Rapor Ayı (Veritabanı + Geçmiş Arşiv)</span>
               <input id="aylikRaporMonthInp" type="month" style="width:100%;" />
             </div>
-            <div>
-              <span class="field-lbl">📚 Bölüm Filtresi</span>
-              <select id="aylikRaporSectionSel" style="width:100%;">
-                <option value="all" selected>Tümü (Hafızlık + Hazırlık)</option>
-                <option value="hafizlik">Sadece Hafızlık &amp; Hafızlık B</option>
-                <option value="hazirlik">Sadece Hazırlık Ezber</option>
-              </select>
+            <div class="aylik65-quick-btns">
+              <button id="aylikQuickCurBtn" class="hadis-mini-btn" type="button">Bu Ay</button>
+              <button id="aylikQuickPrevBtn" class="hadis-mini-btn" type="button">Geçen Ay</button>
+              <button id="aylikRaporRefreshBtn" class="hadis-mini-btn" type="button" title="Verileri Yenile">🔄</button>
             </div>
           </div>
-          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;">
-            <button id="aylikQuickCurBtn" class="hadis-mini-btn" type="button">📅 Bu Ay</button>
-            <button id="aylikQuickPrevBtn" class="hadis-mini-btn" type="button">⏪ Geçen Ay</button>
-            <button id="aylikRaporRefreshBtn" class="st-btn" type="button">🔄 Verileri Yenile</button>
-            <button id="aylikRaporPosterBtn" class="btn btn-primary btn-sm" type="button" style="flex:1;min-width:190px;">🖼️ Mading Panosu (PDF / Foto / WA)</button>
-          </div>
+          <button id="aylikRaporPosterBtn" class="btn btn-primary aylik65-poster-cta" type="button">🖼️ Mading Panosu Oluştur (A4 PDF • HD Foto • WA Metni)</button>
         </div>
-        <div id="aylikRaporDashboardBox" class="aylik-rapor-dash-64">
-          <div class="privacy-mini-note" style="text-align:center;padding:16px;">📊 Aylık veriler yükleniyor...</div>
+        <div id="aylikRaporDashboardBox" class="aylik65-dash-wrap">
+          <div class="privacy-mini-note" style="text-align:center;padding:16px;">📊 3 aylık veriler yükleniyor...</div>
+        </div>
+      </div>
+
+      <!-- SEKME 9: KARNE & SINAV AYARLARI (GOOGLE SHEETS 2-YÖNLÜ BAĞLANTI • v=ist65) -->
+      <div id="yoneticiTabKarneCfg" class="yonetici-tab-pane hidden">
+        <div class="student-card import-card-box" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">📋 Google Sheets • Dönem Karnesi Bağlantısı</span>
+            <span class="privacy-badge">🔄 2-Yönlü Senkron</span>
+          </div>
+          <div class="privacy-mini-note" style="margin-bottom:9px;">
+            Google Sheets'teki <strong>Uzantılar → Apps Script</strong> bölümüne <code>karne_sheets_bridge.gs</code> kodunu yapıştırıp yayınladıktan sonra aldığınız Web App URL'sini aşağıya yapıştırın. Hocalar telefondan notları doldurdukça Google Sheet'e otomatik işlenir; okul ders notları ise Sheet'ten okunur.
+          </div>
+          <div style="margin-bottom:8px;">
+            <span class="field-lbl">🔗 Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec)</span>
+            <input id="karneSheetUrlInp65" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" style="width:100%;" />
+          </div>
+          <div class="special-sched-row" style="margin-bottom:8px;">
+            <div>
+              <span class="field-lbl">📜 Varsayılan Karne Başlığı (Bengalce)</span>
+              <input id="karneTitleBnInp65" type="text" value="১ম সেমিস্টারের ফলাফল ২০২৬" style="width:100%;" />
+            </div>
+            <div>
+              <span class="field-lbl">📅 Varsayılan Karne Tarihi (Bengalce)</span>
+              <input id="karneDateBnInp65" type="text" value="৩০ আগস্ট ২০২৬" style="width:100%;" />
+            </div>
+          </div>
+          <div class="special-sched-row" style="margin-bottom:10px;">
+            <div>
+              <span class="field-lbl">🏫 Kurum Adı (Karne &amp; Sınav Belgesi)</span>
+              <input id="karneInstInp65" type="text" value="JHENAIDAH FARUKIYE" style="width:100%;" />
+            </div>
+            <div>
+              <span class="field-lbl">🕌 Okul Adı (একাডেমিক মূল্যায়ন)</span>
+              <input id="karneSchoolBnInp65" type="text" value="শৈলকূপা ফাযিল মাদরাসা" style="width:100%;" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="saveKarneCfgBtn65" class="btn btn-primary btn-sm" type="button" style="flex:1;">💾 Karne Ayarlarını Kaydet (Sunucuya)</button>
+            <button id="testKarneSheetBtn65" class="st-btn" type="button">🔌 Bağlantıyı Test Et</button>
+          </div>
+          <div id="karneCfgStatus65" class="privacy-mini-note" style="margin-top:7px;"></div>
         </div>
       </div>
 
       <div id="yoneticiMainSaveBar" class="action-bar" style="grid-template-columns:1fr; margin-bottom:0;">
         <button id="saveYoneticiBtn" class="btn btn-primary" type="button">💾 Genel Ayarları / Grupları / Tatilleri Kaydet</button>
+      </div>
+    </section>
+
+    <!-- DAİMİ İŞLEMLERİ: 🏅 AYLIK KONTROL & SINAV BELGESİ (WA FOTO + SERTİFİKA PDF • v=ist65) -->
+    <section id="pageSinavBelgesi65" class="subpage-shell card hidden">
+      <div class="subpage-head">
+        <span class="subpage-title">🏅 Aylık Kontrol &amp; Sınav Belgesi</span>
+        <button id="backFromSinavBelgesiBtn65" class="back-btn" type="button">← Ana Sayfa</button>
+      </div>
+
+      <div class="student-card import-card-box" style="margin-bottom:10px;">
+        <div class="student-top">
+          <span class="student-name">📂 İmtihan Excel Dosyası Yükle (.xlsx / .csv)</span>
+          <span class="privacy-badge">Smart Foundation</span>
+        </div>
+        <div class="privacy-mini-note" style="margin-bottom:8px;">
+          <code>Hafızlık Kontrolü Eski Taslak.xlsx</code> dosyasını yükleyin: her talebe için <strong>মাসিক মূল্যায়ন প্রতিবেদন</strong> sertifikası otomatik hazırlanır. Tek tıkla <strong>WhatsApp'a Fotoğraf + Metin</strong> gönderebilir veya tümünü <strong>A4 PDF Sertifika</strong> olarak indirebilirsiniz.
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+          <input id="sinavExcelFileInp65" type="file" accept=".xlsx,.xls,.csv" style="flex:1;min-width:190px;" />
+          <button id="sinavAddManualBtn65" class="st-btn" type="button">➕ Manuel Talebe Ekle</button>
+        </div>
+        <div class="special-sched-row">
+          <div>
+            <span class="field-lbl">📅 İmtihan Tarihi (Bengalce / Metin)</span>
+            <input id="sinavExamDateInp65" type="text" value="০৯ নভেম্বর ২০২৬" placeholder="Örn: ০৯ নভেম্বর ২০২৬" style="width:100%;" />
+          </div>
+          <div>
+            <span class="field-lbl">📚 Bölüm</span>
+            <select id="sinavDivSel65" style="width:100%;">
+              <option value="HAFIZLIK">HAFIZLIK</option>
+              <option value="HAFIZLIK B">HAFIZLIK B</option>
+              <option value="HAZIRLIK">HAZIRLIK</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px;">
+          <select id="sinavGrpFilterSel65" style="flex:1;min-width:130px;">
+            <option value="ALL">Tüm Gruplar</option>
+          </select>
+          <input id="sinavSearchInp65" type="search" placeholder="🔍 Talebe ara..." style="flex:1;min-width:130px;" />
+          <button id="sinavDownloadAllPdfBtn65" class="btn btn-primary btn-sm" type="button" disabled>🖨️ Tümünü Sertifika PDF İndir</button>
+        </div>
+        <div id="sinavStatusNote65" class="privacy-mini-note" style="margin-top:6px;font-weight:700;">Henüz dosya yüklenmedi. Excel yükleyin veya manuel ekleyin.</div>
+      </div>
+
+      <div id="sinavStudentsList65" class="sinav65-list"></div>
+    </section>
+
+    <!-- DAİMİ İŞLEMLERİ: 📜 DÖNEM KARNESİ (GRUP BAZLI + KATEGORİ OTOMATİK KAYIT + PDF KİLİDİ • v=ist65) -->
+    <section id="pageKarneStudio65" class="subpage-shell card hidden">
+      <div class="subpage-head">
+        <span class="subpage-title">📜 Dönem Karnesi</span>
+        <button id="backFromKarneStudioBtn65" class="back-btn" type="button">← Ana Sayfa</button>
+      </div>
+
+      <!-- ADIM 1: GRUP SEÇİMİ & İLERLEME & PDF KİLİDİ -->
+      <div id="karneStepGroups65">
+        <div class="student-card import-card-box" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">📊 Karne Veri Kaynağı &amp; Dönem</span>
+            <span id="karneSyncSourceBadge65" class="privacy-badge">Hazır</span>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px;">
+            <button id="karneFetchSheetBtn65" class="btn btn-primary btn-sm" type="button" style="flex:1;min-width:155px;">🔄 Google Sheet'ten Çek</button>
+            <label class="st-btn" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
+              📂 Excel (.xlsx) Yükle
+              <input id="karneUploadXlsxInp65" type="file" accept=".xlsx,.xls" style="display:none;" />
+            </label>
+            <button id="karneExportXlsxBtn65" class="st-btn hidden" type="button" title="Doldurulan notları Excel olarak indir">⬇️ Excel İndir</button>
+          </div>
+          <div class="special-sched-row">
+            <div>
+              <span class="field-lbl">📜 Dönem Başlığı (PDF Üst)</span>
+              <input id="karneLiveTitleInp65" type="text" value="১ম সেমিস্টারের ফলাফল ২০২৬" style="width:100%;" />
+            </div>
+            <div>
+              <span class="field-lbl">📅 Karne Tarihi (PDF Alt)</span>
+              <input id="karneLiveDateInp65" type="text" value="৩০ আগস্ট ২০২৬" style="width:100%;" />
+            </div>
+          </div>
+          <div id="karneGlobalHint65" class="privacy-mini-note" style="margin-top:6px;">
+            Bir grup seçin ve kategori bazlı tek tıkla doldurun. <strong>Tüm notlar %100 dolmadan PDF yazdırma kilidi açılmaz.</strong> (Okul sınavına girmeyen ders/talebeler için Sheet'te <strong>0</strong> yazılması yeterlidir; karnede <strong>-</strong> olarak basılır.)
+          </div>
+        </div>
+
+        <div id="karneGroupsGrid65" class="karne65-groups-grid">
+          <div class="privacy-mini-note" style="text-align:center;padding:20px;">📜 Google Sheet'ten çekin veya <strong>Karne Excel (.xlsx)</strong> dosyasını yükleyin.</div>
+        </div>
+      </div>
+
+      <!-- ADIM 2: KATEGORİ BAZLI TEK TIK OTOMATİK KAYIT & OTOMATİK GEÇİŞ (KAYDET BUTONSUZ!) -->
+      <div id="karneStepFill65" class="hidden">
+        <div class="karne65-fill-topbar">
+          <button id="karneBackToGroupsBtn65" class="hadis-mini-btn" type="button">← Gruplara Dön</button>
+          <div class="karne65-fill-head-info">
+            <strong id="karneActiveGrpTitle65">Grup</strong>
+            <span id="karneActiveGrpSub65">HAFIZLIK</span>
+          </div>
+          <span id="karneAutoSavePill65" class="karne65-autosave-pill">✅ Hazır</span>
+        </div>
+
+        <div id="karneHifzSyncBar65" class="karne65-hifz-sync-bar hidden">
+          <div class="karne65-hifz-sync-row">
+            <div style="font-size:0.74rem;font-weight:700;color:#0a2640;">
+              📖 Hıfz Devam &amp; Tur Verileri
+              <span id="karneHifzSyncRangeLbl65" style="display:block;font-size:0.68rem;color:#64748b;font-weight:600;">Uygulama yoklama veritabanından otomatik doldur</span>
+            </div>
+            <button id="karnePullHifzDbBtn65" class="btn btn-primary btn-sm" type="button">🔄 Uygulamadan Hıfz Verilerini Çek</button>
+          </div>
+          <div class="karne65-hifz-months-row">
+            <label><span>Başlangıç Ayı:</span><input id="karneHifzStartMo65" type="month" /></label>
+            <label><span>Bitiş Ayı:</span><input id="karneHifzEndMo65" type="month" /></label>
+          </div>
+        </div>
+
+        <div id="karneCatStepper65" class="karne65-cat-stepper" role="tablist"></div>
+
+        <div class="karne65-cat-active-head">
+          <div>
+            <div id="karneCurCatTitle65" class="karne65-cur-cat-title">1. Kıraat</div>
+            <div id="karneCurCatSub65" class="karne65-cur-cat-sub">Her talebe için dokunun — otomatik kaydedilir ve tamamlanınca sonraki kategoriye geçer</div>
+          </div>
+          <span id="karneCurCatCount65" class="karne65-cat-count">0/0</span>
+        </div>
+
+        <div id="karneCatStudentsList65" class="karne65-cat-list"></div>
+
+        <div class="karne65-fill-footer">
+          <div id="karneOkulStatusBar65" class="karne65-okul-status">📚 Okul Notları (Google Sheet): Kontrol ediliyor...</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <button id="karneRefreshFromSheetBtn65" class="st-btn" type="button">🔄 Sheet'ten Yenile</button>
+            <button id="karnePrintActiveGrpPdfBtn65" class="btn btn-primary btn-sm" type="button" style="flex:1;">🔒 Eksik Var — PDF Kilitli</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2365,7 +2546,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist64" defer></script>
+  <script src="app.js?v=ist65" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist54)
+   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist55)
    ========================================================================== */
 :root,
 body[data-theme="iznik"] {
@@ -7536,7 +7536,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist54 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
+   v=ist55 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
    ========================================================================== */
 .tv-rem-ders-box {
   padding: 12px 13px;
@@ -7610,13 +7610,13 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   color: #fffdf7;
 }
 
-/* v=ist54: Pazar / Tatil Remote Box Subtle Accent */
+/* v=ist55: Pazar / Tatil Remote Box Subtle Accent */
 .tv-rem-ders-box.is-hol-62 {
   background: linear-gradient(145deg, rgba(14, 42, 52, 0.88), rgba(6, 20, 34, 0.94));
   border-color: rgba(52, 211, 153, 0.45);
 }
 
-/* v=ist54: Vocab 3D Concept Remote Box */
+/* v=ist55: Vocab 3D Concept Remote Box */
 .tv-rem-ders-box.is-vocab-63 {
   background: linear-gradient(145deg, rgba(12, 34, 68, 0.88), rgba(6, 16, 36, 0.94));
   border-color: rgba(56, 189, 248, 0.45);
@@ -7624,7 +7624,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist54 / ist64 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
+   v=ist55 / ist64 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
    ========================================================================== */
 .wa-caption-box-64 {
   margin: 8px 0 4px;
@@ -7739,3 +7739,383 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   color: #18232e;
 }
 .aylik-grp-tbl-64 td:first-child { text-align: left; color: #0a2640; font-weight: 800; }
+
+
+/* ==========================================================================
+   v=ist55 / ist65 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
+   ========================================================================== */
+.subpage-head { position: relative; z-index: 4; }
+.acc-btn.is-daimi-feat-65 {
+  background: linear-gradient(145deg, #fffdf5 0%, #f5ecd3 100%);
+  border: 1.5px solid #c7993b;
+}
+
+/* Redesigned Aylık Rapor 3-Month Ivory-Gold-Navy Mobile UI */
+.aylik65-ctrl-card {
+  background: linear-gradient(180deg, #fffdf7 0%, #faf5e8 100%);
+  border: 1.6px solid #d9c593;
+  border-radius: 18px;
+  padding: 12px;
+  margin-bottom: 12px;
+  box-shadow: 0 6px 18px rgba(10, 38, 64, 0.06);
+}
+.aylik65-sec-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #ece4ce;
+  padding: 4px;
+  border-radius: 13px;
+  margin-bottom: 10px;
+}
+.aylik65-sec-tab {
+  border: none;
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #334155;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.aylik65-sec-tab.active {
+  background: linear-gradient(135deg, #0a2640, #12436b);
+  color: #fffdf7;
+  box-shadow: 0 4px 12px rgba(10, 38, 64, 0.22);
+}
+.aylik65-bar-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.aylik65-month-wrap { flex: 1; min-width: 155px; }
+.aylik65-quick-btns { display: flex; gap: 5px; }
+.aylik65-poster-cta {
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px 14px;
+  font-weight: 800;
+  border-radius: 12px;
+}
+
+.aylik65-dash-wrap { display: flex; flex-direction: column; gap: 11px; }
+.aylik65-hero-banner {
+  background: linear-gradient(145deg, #0a2640 0%, #12436b 65%, #0a2640 100%);
+  border: 2px solid #c7993b;
+  border-radius: 18px;
+  padding: 14px;
+  color: #fffdf7;
+}
+.aylik65-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+.aylik65-hero-kicker { font-size: 0.68rem; font-weight: 800; letter-spacing: 1px; color: #e5ce9a; text-transform: uppercase; }
+.aylik65-hero-title { font-size: 1.12rem; font-weight: 900; color: #ffffff; margin-top: 1px; }
+.aylik65-hero-pill {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(253, 224, 71, 0.18);
+  border: 1px solid rgba(253, 224, 71, 0.55);
+  color: #fde68a;
+  white-space: nowrap;
+}
+.aylik65-3mo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.aylik65-mo-box {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 13px;
+  padding: 10px 7px;
+  text-align: center;
+}
+.aylik65-mo-box.is-cur {
+  background: linear-gradient(180deg, rgba(253, 224, 71, 0.22), rgba(199, 153, 59, 0.14));
+  border: 1.5px solid #e5ce9a;
+}
+.aylik65-mo-tag { font-size: 0.62rem; font-weight: 800; color: #cbd5e1; letter-spacing: 0.5px; }
+.aylik65-mo-name { font-size: 0.74rem; font-weight: 800; color: #fef08a; margin-top: 2px; }
+.aylik65-mo-pct { font-size: 1.48rem; font-weight: 900; color: #ffffff; line-height: 1.12; margin: 4px 0 3px; }
+.aylik65-mo-bar { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.15); overflow: hidden; margin: 4px 4px 5px; }
+.aylik65-mo-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #34d399, #fde047); }
+.aylik65-mo-sub { font-size: 0.66rem; color: #e2e8f0; font-weight: 600; }
+
+.aylik65-delta-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.aylik65-delta-chip {
+  padding: 7px 9px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-align: center;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(110, 231, 183, 0.55);
+  color: #d1fae5;
+}
+.aylik65-delta-chip.is-down {
+  background: rgba(249, 115, 22, 0.22);
+  border-color: rgba(253, 186, 116, 0.55);
+  color: #ffedd5;
+}
+.aylik65-panel {
+  background: #fffdf7;
+  border: 1.5px solid #dfd2b2;
+  border-radius: 16px;
+  padding: 12px;
+}
+.aylik65-panel-head {
+  font-size: 0.86rem;
+  font-weight: 900;
+  color: #0a2640;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.aylik65-awards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.aylik65-award-box {
+  background: linear-gradient(135deg, #fffdf4, #f8efd5);
+  border: 1.5px solid #d9b55c;
+  border-radius: 14px;
+  padding: 10px 11px;
+}
+.aylik65-award-box.is-blue {
+  background: linear-gradient(135deg, #f5fbff, #e6f4fe);
+  border-color: #7dd3fc;
+}
+.aylik65-aw-k { font-size: 0.65rem; font-weight: 800; color: #92400e; letter-spacing: 0.5px; text-transform: uppercase; }
+.aylik65-award-box.is-blue .aylik65-aw-k { color: #0369a1; }
+.aylik65-aw-v { font-size: 0.94rem; font-weight: 900; color: #0a2640; margin-top: 2px; }
+.aylik65-aw-s { font-size: 0.72rem; font-weight: 700; color: #475569; margin-top: 2px; }
+
+/* Sınav Belgesi Student Cards */
+.sinav65-list { display: flex; flex-direction: column; gap: 9px; }
+.sinav65-card {
+  background: #fffdf7;
+  border: 1.5px solid #dfd2b2;
+  border-left: 4px solid #0a2640;
+  border-radius: 14px;
+  padding: 11px 12px;
+}
+.sinav65-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.sinav65-st-name { font-size: 0.95rem; font-weight: 900; color: #0a2640; }
+.sinav65-st-meta { font-size: 0.73rem; font-weight: 700; color: #64748b; margin-top: 2px; }
+.sinav65-score-badge {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 0.76rem;
+  font-weight: 900;
+  background: #0a2640;
+  color: #fde68a;
+  white-space: nowrap;
+}
+.sinav65-q-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin: 8px 0;
+}
+.sinav65-q-cell {
+  background: #f8f3e4;
+  border: 1px solid #e5d8b8;
+  border-radius: 8px;
+  padding: 4px 3px;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #0a2640;
+}
+.sinav65-q-cell small { display: block; font-size: 0.6rem; color: #64748b; font-weight: 700; }
+.sinav65-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.sinav65-actions button { flex: 1; min-width: 90px; }
+
+/* Dönem Karnesi Studio: Step 1 Group Cards + Step 2 Category Stepper & 1-Tap Rows */
+.karne65-groups-grid { display: flex; flex-direction: column; gap: 10px; }
+.karne65-grp-card {
+  background: linear-gradient(180deg, #fffdf7 0%, #faf5e8 100%);
+  border: 1.6px solid #d9c593;
+  border-radius: 16px;
+  padding: 13px;
+  box-shadow: 0 4px 14px rgba(10, 38, 64, 0.06);
+}
+.karne65-grp-card.is-ready { border-color: #16a34a; background: linear-gradient(180deg, #f8fff9 0%, #effdf2 100%); }
+.karne65-grp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.karne65-grp-name { font-size: 1rem; font-weight: 900; color: #0a2640; }
+.karne65-grp-pill {
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 900;
+  background: #0a2640;
+  color: #fde68a;
+  white-space: nowrap;
+}
+.karne65-grp-pill.is-hz { background: #0f766e; color: #ecfdf5; }
+.karne65-prog-row { display: flex; align-items: center; gap: 9px; margin: 9px 0 6px; }
+.karne65-prog-track { flex: 1; height: 10px; border-radius: 99px; background: #e2e8f0; overflow: hidden; }
+.karne65-prog-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #c7993b, #16a34a); transition: width 0.35s ease; }
+.karne65-prog-pct { font-size: 0.82rem; font-weight: 900; color: #0a2640; min-width: 40px; text-align: right; }
+.karne65-miss-note { font-size: 0.72rem; font-weight: 700; color: #9a3412; margin-bottom: 9px; line-height: 1.35; }
+.karne65-miss-note.is-ok { color: #15803d; }
+.karne65-grp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.karne65-pdf-locked {
+  background: #e2e8f0 !important;
+  color: #64748b !important;
+  border: 1.5px solid #cbd5e1 !important;
+  box-shadow: none !important;
+}
+
+/* Step 2: Category Stepper & 1-Tap Auto-Save */
+.karne65-fill-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 9px;
+  border-bottom: 1px dashed #d9c593;
+  margin-bottom: 9px;
+}
+.karne65-fill-head-info { flex: 1; min-width: 0; text-align: center; }
+.karne65-fill-head-info strong { display: block; font-size: 0.94rem; color: #0a2640; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.karne65-fill-head-info span { font-size: 0.68rem; font-weight: 800; color: #64748b; }
+.karne65-autosave-pill {
+  padding: 4px 9px;
+  border-radius: 99px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+  white-space: nowrap;
+}
+.karne65-autosave-pill.is-saving { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+.karne65-autosave-pill.is-err { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+.karne65-hifz-sync-bar {
+  background: #f0f9ff;
+  border: 1.4px solid #7dd3fc;
+  border-radius: 13px;
+  padding: 9px 10px;
+  margin-bottom: 9px;
+}
+.karne65-hifz-sync-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.karne65-hifz-months-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 7px; }
+.karne65-hifz-months-row label { display: flex; flex-direction: column; gap: 2px; font-size: 0.68rem; font-weight: 800; color: #0369a1; }
+.karne65-hifz-months-row input { font-size: 0.78rem; padding: 5px 7px; }
+
+.karne65-cat-stepper {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  -webkit-overflow-scrolling: touch;
+}
+.karne65-cat-pill {
+  flex: 0 0 auto;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.karne65-cat-pill.is-done { background: #f0fdf4; border-color: #86efac; color: #166534; }
+.karne65-cat-pill.is-active {
+  background: linear-gradient(135deg, #0a2640, #12436b);
+  border-color: #c7993b;
+  color: #fffdf7;
+  box-shadow: 0 4px 10px rgba(10, 38, 64, 0.25);
+}
+
+.karne65-cat-active-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: linear-gradient(135deg, #0a2640, #12436b);
+  color: #fffdf7;
+  border-radius: 14px;
+  padding: 10px 13px;
+  margin-bottom: 9px;
+  border: 1.5px solid #c7993b;
+}
+.karne65-cur-cat-title { font-size: 0.98rem; font-weight: 900; color: #fde68a; }
+.karne65-cur-cat-sub { font-size: 0.7rem; color: #e2e8f0; margin-top: 2px; }
+.karne65-cat-count {
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(253, 224, 71, 0.5);
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.karne65-cat-list { display: flex; flex-direction: column; gap: 8px; }
+.karne65-st-row {
+  background: #fffdf7;
+  border: 1.5px solid #e2d5b2;
+  border-radius: 14px;
+  padding: 10px 11px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.karne65-st-row.is-filled { border-color: #86efac; background: #f8fff9; }
+.karne65-st-row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+.karne65-st-row-name { font-size: 0.88rem; font-weight: 900; color: #0a2640; }
+.karne65-st-row-val { font-size: 0.75rem; font-weight: 800; color: #15803d; }
+.karne65-opt-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.karne65-opt-grid.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.karne65-opt-btn {
+  border: 1.4px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  border-radius: 10px;
+  padding: 8px 4px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.15;
+  transition: all 0.16s ease;
+}
+.karne65-opt-btn.is-sel {
+  background: linear-gradient(135deg, #0a2640, #12436b);
+  border-color: #c7993b;
+  color: #fde68a;
+  box-shadow: 0 3px 10px rgba(10, 38, 64, 0.25);
+  transform: scale(1.02);
+}
+.karne65-fill-footer {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #faf6ea;
+  border: 1.4px solid #d9c593;
+}
+.karne65-okul-status { font-size: 0.76rem; font-weight: 800; color: #0a2640; }

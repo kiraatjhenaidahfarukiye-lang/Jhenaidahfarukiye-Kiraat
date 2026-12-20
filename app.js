@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist64 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist64";
+      ? `Jhenaidah Farukiye • v.ist65 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist65";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10769,7 +10769,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist64", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist65", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12925,7 +12925,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist64): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist65): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13182,7 +13182,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist64)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist65)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13248,7 +13248,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist64) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist65) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13382,7 +13382,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist64)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist65)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -17339,7 +17339,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist64</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist65</span>
       </div>
     </div>
   </div>`;
@@ -17421,4 +17421,1976 @@ if ($("aylikRaporRefreshBtn")) {
 }
 if ($("aylikRaporPosterBtn")) {
   $("aylikRaporPosterBtn").addEventListener("click", () => void openMonthlyMadingPosterModal64($("aylikRaporPosterBtn")));
+}
+
+
+// ============================================================================
+// v=ist65 MASTER ENGINE UPGRADE:
+// 1) AYLIK RAPOR 3-AYLIK KARŞILAŞTIRMA FİX (attendance_logs + monthly_history)
+//    + Ayrı Hafızlık / Hazırlık Sekmeleri + Yeni Fildişi–Altın–Lacivert Tasarım + Dengeli Bento
+// 2) DAİMİ İŞLEMLERİ -> 🏅 AYLIK KONTROL & SINAV BELGESİ (Excel Yükle + Smart Foundation PDF/WA Foto)
+// 3) DAİMİ İŞLEMLERİ -> 📜 DÖNEM KARNESİ (Google Sheets 2-Yönlü + Excel Yedek +
+//    Grup Bazlı İlerleme & PDF Kilidi + Kategori Bazlı Tek Tık Otomatik Kayıt & Otomatik Geçiş +
+//    "🔄 Uygulamadan Hıfz Verilerini Çek" + Word 1 & Word 2 A4 PDF)
+// ============================================================================
+
+// Register new subpages into ALL_PAGES
+if ($("pageSinavBelgesi65") && !ALL_PAGES.includes($("pageSinavBelgesi65"))) ALL_PAGES.push($("pageSinavBelgesi65"));
+if ($("pageKarneStudio65") && !ALL_PAGES.includes($("pageKarneStudio65"))) ALL_PAGES.push($("pageKarneStudio65"));
+
+// Smart Foundation Logo DataURL Cache (extracted from official Word template)
+let _sfLogoCache65 = "";
+function loadSmartFoundationLogoDataUrl65() {
+  if (_sfLogoCache65) return Promise.resolve(_sfLogoCache65);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    const timer = setTimeout(() => resolve(""), 1800);
+    img.onload = () => {
+      clearTimeout(timer);
+      try {
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth || 305;
+        c.height = img.naturalHeight || 198;
+        c.getContext("2d").drawImage(img, 0, 0);
+        _sfLogoCache65 = c.toDataURL("image/png");
+        resolve(_sfLogoCache65);
+      } catch (_) { resolve(""); }
+    };
+    img.onerror = () => { clearTimeout(timer); resolve(""); };
+    img.src = "smart-foundation-logo.png?v=65";
+  });
+}
+
+// ============================================================================
+// PART A: REDESIGNED AYLIK RAPOR (MONTHLY_HISTORY + SEPARATE HAFIZLIK / HAZIRLIK)
+// ============================================================================
+let aylikActiveSection65 = "hafizlik"; // Strictly separated: "hafizlik" or "hazirlik"
+
+function getKarneCfg65() {
+  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  let local = {};
+  try { local = JSON.parse(localStorage.getItem("farukiye_karne_cfg_65") || "{}"); } catch (_) {}
+  return {
+    sheetUrl: String(meta.karne_sheet_url || local.sheetUrl || "").trim(),
+    titleBn: String(meta.karne_title_bn || local.titleBn || "১ম সেমিস্টারের ফলাফল ২০২৬").trim(),
+    dateBn: String(meta.karne_date_bn || local.dateBn || "৩০ আগস্ট ২০২৬").trim(),
+    inst: String(meta.karne_inst || local.inst || "JHENAIDAH FARUKIYE").trim(),
+    schoolBn: String(meta.karne_school_bn || local.schoolBn || "শৈলকূপা ফাযিল মাদরাসা").trim()
+  };
+}
+
+function populateKarneCfgFields65() {
+  const cfg = getKarneCfg65();
+  if ($("karneSheetUrlInp65")) $("karneSheetUrlInp65").value = cfg.sheetUrl;
+  if ($("karneTitleBnInp65")) $("karneTitleBnInp65").value = cfg.titleBn;
+  if ($("karneDateBnInp65")) $("karneDateBnInp65").value = cfg.dateBn;
+  if ($("karneInstInp65")) $("karneInstInp65").value = cfg.inst;
+  if ($("karneSchoolBnInp65")) $("karneSchoolBnInp65").value = cfg.schoolBn;
+  if ($("karneLiveTitleInp65")) $("karneLiveTitleInp65").value = cfg.titleBn;
+  if ($("karneLiveDateInp65")) $("karneLiveDateInp65").value = cfg.dateBn;
+}
+
+// Wire new Yönetici tab `karne_cfg` & keep Bento Hub symmetrical
+const _origSetYonTab65 = setYoneticiTab;
+setYoneticiTab = function (tabKey) {
+  _origSetYonTab65(tabKey);
+  const el = $("yoneticiTabKarneCfg");
+  if (el) el.classList.toggle("hidden", tabKey !== "karne_cfg");
+  if (tabKey === "karne_cfg" && $("yoneticiMainSaveBar")) {
+    $("yoneticiMainSaveBar").classList.add("hidden");
+  }
+};
+
+const _origShowBento65 = showYoneticiBentoHub50;
+showYoneticiBentoHub50 = function () {
+  _origShowBento65();
+  if ($("yoneticiTabKarneCfg")) $("yoneticiTabKarneCfg").classList.add("hidden");
+};
+
+const _origOpenBento65 = openYoneticiBentoSection50;
+openYoneticiBentoSection50 = function (secKey) {
+  if (secKey === "karne_cfg") {
+    _yonBentoActive50 = secKey;
+    if ($("yoneticiBentoHub")) $("yoneticiBentoHub").classList.add("hidden");
+    if ($("yoneticiSubHeadBar")) $("yoneticiSubHeadBar").classList.remove("hidden");
+    if ($("yonSubSwitchPills")) { $("yonSubSwitchPills").classList.add("hidden"); $("yonSubSwitchPills").innerHTML = ""; }
+    if ($("yonSubTitleLbl")) $("yonSubTitleLbl").textContent = "📋 Karne & Sınav Ayarı";
+    setYoneticiTab("karne_cfg");
+    populateKarneCfgFields65();
+    pushNavHistoryState45("yon_bento_karne_cfg");
+    return;
+  }
+  return _origOpenBento65(secKey);
+};
+
+if ($("saveKarneCfgBtn65")) {
+  $("saveKarneCfgBtn65").addEventListener("click", async () => {
+    const cfg = {
+      sheetUrl: ($("karneSheetUrlInp65")?.value || "").trim(),
+      titleBn: ($("karneTitleBnInp65")?.value || "১ম সেমিস্টারের ফলাফল ২০২৬").trim(),
+      dateBn: ($("karneDateBnInp65")?.value || "৩০ আগস্ট ২০২৬").trim(),
+      inst: ($("karneInstInp65")?.value || "JHENAIDAH FARUKIYE").trim(),
+      schoolBn: ($("karneSchoolBnInp65")?.value || "শৈলকূপা ফাযিল মাদরাসা").trim()
+    };
+    try { localStorage.setItem("farukiye_karne_cfg_65", JSON.stringify(cfg)); } catch (_) {}
+    if (typeof sendTvRemotePatch50 === "function" && isSupabaseConfigured()) {
+      await sendTvRemotePatch50(m => {
+        m.karne_sheet_url = cfg.sheetUrl;
+        m.karne_title_bn = cfg.titleBn;
+        m.karne_date_bn = cfg.dateBn;
+        m.karne_inst = cfg.inst;
+        m.karne_school_bn = cfg.schoolBn;
+      }, "💾 Karne & Google Sheets ayarları sunucuya kaydedildi!");
+    } else {
+      showToast("💾 Karne ayarları kaydedildi!");
+    }
+    if ($("karneCfgStatus65")) $("karneCfgStatus65").textContent = "✅ Ayarlar kaydedildi.";
+  });
+}
+
+if ($("testKarneSheetBtn65")) {
+  $("testKarneSheetBtn65").addEventListener("click", async () => {
+    const url = ($("karneSheetUrlInp65")?.value || "").trim();
+    const st = $("karneCfgStatus65");
+    if (!url) { if (st) st.textContent = "⚠️ Lütfen önce Google Apps Script Web App URL'sini yapıştırın."; return; }
+    if (st) st.textContent = "⏳ Google Sheets bağlantısı test ediliyor...";
+    try {
+      const r = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+      const data = await r.json();
+      if (!data || !data.ok) throw new Error(data?.error || "Geçersiz yanıt");
+      const cnts = Object.entries(data.sheets || {}).map(([k, v]) => `${k}: ${(v.rows || []).length} talebe`).join(" • ");
+      if (st) st.textContent = `✅ Bağlantı başarılı! (${data.spreadsheetName || "Sheet"}) — ${cnts}`;
+      showToast("✅ Google Sheets bağlantısı başarılı!");
+    } catch (err) {
+      if (st) st.textContent = "❌ Bağlantı hatası: " + (err.message || err);
+    }
+  });
+}
+
+// Wire separated Hafızlık / Hazırlık tabs in Aylık Rapor
+[$("aylikTabHafBtn65"), $("aylikTabHzBtn65")].forEach(btn => {
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    aylikActiveSection65 = btn.getAttribute("data-aylik-sec") || "hafizlik";
+    if ($("aylikTabHafBtn65")) $("aylikTabHafBtn65").classList.toggle("active", aylikActiveSection65 === "hafizlik");
+    if ($("aylikTabHzBtn65")) $("aylikTabHzBtn65").classList.toggle("active", aylikActiveSection65 === "hazirlik");
+    void refreshAylikRaporDashboard64();
+  });
+});
+
+// Override computeMonthly3MoReport64 -> pulls BOTH attendance_logs AND monthly_history (so Ekim/Kasım/Eylül ALWAYS work!)
+computeMonthly3MoReport64 = async function (targetYm, sectionMode) {
+  const sec = (sectionMode === "hazirlik") ? "hazirlik" : "hafizlik";
+  const ym0 = targetYm || getTodayISO().slice(0, 7);
+  const ym1 = shiftYearMonth64(ym0, -1);
+  const ym2 = shiftYearMonth64(ym0, -2);
+  const yms = [ym2, ym1, ym0];
+
+  if (sec === "hafizlik") {
+    await loadHistoryIfNeeded(false).catch(() => {});
+    for (const ym of yms) {
+      await ensureMonthLogsLoaded(ym, false).catch(() => {});
+    }
+  } else {
+    for (const ym of yms) {
+      await ensureHazirlikEzberMonthLoaded(ym, false).catch(() => {});
+    }
+  }
+
+  const activeGroups = (sec === "hafizlik")
+    ? getHafizlikGroups()
+    : (getHazirlikGroups().length ? getHazirlikGroups() : (hazirlikStudents.length ? [{ id: "HAZIRLIK", title: "Hazırlık Ezber", leader: "", nevi: "HAZIRLIK" }] : []));
+
+  const grpMap = new Map();
+  activeGroups.forEach(g => {
+    grpMap.set(g.id, {
+      id: g.id, title: g.title || g.id, leader: g.leader || "", neviLbl: getGroupNeviLabel(g.nevi),
+      m: { [ym2]: { v: 0, n: 0 }, [ym1]: { v: 0, n: 0 }, [ym0]: { v: 0, n: 0 } }
+    });
+  });
+
+  const moStats = {};
+  yms.forEach(ym => { moStats[ym] = { ym, label: formatYearMonthTr64(ym), v: 0, n: 0, iz: 0, activeDays: 0, source: "log" }; });
+
+  const curStMap = new Map();
+
+  if (sec === "hafizlik") {
+    const hafStById = new Map();
+    const hafStByNorm = new Map();
+    students.forEach(s => {
+      const g = activeGroups.find(x => x.id === s.group);
+      const info = { id: s.id, name: s.name, groupId: s.group, groupTitle: g ? g.title : s.group, neviLbl: g ? getGroupNeviLabel(g.nevi) : "Hafızlık" };
+      hafStById.set(s.id, info);
+      hafStByNorm.set(normName(s.name), info);
+    });
+
+    for (const ym of yms) {
+      const monthLogs = allLogs.filter(l => l && l.date && l.date.slice(0, 7) === ym);
+      const daySet = new Set();
+
+      if (monthLogs.length > 0) {
+        moStats[ym].source = "canli";
+        for (let i = 0; i < monthLogs.length; i++) {
+          const l = monthLogs[i];
+          if (parseISO(l.date).getDay() === 0) continue;
+          const info = hafStById.get(l.studentId);
+          const gid = info ? info.groupId : l.group;
+          const stObj = info ? students.find(s => s.id === info.id) : null;
+          if (stObj) {
+            const sched = getScheduleMatchForStudentOnDate(stObj, l.date);
+            if (sched && sched.type === "TATIL") continue;
+            if (sched && sched.type === "KONTROL_3AY") { moStats[ym].iz++; continue; }
+          }
+          const isV = (l.status === "Setor" || l.status === "Verdi");
+          const isN = (l.status === "Tidak Setor" || l.status === "Vermedi");
+          const isIz = !isV && !isN && Boolean(l.status);
+          if (isV) { moStats[ym].v++; daySet.add(l.date); }
+          else if (isN) { moStats[ym].n++; daySet.add(l.date); }
+          else if (isIz) { moStats[ym].iz++; }
+
+          if (grpMap.has(gid) && (isV || isN)) {
+            if (isV) grpMap.get(gid).m[ym].v++;
+            else grpMap.get(gid).m[ym].n++;
+          }
+          if (ym === ym0 && info && (isV || isN)) {
+            let cs = curStMap.get(info.id);
+            if (!cs) { cs = { ...info, v: 0, n: 0 }; curStMap.set(info.id, cs); }
+            if (isV) cs.v++; else cs.n++;
+          }
+        }
+        moStats[ym].activeDays = daySet.size;
+      } else {
+        // Pull directly from monthly_history archive (Eylül, Ekim, Kasım, etc.!)
+        const mhRows = monthlyHistory.filter(m => m && m.month === ym);
+        moStats[ym].source = mhRows.length ? "arsiv" : "bos";
+        let maxWorkDays = 0;
+        for (let i = 0; i < mhRows.length; i++) {
+          const mh = mhRows[i];
+          const v = Number(mh.verdi) || 0;
+          const n = Number(mh.vermedi) || 0;
+          const iz = Number(mh.hususi) || 0;
+          if (v + n + iz <= 0) continue;
+          moStats[ym].v += v;
+          moStats[ym].n += n;
+          moStats[ym].iz += iz;
+          if (v + n + iz > maxWorkDays) maxWorkDays = v + n + iz;
+
+          const matchedInfo = (mh.studentId && hafStById.get(mh.studentId)) || (mh.studentName && hafStByNorm.get(normName(mh.studentName))) || null;
+          let gid = mh.group || (matchedInfo ? matchedInfo.groupId : "");
+          if (!grpMap.has(gid) && gid) {
+            // Try matching group title case-insensitively
+            const foundG = activeGroups.find(g => normName(g.title) === normName(gid) || normName(g.id) === normName(gid));
+            if (foundG) gid = foundG.id;
+          }
+          if (grpMap.has(gid)) {
+            grpMap.get(gid).m[ym].v += v;
+            grpMap.get(gid).m[ym].n += n;
+          }
+          if (ym === ym0) {
+            const stKey = matchedInfo ? matchedInfo.id : ("mh_" + i);
+            const gTitle = (grpMap.get(gid) && grpMap.get(gid).title) || (matchedInfo && matchedInfo.groupTitle) || gid || "—";
+            curStMap.set(stKey, {
+              id: stKey,
+              name: (matchedInfo && matchedInfo.name) || mh.studentName || "Talebe",
+              groupId: gid,
+              groupTitle: gTitle,
+              v, n
+            });
+          }
+        }
+        moStats[ym].activeDays = maxWorkDays;
+      }
+    }
+  } else {
+    // Hazırlık Ezber (strictly separate!)
+    const hzById = new Map();
+    hazirlikStudents.forEach(h => {
+      const gid = getHazirlikEffectiveGroupIdForStudent(h) || "HAZIRLIK";
+      const g = activeGroups.find(x => x.id === gid);
+      hzById.set(h.id, { id: h.id, name: h.name, groupId: gid, groupTitle: g ? g.title : "Hazırlık", neviLbl: "Hazırlık" });
+    });
+
+    for (const ym of yms) {
+      const mLogs = allHazirlikEzberLogs.filter(l => l && l.date && l.date.slice(0, 7) === ym);
+      const daySet = new Set();
+      for (let i = 0; i < mLogs.length; i++) {
+        const l = mLogs[i];
+        const info = hzById.get(l.studentId);
+        const gid = info ? info.groupId : (l.groupId || "HAZIRLIK");
+        const isV = (l.status === "Setor" || l.status === "Verdi");
+        const isN = (l.status === "Tidak Setor" || l.status === "Vermedi");
+        const isIz = !isV && !isN && Boolean(l.status);
+        if (isV) { moStats[ym].v++; daySet.add(l.date); }
+        else if (isN) { moStats[ym].n++; daySet.add(l.date); }
+        else if (isIz) { moStats[ym].iz++; }
+        if (grpMap.has(gid) && (isV || isN)) {
+          if (isV) grpMap.get(gid).m[ym].v++; else grpMap.get(gid).m[ym].n++;
+        }
+        if (ym === ym0 && info && (isV || isN)) {
+          let cs = curStMap.get(info.id);
+          if (!cs) { cs = { ...info, v: 0, n: 0 }; curStMap.set(info.id, cs); }
+          if (isV) cs.v++; else cs.n++;
+        }
+      }
+      moStats[ym].activeDays = daySet.size;
+    }
+  }
+
+  const finalizeMo = (ym) => {
+    const s = moStats[ym];
+    const tot = s.v + s.n;
+    return {
+      ym, label: s.label, v: s.v, n: s.n, iz: s.iz, tot,
+      activeDays: s.activeDays, source: s.source,
+      pct: tot > 0 ? Number(((s.v / tot) * 100).toFixed(1)) : 0
+    };
+  };
+
+  const m2 = finalizeMo(ym2), m1 = finalizeMo(ym1), m0 = finalizeMo(ym0);
+  const deltaVs1 = (m1.tot > 0 && m0.tot > 0) ? Number((m0.pct - m1.pct).toFixed(1)) : null;
+  const deltaVs2 = (m2.tot > 0 && m0.tot > 0) ? Number((m0.pct - m2.pct).toFixed(1)) : null;
+
+  const grpRows = [];
+  let champGroup = null, riserVs2 = null, riserVs1 = null;
+  grpMap.forEach(g => {
+    const t2 = g.m[ym2].v + g.m[ym2].n, t1 = g.m[ym1].v + g.m[ym1].n, t0 = g.m[ym0].v + g.m[ym0].n;
+    const p2 = t2 > 0 ? Number(((g.m[ym2].v / t2) * 100).toFixed(1)) : null;
+    const p1 = t1 > 0 ? Number(((g.m[ym1].v / t1) * 100).toFixed(1)) : null;
+    const p0 = t0 > 0 ? Number(((g.m[ym0].v / t0) * 100).toFixed(1)) : null;
+    const d1 = (p0 !== null && p1 !== null) ? Number((p0 - p1).toFixed(1)) : null;
+    const d2 = (p0 !== null && p2 !== null) ? Number((p0 - p2).toFixed(1)) : null;
+    const row = { ...g, p2, p1, p0, d1, d2, curV: g.m[ym0].v, curN: g.m[ym0].n };
+    grpRows.push(row);
+    if (p0 !== null && (!champGroup || p0 > champGroup.p0 || (p0 === champGroup.p0 && row.curV > champGroup.curV))) champGroup = row;
+    if (d2 !== null && (!riserVs2 || d2 > riserVs2.d2 || (d2 === riserVs2.d2 && p0 > riserVs2.p0))) riserVs2 = row;
+    if (d1 !== null && (!riserVs1 || d1 > riserVs1.d1 || (d1 === riserVs1.d1 && p0 > riserVs1.p0))) riserVs1 = row;
+  });
+  grpRows.sort((a, b) => ((b.p0 ?? -1) - (a.p0 ?? -1)) || (b.curV - a.curV));
+
+  const minStarDays = Math.max(3, Math.floor((m0.activeDays || 10) * 0.55));
+  const sifirStars = [];
+  curStMap.forEach(st => {
+    if (st.n === 0 && st.v >= minStarDays) sifirStars.push(st);
+  });
+  sifirStars.sort((a, b) => (b.v - a.v) || a.name.localeCompare(b.name, "tr"));
+
+  return {
+    sectionMode: sec,
+    secLabel: sec === "hafizlik" ? "Hafızlık & Hafızlık B Bölümü" : "Hazırlık Ezber Bölümü",
+    m2, m1, m0, deltaVs1, deltaVs2,
+    grpRows, champGroup, topRiser: riserVs2 || riserVs1,
+    riserBasis: riserVs2 ? "2 Ay Önceye Göre" : "Geçen Aya Göre",
+    sifirStars, printDateTr: formatTurkishDate(getTodayISO())
+  };
+};
+
+// Redesigned Executive Mobile Dashboard for Aylık Rapor
+refreshAylikRaporDashboard64 = async function () {
+  const box = $("aylikRaporDashboardBox");
+  if (!box) return;
+  const targetYm = ($("aylikRaporMonthInp") && $("aylikRaporMonthInp").value) || getTodayISO().slice(0, 7);
+  box.innerHTML = `<div class="privacy-mini-note" style="text-align:center;padding:20px;">⏳ ${escHtml(formatYearMonthTr64(targetYm))} ve önceki 2 ay verileri yükleniyor...</div>`;
+  try {
+    const rep = await computeMonthly3MoReport64(targetYm, aylikActiveSection65);
+    const fmtD = (d) => d === null ? "—" : `${d >= 0 ? "+" : ""}${d}% ${d > 0 ? "▲" : (d < 0 ? "▼" : "•")}`;
+    const moCard = (tag, mo, isCur) => `<div class="aylik65-mo-box ${isCur ? "is-cur" : ""}">
+      <div class="aylik65-mo-tag">${tag}</div>
+      <div class="aylik65-mo-name">${escHtml(mo.label)}</div>
+      <div class="aylik65-mo-pct">${mo.tot > 0 ? `%${mo.pct}` : "—"}</div>
+      <div class="aylik65-mo-bar"><i style="width:${mo.tot > 0 ? Math.min(100, mo.pct) : 0}%;"></i></div>
+      <div class="aylik65-mo-sub">${mo.v}/${mo.tot || 0} Verdi</div>
+    </div>`;
+
+    box.innerHTML = `
+      <div class="aylik65-hero-banner">
+        <div class="aylik65-hero-top">
+          <div>
+            <div class="aylik65-hero-kicker">3 AYLIK GELİŞİM KARŞILAŞTIRMASI</div>
+            <div class="aylik65-hero-title">${escHtml(rep.secLabel)}</div>
+          </div>
+          <span class="aylik65-hero-pill">${escHtml(rep.m0.label)}</span>
+        </div>
+        <div class="aylik65-3mo-grid">
+          ${moCard("2 AY ÖNCE", rep.m2, false)}
+          ${moCard("GEÇEN AY", rep.m1, false)}
+          ${moCard("SEÇİLİ AY", rep.m0, true)}
+        </div>
+        <div class="aylik65-delta-strip">
+          <div class="aylik65-delta-chip ${rep.deltaVs1 !== null && rep.deltaVs1 < 0 ? "is-down" : ""}">Geçen Aya Göre: ${escHtml(fmtD(rep.deltaVs1))}</div>
+          <div class="aylik65-delta-chip ${rep.deltaVs2 !== null && rep.deltaVs2 < 0 ? "is-down" : ""}">2 Ay Önceye Göre: ${escHtml(fmtD(rep.deltaVs2))}</div>
+        </div>
+      </div>
+
+      <div class="aylik65-awards">
+        <div class="aylik65-award-box">
+          <div class="aylik65-aw-k">🏆 Ayın Şampiyon Grubu</div>
+          <div class="aylik65-aw-v">${rep.champGroup ? `${escHtml(rep.champGroup.title)} (%${rep.champGroup.p0})` : "Kayıt yok"}</div>
+          <div class="aylik65-aw-s">${rep.champGroup ? `${rep.champGroup.curV} Ders Verdi` : "Seçili ayda veri yok"}</div>
+        </div>
+        <div class="aylik65-award-box is-blue">
+          <div class="aylik65-aw-k">🚀 En Çok Yükselen</div>
+          <div class="aylik65-aw-v">${rep.topRiser ? `${escHtml(rep.topRiser.title)} (${escHtml(fmtD(rep.topRiser.d2 !== null ? rep.topRiser.d2 : rep.topRiser.d1))})` : "Hazırlanıyor"}</div>
+          <div class="aylik65-aw-s">${escHtml(rep.riserBasis)}</div>
+        </div>
+      </div>
+
+      <div class="aylik65-panel">
+        <div class="aylik65-panel-head">
+          <span>🏅 Grup Bazlı 3 Aylık Tablo</span>
+          <span style="font-size:0.7rem;color:#64748b;">${escHtml(rep.m2.label.split(" ")[0])} → ${escHtml(rep.m1.label.split(" ")[0])} → ${escHtml(rep.m0.label.split(" ")[0])}</span>
+        </div>
+        <table class="aylik-grp-tbl-64">
+          <thead>
+            <tr>
+              <th>Grup</th>
+              <th>${escHtml(rep.m2.label.split(" ")[0])}</th>
+              <th>${escHtml(rep.m1.label.split(" ")[0])}</th>
+              <th>${escHtml(rep.m0.label.split(" ")[0])}</th>
+              <th>Fark</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rep.grpRows.map((g, idx) => {
+              const dVal = g.d2 !== null ? g.d2 : g.d1;
+              return `<tr>
+                <td>${idx === 0 && g.p0 !== null ? "🏆 " : ""}${escHtml(g.title)}</td>
+                <td>${g.p2 !== null ? `%${g.p2}` : "—"}</td>
+                <td>${g.p1 !== null ? `%${g.p1}` : "—"}</td>
+                <td style="color:#0a2640;font-weight:900;">${g.p0 !== null ? `%${g.p0}` : "—"}</td>
+                <td style="color:${dVal !== null && dVal < 0 ? "#c2410c" : "#15803d"};">${escHtml(fmtD(dVal))}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="aylik65-panel">
+        <div class="aylik65-panel-head">
+          <span>🌟 Sıfır Zayiat Yıldızları</span>
+          <span style="font-size:0.74rem;color:#92400e;">${rep.sifirStars.length} Talebe</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          ${rep.sifirStars.length
+            ? rep.sifirStars.slice(0, 18).map(s => `<span style="padding:4px 9px;border-radius:99px;background:#fffbeb;border:1px solid #d9b55c;font-size:0.72rem;font-weight:800;color:#0a2640;">★ ${escHtml(s.name)} <small style="color:#64748b;">(${escHtml(s.groupTitle)} • ${s.v}g)</small></span>`).join("")
+            : `<div class="privacy-mini-note">Bu ay sıfır zayiat kaydı bulunamadı.</div>`}
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    box.innerHTML = `<div class="privacy-mini-note" style="color:#b91c1c;padding:12px;">⚠️ Rapor yüklenemedi: ${escHtml(err.message || err)}</div>`;
+  }
+};
+
+// Update openMonthlyMadingPosterModal64 to pass aylikActiveSection65 (separated Hafızlık vs Hazırlık!)
+openMonthlyMadingPosterModal64 = async function (triggerBtn) {
+  if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = "⏳ Mading Panosu Hazırlanıyor..."; }
+  try {
+    const targetYm = ($("aylikRaporMonthInp") && $("aylikRaporMonthInp").value) || getTodayISO().slice(0, 7);
+    const rep = await computeMonthly3MoReport64(targetYm, aylikActiveSection65);
+
+    await ensurePdfLibsLoaded();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready.catch(() => {});
+    const logoDataUrl = await loadLogoDataUrl();
+
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:-10000px;top:0;z-index:-1;pointer-events:none;";
+    document.body.appendChild(host);
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+    let imgData = "", pngBlob = null;
+    try {
+      host.innerHTML = buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl);
+      const pageEl = host.firstElementChild;
+      const canvas = await window.html2canvas(pageEl, { scale: 2.3, useCORS: true, backgroundColor: "#fffdf7", width: 794, height: 1123 });
+      imgData = canvas.toDataURL("image/jpeg", 0.95);
+      pngBlob = await canvasToPngBlob(canvas);
+      pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+    } finally {
+      host.remove();
+    }
+
+    const secTag = aylikActiveSection65 === "hazirlik" ? "Hazirlik" : "Hafizlik";
+    const baseName = `Jhenaidah_Farukiye_${secTag}_Mading_${targetYm}`;
+    _lastGeneratedPdfBlob = pdf.output("blob");
+    _lastGeneratedPdfName = `${baseName}.pdf`;
+    _lastGeneratedImageBlobs = pngBlob ? [pngBlob] : [];
+    _lastGeneratedImageBaseName = baseName;
+
+    if ($("weeklyPdfModalTitle")) $("weeklyPdfModalTitle").textContent = `📊 ${rep.m0.label} • ${secTag} Mading Panosu`;
+    if ($("weeklyPdfPreviewWrap")) $("weeklyPdfPreviewWrap").innerHTML = `<img src="${imgData}" alt="Aylık Mading Panosu" class="pdf-preview-img" />`;
+    if ($("weeklyWaCaptionInput")) $("weeklyWaCaptionInput").value = buildMonthlyWaCaption64(rep);
+    $("weeklyPdfModal").classList.remove("hidden");
+  } catch (err) {
+    showToast("⚠️ Aylık pano oluşturulamadı: " + (err.message || err));
+  } finally {
+    if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = "🖼️ Mading Panosu Oluştur (A4 PDF • HD Foto • WA Metni)"; }
+  }
+};
+
+
+// ============================================================================
+// PART B: DAİMİ İŞLEMLERİ -> 🏅 AYLIK KONTROL & SINAV BELGESİ (WA FOTO + SERTİFİKA PDF)
+// ============================================================================
+let sinavRecords65 = [];
+
+function mapSinavDurumBn65(raw) {
+  const s = String(raw || "").trim().toLowerCase();
+  if (!s) return "—";
+  if (s.includes("çok iyi") || s.includes("cok iyi") || s.includes("pekiyi") || s.includes("mükemmel")) return "খুব ভালো";
+  if (s.includes("iyi") || s.includes("başarılı") || s.includes("muvaffak") && !s.includes("değil") && !s.includes("degil")) return "ভালো";
+  if (s.includes("orta") || s.includes("idare")) return "মাঝামাঝি";
+  if (s.includes("zayıf") || s.includes("zayif") || s.includes("değil") || s.includes("degil") || s.includes("başarısız")) return "দুর্বল";
+  return raw;
+}
+
+function fmtExcelDateSimple65(val) {
+  if (val === null || val === undefined || val === "") return "—";
+  if (typeof val === "number" && val > 20000 && val < 80000) {
+    const dt = new Date(Math.round((val - 25569) * 86400 * 1000));
+    const months = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+    return `${dt.getUTCDate()} ${months[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`;
+  }
+  return String(val).trim();
+}
+
+function parseSinavExcelMatrix65(matrix) {
+  if (!Array.isArray(matrix) || !matrix.length) return [];
+  // Locate header row containing "Adı Soyadı" or "Soru-1"
+  let hdrRow = 1;
+  for (let r = 0; r < Math.min(8, matrix.length); r++) {
+    const joined = (matrix[r] || []).map(x => String(x || "").toLowerCase()).join("|");
+    if (joined.includes("adı soyadı") || joined.includes("adi soyadi") || joined.includes("soru-1")) {
+      hdrRow = r;
+      break;
+    }
+  }
+  const startRow = hdrRow + 2; // Row after sub-header (EZBER PUANI / KIRAAT PUANI)
+  const out = [];
+
+  for (let r = startRow; r < matrix.length; r++) {
+    const row = matrix[r] || [];
+    const sn = String(row[1] ?? "").trim();
+    const hoca = String(row[2] ?? "").trim();
+    const name = String(row[3] ?? "").trim();
+    const katilma = String(row[7] ?? "").trim();
+    const q1e = row[12], q1k = row[13], q2e = row[14], q2k = row[15], q3e = row[16], q3k = row[17], q4e = row[18], q4k = row[19], q5e = row[20], q5k = row[21];
+    const hasScores = [q1e, q1k, q2e, q2k, q3e, q3k, q4e, q4k, q5e, q5k].some(v => v !== "" && v !== null && v !== undefined && !isNaN(Number(v)));
+    if (!name && !hasScores) continue;
+
+    const toN = (v) => (v === "" || v === null || v === undefined || isNaN(Number(v))) ? "" : Number(v);
+    const qs = [
+      { e: toN(q1e), k: toN(q1k) },
+      { e: toN(q2e), k: toN(q2k) },
+      { e: toN(q3e), k: toN(q3k) },
+      { e: toN(q4e), k: toN(q4k) },
+      { e: toN(q5e), k: toN(q5k) }
+    ];
+    const sumE = qs.reduce((a, q) => a + (Number(q.e) || 0), 0);
+    const sumK = qs.reduce((a, q) => a + (Number(q.k) || 0), 0);
+    const totE = toN(row[22]) !== "" ? Number(row[22]) : sumE;
+    const totK = toN(row[23]) !== "" ? Number(row[23]) : sumK;
+    const totP = toN(row[24]) !== "" ? Number(row[24]) : (totE + totK);
+
+    // Match phone/group from app database if available
+    const matchedSt = name ? students.find(s => normName(s.name) === normName(name)) : null;
+    const matchedGrp = matchedSt ? groups.find(g => g.id === matchedSt.group) : null;
+
+    out.push({
+      uid: "sv_" + r + "_" + out.length,
+      sn: sn || String(out.length + 1),
+      hoca: hoca || (matchedGrp && matchedGrp.leader) || "",
+      name: name || `Talebe #${sn || (out.length + 1)}`,
+      startDate: fmtExcelDateSimple65(row[4]),
+      duration: String(row[5] ?? "").trim() || "—",
+      prevResult: String(row[6] ?? "").trim() || "—",
+      katilma: katilma || "KATILDI",
+      cuz: String(row[8] ?? "").trim() || (matchedSt ? String(matchedSt.juz) : "—"),
+      tur: String(row[9] ?? "").trim() || (matchedSt ? String(matchedSt.tur) : "—"),
+      yeni: String(row[10] ?? "").trim() || "—",
+      eski: String(row[11] ?? "").trim() || "—",
+      qs, totE, totK, totP,
+      durum: String(row[25] ?? "").trim(),
+      note: String(row[26] ?? "").trim(),
+      idNo: (matchedSt && matchedSt.id) ? String(matchedSt.id) : "",
+      waPhone: (matchedSt && matchedSt.waPhone) ? String(matchedSt.waPhone) : ""
+    });
+  }
+  return out;
+}
+
+function buildSinavCertHtml65(rec, sfLogoUrl) {
+  const cfg = getKarneCfg65();
+  const examDate = ($("sinavExamDateInp65")?.value || "০৯ নভেম্বর ২০২৬").trim();
+  const division = ($("sinavDivSel65")?.value || "HAFIZLIK").trim();
+  const prevBn = mapSinavDurumBn65(rec.prevResult);
+  const durumBn = mapSinavDurumBn65(rec.durum) || (rec.totP >= 90 ? "খুব ভালো" : (rec.totP >= 80 ? "ভালো" : (rec.totP >= 65 ? "মাঝামাঝি" : "দুর্বল")));
+
+  const logoBlock = sfLogoUrl
+    ? `<img src="${sfLogoUrl}" alt="Smart Foundation" style="height:68px;width:auto;object-fit:contain;display:block;margin:0 auto 4px;" />`
+    : "";
+
+  const qCellsTop = rec.qs.map((q) => `
+    <td style="border:1.4px solid #1e3a5f;padding:9px 4px;text-align:center;font-size:15px;font-weight:800;color:#0a2640;">${q.e !== "" ? escHtml(String(q.e)) : "—"}</td>
+    <td style="border:1.4px solid #1e3a5f;padding:9px 4px;text-align:center;font-size:15px;font-weight:800;color:#0f766e;">${q.k !== "" ? escHtml(String(q.k)) : "—"}</td>
+  `).join("");
+
+  return `<div style="width:794px;height:1123px;overflow:hidden;box-sizing:border-box;padding:28px 34px 24px;background:linear-gradient(180deg,#fffdf8 0%,#fbf7ec 100%);color:#18232e;font-family:'Hind Siliguri','Outfit',sans-serif;display:flex;flex-direction:column;border:8px double #0a2640;position:relative;">
+    <div style="position:absolute;inset:10px;border:1.5px solid #c7993b;pointer-events:none;"></div>
+
+    <!-- HEADER: SMART FOUNDATION + JHENAIDAH FARUKIYA -->
+    <div style="text-align:center;padding-bottom:12px;border-bottom:2.5px solid #c7993b;margin-bottom:16px;">
+      ${logoBlock}
+      <div style="font-family:'Outfit',sans-serif;font-size:25px;font-weight:900;color:#0a2640;letter-spacing:1.4px;">${escHtml(cfg.inst)}</div>
+      <div style="font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;color:#64748b;letter-spacing:0.8px;margin-top:1px;">Towards A Wise And Faithful Generation</div>
+      <div style="display:inline-block;margin-top:9px;padding:6px 28px;border-radius:99px;background:linear-gradient(135deg,#0a2640,#12436b);border:1.8px solid #c7993b;color:#fef08a;font-size:19px;font-weight:800;">মাসিক মূল্যায়ন প্রতিবেদন</div>
+    </div>
+
+    <!-- STUDENT INFO TABLE -->
+    <div style="background:#ffffff;border:1.6px solid #d9c593;border-radius:12px;padding:12px 18px;margin-bottom:16px;">
+      <table style="width:100%;border-collapse:collapse;font-size:14.5px;">
+        <tr>
+          <td style="width:34%;padding:5px 4px;font-weight:700;color:#475569;">শিক্ষার্থীর নাম</td>
+          <td style="padding:5px 4px;font-weight:900;color:#0a2640;font-size:16px;">: ${escHtml(rec.name)}</td>
+          <td style="width:28%;padding:5px 4px;text-align:right;font-weight:700;color:#0f766e;">${rec.idNo ? `আইডি নম্বর: ${escHtml(rec.idNo)}` : ""}</td>
+        </tr>
+        <tr>
+          <td style="padding:5px 4px;font-weight:700;color:#475569;">প্রতিষ্ঠানের নাম</td>
+          <td colspan="2" style="padding:5px 4px;font-weight:800;color:#0a2640;">: ${escHtml(cfg.inst)}</td>
+        </tr>
+        <tr>
+          <td style="padding:5px 4px;font-weight:700;color:#475569;">বিভাগ</td>
+          <td colspan="2" style="padding:5px 4px;font-weight:800;color:#0a2640;">: ${escHtml(division)}</td>
+        </tr>
+        <tr>
+          <td style="padding:5px 4px;font-weight:700;color:#475569;">শ্রেণি শিক্ষক</td>
+          <td colspan="2" style="padding:5px 4px;font-weight:800;color:#0a2640;">: ${escHtml(rec.hoca || "—")}</td>
+        </tr>
+        <tr>
+          <td style="padding:5px 4px;font-weight:700;color:#475569;">হিফজ শুরুর তারিখ</td>
+          <td colspan="2" style="padding:5px 4px;font-weight:700;color:#1e293b;">: ${escHtml(rec.startDate)}</td>
+        </tr>
+        <tr>
+          <td style="padding:5px 4px;font-weight:700;color:#475569;">হিফজের সময়কাল</td>
+          <td colspan="2" style="padding:5px 4px;font-weight:700;color:#1e293b;">: ${escHtml(rec.duration)}</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- EXAM DETAILS SECTION -->
+    <div style="background:#ffffff;border:1.6px solid #d9c593;border-radius:12px;padding:12px 18px;margin-bottom:16px;">
+      <div style="font-size:16px;font-weight:800;color:#0a2640;padding-bottom:6px;border-bottom:1.5px dashed #d9c593;margin-bottom:8px;">
+        ❖ পরীক্ষা সংক্রান্ত বিবরণ (${escHtml(examDate)})
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:14.5px;">
+        <tr>
+          <td style="width:36%;padding:4px 4px;font-weight:700;color:#475569;">পারা</td>
+          <td style="width:16%;padding:4px 4px;font-weight:800;color:#0a2640;">: ${escHtml(rec.cuz)}</td>
+          <td style="width:32%;padding:4px 4px;font-weight:700;color:#475569;">তুর</td>
+          <td style="padding:4px 4px;font-weight:800;color:#0a2640;">: ${escHtml(rec.tur)}</td>
+        </tr>
+        <tr>
+          <td style="padding:4px 4px;font-weight:700;color:#475569;">নতুন পৃষ্ঠা</td>
+          <td style="padding:4px 4px;font-weight:800;color:#0a2640;">: ${escHtml(rec.yeni)}</td>
+          <td style="padding:4px 4px;font-weight:700;color:#475569;">পুরান পৃষ্ঠা</td>
+          <td style="padding:4px 4px;font-weight:800;color:#0a2640;">: ${escHtml(rec.eski)}</td>
+        </tr>
+        <tr>
+          <td style="padding:4px 4px;font-weight:700;color:#475569;">পূর্ববর্তী সেমিস্টারের গড় ফলাফল</td>
+          <td colspan="3" style="padding:4px 4px;font-weight:800;color:#0f766e;">: ${escHtml(prevBn)}</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- 5-QUESTION SCORE TABLE (FIXED: প্রশ্ন-১, প্রশ্ন-২, প্রশ্ন-৩, প্রশ্ন-৪, প্রশ্ন-৫!) -->
+    <div style="margin-bottom:16px;">
+      <table style="width:100%;border-collapse:collapse;background:#ffffff;">
+        <thead>
+          <tr style="background:#0a2640;color:#fef08a;font-size:13.5px;">
+            <th colspan="2" style="border:1.4px solid #0a2640;padding:8px 4px;">প্রশ্ন-১ (১০)</th>
+            <th colspan="2" style="border:1.4px solid #0a2640;padding:8px 4px;">প্রশ্ন-২ (১০)</th>
+            <th colspan="2" style="border:1.4px solid #0a2640;padding:8px 4px;">প্রশ্ন-৩ (১০)</th>
+            <th colspan="2" style="border:1.4px solid #0a2640;padding:8px 4px;">প্রশ্ন-৪ (১০)</th>
+            <th colspan="2" style="border:1.4px solid #0a2640;padding:8px 4px;">প্রশ্ন-৫ (১০)</th>
+            <th rowspan="2" style="border:1.4px solid #0a2640;padding:8px 6px;background:#12436b;color:#ffffff;">মোট<br/>(১০০)</th>
+          </tr>
+          <tr style="background:#f3ebd6;color:#0a2640;font-size:12px;">
+            <th style="border:1.4px solid #1e3a5f;padding:6px 2px;">মুখস্ত</th><th style="border:1.4px solid #1e3a5f;padding:6px 2px;">কেরাত</th>
+            <th style="border:1.4px solid #1e3a5f;padding:6px 2px;">মুখস্ত</th><th style="border:1.4px solid #1e3a5f;padding:6px 2px;">কেরাত</th>
+            <th style="border:1.4px solid #1e3a5f;padding:6px 2px;">মুখস্ত</th><th style="border:1.4px solid #1e3a5f;padding:6px 2px;">কেরাত</th>
+            <th style="border:1.4px solid #1e3a5f;padding:6px 2px;">মুখস্ত</th><th style="border:1.4px solid #1e3a5f;padding:6px 2px;">কেরাত</th>
+            <th style="border:1.4px solid #1e3a5f;padding:6px 2px;">মুখস্ত</th><th style="border:1.4px solid #1e3a5f;padding:6px 2px;">কেরাত</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            ${qCellsTop}
+            <td style="border:1.4px solid #1e3a5f;padding:9px 6px;text-align:center;font-size:19px;font-weight:900;color:#0a2640;background:#fffbeb;">${escHtml(String(rec.totP))}</td>
+          </tr>
+          <tr>
+            <td colspan="5" style="border:1.4px solid #1e3a5f;padding:9px 10px;background:#faf6ea;font-size:14px;font-weight:800;color:#0a2640;text-align:center;">মুখস্ত মোট: ${escHtml(String(rec.totE))}/50 &nbsp;|&nbsp; কেরাত মোট: ${escHtml(String(rec.totK))}/50</td>
+            <td colspan="3" style="border:1.4px solid #1e3a5f;padding:9px 10px;background:#0a2640;color:#fde68a;font-size:14.5px;font-weight:800;text-align:center;">সামগ্রিক অগ্রগতি</td>
+            <td colspan="3" style="border:1.4px solid #1e3a5f;padding:9px 10px;background:#f0fdf4;color:#166534;font-size:16px;font-weight:900;text-align:center;">${escHtml(durumBn)}</td>
+          </tr>
+        </tbody>
+      </table>
+      ${rec.note ? `<div style="margin-top:10px;padding:10px 14px;border-radius:10px;background:#fffdf4;border:1.4px solid #d9b55c;font-size:13.5px;color:#334155;"><strong>শিক্ষকের মন্তব্য (Açıklama):</strong> ${escHtml(rec.note)}</div>` : ""}
+    </div>
+
+    <!-- CLOSING DUA & SIGNATURES -->
+    <div style="margin-top:auto;">
+      <div style="background:#faf6ea;border:1.6px solid #c7993b;border-radius:12px;padding:13px 20px;text-align:center;font-size:15px;font-weight:700;color:#0a2640;line-height:1.6;margin-bottom:44px;">
+        মহান আল্লাহ তা'য়ালা পবিত্র কুরআনুল কারিমকে শিক্ষা করার, মুখস্ত করার এবং উম্মতে মোহাম্মাদকে শিক্ষা দেওয়ার জন্য তৌফিক দান করুন আমিন, আমিন ইয়া রাব্বাল 'আলামিন।
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:0 26px;">
+        <div style="text-align:center;min-width:190px;">
+          <div style="border-top:1.8px solid #0a2640;padding-top:6px;font-size:15px;font-weight:800;color:#0a2640;">গ্রুপ শিক্ষক</div>
+          <div style="font-size:13px;font-weight:700;color:#475569;">ফারুকিয়া স্মার্ট মাদরাসা</div>
+        </div>
+        <div style="text-align:center;min-width:190px;">
+          <div style="border-top:1.8px solid #0a2640;padding-top:6px;font-size:15px;font-weight:800;color:#0a2640;">প্রধান শিক্ষক</div>
+          <div style="font-size:13px;font-weight:700;color:#475569;">ফারুকিয়া স্মার্ট মাদরাসা</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildSinavWaCaption65(rec) {
+  const examDate = ($("sinavExamDateInp65")?.value || "০৯ নভেম্বর ২০২৬").trim();
+  const durumBn = mapSinavDurumBn65(rec.durum);
+  return [
+    `🏅 *ঝিনাইদহ ফারুকিয়া স্মার্ট মাদরাসা*`,
+    `📜 *মাসিক মূল্যায়ন প্রতিবেদন (${examDate})*`,
+    ``,
+    `👤 *শিক্ষার্থী:* ${rec.name}`,
+    `👨‍🏫 *শ্রেণি শিক্ষক:* ${rec.hoca || "—"}`,
+    `📖 *পারা / তুর:* পারা ${rec.cuz} • তুর ${rec.tur}`,
+    `📊 *ফলাফল:* মুখস্ত ${rec.totE}/50 • কেরাত ${rec.totK}/50 • *মোট ${rec.totP}/100*`,
+    `⭐ *সামগ্রিক অগ্রগতি:* ${durumBn}`,
+    rec.note ? `📝 *মন্তব্য:* ${rec.note}` : "",
+    ``,
+    `🤲 _মহান আল্লাহ তা'য়ালা পবিত্র কুরআনুল কারিম মুখস্ত করার তৌফিক দান করুন, আমিন।_`
+  ].filter(Boolean).join("\n");
+}
+
+function getFilteredSinavRecords65() {
+  const gf = $("sinavGrpFilterSel65")?.value || "ALL";
+  const q = normName($("sinavSearchInp65")?.value || "");
+  return sinavRecords65.filter(r => {
+    if (gf !== "ALL" && r.hoca !== gf) return false;
+    if (q && !normName(r.name).includes(q) && !normName(r.hoca).includes(q)) return false;
+    return true;
+  });
+}
+
+function renderSinavList65() {
+  const box = $("sinavStudentsList65");
+  if (!box) return;
+  const list = getFilteredSinavRecords65();
+  if ($("sinavDownloadAllPdfBtn65")) $("sinavDownloadAllPdfBtn65").disabled = !list.length;
+  if (!list.length) {
+    box.innerHTML = `<div class="privacy-mini-note" style="text-align:center;padding:18px;">Listelenecek sınav kaydı yok. Excel yükleyin veya manuel ekleyin.</div>`;
+    return;
+  }
+  box.innerHTML = list.map(r => `
+    <div class="sinav65-card">
+      <div class="sinav65-card-top">
+        <div>
+          <div class="sinav65-st-name">${escHtml(r.sn)}. ${escHtml(r.name)}</div>
+          <div class="sinav65-st-meta">👨‍🏫 ${escHtml(r.hoca || "—")} • Cüz ${escHtml(r.cuz)} / Tur ${escHtml(r.tur)} • ${escHtml(r.durum || mapSinavDurumBn65(r.durum))}</div>
+        </div>
+        <span class="sinav65-score-badge">${escHtml(String(r.totP))}/100</span>
+      </div>
+      <div class="sinav65-q-strip">
+        ${r.qs.map((q, qi) => `<div class="sinav65-q-cell"><small>S-${qi + 1}</small>${q.e === "" ? "-" : q.e}/${q.k === "" ? "-" : q.k}</div>`).join("")}
+      </div>
+      ${r.note ? `<div class="privacy-mini-note" style="margin-bottom:7px;">📝 ${escHtml(r.note)}</div>` : ""}
+      <div class="sinav65-actions">
+        <button type="button" class="st-btn" data-sinav-edit="${escHtml(r.uid)}">✏️ Düzenle</button>
+        <button type="button" class="btn btn-wa btn-sm" data-sinav-share="${escHtml(r.uid)}">🖼️ Önizle / WA / PDF</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function openSinavSinglePreview65(rec) {
+  showToast("⏳ Sertifika hazırlanıyor...");
+  try {
+    await ensurePdfLibsLoaded();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready.catch(() => {});
+    const sfLogo = await loadSmartFoundationLogoDataUrl65();
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:-10000px;top:0;z-index:-1;pointer-events:none;";
+    document.body.appendChild(host);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+    let imgData = "", pngBlob = null;
+    try {
+      host.innerHTML = buildSinavCertHtml65(rec, sfLogo);
+      const canvas = await window.html2canvas(host.firstElementChild, { scale: 2.2, useCORS: true, backgroundColor: "#fffdf8", width: 794, height: 1123 });
+      imgData = canvas.toDataURL("image/jpeg", 0.95);
+      pngBlob = await canvasToPngBlob(canvas);
+      pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+    } finally { host.remove(); }
+
+    const safeNm = rec.name.replace(/[^a-zA-Z0-9ğüşöçıİĞÜŞÖÇ]+/g, "_").slice(0, 32) || "Talebe";
+    _lastGeneratedPdfBlob = pdf.output("blob");
+    _lastGeneratedPdfName = `Sinav_Belgesi_${safeNm}.pdf`;
+    _lastGeneratedImageBlobs = pngBlob ? [pngBlob] : [];
+    _lastGeneratedImageBaseName = `Sinav_Belgesi_${safeNm}`;
+
+    if ($("weeklyPdfModalTitle")) $("weeklyPdfModalTitle").textContent = `🏅 ${rec.name} • Sınav Sertifikası`;
+    if ($("weeklyPdfPreviewWrap")) $("weeklyPdfPreviewWrap").innerHTML = `<img src="${imgData}" alt="Sınav Belgesi" class="pdf-preview-img" />`;
+    if ($("weeklyWaCaptionInput")) $("weeklyWaCaptionInput").value = buildSinavWaCaption65(rec);
+    $("weeklyPdfModal").classList.remove("hidden");
+  } catch (err) {
+    showToast("⚠️ Sertifika oluşturulamadı: " + (err.message || err));
+  }
+}
+
+async function downloadAllSinavCertPdf65() {
+  const list = getFilteredSinavRecords65();
+  if (!list.length) return;
+  const btn = $("sinavDownloadAllPdfBtn65");
+  if (btn) { btn.disabled = true; btn.textContent = `⏳ 0/${list.length} Hazırlanıyor...`; }
+  try {
+    await ensurePdfLibsLoaded();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready.catch(() => {});
+    const sfLogo = await loadSmartFoundationLogoDataUrl65();
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:-10000px;top:0;z-index:-1;pointer-events:none;";
+    document.body.appendChild(host);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+    try {
+      for (let i = 0; i < list.length; i++) {
+        if (btn) btn.textContent = `⏳ ${i + 1}/${list.length} Sertifika...`;
+        host.innerHTML = buildSinavCertHtml65(list[i], sfLogo);
+        const canvas = await window.html2canvas(host.firstElementChild, { scale: 2.0, useCORS: true, backgroundColor: "#fffdf8", width: 794, height: 1123 });
+        const imgData = canvas.toDataURL("image/jpeg", 0.93);
+        if (i > 0) pdf.addPage("a4", "portrait");
+        pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+      }
+    } finally { host.remove(); }
+
+    const blob = pdf.output("blob");
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Jhenaidah_Farukiye_Aylik_Sinav_Sertifikalari_${getTodayISO()}.pdf`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(`✅ ${list.length} talebenin sertifika PDF'i indirildi!`);
+  } catch (err) {
+    showToast("⚠️ Toplu PDF hatası: " + (err.message || err));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "🖨️ Tümünü Sertifika PDF İndir"; }
+  }
+}
+
+if ($("menuDaimiSinavBtn")) {
+  $("menuDaimiSinavBtn").addEventListener("click", () => {
+    navigateTo($("pageSinavBelgesi65"));
+    renderSinavList65();
+  });
+}
+if ($("backFromSinavBelgesiBtn65")) {
+  $("backFromSinavBelgesiBtn65").addEventListener("click", () => navigateTo(pageHome));
+}
+if ($("sinavExcelFileInp65")) {
+  $("sinavExcelFileInp65").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      let matrix = [];
+      if (/\.csv$/i.test(file.name)) {
+        const text = await file.text();
+        matrix = text.split(/\r?\n/).map(l => l.split(l.includes(";") && !l.includes(",") ? ";" : ",").map(c => c.replace(/^"|"$/g, "").trim()));
+      } else {
+        await ensureXlsxLibLoaded();
+        const wb = window.XLSX.read(await file.arrayBuffer(), { type: "array" });
+        matrix = window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+      }
+      sinavRecords65 = parseSinavExcelMatrix65(matrix);
+      const hocas = Array.from(new Set(sinavRecords65.map(r => r.hoca).filter(Boolean)));
+      if ($("sinavGrpFilterSel65")) {
+        $("sinavGrpFilterSel65").innerHTML = `<option value="ALL">Tüm Gruplar (${sinavRecords65.length})</option>` + hocas.map(h => `<option value="${escHtml(h)}">${escHtml(h)}</option>`).join("");
+      }
+      if ($("sinavStatusNote65")) $("sinavStatusNote65").textContent = `✅ ${sinavRecords65.length} talebe kaydı yüklendi (${file.name}).`;
+      renderSinavList65();
+      showToast(`✅ ${sinavRecords65.length} sınav kaydı okundu!`);
+    } catch (err) {
+      showToast("⚠️ Excel okunamadı: " + (err.message || err));
+    } finally { e.target.value = ""; }
+  });
+}
+if ($("sinavAddManualBtn65")) {
+  $("sinavAddManualBtn65").addEventListener("click", () => {
+    const nm = prompt("Talebe Adı Soyadı:", "");
+    if (!nm || !nm.trim()) return;
+    const hc = prompt("Grup Hocası:", "") || "";
+    const cz = prompt("Son Verdiği Cüz / Tur (Örn: 12 / 10):", "12 / 10") || "";
+    const cp = cz.split("/").map(x => x.trim());
+    const sc = prompt("5 Soru Ezber+Kıraat puanları (10 sayı, virgülle: Örn 8,8,8,8,8,8,8,8,8,8):", "8,8,8,8,8,8,8,8,8,8") || "";
+    const nums = sc.split(",").map(x => Number(x.trim()) || 0);
+    const qs = [0, 1, 2, 3, 4].map(i => ({ e: nums[i * 2] ?? 8, k: nums[i * 2 + 1] ?? 8 }));
+    const totE = qs.reduce((a, q) => a + q.e, 0), totK = qs.reduce((a, q) => a + q.k, 0);
+    const note = prompt("Açıklama / Not (İsteğe bağlı):", "") || "";
+    sinavRecords65.unshift({
+      uid: "sv_m_" + Date.now(), sn: String(sinavRecords65.length + 1),
+      name: nm.trim(), hoca: hc.trim(), startDate: "—", duration: "—", prevResult: "—", katilma: "KATILDI",
+      cuz: cp[0] || "—", tur: cp[1] || "—", yeni: "—", eski: "—",
+      qs, totE, totK, totP: totE + totK, durum: (totE + totK >= 80 ? "İyi" : "Zayıf"), note: note.trim(), idNo: "", waPhone: ""
+    });
+    renderSinavList65();
+    showToast("✅ Talebe eklendi!");
+  });
+}
+if ($("sinavGrpFilterSel65")) $("sinavGrpFilterSel65").addEventListener("change", renderSinavList65);
+if ($("sinavSearchInp65")) $("sinavSearchInp65").addEventListener("input", renderSinavList65);
+if ($("sinavDownloadAllPdfBtn65")) $("sinavDownloadAllPdfBtn65").addEventListener("click", downloadAllSinavCertPdf65);
+if ($("sinavStudentsList65")) {
+  $("sinavStudentsList65").addEventListener("click", (e) => {
+    const shareBtn = e.target.closest("[data-sinav-share]");
+    if (shareBtn) {
+      const rec = sinavRecords65.find(x => x.uid === shareBtn.getAttribute("data-sinav-share"));
+      if (rec) void openSinavSinglePreview65(rec);
+      return;
+    }
+    const editBtn = e.target.closest("[data-sinav-edit]");
+    if (editBtn) {
+      const rec = sinavRecords65.find(x => x.uid === editBtn.getAttribute("data-sinav-edit"));
+      if (!rec) return;
+      const newName = prompt("Talebe Adı Soyadı:", rec.name);
+      if (newName === null) return;
+      rec.name = newName.trim() || rec.name;
+      const newHoca = prompt("Grup Hocası:", rec.hoca);
+      if (newHoca !== null) rec.hoca = newHoca.trim();
+      const newNote = prompt("Açıklama / Not:", rec.note);
+      if (newNote !== null) rec.note = newNote.trim();
+      renderSinavList65();
+      showToast("✅ Güncellendi");
+    }
+  });
+}
+
+
+// ============================================================================
+// PART C: DAİMİ İŞLEMLERİ -> 📜 DÖNEM KARNESİ (GRUP BAZLI + KATEGORİ OTOMATİK KAYIT + PDF KİLİDİ)
+// ============================================================================
+const KARNE_OPT_DAIMI_65 = ["علي الأعلى", "علي", "جيد", "ضعيف"]; // Synced with Word: uses علي!
+const KARNE_OPT_KANAAT_65 = ["খুব ভালো", "ভালো", "মাঝামাঝি", "দুর্বল"];
+const KARNE_OPT_SURAH_65 = ["✅ভালো", "🟡আংশিক", "❌দুর্বল"];
+
+const KARNE_CATS_HAF_65 = [
+  { key: "qiraat",    col: 9,  label: "1. Kıraat",       group: "Daimi",  opts: KARNE_OPT_DAIMI_65 },
+  { key: "fikah",     col: 10, label: "2. Fıkıh",        group: "Daimi",  opts: KARNE_OPT_DAIMI_65 },
+  { key: "rika",      col: 11, label: "3. Rika Yazı",    group: "Daimi",  opts: KARNE_OPT_DAIMI_65 },
+  { key: "turkce",    col: 12, label: "4. Türkçe",       group: "Daimi",  opts: KARNE_OPT_DAIMI_65 },
+  { key: "temsil",    col: 42, label: "5. Temsil",       group: "Kanaat", opts: KARNE_OPT_KANAAT_65 },
+  { key: "takva",     col: 43, label: "6. Takva",        group: "Kanaat", opts: KARNE_OPT_KANAAT_65 },
+  { key: "itaat",     col: 44, label: "7. İtaat",        group: "Kanaat", opts: KARNE_OPT_KANAAT_65 },
+  { key: "temizlik",  col: 45, label: "8. Temizlik",     group: "Kanaat", opts: KARNE_OPT_KANAAT_65 },
+  { key: "kardeslik", col: 46, label: "9. Kardeşlik",    group: "Kanaat", opts: KARNE_OPT_KANAAT_65 },
+  { key: "gayret",    col: 47, label: "10. Gayret",      group: "Kanaat", opts: KARNE_OPT_KANAAT_65 },
+  { key: "hizmet",    col: 48, label: "11. Hizmet",      group: "Kanaat", opts: KARNE_OPT_KANAAT_65 }
+];
+
+const KARNE_CATS_HZ_65 = [
+  { key: "qiraat",    col: 9,  label: "1. Kıraat",       group: "Daimi",  opts: KARNE_OPT_DAIMI_65 },
+  { key: "fikah",     col: 10, label: "2. Fıkıh",        group: "Daimi",  opts: KARNE_OPT_DAIMI_65 },
+  { key: "rika",      col: 11, label: "3. Rika Yazı",    group: "Daimi",  opts: KARNE_OPT_DAIMI_65 },
+  { key: "turkce",    col: 12, label: "4. Türkçe",       group: "Daimi",  opts: KARNE_OPT_DAIMI_65 },
+  { key: "tahkik",    col: 32, label: "5. Tahkik",       group: "Ezber",  opts: KARNE_OPT_KANAAT_65 },
+  { key: "cuz30",     col: 33, label: "6. 30. Cüz",      group: "Ezber",  opts: KARNE_OPT_SURAH_65 },
+  { key: "yasin",     col: 34, label: "7. Yasin",        group: "Ezber",  opts: KARNE_OPT_SURAH_65 },
+  { key: "mulk",      col: 35, label: "8. Mülk",         group: "Ezber",  opts: KARNE_OPT_SURAH_65 },
+  { key: "rahman",    col: 36, label: "9. Rahman-Vakıa", group: "Ezber",  opts: KARNE_OPT_SURAH_65 },
+  { key: "fatir",     col: 37, label: "10. Fatır",       group: "Ezber",  opts: KARNE_OPT_SURAH_65 },
+  { key: "secde",     col: 38, label: "11. Secde",       group: "Ezber",  opts: KARNE_OPT_SURAH_65 },
+  { key: "temsil",    col: 40, label: "12. Temsil",      group: "Kanaat", opts: KARNE_OPT_KANAAT_65 },
+  { key: "takva",     col: 41, label: "13. Takva",       group: "Kanaat", opts: KARNE_OPT_KANAAT_65 },
+  { key: "itaat",     col: 42, label: "14. İtaat",       group: "Kanaat", opts: KARNE_OPT_KANAAT_65 },
+  { key: "temizlik",  col: 43, label: "15. Temizlik",    group: "Kanaat", opts: KARNE_OPT_KANAAT_65 },
+  { key: "kardeslik", col: 44, label: "16. Kardeşlik",   group: "Kanaat", opts: KARNE_OPT_KANAAT_65 },
+  { key: "gayret",    col: 45, label: "17. Gayret",      group: "Kanaat", opts: KARNE_OPT_KANAAT_65 },
+  { key: "hizmet",    col: 46, label: "18. Hizmet",      group: "Kanaat", opts: KARNE_OPT_KANAAT_65 }
+];
+
+const KARNE_SCHOOL_MAP_HAF_65 = [
+  { col: 15, bn: "কুরআন" },
+  { col: 17, bn: "আকাইদ ও ফিকহ" },
+  { col: 18, bn: "আরবি ১ম পত্র" },
+  { col: 19, bn: "আরবি ২য় পত্র" },
+  { col: 16, bn: "হাদিস" },
+  { col: 20, bn: "বাংলা ১ম পত্র" },
+  { col: 21, bn: "বাংলা ২য় পত্র" },
+  { col: 22, bn: "ইংরেজি ১ম পত্র" },
+  { col: 23, bn: "ইংরেজি ২য় পত্র" },
+  { col: 24, bn: "গণিত" },
+  { col: 27, bn: "বাংলাদেশ ও বিশ্ব পরিচয়/ বালাগাত" },
+  { col: 26, bn: "বিজ্ঞান" },
+  { col: 28, bn: "ইতিহাস" },
+  { col: 25, bn: "তথ্য ও যোগাযোগ প্রযুক্তি" },
+  { col: 29, bn: "কৃষিশিক্ষা" },
+  { col: 30, bn: "পৌরনীতি ১ম ও ২য় পত্র" }
+];
+
+const KARNE_SCHOOL_MAP_HZ_65 = [
+  { col: 15, bn: "কুরআন" },
+  { col: 16, bn: "আকাইদ ও ফিকহ" },
+  { col: 17, bn: "আরবি ১ম পত্র" },
+  { col: 18, bn: "আরবি ২য় পত্র" },
+  { col: 19, bn: "হাদিস" },
+  { col: 20, bn: "বাংলা ১ম পত্র" },
+  { col: 21, bn: "বাংলা ২য় পত্র" },
+  { col: 22, bn: "ইংরেজি ১ম পত্র" },
+  { col: 23, bn: "ইংরেজি ২য় পত্র" },
+  { col: 24, bn: "গণিত" },
+  { col: 25, bn: "বাংলাদেশ ও বিশ্ব পরিচয়" },
+  { col: 26, bn: "বিজ্ঞান" },
+  { col: 27, bn: "ইসলামের ইতিহাস" },
+  { col: 28, bn: "তথ্য ও যোগাযোগ প্রযুক্তি" }
+];
+
+const karneState65 = {
+  source: "none", // "sheets" | "excel"
+  students: [],   // normalized student rows across HAFIZLIK, HAFIZLIK B, YENI HAZIRLIK
+  activeGroupKey: "",
+  activeCatIdx: 0,
+  pendingWrites: new Map(), // key: "sheet|row|col" -> { sheet, row, col, value }
+  writeTimer: null,
+  autoAdvanceTimer: null
+};
+
+function cleanKarneVal65(v) {
+  if (v === null || v === undefined) return "";
+  const s = String(v).trim();
+  if (/^#(NAME|REF|VALUE|N\/A|DIV\/0|ERROR)[?!]?$/i.test(s)) return "";
+  return s;
+}
+
+function normDaimiWord65(v) {
+  const s = cleanKarneVal65(v);
+  if (s === "أعلى") return "علي";
+  return s;
+}
+
+function getKarneCatsForSheet65(sheet) {
+  return sheet === "YENI HAZIRLIK" ? KARNE_CATS_HZ_65 : KARNE_CATS_HAF_65;
+}
+
+function parseKarneRow65(sheet, rowNum, cells, rawStart = "") {
+  const get = (c1) => cleanKarneVal65(cells[c1 - 1]);
+  const isHz = sheet === "YENI HAZIRLIK";
+  const isHafB = sheet === "HAFIZLIK B";
+  const cfg = getKarneCfg65();
+
+  const rec = {
+    uid: `${sheet}__${rowNum}`,
+    sheet, rowNum, isHz, isHafB,
+    kurs: get(2) || cfg.inst,
+    seviye: isHz ? "HAZIRLIK" : (isHafB ? "HAFIZLIK B" : (get(3) || "HAFIZLIK")),
+    hoca: get(4) || "Grup Hocası",
+    name: get(5),
+    glodemyNo: get(6).replace(/\.0$/, ""),
+    startDate: isHafB ? "" : (rawStart || get(7)),
+    duration: isHafB ? "" : get(8),
+    qiraat: normDaimiWord65(get(9)),
+    fikah: normDaimiWord65(get(10)),
+    rika: normDaimiWord65(get(11)),
+    turkce: normDaimiWord65(get(12)),
+    okulSinif: get(14),
+    schoolScores: {},
+    schoolMaxMark: Number(get(isHz ? 30 : 32)) || 0,
+    // Hifz (HAFIZLIK / HAFIZLIK B)
+    tur: isHz ? "" : get(36).replace(/\.0$/, ""),
+    cuz: isHz ? "" : get(37).replace(/\.0$/, ""),
+    vermesiGereken: isHz ? "" : get(38).replace(/\.0$/, ""),
+    verdigi: isHz ? "" : get(39).replace(/\.0$/, ""),
+    vermedigi: isHz ? "" : get(40).replace(/\.0$/, ""),
+    // Ezber (YENI HAZIRLIK)
+    tahkik: isHz ? get(32) : "",
+    cuz30: isHz ? get(33) : "",
+    yasin: isHz ? get(34) : "",
+    mulk: isHz ? get(35) : "",
+    rahman: isHz ? get(36) : "",
+    fatir: isHz ? get(37) : "",
+    secde: isHz ? get(38) : "",
+    // Kanaat 7
+    temsil: get(isHz ? 40 : 42),
+    takva: get(isHz ? 41 : 43),
+    itaat: get(isHz ? 42 : 44),
+    temizlik: get(isHz ? 43 : 45),
+    kardeslik: get(isHz ? 44 : 46),
+    gayret: get(isHz ? 45 : 47),
+    hizmet: get(isHz ? 46 : 48)
+  };
+
+  const sMap = isHz ? KARNE_SCHOOL_MAP_HZ_65 : KARNE_SCHOOL_MAP_HAF_65;
+  sMap.forEach(item => {
+    rec.schoolScores[item.col] = get(item.col);
+  });
+  return rec;
+}
+
+function loadKarneFromSheetsPayload65(payload) {
+  const list = [];
+  ["HAFIZLIK", "HAFIZLIK B", "YENI HAZIRLIK"].forEach(sh => {
+    const shObj = payload.sheets && payload.sheets[sh];
+    if (!shObj || !Array.isArray(shObj.rows)) return;
+    shObj.rows.forEach(r => {
+      if (!r || !Array.isArray(r.cells)) return;
+      const rec = parseKarneRow65(sh, r.rowNum, r.cells, r.rawStart || "");
+      if (rec.name) list.push(rec);
+    });
+  });
+  karneState65.students = list;
+  karneState65.source = "sheets";
+  if ($("karneSyncSourceBadge65")) $("karneSyncSourceBadge65").textContent = `☁️ Google Sheets (${list.length} Talebe)`;
+  if ($("karneExportXlsxBtn65")) $("karneExportXlsxBtn65").classList.remove("hidden");
+  renderKarneGroupsScreen65();
+}
+
+function loadKarneFromWorkbook65(wb) {
+  const list = [];
+  ["HAFIZLIK", "HAFIZLIK B", "YENI HAZIRLIK"].forEach(sh => {
+    if (!wb.Sheets[sh]) return;
+    const matrix = window.XLSX.utils.sheet_to_json(wb.Sheets[sh], { header: 1, defval: "", raw: false });
+    if (!matrix || matrix.length < 3) return;
+    // Detect whether header row is row 0 or row 1
+    let hdrIdx = 1;
+    if ((matrix[0] || []).some(v => String(v || "").toUpperCase().includes("TALEBE İSMİ"))) hdrIdx = 0;
+    for (let r = hdrIdx + 1; r < matrix.length; r++) {
+      const cells = matrix[r] || [];
+      const name = cleanKarneVal65(cells[4]);
+      if (!name) continue;
+      const kurs = cleanKarneVal65(cells[1]).toUpperCase();
+      const hoca = cleanKarneVal65(cells[3]).toUpperCase();
+      const isDummy = (r === hdrIdx + 1) && (kurs.includes("RAMGANJ") || (name.toUpperCase().includes("MUSTAFA REAZ") && hoca.includes("MUSTAFA REAZ")));
+      if (isDummy) continue;
+      list.push(parseKarneRow65(sh, r + 1, cells));
+    }
+  });
+  karneState65.students = list;
+  karneState65.source = "excel";
+  if ($("karneSyncSourceBadge65")) $("karneSyncSourceBadge65").textContent = `📂 Excel (${list.length} Talebe)`;
+  if ($("karneExportXlsxBtn65")) $("karneExportXlsxBtn65").classList.remove("hidden");
+  renderKarneGroupsScreen65();
+}
+
+// Compute all derived grades cleanly (respects 0 = valid/exempt -> displays '-', fixes علي/أعلى & SUM O..AD!)
+function computeKarneDerived65(rec) {
+  const daimiVals = [rec.qiraat, rec.fikah, rec.rika, rec.turkce].map(normDaimiWord65).filter(Boolean);
+  let daimiAvg = "";
+  if (daimiVals.length === 4) {
+    const cTop = daimiVals.filter(x => x === "علي الأعلى").length;
+    const cAli = daimiVals.filter(x => x === "علي").length;
+    const cJyd = daimiVals.filter(x => x === "جيد").length;
+    const cZaf = daimiVals.filter(x => x === "ضعيف").length;
+    if (cTop === 4 || (cTop === 3 && cAli === 1)) daimiAvg = "علي الأعلى";
+    else if (cZaf >= 2) daimiAvg = "ضعيف";
+    else if (cJyd >= 2) daimiAvg = "جيد";
+    else if (cTop + cAli >= 3) daimiAvg = "علي";
+    else daimiAvg = "جيد";
+  }
+
+  let hifzResult = "";
+  if (rec.isHz) {
+    const surahs = [rec.cuz30, rec.yasin, rec.mulk, rec.rahman, rec.fatir, rec.secde];
+    if (surahs.some(Boolean)) {
+      const s = surahs.reduce((acc, v) => acc + (v.includes("ভালো") ? 2 : (v.includes("আংশিক") ? 1 : 0)), 0);
+      hifzResult = s >= 11 ? "খুব ভালো" : (s >= 8 ? "ভালো" : (s >= 5 ? "মাঝামাঝি" : "দুর্বল"));
+    }
+  } else {
+    const req = Number(rec.vermesiGereken) || 0;
+    const ver = Number(rec.verdigi) || 0;
+    if (req > 0) {
+      const ratio = ver / req;
+      hifzResult = ratio >= 0.95 ? "খুব ভালো" : (ratio >= 0.85 ? "ভালো" : (ratio >= 0.75 ? "মাঝামাঝি" : "দুর্বল"));
+    }
+  }
+
+  const kanVals = [rec.temsil, rec.takva, rec.itaat, rec.temizlik, rec.kardeslik, rec.gayret, rec.hizmet].filter(Boolean);
+  let kanaatTot = "";
+  if (kanVals.length === 7) {
+    const cZ = kanVals.filter(x => x === "দুর্বল").length;
+    const cM = kanVals.filter(x => x === "মাঝামাঝি").length;
+    const cKV = kanVals.filter(x => x === "খুব ভালো").length;
+    const cV = kanVals.filter(x => x === "ভালো").length;
+    if (cZ >= 2) kanaatTot = "দুর্বল";
+    else if (cM >= 3) kanaatTot = "মাঝামাঝি";
+    else if (cKV === 7 || (cKV === 6 && cV === 1)) kanaatTot = "খুব ভালো";
+    else if (cKV + cV >= 4) kanaatTot = "ভালো";
+    else kanaatTot = "মাঝামাঝি";
+  }
+
+  // School scores evaluation (0 counts as FILLED/VALID, rendered as '-' on PDF!)
+  const sMap = rec.isHz ? KARNE_SCHOOL_MAP_HZ_65 : KARNE_SCHOOL_MAP_HAF_65;
+  let filledSchoolCells = 0;
+  let positiveSchoolSum = 0;
+  let positiveSubjectCount = 0;
+  const displaySubjects = sMap.map(item => {
+    const raw = cleanKarneVal65(rec.schoolScores[item.col]);
+    if (raw !== "") filledSchoolCells++;
+    const num = Number(raw);
+    const isZero = raw === "0" || raw === "0.0" || (!isNaN(num) && num === 0 && raw !== "");
+    if (raw !== "" && raw !== "-" && !isZero && !isNaN(num) && num > 0) {
+      positiveSchoolSum += num;
+      positiveSubjectCount++;
+      return { bn: item.bn, disp: String(Math.round(num * 10) / 10) };
+    }
+    return { bn: item.bn, disp: "-" };
+  });
+
+  const schoolHasAnyEntry = filledSchoolCells > 0;
+  const schoolExempt = schoolHasAnyEntry && positiveSubjectCount === 0; // All entered as 0 or '-'
+  let schoolPassFail = "-";
+  if (!schoolExempt && positiveSubjectCount > 0) {
+    const denom = rec.schoolMaxMark > 0 ? rec.schoolMaxMark : (positiveSubjectCount * 100);
+    schoolPassFail = (positiveSchoolSum / denom >= 0.33) ? "PASS" : "FAIL";
+  }
+
+  // Overall Result + Automatic Bengali Teacher Comment
+  const scoreMapAr = { "علي الأعلى": 4, "علي": 3, "أعلى": 3, "جيد": 2, "ضعيف": 1 };
+  const scoreMapBn = { "খুব ভালো": 4, "ভালো": 3, "মাঝামাঝি": 2, "দুর্বল": 1 };
+  const aS = scoreMapAr[daimiAvg] || 2;
+  const hS = scoreMapBn[hifzResult] || 2;
+  const tS = scoreMapBn[kanaatTot] || 2;
+  const sS = schoolPassFail === "PASS" ? 3 : (schoolPassFail === "FAIL" ? 1 : 0);
+  const w = sS > 0 ? (aS * 0.25 + hS * 0.40 + sS * 0.15 + tS * 0.20) : ((aS * 0.25 + hS * 0.40 + tS * 0.20) / 0.85);
+
+  let overallGrade = "";
+  let commentBn = "";
+  if (rec.isHz) {
+    if (w >= 3.5) {
+      overallGrade = "খুব ভালো";
+      commentBn = "আপনার ফলাফল অত্যন্ত প্রশংসনীয়। এই সাফল্যের ধারা অব্যাহত রাখতে নিয়মিত অধ্যবসায় ও আত্মবিশ্বাসের সঙ্গে এগিয়ে যাওয়ার আহ্বান জানাচ্ছি।";
+    } else if (w >= 2.6) {
+      overallGrade = "ভালো";
+      commentBn = "আপনার ফলাফল সন্তোষজনক ও প্রশংসনীয়। আরও ভালো ফলাফল অর্জনের জন্য নিয়মিত মনোযোগ ও প্রচেষ্টা অব্যাহত রাখার আহ্বান জানাচ্ছি।";
+    } else if (w >= 1.8) {
+      overallGrade = "মাঝামাঝি";
+      commentBn = "আপনার ফলাফল মোটামুটি সন্তোষজনক। আরও ভালো করার যথেষ্ট সুযোগ রয়েছে। তাই মনোযোগ, অধ্যবসায় ও নিয়মিত অনুশীলন বাড়ানোর আহ্বান জানাচ্ছি।";
+    } else {
+      overallGrade = "দুর্বল";
+      commentBn = "আপনি আরও ভালো করতে সক্ষম। কাঙ্ক্ষিত সাফল্যের জন্য মনোযোগ, অধ্যবসায় ও নিয়মিত অনুশীলন আরও বাড়ানো প্রয়োজন। আত্মবিশ্বাসের সঙ্গে এগিয়ে যান।";
+    }
+  } else {
+    if (w >= 3.5) {
+      overallGrade = "علي الأعلى";
+      commentBn = "আপনার ফলাফল অত্যন্ত প্রশংসনীয়। এই সাফল্যের ধারা অব্যাহত রাখতে নিয়মিত অধ্যবসায় ও আত্মবিশ্বাসের সঙ্গে এগিয়ে যাওয়ার আহ্বান জানাচ্ছি।";
+    } else if (w >= 2.6) {
+      overallGrade = "علي";
+      commentBn = "আপনার ফলাফল প্রশংসনীয়। আরও ভালো ফলাফল অর্জনের জন্য নিয়মিত মনোযোগ, অধ্যবসায় ও প্রচেষ্টা অব্যাহত রাখার আহ্বান জানাচ্ছি।";
+    } else if (w >= 1.8) {
+      overallGrade = "جيد";
+      commentBn = "আপনার ফলাফল মোটামুটি সন্তোষজনক। আরও উন্নতির যথেষ্ট সুযোগ রয়েছে। তাই মনোযোগ, অধ্যবসায় ও নিয়মিত অনুশীলন বাড়ানোর আহ্বান জানাচ্ছি।";
+    } else {
+      overallGrade = "ضعيف";
+      commentBn = "আপনি আরও ভালো করতে সক্ষম। কাঙ্ক্ষিত সাফল্যের জন্য মনোযোগ, অধ্যবসায় ও নিয়মিত অনুশীলন আরও বাড়ানো প্রয়োজন। আত্মবিশ্বাসের সঙ্গে এগিয়ে যান।";
+    }
+  }
+
+  return {
+    daimiAvg, hifzResult, kanaatTot,
+    displaySubjects, schoolHasAnyEntry, schoolExempt,
+    schoolTotalDisp: schoolExempt || positiveSubjectCount === 0 ? "-" : String(Math.round(positiveSchoolSum)),
+    schoolPassFail, overallGrade, commentBn
+  };
+}
+
+function evaluateKarneStudent65(rec) {
+  const cats = getKarneCatsForSheet65(rec.sheet);
+  const missing = [];
+  let filled = 0;
+  let total = cats.length + 1; // +1 for School grades presence check
+
+  cats.forEach(c => {
+    if (cleanKarneVal65(rec[c.key])) filled++;
+    else missing.push(c.label.replace(/^\d+\.\s*/, ""));
+  });
+
+  if (!rec.isHz) {
+    total += 3; // tur, verdigi, vermedigi (startDate NOT required for HAFIZLIK B!)
+    if (cleanKarneVal65(rec.tur)) filled++; else missing.push("Tur");
+    if (cleanKarneVal65(rec.verdigi)) filled++; else missing.push("Verdiği Ders");
+    if (cleanKarneVal65(rec.vermedigi)) filled++; else missing.push("Vermediği Ders");
+  }
+
+  const drv = computeKarneDerived65(rec);
+  if (drv.schoolHasAnyEntry) filled++;
+  else missing.push("Okul Notları (Sheet)");
+
+  return { filled, total, missing, isComplete: missing.length === 0, schoolOk: drv.schoolHasAnyEntry };
+}
+
+function getKarneGroupsSummary65() {
+  const map = new Map();
+  karneState65.students.forEach(st => {
+    const gKey = `${st.sheet}||${st.hoca}`;
+    if (!map.has(gKey)) {
+      map.set(gKey, { key: gKey, sheet: st.sheet, hoca: st.hoca, students: [] });
+    }
+    map.get(gKey).students.push(st);
+  });
+
+  const out = [];
+  map.forEach(g => {
+    let sumFilled = 0, sumTotal = 0, missDaimi = 0, missKanaat = 0, missHifz = 0, missOkul = 0;
+    const missingDetails = [];
+    g.students.forEach(st => {
+      const ev = evaluateKarneStudent65(st);
+      sumFilled += ev.filled;
+      sumTotal += ev.total;
+      if (!ev.isComplete) {
+        missingDetails.push({ name: st.name, missing: ev.missing });
+        if (ev.missing.some(m => ["Kıraat", "Fıkıh", "Rika Yazı", "Türkçe"].includes(m))) missDaimi++;
+        if (ev.missing.some(m => ["Temsil", "Takva", "İtaat", "Temizlik", "Kardeşlik", "Gayret", "Hizmet"].includes(m))) missKanaat++;
+        if (ev.missing.some(m => ["Tur", "Verdiği Ders", "Vermediği Ders", "Tahkik", "30. Cüz", "Yasin", "Mülk", "Rahman-Vakıa", "Fatır", "Secde"].includes(m))) missHifz++;
+        if (!ev.schoolOk) missOkul++;
+      }
+    });
+    const pct = sumTotal > 0 ? Math.round((sumFilled / sumTotal) * 100) : 0;
+    out.push({
+      ...g, pct, isComplete: missingDetails.length === 0 && g.students.length > 0,
+      completeCount: g.students.length - missingDetails.length,
+      missDaimi, missKanaat, missHifz, missOkul, missingDetails
+    });
+  });
+  return out;
+}
+
+function renderKarneGroupsScreen65() {
+  const grid = $("karneGroupsGrid65");
+  if (!grid) return;
+  const groupsList = getKarneGroupsSummary65();
+  if (!groupsList.length) {
+    grid.innerHTML = `<div class="privacy-mini-note" style="text-align:center;padding:20px;">📜 Google Sheet'ten çekin veya <strong>Karne Excel (.xlsx)</strong> dosyasını yükleyin.</div>`;
+    return;
+  }
+
+  grid.innerHTML = groupsList.map(g => {
+    const missParts = [];
+    if (g.missDaimi) missParts.push(`Daimi: ${g.missDaimi}`);
+    if (g.missHifz) missParts.push(`Hıfz/Ezber: ${g.missHifz}`);
+    if (g.missKanaat) missParts.push(`Kanaat: ${g.missKanaat}`);
+    if (g.missOkul) missParts.push(`Okul (Sheet): ${g.missOkul}`);
+    const missTxt = g.isComplete
+      ? `✅ Tüm notlar eksiksiz (${g.students.length}/${g.students.length} talebe) — PDF yazdırmaya hazır!`
+      : `⚠️ Eksik var (${g.completeCount}/${g.students.length} hazır): ${missParts.join(" • ")}`;
+
+    return `<div class="karne65-grp-card ${g.isComplete ? "is-ready" : ""}">
+      <div class="karne65-grp-head">
+        <div>
+          <div class="karne65-grp-name">👨‍🏫 ${escHtml(g.hoca)}</div>
+          <div style="font-size:0.74rem;font-weight:700;color:#64748b;margin-top:2px;">${g.students.length} Talebe</div>
+        </div>
+        <span class="karne65-grp-pill ${g.sheet === "YENI HAZIRLIK" ? "is-hz" : ""}">${escHtml(g.sheet)}</span>
+      </div>
+      <div class="karne65-prog-row">
+        <div class="karne65-prog-track"><div class="karne65-prog-fill" style="width:${g.pct}%;"></div></div>
+        <span class="karne65-prog-pct">%${g.pct}</span>
+      </div>
+      <div class="karne65-miss-note ${g.isComplete ? "is-ok" : ""}">${escHtml(missTxt)}</div>
+      <div class="karne65-grp-actions">
+        <button type="button" class="st-btn" data-karne-open-grp="${escHtml(g.key)}">✏️ Notları Doldur</button>
+        <button type="button" class="btn btn-primary btn-sm ${g.isComplete ? "" : "karne65-pdf-locked"}" data-karne-print-grp="${escHtml(g.key)}">${g.isComplete ? "🖨️ Karne PDF İndir" : "🔒 PDF Kilitli"}</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function getActiveKarneGroupObj65() {
+  return getKarneGroupsSummary65().find(g => g.key === karneState65.activeGroupKey) || null;
+}
+
+function openKarneGroupFillScreen65(groupKey) {
+  karneState65.activeGroupKey = groupKey;
+  const g = getActiveKarneGroupObj65();
+  if (!g) return;
+  // Jump automatically to first incomplete category (or 0 if all done)
+  const cats = getKarneCatsForSheet65(g.sheet);
+  let firstIncomplete = cats.findIndex(c => g.students.some(st => !cleanKarneVal65(st[c.key])));
+  if (firstIncomplete < 0) firstIncomplete = 0;
+  karneState65.activeCatIdx = firstIncomplete;
+
+  if ($("karneStepGroups65")) $("karneStepGroups65").classList.add("hidden");
+  if ($("karneStepFill65")) $("karneStepFill65").classList.remove("hidden");
+
+  // Default Hifz sync month inputs (last 3 months up to current month)
+  const curYm = getTodayISO().slice(0, 7);
+  if ($("karneHifzEndMo65") && !$("karneHifzEndMo65").value) $("karneHifzEndMo65").value = curYm;
+  if ($("karneHifzStartMo65") && !$("karneHifzStartMo65").value) $("karneHifzStartMo65").value = shiftYearMonth64(curYm, -2);
+
+  renderKarneCategoryView65();
+}
+
+function renderKarneCategoryView65() {
+  const g = getActiveKarneGroupObj65();
+  if (!g) return;
+  const cats = getKarneCatsForSheet65(g.sheet);
+  const cat = cats[karneState65.activeCatIdx] || cats[0];
+
+  if ($("karneActiveGrpTitle65")) $("karneActiveGrpTitle65").textContent = g.hoca;
+  if ($("karneActiveGrpSub65")) $("karneActiveGrpSub65").textContent = `${g.sheet} • ${g.students.length} Talebe • %${g.pct}`;
+  if ($("karneHifzSyncBar65")) $("karneHifzSyncBar65").classList.toggle("hidden", g.sheet === "YENI HAZIRLIK");
+
+  // Render Category Stepper Pills
+  const stepper = $("karneCatStepper65");
+  if (stepper) {
+    stepper.innerHTML = cats.map((c, idx) => {
+      const doneCnt = g.students.filter(st => Boolean(cleanKarneVal65(st[c.key]))).length;
+      const isDone = doneCnt === g.students.length && g.students.length > 0;
+      return `<button type="button" class="karne65-cat-pill ${isDone ? "is-done" : ""} ${idx === karneState65.activeCatIdx ? "is-active" : ""}" data-karne-cat="${idx}">${isDone ? "✓ " : ""}${escHtml(c.label)} (${doneCnt}/${g.students.length})</button>`;
+    }).join("");
+    const activePill = stepper.querySelector(".karne65-cat-pill.is-active");
+    if (activePill && activePill.scrollIntoView) {
+      activePill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+  }
+
+  const curDone = g.students.filter(st => Boolean(cleanKarneVal65(st[cat.key]))).length;
+  if ($("karneCurCatTitle65")) $("karneCurCatTitle65").textContent = `${cat.label} (${cat.group})`;
+  if ($("karneCurCatCount65")) $("karneCurCatCount65").textContent = `${curDone}/${g.students.length}`;
+
+  // Render 1-Tap Student List for Active Category (ZERO Kaydet Button!)
+  const listEl = $("karneCatStudentsList65");
+  if (listEl) {
+    const is3 = cat.opts.length === 3;
+    listEl.innerHTML = g.students.map((st, idx) => {
+      const curVal = cleanKarneVal65(st[cat.key]);
+      return `<div class="karne65-st-row ${curVal ? "is-filled" : ""}">
+        <div class="karne65-st-row-head">
+          <span class="karne65-st-row-name">${idx + 1}. ${escHtml(st.name)}</span>
+          <span class="karne65-st-row-val">${curVal ? `✓ ${escHtml(curVal)}` : "Seçilmedi"}</span>
+        </div>
+        <div class="karne65-opt-grid ${is3 ? "is-3" : ""}">
+          ${cat.opts.map(opt => `<button type="button" class="karne65-opt-btn ${curVal === opt ? "is-sel" : ""}" data-karne-tap-st="${escHtml(st.uid)}" data-karne-tap-val="${escHtml(opt)}">${escHtml(opt)}</button>`).join("")}
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  // Footer School Status & Print Lock
+  const okulBar = $("karneOkulStatusBar65");
+  if (okulBar) {
+    okulBar.textContent = g.missOkul === 0
+      ? `✅ Okul Notları (Google Sheet): Tüm talebeler hazır (${g.students.length}/${g.students.length})`
+      : `⚠️ Okul Notları (Google Sheet): ${g.missOkul} talebenin okul notu Sheet'te boş (girmeyenler için 0 yazın)`;
+  }
+  const printBtn = $("karnePrintActiveGrpPdfBtn65");
+  if (printBtn) {
+    printBtn.classList.toggle("karne65-pdf-locked", !g.isComplete);
+    printBtn.textContent = g.isComplete ? "🖨️ Grup Karne PDF İndir" : `🔒 Eksik Var (%${g.pct}) — PDF Kilitli`;
+  }
+}
+
+function queueKarneAutoSave65(sheet, rowNum, col, value) {
+  const pill = $("karneAutoSavePill65");
+  const cfg = getKarneCfg65();
+  if (karneState65.source !== "sheets" || !cfg.sheetUrl) {
+    if (pill) { pill.className = "karne65-autosave-pill"; pill.textContent = "✅ Yerel Kaydedildi"; }
+    return;
+  }
+
+  karneState65.pendingWrites.set(`${sheet}|${rowNum}|${col}`, { sheet, row: rowNum, col, value });
+  if (pill) { pill.className = "karne65-autosave-pill is-saving"; pill.textContent = "⏳ Kaydediliyor..."; }
+
+  clearTimeout(karneState65.writeTimer);
+  karneState65.writeTimer = setTimeout(async () => {
+    const batch = Array.from(karneState65.pendingWrites.values());
+    karneState65.pendingWrites.clear();
+    if (!batch.length) return;
+    try {
+      const resp = await fetch(cfg.sheetUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "batch_update", updates: batch })
+      });
+      const res = await resp.json().catch(() => ({ ok: resp.ok }));
+      if (!res || !res.ok) throw new Error(res?.error || "Kayıt hatası");
+      if ($("karneAutoSavePill65")) {
+        $("karneAutoSavePill65").className = "karne65-autosave-pill";
+        $("karneAutoSavePill65").textContent = "✅ Sheet'e Kaydedildi";
+      }
+    } catch (err) {
+      if ($("karneAutoSavePill65")) {
+        $("karneAutoSavePill65").className = "karne65-autosave-pill is-err";
+        $("karneAutoSavePill65").textContent = "⚠️ Senkron Hatası";
+      }
+      showToast("⚠️ Google Sheet kayıt hatası: " + (err.message || err));
+    }
+  }, 450);
+}
+
+// Pull Hifz attendance stats & Tur/Cüz from App Database (`🔄 Uygulamadan Hıfz Verilerini Çek`)
+async function pullHifzFromAppDatabase65() {
+  const g = getActiveKarneGroupObj65();
+  if (!g || g.sheet === "YENI HAZIRLIK") return;
+  const startYm = $("karneHifzStartMo65")?.value || shiftYearMonth64(getTodayISO().slice(0, 7), -2);
+  const endYm = $("karneHifzEndMo65")?.value || getTodayISO().slice(0, 7);
+  const btn = $("karnePullHifzDbBtn65");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Veritabanından Çekiliyor..."; }
+
+  try {
+    await loadHistoryIfNeeded(false).catch(() => {});
+    // Build list of YYYY-MM between startYm and endYm (max 12 months)
+    const months = [];
+    let cur = startYm <= endYm ? startYm : endYm;
+    const stop = startYm <= endYm ? endYm : startYm;
+    while (cur <= stop && months.length < 12) {
+      months.push(cur);
+      await ensureMonthLogsLoaded(cur, false).catch(() => {});
+      cur = shiftYearMonth64(cur, 1);
+    }
+
+    let matchedCnt = 0;
+    g.students.forEach(st => {
+      const dbSt = students.find(s => normName(s.name) === normName(st.name));
+      if (!dbSt) return;
+      matchedCnt++;
+      let sumV = 0, sumN = 0, sumTot = 0;
+      months.forEach(ym => {
+        const ms = computeMonthlyStatsForStudent(dbSt, ym);
+        sumV += (ms.verdi || 0);
+        sumN += (ms.vermedi || 0);
+        sumTot += (ms.totalWorkDays || (ms.verdi + ms.vermedi));
+      });
+      st.tur = String(dbSt.tur || st.tur || 1);
+      st.cuz = String(dbSt.juz || st.cuz || 1);
+      st.vermesiGereken = String(sumTot || (sumV + sumN));
+      st.verdigi = String(sumV);
+      st.vermedigi = String(sumN);
+
+      queueKarneAutoSave65(st.sheet, st.rowNum, 36, Number(st.tur));
+      queueKarneAutoSave65(st.sheet, st.rowNum, 37, Number(st.cuz));
+      queueKarneAutoSave65(st.sheet, st.rowNum, 38, Number(st.vermesiGereken));
+      queueKarneAutoSave65(st.sheet, st.rowNum, 39, Number(st.verdigi));
+      queueKarneAutoSave65(st.sheet, st.rowNum, 40, Number(st.vermedigi));
+    });
+
+    renderKarneCategoryView65();
+    renderKarneGroupsScreen65();
+    showToast(`✅ ${matchedCnt}/${g.students.length} talebenin Hıfz verileri çekildi (${months.length} ay)!`);
+  } catch (err) {
+    showToast("⚠️ Hıfz verileri çekilemedi: " + (err.message || err));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "🔄 Uygulamadan Hıfz Verilerini Çek"; }
+  }
+}
+
+// Word 1 (Hafızlık & Hafızlık B) & Word 2 (Yeni Hazırlık) Faithful A4 Karne Page HTML!
+function buildKarnePageHtml65(rec, sfLogoUrl) {
+  const cfg = getKarneCfg65();
+  const titleBn = ($("karneLiveTitleInp65")?.value || cfg.titleBn || "১ম সেমিস্টারের ফলাফল ২০২৬").trim();
+  const dateBn = ($("karneLiveDateInp65")?.value || cfg.dateBn || "৩০ আগস্ট ২০২৬").trim();
+  const drv = computeKarneDerived65(rec);
+
+  const logoBlock = sfLogoUrl
+    ? `<img src="${sfLogoUrl}" alt="Smart Foundation" style="height:64px;width:auto;object-fit:contain;display:block;margin:0 auto 2px;" />`
+    : `<div style="font-size:18px;font-weight:900;color:#0a2640;">SMART FOUNDATION</div>`;
+
+  // Section 1: Hifz Evaluation Table (Word 1 for HAFIZLIK/HAFIZLIK B vs Word 2 for YENI HAZIRLIK)
+  let hifzSectionHtml = "";
+  if (rec.isHz) {
+    hifzSectionHtml = `
+      <div style="font-size:13.5px;font-weight:800;color:#0a2640;background:#ece6d4;padding:4px 10px;border-radius:6px;margin-bottom:5px;border-left:4px solid #0f766e;">হিফজ মূল্যায়ন</div>
+      <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:9px;background:#ffffff;">
+        <thead>
+          <tr style="background:#0a2640;color:#ffffff;">
+            <th style="border:1px solid #1e3a5f;padding:5px 4px;">তাহকীক পড়া</th>
+            <th style="border:1px solid #1e3a5f;padding:5px 4px;">৩০ নং পারা (পারা আম্মা)</th>
+            <th style="border:1px solid #1e3a5f;padding:5px 4px;">সুরা ইয়াসিন (يس)</th>
+            <th style="border:1px solid #1e3a5f;padding:5px 4px;">সুরা মুলক (الملك)</th>
+            <th style="border:1px solid #1e3a5f;padding:5px 4px;">সুরা আর-রহমান (الرحمن)</th>
+            <th style="border:1px solid #1e3a5f;padding:5px 4px;">হিফযের ফলাফল</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="text-align:center;font-weight:800;color:#0a2640;">
+            <td style="border:1px solid #cbd5e1;padding:6px 4px;">${escHtml(rec.tahkik || "-")}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 4px;">${escHtml(rec.cuz30 || "-")}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 4px;">${escHtml(rec.yasin || "-")}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 4px;">${escHtml(rec.mulk || "-")}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 4px;">${escHtml(rec.rahman || "-")}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 4px;background:#f0fdf4;color:#166534;">${escHtml(drv.hifzResult || "-")}</td>
+          </tr>
+        </tbody>
+      </table>`;
+  } else {
+    const startDisp = rec.isHafB ? "-" : (rec.startDate || "-");
+    const durDisp = rec.isHafB ? "-" : (rec.duration || "-");
+    hifzSectionHtml = `
+      <div style="font-size:13.5px;font-weight:800;color:#0a2640;background:#ece6d4;padding:4px 10px;border-radius:6px;margin-bottom:5px;border-left:4px solid #c7993b;">হিফজ মূল্যায়ন (মোট সবক - ${escHtml(rec.vermesiGereken || "-")})</div>
+      <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:9px;background:#ffffff;">
+        <thead>
+          <tr style="background:#0a2640;color:#ffffff;">
+            <th style="border:1px solid #1e3a5f;padding:5px 4px;">পড়া দিতে পেরেছে</th>
+            <th style="border:1px solid #1e3a5f;padding:5px 4px;">পড়া দিতে পারেনি</th>
+            <th style="border:1px solid #1e3a5f;padding:5px 4px;">হেফজ শুরু</th>
+            <th style="border:1px solid #1e3a5f;padding:5px 4px;">হেফজের সময়কাল</th>
+            <th style="border:1px solid #1e3a5f;padding:5px 4px;">তুর</th>
+            <th style="border:1px solid #1e3a5f;padding:5px 4px;">হিফযের ফলাফল</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="text-align:center;font-weight:800;color:#0a2640;">
+            <td style="border:1px solid #cbd5e1;padding:6px 4px;color:#15803d;">${escHtml(rec.verdigi || "-")}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 4px;color:#b91c1c;">${escHtml(rec.vermedigi || "-")}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 4px;">${escHtml(startDisp)}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 4px;">${escHtml(durDisp)}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 4px;">${escHtml(rec.tur || "-")}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 4px;background:#fffbeb;color:#92400e;">${escHtml(drv.hifzResult || "-")}</td>
+          </tr>
+        </tbody>
+      </table>`;
+  }
+
+  // Academic 2-column compact table (16 subjects cleanly aligned so everything fits 1 crisp A4 page!)
+  const half = Math.ceil(drv.displaySubjects.length / 2);
+  let acadRowsHtml = "";
+  for (let i = 0; i < half; i++) {
+    const left = drv.displaySubjects[i];
+    const right = drv.displaySubjects[i + half];
+    acadRowsHtml += `<tr>
+      <td style="border:1px solid #cbd5e1;padding:3px 7px;font-weight:600;color:#334155;">${escHtml(left.bn)}</td>
+      <td style="border:1px solid #cbd5e1;padding:3px 6px;text-align:center;font-weight:800;color:#0a2640;width:58px;">${escHtml(left.disp)}</td>
+      <td style="border:1px solid #cbd5e1;padding:3px 7px;font-weight:600;color:#334155;">${right ? escHtml(right.bn) : ""}</td>
+      <td style="border:1px solid #cbd5e1;padding:3px 6px;text-align:center;font-weight:800;color:#0a2640;width:58px;">${right ? escHtml(right.disp) : ""}</td>
+    </tr>`;
+  }
+
+  return `<div style="width:794px;height:1123px;overflow:hidden;box-sizing:border-box;padding:20px 28px 18px;background:#fffdf9;color:#18232e;font-family:'Hind Siliguri','Outfit',sans-serif;display:flex;flex-direction:column;border:6px double #0a2640;position:relative;">
+    <div style="position:absolute;inset:8px;border:1.2px solid #c7993b;pointer-events:none;"></div>
+
+    <!-- HEADER: OFFICIAL SMART FOUNDATION LOGO & SEMESTER TITLE -->
+    <div style="text-align:center;padding-bottom:7px;border-bottom:2px solid #c7993b;margin-bottom:8px;">
+      ${logoBlock}
+      <div style="font-size:17px;font-weight:800;color:#0a2640;margin-top:2px;">${escHtml(titleBn)}</div>
+    </div>
+
+    <!-- STUDENT IDENTITY STRIP -->
+    <div style="background:#faf6ea;border:1.3px solid #d9c593;border-radius:9px;padding:7px 14px;margin-bottom:8px;font-size:12.5px;">
+      <table style="width:100%;border-collapse:collapse;">
+        <tr>
+          <td style="width:58%;padding:2px 0;"><strong>শিক্ষার্থীর নাম:</strong> <span style="font-weight:900;color:#0a2640;font-size:13.5px;">${escHtml(rec.name)}</span></td>
+          <td style="padding:2px 0;"><strong>আইডি নম্বর:</strong> ${escHtml(rec.glodemyNo || "-")}</td>
+        </tr>
+        <tr>
+          <td style="padding:2px 0;"><strong>প্রতিষ্ঠানের নাম:</strong> ${escHtml(rec.kurs || cfg.inst)}</td>
+          <td style="padding:2px 0;"><strong>বিভাগ:</strong> ${escHtml(rec.seviye)}</td>
+        </tr>
+        <tr>
+          <td colspan="2" style="padding:2px 0;"><strong>শ্রেণি শিক্ষক:</strong> ${escHtml(rec.hoca)}</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- HIFZ EVALUATION -->
+    ${hifzSectionHtml}
+
+    <!-- DAIMI DERS EVALUATION -->
+    <div style="background:#ffffff;border:1.3px solid #cbd5e1;border-radius:9px;padding:7px 12px;margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;border-bottom:1px dashed #cbd5e1;padding-bottom:3px;">
+        <strong style="font-size:13px;color:#0a2640;">দায়িমী দরসের মূল্যায়ন</strong>
+        <span style="font-size:10.5px;color:#475569;font-weight:700;">علي الأعلى = খুব ভালো &nbsp;|&nbsp; علي = ভালো &nbsp;|&nbsp; جيد = মধ্যম &nbsp;|&nbsp; ضعيف = দুর্বল</span>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+        <tr>
+          <td style="width:28%;padding:3px 4px;font-weight:700;color:#475569;">কেরাত এবং মশক</td>
+          <td style="width:22%;padding:3px 4px;font-family:'Amiri',serif;font-size:15px;font-weight:700;color:#0a2640;">: ${escHtml(rec.qiraat || "-")}</td>
+          <td style="width:28%;padding:3px 4px;font-weight:700;color:#475569;">জরুরী মাসআলা/ফিক্বহ</td>
+          <td style="padding:3px 4px;font-family:'Amiri',serif;font-size:15px;font-weight:700;color:#0a2640;">: ${escHtml(rec.fikah || "-")}</td>
+        </tr>
+        <tr>
+          <td style="padding:3px 4px;font-weight:700;color:#475569;">আরবি হাতের লেখা</td>
+          <td style="padding:3px 4px;font-family:'Amiri',serif;font-size:15px;font-weight:700;color:#0a2640;">: ${escHtml(rec.rika || "-")}</td>
+          <td style="padding:3px 4px;font-weight:700;color:#475569;">তুর্কীশ ভাষা</td>
+          <td style="padding:3px 4px;font-family:'Amiri',serif;font-size:15px;font-weight:700;color:#0a2640;">: ${escHtml(rec.turkce || "-")}</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- PERSONALITY (7 TRAITS) -->
+    <div style="background:#ffffff;border:1.3px solid #cbd5e1;border-radius:9px;padding:7px 12px;margin-bottom:8px;">
+      <div style="font-size:13px;font-weight:800;color:#0a2640;border-bottom:1px dashed #cbd5e1;padding-bottom:3px;margin-bottom:5px;">শিক্ষার্থীর ব্যক্তিত্বের বিবরণ</div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;">
+        <tr>
+          <td style="width:29%;padding:2.5px 4px;">1. ব্যক্তিত্ব</td><td style="width:21%;padding:2.5px 4px;font-weight:800;">: ${escHtml(rec.temsil || "-")}</td>
+          <td style="width:29%;padding:2.5px 4px;">5. ভ্রাতৃত্ব</td><td style="padding:2.5px 4px;font-weight:800;">: ${escHtml(rec.kardeslik || "-")}</td>
+        </tr>
+        <tr>
+          <td style="padding:2.5px 4px;">2. তাকওয়া ও আল্লাহর ভয়</td><td style="padding:2.5px 4px;font-weight:800;">: ${escHtml(rec.takva || "-")}</td>
+          <td style="padding:2.5px 4px;">6. নৈপুণ্য/শিক্ষার চেতন</td><td style="padding:2.5px 4px;font-weight:800;">: ${escHtml(rec.gayret || "-")}</td>
+        </tr>
+        <tr>
+          <td style="padding:2.5px 4px;">3. আনুগত্য</td><td style="padding:2.5px 4px;font-weight:800;">: ${escHtml(rec.itaat || "-")}</td>
+          <td style="padding:2.5px 4px;">7. শৃঙ্খলা/কর্তব্য</td><td style="padding:2.5px 4px;font-weight:800;">: ${escHtml(rec.hizmet || "-")}</td>
+        </tr>
+        <tr>
+          <td style="padding:2.5px 4px;">4. পরিচ্ছন্নতা</td><td style="padding:2.5px 4px;font-weight:800;">: ${escHtml(rec.temizlik || "-")}</td>
+          <td style="padding:2.5px 4px;font-weight:800;color:#0a2640;">ফলাফল</td><td style="padding:2.5px 4px;font-weight:900;color:#15803d;">: ${escHtml(drv.kanaatTot || "-")}</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- KANAAT NOTE DUA -->
+    <div style="background:#faf6ea;border:1.3px solid #d9c593;border-radius:8px;padding:6px 12px;margin-bottom:8px;font-size:11.8px;text-align:center;color:#0a2640;">
+      <strong>শিক্ষকের সামগ্রিক মূল্যায়ন (কানাআত নোট):</strong> মহান আল্লাহ তা'য়ালা পবিত্র কুরআনুল কারিমকে শিক্ষা করার, মুখস্ত করার এবং উম্মতে মোহাম্মাদকে শিক্ষা দেওয়ার জন্য তৌফিক দান করুন আমিন, আমিন ইয়া রাব্বাল ‘আলামিন।
+    </div>
+
+    <!-- ACADEMIC EVALUATION (0 DISPLAYS AS '-') -->
+    <div style="margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;color:#0a2640;background:#ece6d4;padding:4px 10px;border-radius:6px;margin-bottom:4px;">
+        <span>একাডেমিক মূল্যায়ন • মাদরাসা: ${escHtml(cfg.schoolBn)}</span>
+        <span>শ্রেণি: ${escHtml(rec.okulSinif && rec.okulSinif !== "0" ? rec.okulSinif : "-")}</span>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:11.5px;background:#ffffff;">
+        <tbody>${acadRowsHtml}</tbody>
+      </table>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;padding:5px 12px;background:#0a2640;color:#ffffff;border-radius:7px;font-size:12.5px;font-weight:800;">
+        <span>সর্বমোট প্রাপ্ত নম্বর: <strong style="color:#fde68a;">${escHtml(drv.schoolTotalDisp)}</strong></span>
+        <span>মোট ফলাফল: <strong style="color:#86efac;">${escHtml(drv.schoolPassFail)}</strong></span>
+        <span>সামগ্রিক ফলাফল: <strong style="color:#fde047;font-family:'Amiri','Hind Siliguri',sans-serif;font-size:15px;">${escHtml(drv.overallGrade)}</strong></span>
+      </div>
+    </div>
+
+    <!-- TEACHER COMMENT + DATE & SIGNATURE -->
+    <div style="margin-top:auto;">
+      <div style="background:#ffffff;border:1.3px solid #d9c593;border-radius:8px;padding:7px 12px;margin-bottom:24px;font-size:12px;line-height:1.45;color:#1e293b;">
+        <strong style="color:#0a2640;">শ্রেণি শিক্ষকের মতামত:</strong> ${escHtml(drv.commentBn)}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:0 18px;font-size:12.5px;">
+        <div style="font-weight:700;color:#334155;">তারিখ: ${escHtml(dateBn)}</div>
+        <div style="text-align:center;min-width:170px;">
+          <div style="border-top:1.5px solid #0a2640;padding-top:4px;font-weight:800;color:#0a2640;">প্রধান শিক্ষক</div>
+          <div style="font-size:11.5px;font-weight:700;color:#475569;">ফারুকিয়া স্মার্ট মাদরাসা</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function printKarneGroupPdf65(groupKey, triggerBtn) {
+  const g = getKarneGroupsSummary65().find(x => x.key === groupKey);
+  if (!g) return;
+  if (!g.isComplete) {
+    const previewMiss = g.missingDetails.slice(0, 6).map(m => `• ${m.name}: ${m.missing.join(", ")}`).join("\n");
+    alert(`🔒 PDF Yazdırma Kilitli!\n\n"${g.hoca}" grubunda henüz tamamlanmamış ${g.missingDetails.length} talebe var:\n\n${previewMiss}${g.missingDetails.length > 6 ? "\n...ve diğerleri" : ""}\n\nLütfen tüm eksik notları (okul sınavına girmeyenler için Sheet'te 0) tamamladıktan sonra tekrar deneyin.`);
+    return;
+  }
+
+  const origTxt = triggerBtn ? triggerBtn.textContent : "";
+  if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = `⏳ 0/${g.students.length} PDF...`; }
+  try {
+    await ensurePdfLibsLoaded();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready.catch(() => {});
+    const sfLogo = await loadSmartFoundationLogoDataUrl65();
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:-10000px;top:0;z-index:-1;pointer-events:none;";
+    document.body.appendChild(host);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+    try {
+      for (let i = 0; i < g.students.length; i++) {
+        if (triggerBtn) triggerBtn.textContent = `⏳ ${i + 1}/${g.students.length} Karne...`;
+        host.innerHTML = buildKarnePageHtml65(g.students[i], sfLogo);
+        const canvas = await window.html2canvas(host.firstElementChild, { scale: 2.0, useCORS: true, backgroundColor: "#fffdf9", width: 794, height: 1123 });
+        const imgData = canvas.toDataURL("image/jpeg", 0.94);
+        if (i > 0) pdf.addPage("a4", "portrait");
+        pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+      }
+    } finally { host.remove(); }
+
+    const safeG = g.hoca.replace(/[^a-zA-Z0-9ğüşöçıİĞÜŞÖÇ]+/g, "_");
+    const blob = pdf.output("blob");
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Karne_${g.sheet.replace(/\s+/g, "_")}_${safeG}_${getTodayISO()}.pdf`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(`✅ ${g.students.length} talebenin Dönem Karnesi PDF indirildi!`);
+  } catch (err) {
+    showToast("⚠️ Karne PDF hatası: " + (err.message || err));
+  } finally {
+    if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = origTxt || "🖨️ Karne PDF İndir"; }
+  }
+}
+
+async function fetchKarneFromGoogleSheets65(silent = false) {
+  const cfg = getKarneCfg65();
+  if (!cfg.sheetUrl) {
+    if (!silent) showToast("⚠️ Önce 🛡️ Yönetici → 📋 Karne & Sınav Ayarı bölümüne Google Sheets Web App URL'sini girin (veya Excel yükleyin).");
+    return;
+  }
+  const btn = $("karneFetchSheetBtn65");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Sheet'ten Çekiliyor..."; }
+  try {
+    const r = await fetch(cfg.sheetUrl + (cfg.sheetUrl.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+    const data = await r.json();
+    if (!data || !data.ok) throw new Error(data?.error || "Geçersiz Google Sheet yanıtı");
+    loadKarneFromSheetsPayload65(data);
+    if (karneState65.activeGroupKey && !$("karneStepFill65")?.classList.contains("hidden")) {
+      renderKarneCategoryView65();
+    }
+    if (!silent) showToast(`✅ Google Sheets'ten ${karneState65.students.length} talebe güncellendi!`);
+  } catch (err) {
+    if (!silent) showToast("⚠️ Sheet okunamadı: " + (err.message || err));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "🔄 Google Sheet'ten Çek"; }
+  }
+}
+
+// Export offline-edited Karne back to .xlsx
+async function exportKarneXlsx65() {
+  if (!karneState65.students.length) return;
+  try {
+    await ensureXlsxLibLoaded();
+    const wb = window.XLSX.utils.book_new();
+    ["HAFIZLIK", "HAFIZLIK B", "YENI HAZIRLIK"].forEach(sh => {
+      const list = karneState65.students.filter(s => s.sheet === sh);
+      if (!list.length) return;
+      const rows = list.map((s, idx) => {
+        const drv = computeKarneDerived65(s);
+        const base = {
+          Sn: idx + 1, "GRUP HOCASI": s.hoca, "TALEBE İSMİ": s.name, "GLODEMY NO": s.glodemyNo,
+          QIRAAT: s.qiraat, FIKAH: s.fikah, "RIKA YAZI": s.rika, TURKCE: s.turkce, "NOT ORTALAMASI": drv.daimiAvg
+        };
+        if (sh === "YENI HAZIRLIK") {
+          Object.assign(base, { TAHKIK: s.tahkik, "30.CUZ": s.cuz30, YASIN: s.yasin, MULK: s.mulk, "RAHMAN VAKIA": s.rahman, FATIR: s.fatir, SECDE: s.secde, "HAFIZLIK DURUMU": drv.hifzResult });
+        } else {
+          Object.assign(base, { TUR: s.tur, CUZ: s.cuz, "VERMESİ GEREKEN": s.vermesiGereken, "VERDİĞİ": s.verdigi, "VERMEDİĞİ": s.vermedigi, "HAFIZLIK DURUMU": drv.hifzResult });
+        }
+        Object.assign(base, {
+          Temsil: s.temsil, Takva: s.takva, İtaat: s.itaat, Temizlik: s.temizlik, Kardeşlik: s.kardeslik, Gayret: s.gayret, Hizmet: s.hizmet,
+          "TOPLU KANAT": drv.kanaatTot, "GENEL SONUÇ": drv.overallGrade
+        });
+        return base;
+      });
+      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(rows), sh);
+    });
+    window.XLSX.writeFile(wb, `Jhenaidah_Farukiye_Karne_Notlar_${getTodayISO()}.xlsx`);
+    showToast("⬇️ Güncel Karne Excel indirildi!");
+  } catch (err) {
+    showToast("⚠️ Excel indirme hatası: " + (err.message || err));
+  }
+}
+
+// Wire Dönem Karnesi Navigation & Interactions
+if ($("menuDaimiKarneBtn")) {
+  $("menuDaimiKarneBtn").addEventListener("click", () => {
+    populateKarneCfgFields65();
+    if ($("karneStepGroups65")) $("karneStepGroups65").classList.remove("hidden");
+    if ($("karneStepFill65")) $("karneStepFill65").classList.add("hidden");
+    navigateTo($("pageKarneStudio65"));
+    renderKarneGroupsScreen65();
+    if (!karneState65.students.length && getKarneCfg65().sheetUrl) {
+      void fetchKarneFromGoogleSheets65(false);
+    }
+  });
+}
+if ($("backFromKarneStudioBtn65")) {
+  $("backFromKarneStudioBtn65").addEventListener("click", () => navigateTo(pageHome));
+}
+if ($("karneFetchSheetBtn65")) {
+  $("karneFetchSheetBtn65").addEventListener("click", () => void fetchKarneFromGoogleSheets65(false));
+}
+if ($("karneRefreshFromSheetBtn65")) {
+  $("karneRefreshFromSheetBtn65").addEventListener("click", () => void fetchKarneFromGoogleSheets65(false));
+}
+if ($("karneExportXlsxBtn65")) {
+  $("karneExportXlsxBtn65").addEventListener("click", () => void exportKarneXlsx65());
+}
+if ($("karneUploadXlsxInp65")) {
+  $("karneUploadXlsxInp65").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      await ensureXlsxLibLoaded();
+      const wb = window.XLSX.read(await file.arrayBuffer(), { type: "array" });
+      loadKarneFromWorkbook65(wb);
+      showToast(`✅ Excel'den ${karneState65.students.length} talebe yüklendi!`);
+    } catch (err) {
+      showToast("⚠️ Excel okunamadı: " + (err.message || err));
+    } finally { e.target.value = ""; }
+  });
+}
+if ($("karneGroupsGrid65")) {
+  $("karneGroupsGrid65").addEventListener("click", (e) => {
+    const openBtn = e.target.closest("[data-karne-open-grp]");
+    if (openBtn) {
+      openKarneGroupFillScreen65(openBtn.getAttribute("data-karne-open-grp"));
+      return;
+    }
+    const prBtn = e.target.closest("[data-karne-print-grp]");
+    if (prBtn) {
+      void printKarneGroupPdf65(prBtn.getAttribute("data-karne-print-grp"), prBtn);
+    }
+  });
+}
+if ($("karneBackToGroupsBtn65")) {
+  $("karneBackToGroupsBtn65").addEventListener("click", () => {
+    if ($("karneStepFill65")) $("karneStepFill65").classList.add("hidden");
+    if ($("karneStepGroups65")) $("karneStepGroups65").classList.remove("hidden");
+    renderKarneGroupsScreen65();
+  });
+}
+if ($("karnePullHifzDbBtn65")) {
+  $("karnePullHifzDbBtn65").addEventListener("click", () => void pullHifzFromAppDatabase65());
+}
+if ($("karnePrintActiveGrpPdfBtn65")) {
+  $("karnePrintActiveGrpPdfBtn65").addEventListener("click", () => {
+    void printKarneGroupPdf65(karneState65.activeGroupKey, $("karnePrintActiveGrpPdfBtn65"));
+  });
+}
+if ($("karneCatStepper65")) {
+  $("karneCatStepper65").addEventListener("click", (e) => {
+    const pill = e.target.closest("[data-karne-cat]");
+    if (!pill) return;
+    clearTimeout(karneState65.autoAdvanceTimer);
+    karneState65.activeCatIdx = Number(pill.getAttribute("data-karne-cat")) || 0;
+    renderKarneCategoryView65();
+  });
+}
+if ($("karneCatStudentsList65")) {
+  $("karneCatStudentsList65").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-karne-tap-st]");
+    if (!btn) return;
+    const uid = btn.getAttribute("data-karne-tap-st");
+    const val = btn.getAttribute("data-karne-tap-val");
+    const g = getActiveKarneGroupObj65();
+    if (!g) return;
+    const cats = getKarneCatsForSheet65(g.sheet);
+    const cat = cats[karneState65.activeCatIdx];
+    const st = g.students.find(x => x.uid === uid);
+    if (!st || !cat) return;
+
+    const wasAllFilled = g.students.every(x => Boolean(cleanKarneVal65(x[cat.key])));
+    st[cat.key] = val;
+    queueKarneAutoSave65(st.sheet, st.rowNum, cat.col, val);
+    renderKarneCategoryView65();
+
+    // Auto-advance to the next incomplete category as soon as the last student in this category is filled!
+    const nowAllFilled = g.students.every(x => Boolean(cleanKarneVal65(x[cat.key])));
+    if (!wasAllFilled && nowAllFilled) {
+      const nextIdx = cats.findIndex((c, i) => i > karneState65.activeCatIdx && g.students.some(x => !cleanKarneVal65(x[c.key])));
+      const fallbackIdx = nextIdx >= 0 ? nextIdx : cats.findIndex(c => g.students.some(x => !cleanKarneVal65(x[c.key])));
+      clearTimeout(karneState65.autoAdvanceTimer);
+      if (fallbackIdx >= 0 && fallbackIdx !== karneState65.activeCatIdx) {
+        showToast(`✅ ${cat.label} tamamlandı → ${cats[fallbackIdx].label}`);
+        karneState65.autoAdvanceTimer = setTimeout(() => {
+          karneState65.activeCatIdx = fallbackIdx;
+          renderKarneCategoryView65();
+          window.scrollTo(0, 0);
+        }, 550);
+      } else {
+        showToast(`🎉 Tüm kategoriler tamamlandı!`);
+      }
+    }
+  });
 }

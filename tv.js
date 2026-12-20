@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist63)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist64)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -532,7 +532,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist63", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist64", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -7984,3 +7984,291 @@ if (IS_DEMO_MODE) {
     demoJumpToSlide51("vocab_quiz");
   });
 }
+
+
+// ============================================================================
+// v=ist64 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
+// 1) Hadis Text Size Fix: Guaranteed crisp large Arabic/TR/BN typography on Dark Mushaf Glass
+// 2) 12 Truly Distinct 3D Vocab Layouts matching previews:
+//    - 1+4 Hero-Left + 4-Other-Right (iznik, library, garden -> stack | cosmic, ocean -> 2x2)
+//      showing FULL Turkish + Bengali + Example Sentence on ALL 5 cards (0 duplicates!)
+//    - 3+2 Elevated Center 3D Arena (cyber, rpg, dojo, stadium, aurora, forge) with bespoke
+//      concept hardware (chamfered cyber HUD, RPG rank shields/icons/ribbons, Dojo gold-rod scrolls,
+//      Champions club shields, Aurora faceted ice prisms, Forge riveted obsidian slabs)
+//    - 5-Card Curved 3D Perspective Fan Stage (flip)
+// ============================================================================
+
+const RPG_ICONS_64 = [
+  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM9 4h2v5l-1-.75L9 9V4zm9 16H6V4h1v9l3-2.25L13 13V4h5v16z"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6zm10 14.5V20H8v-3.5l4-4 4 4zm-4-5l-4-4V4h8v3.5l-4 4z"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 0.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67z"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>'
+];
+
+function buildVocabCardHtml64(it, concept, role, slotPos, isActive) {
+  const trSafe = esc(it.tr);
+  const bnSafe = esc(it.bn || "");
+  const exHtml = it.ex ? `“${highlightVocabExample63(it.ex, it.tr)}”` : "";
+  const exBnHtml = it.exBn ? `<div class="tv-v64-ex-bn">${esc(it.exBn)}</div>` : "";
+  const numSafe = esc(it.num);
+
+  // 1) HERO CARD for 1+4 concepts (iznik, cosmic, library, ocean, garden)
+  if (role === "hero") {
+    if (concept === "library") {
+      return `
+        <div class="tv-v64-book-shell is-pop-in">
+          <div class="tv-v64-book-spine"></div>
+          <div class="tv-v64-book-page">
+            <span class="tv-v64-bk-cor tl"></span><span class="tv-v64-bk-cor tr"></span>
+            <span class="tv-v64-bk-cor bl"></span><span class="tv-v64-bk-cor br"></span>
+            <div class="tv-v64-lib-kicker">★ HAFTANIN KELİMESİ • ${numSafe}</div>
+            <div class="tv-v64-lib-tr">${trSafe}</div>
+            ${bnSafe ? `<div class="tv-v64-lib-bn">${bnSafe}</div>` : ""}
+            <div class="tv-v64-lib-divider">❖ ۞ ❖</div>
+            ${exHtml ? `<div class="tv-v64-lib-ex">${exHtml}${exBnHtml}</div>` : ""}
+            <div class="tv-v63-hero-dots">${tvVocabLastItems63.map((_, di) => `<i class="${di === it.idx ? "is-on" : ""}"></i>`).join("")}</div>
+          </div>
+          <div class="tv-v64-book-stand"></div>
+        </div>`;
+    }
+    return `
+      <div class="tv-mp-sheen" aria-hidden="true"></div>
+      <span class="tv-v64-filigree tl"></span><span class="tv-v64-filigree tr"></span>
+      <span class="tv-v64-filigree bl"></span><span class="tv-v64-filigree br"></span>
+      ${concept === "ocean" ? `<span class="tv-v64-bub b1"></span><span class="tv-v64-bub b2"></span><span class="tv-v64-bub b3"></span>` : ""}
+      <div class="tv-v64-hero-kicker">★ HAFTANIN KELİMESİ • ${numSafe}</div>
+      <div class="tv-v64-hero-tr">${trSafe}</div>
+      ${bnSafe ? `<div class="tv-v64-hero-bn-pill">${bnSafe}</div>` : `<div class="tv-v64-hero-bn-pill is-empty">Türkçe Kelime</div>`}
+      <div class="tv-v64-hero-divider" aria-hidden="true">❖ ۞ ❖</div>
+      ${exHtml ? `<div class="tv-v64-hero-ex-box"><div class="tv-v64-hero-ex-tr">${exHtml}</div>${exBnHtml}</div>` : ""}
+      <div class="tv-v63-hero-dots">${tvVocabLastItems63.map((_, di) => `<i class="${di === it.idx ? "is-on" : ""}"></i>`).join("")}</div>`;
+  }
+
+  // 2) SIDE CARD for 1+4 concepts (shows ALL details: Turkish + Bengali + Full Example Sentence!)
+  if (role === "side_stack") {
+    return `<div class="tv-v64-side-bar tv-stagger-left" data-v64-idx="${it.idx}" style="--d:${slotPos * 75}ms;">
+      <div class="tv-v64-sb-top">
+        <div class="tv-v64-sb-left">
+          <span class="tv-v64-sb-num">${numSafe}</span>
+          <span class="tv-v64-sb-tr">${trSafe}</span>
+        </div>
+        ${bnSafe ? `<span class="tv-v64-sb-bn-pill">${bnSafe}</span>` : ""}
+      </div>
+      ${exHtml ? `<div class="tv-v64-sb-ex">${exHtml}</div>` : ""}
+    </div>`;
+  }
+
+  if (role === "side_2x2") {
+    return `<div class="tv-v64-side-tile tv-stagger" data-v64-idx="${it.idx}" style="--d:${slotPos * 85}ms;">
+      <span class="tv-v64-tile-num">${numSafe}</span>
+      ${concept === "ocean" ? `<span class="tv-v64-bub b1"></span><span class="tv-v64-bub b2"></span>` : ""}
+      <div class="tv-v64-tile-tr">${trSafe}</div>
+      ${bnSafe ? `<div class="tv-v64-tile-bn">${bnSafe}</div>` : ""}
+      ${exHtml ? `<div class="tv-v64-tile-ex">${exHtml}</div>` : ""}
+    </div>`;
+  }
+
+  // 3) BESPOKE 3+2 ARENA CARDS (cyber, rpg, dojo, stadium, aurora, forge)
+  if (concept === "rpg") {
+    const tierCls = `tier-${(it.idx % 5) + 1}`;
+    const icoSvg = RPG_ICONS_64[it.idx % RPG_ICONS_64.length];
+    return `<div class="tv-v64-rpg-card ${tierCls} ${isActive ? "is-active" : ""} pos-${slotPos}" data-v64-idx="${it.idx}">
+      <div class="tv-v64-rpg-aura" aria-hidden="true"></div>
+      <div class="tv-v64-rpg-crest"><span>${numSafe}</span></div>
+      <div class="tv-v64-rpg-inner">
+        <div class="tv-v64-rpg-ico">${icoSvg}</div>
+        <div class="tv-v64-rpg-tr">${trSafe}</div>
+        ${bnSafe ? `<div class="tv-v64-rpg-bn">${bnSafe}</div>` : ""}
+      </div>
+      <div class="tv-v64-rpg-ribbon"><span>${exHtml || trSafe}</span></div>
+    </div>`;
+  }
+
+  if (concept === "dojo") {
+    return `<div class="tv-v64-dojo-scroll ${isActive ? "is-active" : ""} pos-${slotPos}" data-v64-idx="${it.idx}">
+      <span class="tv-v64-rod is-left" aria-hidden="true"></span>
+      <span class="tv-v64-rod is-right" aria-hidden="true"></span>
+      <div class="tv-v64-dojo-seal">${numSafe}</div>
+      <div class="tv-v64-dojo-body">
+        <div class="tv-v64-dojo-tr">${trSafe}</div>
+        ${bnSafe ? `<div class="tv-v64-dojo-bn">${bnSafe}</div>` : ""}
+        ${exHtml ? `<div class="tv-v64-dojo-ex">${exHtml}</div>` : ""}
+      </div>
+    </div>`;
+  }
+
+  if (concept === "stadium") {
+    return `<div class="tv-v64-stad-card ${isActive ? "is-active" : ""} pos-${slotPos}" data-v64-idx="${it.idx}">
+      <div class="tv-mp-sheen" aria-hidden="true"></div>
+      <div class="tv-v64-stad-shield"><strong>${numSafe}</strong></div>
+      ${isActive ? `<div class="tv-v64-stad-crown">★ ŞAMPİYON KELİME</div>` : ""}
+      <div class="tv-v64-stad-tr">${trSafe}</div>
+      ${bnSafe ? `<div class="tv-v64-stad-bn">${bnSafe}</div>` : ""}
+      ${exHtml ? `<div class="tv-v64-stad-ex">${exHtml}</div>` : ""}
+      ${isActive ? `<div class="tv-v64-stad-tag">AKTİF KELİME</div>` : ""}
+    </div>`;
+  }
+
+  if (concept === "aurora") {
+    return `<div class="tv-v64-aurora-prism ${isActive ? "is-active" : ""} pos-${slotPos}" data-v64-idx="${it.idx}">
+      <div class="tv-mp-sheen" aria-hidden="true"></div>
+      <div class="tv-v64-ice-hex">${numSafe}</div>
+      <div class="tv-v64-ice-tr">${trSafe}</div>
+      ${bnSafe ? `<div class="tv-v64-ice-bn">${bnSafe}</div>` : ""}
+      ${exHtml ? `<div class="tv-v64-ice-ex">${exHtml}</div>` : ""}
+    </div>`;
+  }
+
+  if (concept === "forge") {
+    return `<div class="tv-v64-forge-slab ${isActive ? "is-active" : ""} pos-${slotPos}" data-v64-idx="${it.idx}">
+      <span class="tv-v64-rivet tl"></span><span class="tv-v64-rivet tr"></span>
+      <span class="tv-v64-rivet bl"></span><span class="tv-v64-rivet br"></span>
+      <div class="tv-v64-forge-crest">${isActive ? `${numSafe} • HAFTANIN KELİMESİ` : numSafe}</div>
+      <div class="tv-v64-forge-tr">${trSafe}</div>
+      ${bnSafe ? `<div class="tv-v64-forge-bn">${bnSafe}</div>` : ""}
+      ${exHtml ? `<div class="tv-v64-forge-ex">${exHtml}</div>` : ""}
+    </div>`;
+  }
+
+  if (concept === "cyber") {
+    return `<div class="tv-v64-cyber-card ${isActive ? "is-active" : ""} pos-${slotPos}" data-v64-idx="${it.idx}">
+      <div class="tv-v64-cyber-beam" aria-hidden="true"></div>
+      <div class="tv-v64-cyber-num">${numSafe}</div>
+      <div class="tv-v64-cyber-tr">${trSafe}</div>
+      ${bnSafe ? `<div class="tv-v64-cyber-bn">${bnSafe}</div>` : ""}
+      ${exHtml ? `<div class="tv-v64-cyber-ex">${exHtml}</div>` : ""}
+    </div>`;
+  }
+
+  // 4) CONCEPT 5: 3D FLIP-CARD CURVED 5-CARD FAN STAGE
+  return `<div class="tv-v64-fan-card ${isActive ? "is-active" : ""} fan-pos-${slotPos}" data-v64-idx="${it.idx}">
+    <div class="tv-mp-sheen" aria-hidden="true"></div>
+    <div class="tv-v64-fan-num">${numSafe}</div>
+    <div class="tv-v64-fan-tr">${trSafe}</div>
+    ${bnSafe ? `<div class="tv-v64-fan-bn">${bnSafe}</div>` : ""}
+    <div class="tv-v64-fan-div">❖</div>
+    ${exHtml ? `<div class="tv-v64-fan-ex">${exHtml}</div>` : ""}
+  </div>`;
+}
+
+function buildVocabStageInner64(items, concept, activeIdx) {
+  const safeIdx = Math.max(0, Math.min(items.length - 1, activeIdx || 0));
+  const heroItem = items[safeIdx] || items[0];
+  const others = items.filter((_, i) => i !== safeIdx);
+
+  // A) 1 Hero Left + 4 Stacked Right (iznik, library, garden)
+  if (concept === "iznik" || concept === "library" || concept === "garden") {
+    return `<div class="tv-v64-layout-hero4 is-stack-mode">
+      <div id="tvVocabHeroCard63" class="tv-v64-hero-panel is-pop-in">
+        ${buildVocabCardHtml64(heroItem, concept, "hero", 0, true)}
+      </div>
+      <div class="tv-v64-side-stack">
+        ${others.map((it, idx) => buildVocabCardHtml64(it, concept, "side_stack", idx, false)).join("")}
+      </div>
+    </div>`;
+  }
+
+  // B) 1 Hero Left + 2x2 Grid Right (cosmic, ocean)
+  if (concept === "cosmic" || concept === "ocean") {
+    return `<div class="tv-v64-layout-hero4 is-2x2-mode">
+      <div id="tvVocabHeroCard63" class="tv-v64-hero-panel is-pop-in">
+        ${buildVocabCardHtml64(heroItem, concept, "hero", 0, true)}
+      </div>
+      ${concept === "cosmic" ? `<svg class="tv-v64-const-svg" viewBox="0 0 110 620" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="0" y1="310" x2="110" y2="155" class="tv-v63-const-line" />
+        <line x1="0" y1="310" x2="110" y2="465" class="tv-v63-const-line" />
+        <circle cx="52" cy="310" r="8" class="tv-v63-const-star" />
+      </svg>` : ""}
+      <div class="tv-v64-side-2x2">
+        ${others.map((it, idx) => buildVocabCardHtml64(it, concept, "side_2x2", idx, false)).join("")}
+      </div>
+    </div>`;
+  }
+
+  // C) 5-Card Curved 3D Fan Stage (flip) — active card ALWAYS rides center slot (pos 2)!
+  if (concept === "flip") {
+    const ordered = [];
+    const n = items.length;
+    for (let offset = -2; offset <= 2; offset++) {
+      const idx = ((safeIdx + offset) % n + n) % n;
+      ordered.push(items[idx]);
+    }
+    return `<div class="tv-v64-layout-fan">
+      ${ordered.map((it, pos) => buildVocabCardHtml64(it, concept, "fan", pos, pos === 2)).join("")}
+    </div>`;
+  }
+
+  // D) 3-Top + 2-Bottom Elevated Center Arena (cyber, rpg, dojo, stadium, aurora, forge)
+  // Place active card prominently in Top-Center slot (slotPos 1) while rotating smoothly!
+  const arranged = items.length >= 5
+    ? [others[0], heroItem, others[1], others[2], others[3]]
+    : items;
+  const top3 = arranged.slice(0, 3);
+  const bot2 = arranged.slice(3, 5);
+  return `<div class="tv-v64-layout-32">
+    <div class="tv-v64-row-top3">
+      ${top3.map((it, pos) => buildVocabCardHtml64(it, concept, "arena32", pos, it.idx === safeIdx)).join("")}
+    </div>
+    <div class="tv-v64-row-bot2">
+      ${bot2.map((it, pos) => buildVocabCardHtml64(it, concept, "arena32", pos + 3, it.idx === safeIdx)).join("")}
+    </div>
+  </div>`;
+}
+
+// Override Slide A Renderer (`renderVocabSlide63`) with 12 Preview-Faithful 3D Architectures!
+renderVocabSlide63 = function (an) {
+  const concept = resolveActiveVocabConcept63();
+  const cm = VOCAB_CONCEPT_META_63[concept] || VOCAB_CONCEPT_META_63.iznik;
+  const bundle = getWeekly5VocabBundle63(an.bdt);
+  const items = bundle.items;
+  tvVocabLastItems63 = items;
+  tvVocabActiveIdx63 = 0;
+
+  return {
+    totalPages: 1,
+    durMs: 23000,
+    slideMode: "vocab",
+    vocabConcept: concept,
+    confetti: false,
+    redzone: false,
+    stinger: `TÜRKÇE KÖŞESİ • ${cm.name}`,
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-v64-stage is-concept-${concept}">
+        <div class="tv-v64-top-ribbon-bar">
+          <div class="tv-v64-ribbon-banner">
+            <span class="tv-v64-rb-main">📚 HAFTANIN 5 TÜRKÇE KELİMESİ</span>
+            <span class="tv-v64-rb-sep">•</span>
+            <span class="tv-v64-rb-sub">${esc(bundle.monthLabel)} • ${bundle.wk}. HAFTA</span>
+          </div>
+          <span class="tv-v64-concept-chip">${esc(cm.name)}</span>
+        </div>
+        <div id="tvVocabDynamicStage64" class="tv-v64-stage-body">
+          ${buildVocabStageInner64(items, concept, 0)}
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+// Smooth 4.4s Active Word Rotation across ALL 12 Layouts!
+startVocabSpotlight63 = function () {
+  clearVocabTimers63();
+  const items = tvVocabLastItems63;
+  if (!items || items.length < 2) return;
+  const concept = document.body.getAttribute("data-vocab-concept") || "iznik";
+  tvVocabActiveIdx63 = 0;
+
+  tvVocabHeroTimer63 = setInterval(() => {
+    if (tvPaused) return;
+    if (document.body.getAttribute("data-slide-mode") !== "vocab") {
+      clearVocabTimers63();
+      return;
+    }
+    tvVocabActiveIdx63 = (tvVocabActiveIdx63 + 1) % items.length;
+    const host = $("tvVocabDynamicStage64");
+    if (host) {
+      host.innerHTML = buildVocabStageInner64(items, concept, tvVocabActiveIdx63);
+    }
+  }, 4400);
+};

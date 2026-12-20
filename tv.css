@@ -1,5 +1,5 @@
 /* ============================================================================
-   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist63)
+   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist64)
    7 Mevsim + Opsi A Header Ornameni (Kartlara 0% Temas!)
    6 Yarış Modu (Pilot Foto + Komik Balon) • 5 Vermeyen Konsepti • 4m Okunaklılık
    ============================================================================ */
@@ -4032,3 +4032,493 @@ body[data-slide-mode^="vocab"][data-vocab-concept="garden"]  { --tv-bg-img: url(
 .tv-vq63-p-tr { font-size: 21px; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .tv-vq63-p-bn { font-family: var(--font-bn); font-size: 18px; font-weight: 700; color: #a7f3d0; opacity: 0; max-height: 0; overflow: hidden; transition: all 0.35s ease; }
 .tv-vq63-pill.is-done .tv-vq63-p-bn { opacity: 1; max-height: 30px; }
+
+
+/* ============================================================================
+   v=ist64 HADİS BÜYÜK TİPOGRAFİ FİX + 12 ÖZEL 3D KELİME MİMARİSİ
+   ============================================================================ */
+
+/* --- 1. FOTO 1 FİX: HADİS-İ ŞERİF BÜYÜK & KESKİN TİPOGRAFİ (0% KÜÇÜK YAZI!) --- */
+.tv-hadis-sheet.is-63.is-dark-mushaf {
+  padding: 44px 72px !important;
+  gap: 24px !important;
+}
+.tv-hadis-sheet.is-63.is-dark-mushaf::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border-radius: 22px;
+  border: 1.4px solid rgba(240, 194, 87, 0.30);
+  pointer-events: none;
+}
+.tv-hadis-sheet.is-63.is-dark-mushaf .tv-hadis-ar-full,
+.tv-hadis-sheet.is-dark .tv-hadis-ar-full {
+  font-family: var(--font-ar) !important;
+  font-size: 76px !important;
+  font-weight: 700 !important;
+  color: #fde08d !important;
+  text-align: center !important;
+  line-height: 1.48 !important;
+  direction: rtl !important;
+  text-shadow: 0 5px 24px rgba(240, 194, 87, 0.35), 0 4px 16px rgba(0, 0, 0, 0.72) !important;
+  max-width: 1560px !important;
+}
+.tv-hadis-sheet.is-63.is-dark-mushaf .tv-hadis-sep,
+.tv-hadis-sheet.is-dark .tv-hadis-sep {
+  color: #f0c257 !important;
+  font-size: 28px !important;
+  letter-spacing: 14px !important;
+  margin: 4px 0 !important;
+}
+.tv-hadis-sheet.is-63.is-dark-mushaf .tv-hadis-tr-full,
+.tv-hadis-sheet.is-dark .tv-hadis-tr-full {
+  font-size: 38px !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  text-align: center !important;
+  line-height: 1.38 !important;
+  max-width: 1440px !important;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.65) !important;
+}
+.tv-hadis-sheet.is-63.is-dark-mushaf .tv-hadis-bn-full,
+.tv-hadis-sheet.is-dark .tv-hadis-bn-full {
+  font-family: var(--font-bn) !important;
+  font-size: 36px !important;
+  font-weight: 600 !important;
+  color: #bae6fd !important;
+  text-align: center !important;
+  line-height: 1.46 !important;
+  max-width: 1440px !important;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* --- 2. HAFTANIN 5 KELİMESİ — ORTAK ÜST ŞERİT & SAHNE --- */
+.tv-v64-stage {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px;
+}
+.tv-v64-top-ribbon-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 6px;
+}
+.tv-v64-ribbon-banner {
+  position: relative; display: inline-flex; align-items: center; gap: 14px;
+  padding: 10px 30px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(10, 28, 58, 0.92), rgba(5, 16, 36, 0.96));
+  border: 2.2px solid var(--v63-acc);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.62), 0 0 22px var(--v63-glow), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+.tv-v64-rb-main {
+  font-family: var(--font-serif); font-size: 30px; font-weight: 800; letter-spacing: 1px;
+  background: linear-gradient(180deg, #ffffff 0%, var(--v63-acc2) 60%, var(--v63-acc) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.tv-v64-rb-sep { color: var(--v63-acc); font-size: 24px; font-weight: 900; }
+.tv-v64-rb-sub { font-size: 19px; font-weight: 800; color: #f8fafc; letter-spacing: 1px; }
+.tv-v64-concept-chip {
+  padding: 9px 22px; border-radius: 999px; font-size: 16px; font-weight: 900; letter-spacing: 1.4px;
+  background: rgba(6, 15, 32, 0.84); border: 2px solid var(--v63-acc); color: var(--v63-acc2);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52), 0 0 18px var(--v63-glow);
+}
+.tv-v64-stage-body {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+}
+
+/* Filigree Metallic Corner Accents for 1+4 Hero Panels */
+.tv-v64-filigree {
+  position: absolute; width: 38px; height: 38px; pointer-events: none; z-index: 6;
+  border-style: solid; border-color: var(--v63-acc2); border-width: 0;
+  filter: drop-shadow(0 0 8px var(--v63-glow));
+}
+.tv-v64-filigree.tl { top: 12px; left: 12px; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 12px; }
+.tv-v64-filigree.tr { top: 12px; right: 12px; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 12px; }
+.tv-v64-filigree.bl { bottom: 12px; left: 12px; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 12px; }
+.tv-v64-filigree.br { bottom: 12px; right: 12px; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 12px; }
+
+/* --- 3. LAYOUT 1+4 (İZNİK, LIBRARY, GARDEN = STACK | COSMIC, OCEAN = 2x2) --- */
+.tv-v64-layout-hero4 {
+  position: relative; flex: 1; min-height: 0;
+  display: grid; grid-template-columns: 0.96fr 1.04fr; gap: 28px; align-items: stretch;
+  perspective: 1400px;
+}
+.tv-v64-hero-panel {
+  position: relative; overflow: hidden; border-radius: 30px; padding: 30px 38px 24px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 15px;
+  background: var(--v63-hero-bg);
+  border: 3px solid var(--v63-acc);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.78), 0 0 42px var(--v63-glow), inset 0 2px 0 rgba(255, 255, 255, 0.38);
+  backdrop-filter: blur(14px);
+}
+.tv-v64-hero-panel.is-pop-in { animation: tvV63HeroPop 0.52s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tv-v64-hero-kicker {
+  padding: 6px 24px; border-radius: 999px; font-size: 16px; font-weight: 900; letter-spacing: 1.8px;
+  background: rgba(255, 255, 255, 0.12); border: 1.8px solid var(--v63-acc); color: var(--v63-acc2);
+}
+.tv-v64-hero-tr {
+  font-family: var(--font-serif); font-size: 84px; font-weight: 800; line-height: 1.04; letter-spacing: 1px;
+  background: linear-gradient(180deg, #ffffff 0%, var(--v63-acc2) 55%, var(--v63-acc) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.78));
+}
+.tv-v64-hero-bn-pill {
+  padding: 11px 34px; border-radius: 999px;
+  font-family: var(--font-bn); font-size: 44px; font-weight: 700; line-height: 1.24; color: #fffdf7;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(0, 0, 0, 0.30));
+  border: 2.4px solid var(--v63-acc);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 24px var(--v63-glow);
+}
+.tv-v64-hero-divider { color: var(--v63-acc); font-size: 18px; letter-spacing: 8px; }
+.tv-v64-hero-ex-box {
+  width: 100%; padding: 16px 24px; border-radius: 20px;
+  background: rgba(3, 10, 22, 0.58); border: 1.8px solid rgba(255, 255, 255, 0.24);
+}
+.tv-v64-hero-ex-tr { font-size: 29px; font-weight: 600; font-style: italic; color: #ffffff; line-height: 1.36; }
+.tv-v64-ex-bn { font-family: var(--font-bn); font-size: 23px; font-weight: 600; color: var(--v63-acc2); margin-top: 6px; }
+
+/* Right 4 Stacked Bars (İznik, Library, Garden) — ALL show Turkish + Bengali + Example! */
+.tv-v64-side-stack {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 0;
+}
+.tv-v64-side-bar {
+  position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 7px;
+  padding: 14px 24px; border-radius: 20px;
+  background: var(--v63-card-bg);
+  border: 2.2px solid rgba(240, 194, 87, 0.55);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(12px);
+}
+.tv-v64-sb-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.tv-v64-sb-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.tv-v64-sb-num {
+  padding: 4px 13px; border-radius: 10px; font-size: 16px; font-weight: 900;
+  background: linear-gradient(135deg, var(--v63-acc), var(--v63-acc2)); color: #111827; flex-shrink: 0;
+}
+.tv-v64-sb-tr {
+  font-family: var(--font-serif); font-size: 37px; font-weight: 800; color: #fffbeb; line-height: 1.08;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tv-v64-sb-bn-pill {
+  padding: 5px 20px; border-radius: 999px; font-family: var(--font-bn); font-size: 25px; font-weight: 700;
+  background: rgba(255, 255, 255, 0.10); border: 1.6px solid var(--v63-acc); color: var(--v63-acc2);
+  white-space: nowrap; flex-shrink: 0;
+}
+.tv-v64-sb-ex {
+  font-size: 20px; font-weight: 600; font-style: italic; color: #e2e8f0; line-height: 1.28;
+  padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Right 2x2 Crystal Grid (Cosmic, Ocean) — ALL show Turkish + Bengali + Example! */
+.tv-v64-const-svg {
+  position: absolute; left: calc(48% - 55px); top: 0; width: 110px; height: 100%; z-index: 2; pointer-events: none;
+}
+.tv-v64-side-2x2 {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 20px; min-height: 0;
+}
+.tv-v64-side-tile {
+  position: relative; overflow: hidden; padding: 24px 20px 18px; border-radius: 24px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
+  background: var(--v63-card-bg);
+  border: 2.2px solid var(--v63-acc);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.62), 0 0 22px var(--v63-glow), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+  backdrop-filter: blur(12px);
+}
+.is-concept-cosmic .tv-v64-hero-panel,
+.is-concept-cosmic .tv-v64-side-tile {
+  clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 22px, 100% calc(100% - 22px), calc(100% - 22px) 100%, 22px 100%, 0 calc(100% - 22px), 0 22px);
+  border-radius: 0 !important;
+}
+.tv-v64-tile-num {
+  padding: 4px 16px; border-radius: 999px; font-size: 15px; font-weight: 900;
+  background: linear-gradient(135deg, var(--v63-acc), var(--v63-acc2)); color: #0f172a;
+}
+.tv-v64-tile-tr {
+  font-family: var(--font-serif); font-size: 46px; font-weight: 800; color: #ffffff; line-height: 1.08;
+  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+}
+.tv-v64-tile-bn { font-family: var(--font-bn); font-size: 31px; font-weight: 700; color: var(--v63-acc2); }
+.tv-v64-tile-ex {
+  width: 100%; padding: 9px 12px; border-radius: 12px;
+  background: rgba(2, 8, 20, 0.52); border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 18.5px; font-weight: 600; font-style: italic; color: #e2e8f0; line-height: 1.28;
+}
+
+/* CONCEPT 7: 📖 GRAND OTTOMAN LIBRARY (OPEN 3D PARCHMENT BOOK ON WOOD STAND!) */
+.is-concept-library .tv-v64-hero-panel {
+  background: transparent !important; border: none !important; box-shadow: none !important;
+  backdrop-filter: none !important; padding: 6px 10px 18px !important; overflow: visible !important;
+}
+.tv-v64-book-shell {
+  position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center;
+}
+.tv-v64-book-page {
+  position: relative; flex: 1; width: 96%; border-radius: 18px; padding: 30px 42px 24px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px;
+  background:
+    linear-gradient(90deg, rgba(120, 53, 15, 0.16) 0%, transparent 6%, transparent 48%, rgba(92, 42, 12, 0.18) 50%, transparent 52%, transparent 94%, rgba(120, 53, 15, 0.16) 100%),
+    linear-gradient(160deg, #fbf3de 0%, #efe0bb 100%);
+  border: 6px solid #5c3317;
+  box-shadow: 0 26px 54px rgba(0, 0, 0, 0.82), inset 0 0 36px rgba(120, 53, 15, 0.25), 0 0 0 2px #d99b26;
+}
+.tv-v64-bk-cor {
+  position: absolute; width: 32px; height: 32px; border: 3px solid #b47b21; pointer-events: none;
+}
+.tv-v64-bk-cor.tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+.tv-v64-bk-cor.tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+.tv-v64-bk-cor.bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+.tv-v64-bk-cor.br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+.tv-v64-lib-kicker { padding: 5px 22px; border-radius: 99px; background: #5c3317; color: #fef3c7; font-size: 15px; font-weight: 900; letter-spacing: 1.5px; }
+.tv-v64-lib-tr { font-family: var(--font-serif); font-size: 82px; font-weight: 800; color: #5c2e0e; text-shadow: 0 3px 8px rgba(92, 46, 14, 0.25); line-height: 1.04; }
+.tv-v64-lib-bn { padding: 10px 32px; border-radius: 999px; background: linear-gradient(135deg, #065f46, #064e3b); border: 2.5px solid #d99b26; font-family: var(--font-bn); font-size: 42px; font-weight: 700; color: #fffbeb; box-shadow: 0 8px 18px rgba(0,0,0,0.35); }
+.tv-v64-lib-divider { color: #92400e; font-size: 20px; letter-spacing: 10px; }
+.tv-v64-lib-ex { width: 100%; padding: 14px 22px; border-radius: 14px; background: rgba(120, 53, 15, 0.09); border: 1.5px solid rgba(146, 64, 14, 0.36); font-size: 27px; font-weight: 700; font-style: italic; color: #29160a; line-height: 1.35; }
+.tv-v64-lib-ex .tv-v63-hl { color: #9a3412; text-shadow: none; }
+.tv-v64-book-stand {
+  width: 78%; height: 22px; margin-top: -4px; border-radius: 0 0 16px 16px;
+  background: linear-gradient(180deg, #6b3b1a, #3b1e0b); border: 2px solid #b47b21; border-top: none;
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.85);
+}
+.is-concept-library .tv-v64-side-bar {
+  background: linear-gradient(165deg, rgba(66, 36, 18, 0.94), rgba(34, 18, 9, 0.98)) !important;
+  border: 2.5px solid #c99233 !important;
+}
+
+/* CONCEPT 9: 🌊 DEEP OCEAN DECORATIVE GLASS BUBBLES */
+.tv-v64-bub {
+  position: absolute; border-radius: 50%; pointer-events: none; z-index: 4;
+  border: 1.5px solid rgba(224, 242, 254, 0.55);
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.55), rgba(103,232,249,0.08) 65%, transparent);
+}
+.tv-v64-bub.b1 { width: 28px; height: 28px; top: 22px; right: 24px; }
+.tv-v64-bub.b2 { width: 18px; height: 18px; bottom: 26px; left: 26px; }
+.tv-v64-bub.b3 { width: 22px; height: 22px; top: 54%; right: 18px; }
+
+/* --- 4. BESPOKE 3+2 ARENA LAYOUT (CYBER, RPG, DOJO, STADIUM, AURORA, FORGE) --- */
+.tv-v64-layout-32 {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 22px; perspective: 1600px; padding-top: 8px;
+}
+.tv-v64-row-top3 {
+  flex: 1.08; min-height: 0; display: grid; grid-template-columns: 0.92fr 1.16fr 0.92fr; gap: 24px; align-items: stretch;
+}
+.tv-v64-row-bot2 {
+  flex: 0.96; min-height: 0; display: flex; justify-content: center; gap: 28px; align-items: stretch;
+}
+.tv-v64-row-bot2 > * { width: 620px; max-width: 47%; }
+
+/* 4A) 🛸 CONCEPT 2: CYBER HOLOGRAFIK ARENA (CHAMFERED ANGLED HUD + FLOOR PROJECTOR!) */
+.tv-v64-cyber-card {
+  position: relative; padding: 20px 24px 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
+  background: linear-gradient(165deg, rgba(7, 26, 52, 0.86), rgba(3, 12, 28, 0.95));
+  border: 2.4px solid #38bdf8;
+  clip-path: polygon(26px 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%, 0 26px);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.75), inset 0 0 28px rgba(56, 189, 248, 0.22);
+  backdrop-filter: blur(12px);
+}
+.tv-v64-cyber-card.pos-0 { transform: rotateY(8deg); }
+.tv-v64-cyber-card.pos-2 { transform: rotateY(-8deg); }
+.tv-v64-cyber-card.is-active {
+  transform: translateY(-10px) scale(1.03);
+  border: 3px solid #fde047;
+  background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.26), transparent 62%), linear-gradient(165deg, rgba(10, 34, 68, 0.94), rgba(4, 14, 34, 0.98));
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.85), 0 0 38px rgba(56, 189, 248, 0.55), inset 0 0 32px rgba(253, 224, 71, 0.20);
+}
+.tv-v64-cyber-num {
+  align-self: flex-start; padding: 4px 16px; font-size: 16px; font-weight: 900; letter-spacing: 1px;
+  background: linear-gradient(135deg, #f59e0b, #fde047); color: #0f172a;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+.tv-v64-cyber-tr { font-family: var(--font-sans); font-size: 54px; font-weight: 900; letter-spacing: 2px; color: #e0f2fe; text-transform: uppercase; text-shadow: 0 0 20px rgba(56, 189, 248, 0.65); line-height: 1.05; }
+.tv-v64-cyber-card.is-active .tv-v64-cyber-tr { font-size: 64px; color: #fffbeb; text-shadow: 0 0 24px rgba(253, 224, 71, 0.72); }
+.tv-v64-cyber-bn { font-family: var(--font-bn); font-size: 36px; font-weight: 700; color: #fde047; }
+.tv-v64-cyber-ex { width: 100%; padding: 9px 16px; border-radius: 10px; background: rgba(2, 10, 24, 0.68); border: 1.5px solid rgba(56, 189, 248, 0.45); font-size: 20px; font-weight: 600; color: #e2e8f0; }
+
+/* 4B) 🎮 CONCEPT 3: RPG KELİME GÖREVİ (RANK CREST + EMBLEM + BOTTOM SCROLL RIBBON!) */
+.tv-v64-rpg-card {
+  position: relative; padding: 26px 20px 14px; border-radius: 22px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
+  background: linear-gradient(170deg, rgba(10, 42, 38, 0.92), rgba(4, 18, 20, 0.97));
+  border: 3px solid #d99b26;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.74), inset 0 0 26px rgba(240, 194, 87, 0.16);
+}
+.tv-v64-rpg-card.tier-2 { border-color: #cbd5e1; background: linear-gradient(170deg, rgba(22, 42, 68, 0.92), rgba(8, 18, 34, 0.97)); }
+.tv-v64-rpg-card.tier-3 { border-color: #34d399; }
+.tv-v64-rpg-card.tier-4 { border-color: #f59e0b; background: linear-gradient(170deg, rgba(46, 26, 18, 0.92), rgba(18, 10, 8, 0.97)); }
+.tv-v64-rpg-card.is-active {
+  transform: translateY(-10px) scale(1.03);
+  border: 3.5px solid #fde047 !important;
+  box-shadow: 0 0 46px rgba(250, 204, 21, 0.52), 0 0 26px rgba(52, 211, 153, 0.45), 0 24px 52px rgba(0, 0, 0, 0.85) !important;
+}
+.tv-v64-rpg-crest {
+  position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+  padding: 5px 20px; border-radius: 10px; font-size: 16px; font-weight: 900; color: #fffbeb;
+  background: linear-gradient(135deg, #059669, #047857); border: 2px solid #fde047;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+}
+.tv-v64-rpg-inner { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; }
+.tv-v64-rpg-ico { width: 38px; height: 38px; color: #fde047; filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.65)); }
+.tv-v64-rpg-tr { font-family: var(--font-sans); font-size: 50px; font-weight: 900; letter-spacing: 1.5px; color: #fef08a; text-transform: uppercase; line-height: 1.05; text-shadow: 0 4px 14px rgba(0,0,0,0.75); }
+.tv-v64-rpg-card.is-active .tv-v64-rpg-tr { font-size: 58px; }
+.tv-v64-rpg-bn { font-family: var(--font-bn); font-size: 33px; font-weight: 700; color: #ffffff; }
+.tv-v64-rpg-ribbon {
+  width: calc(100% + 18px); margin: 8px -9px -4px; padding: 9px 18px; border-radius: 10px;
+  background: linear-gradient(180deg, #f3e0b2 0%, #d4ad62 100%);
+  border: 2px solid #8c5a18; color: #241305; font-size: 19px; font-weight: 800; line-height: 1.24;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65);
+}
+.tv-v64-rpg-ribbon .tv-v63-hl { color: #9a3412; text-shadow: none; }
+
+/* 4C) 🏯 CONCEPT 6: ANİME DOJO (CRIMSON CALLIGRAPHY SCROLLS WITH 3D GOLD RODS!) */
+.tv-v64-dojo-scroll {
+  position: relative; padding: 26px 32px 18px; border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background: radial-gradient(circle at 50% 25%, rgba(185, 28, 28, 0.34), transparent 65%), linear-gradient(175deg, rgba(84, 14, 22, 0.94), rgba(40, 6, 10, 0.98));
+  border-top: 3px solid #d99b26; border-bottom: 3px solid #d99b26;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.78), inset 0 0 32px rgba(0, 0, 0, 0.55);
+}
+.tv-v64-rod {
+  position: absolute; top: -10px; bottom: -10px; width: 18px; border-radius: 9px;
+  background: linear-gradient(90deg, #6b430b 0%, #f7d678 45%, #fff5c8 62%, #8a5710 100%);
+  border: 1.5px solid #fef08a; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.8);
+}
+.tv-v64-rod.is-left { left: -9px; }
+.tv-v64-rod.is-right { right: -9px; }
+.tv-v64-dojo-scroll.is-active {
+  transform: translateY(-10px) scale(1.03);
+  box-shadow: 0 0 46px rgba(250, 204, 21, 0.55), 0 26px 56px rgba(0, 0, 0, 0.85);
+}
+.tv-v64-dojo-seal {
+  position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+  padding: 5px 22px; border-radius: 999px; font-size: 16px; font-weight: 900;
+  background: linear-gradient(135deg, #991b1b, #450a0a); border: 2.2px solid #fde047; color: #fef08a;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7);
+}
+.tv-v64-dojo-body { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.tv-v64-dojo-tr { font-family: var(--font-serif); font-size: 54px; font-weight: 800; color: #fef08a; letter-spacing: 2px; text-transform: uppercase; line-height: 1.05; text-shadow: 0 4px 16px rgba(0,0,0,0.8); }
+.tv-v64-dojo-scroll.is-active .tv-v64-dojo-tr { font-size: 64px; }
+.tv-v64-dojo-bn { font-family: var(--font-bn); font-size: 36px; font-weight: 700; color: #fde68a; }
+.tv-v64-dojo-ex { width: 100%; padding: 9px 16px; border-radius: 10px; background: rgba(20, 4, 6, 0.68); border: 1.5px solid rgba(240, 194, 87, 0.45); font-size: 20px; font-weight: 600; color: #fef2f2; }
+
+/* 4D) 🏟️ CONCEPT 8: ŞAMPİYONLAR ARENASI (UEFA CLUB SHIELD HUD!) */
+.tv-v64-stad-card {
+  position: relative; overflow: visible; padding: 24px 24px 18px; border-radius: 20px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
+  background: linear-gradient(155deg, rgba(10, 56, 54, 0.88), rgba(5, 24, 34, 0.96));
+  border: 2.5px solid rgba(203, 213, 225, 0.72);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.76), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+.tv-v64-stad-card.is-active {
+  transform: translateY(-10px) scale(1.03);
+  border: 3px solid #fde047;
+  background: radial-gradient(circle at 50% 0%, rgba(52, 211, 153, 0.28), transparent 62%), linear-gradient(155deg, rgba(12, 74, 58, 0.94), rgba(5, 26, 30, 0.98));
+  box-shadow: 0 0 42px rgba(250, 204, 21, 0.48), 0 26px 54px rgba(0, 0, 0, 0.85);
+}
+.tv-v64-stad-shield {
+  position: absolute; top: -16px; left: 18px; width: 58px; height: 62px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #065f46, #022c22); border: 2.5px solid #fde047;
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
+  color: #fffbeb; font-size: 16px; font-weight: 900; box-shadow: 0 8px 16px rgba(0,0,0,0.7);
+}
+.tv-v64-stad-crown { font-size: 13px; font-weight: 900; letter-spacing: 1.5px; color: #fde047; margin-bottom: -4px; }
+.tv-v64-stad-tr { font-family: var(--font-sans); font-size: 54px; font-weight: 900; letter-spacing: 1.6px; color: #ffffff; text-transform: uppercase; line-height: 1.05; }
+.tv-v64-stad-card.is-active .tv-v64-stad-tr { font-size: 64px; color: #fef08a; }
+.tv-v64-stad-bn { font-family: var(--font-bn); font-size: 35px; font-weight: 700; color: #a7f3d0; }
+.tv-v64-stad-ex { width: 100%; padding: 9px 16px; border-radius: 10px; background: rgba(2, 12, 18, 0.62); border: 1.5px solid rgba(52, 211, 153, 0.45); font-size: 20px; font-weight: 600; color: #f8fafc; }
+.tv-v64-stad-card.is-active .tv-v64-stad-ex { background: linear-gradient(135deg, #c99233, #8f6218); border-color: #fef08a; color: #fffbeb; font-weight: 700; }
+.tv-v64-stad-tag {
+  position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%);
+  padding: 4px 18px; border-radius: 999px; background: linear-gradient(135deg, #f59e0b, #fde047);
+  color: #1e1202; font-size: 13px; font-weight: 900; letter-spacing: 1.2px; box-shadow: 0 6px 14px rgba(0,0,0,0.65);
+}
+
+/* 4E) ❄️ CONCEPT 10: AURORA BUZ SARAYI (DIAMOND-CUT ICE PRISMS!) */
+.tv-v64-aurora-prism {
+  position: relative; padding: 22px 26px 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
+  background: linear-gradient(150deg, rgba(22, 68, 96, 0.80), rgba(10, 32, 56, 0.92));
+  border: 2.5px solid rgba(186, 230, 253, 0.85);
+  clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 22px, 100% calc(100% - 22px), calc(100% - 22px) 100%, 22px 100%, 0 calc(100% - 22px), 0 22px);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.68), inset 0 0 32px rgba(103, 232, 249, 0.22);
+  backdrop-filter: blur(12px);
+}
+.tv-v64-aurora-prism.is-active {
+  transform: translateY(-10px) scale(1.03);
+  border: 3px solid #a7f3d0;
+  background: radial-gradient(circle at 50% 0%, rgba(52, 211, 153, 0.28), transparent 60%), linear-gradient(150deg, rgba(16, 78, 98, 0.90), rgba(8, 34, 58, 0.96));
+  box-shadow: 0 0 46px rgba(103, 232, 249, 0.56), 0 24px 52px rgba(0, 0, 0, 0.82);
+}
+.tv-v64-ice-hex {
+  padding: 5px 18px; font-size: 16px; font-weight: 900; color: #082f49;
+  background: linear-gradient(135deg, #e0f2fe, #67e8f9);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+}
+.tv-v64-ice-tr { font-family: var(--font-sans); font-size: 54px; font-weight: 900; letter-spacing: 1.5px; color: #f0f9ff; text-transform: uppercase; text-shadow: 0 0 20px rgba(103, 232, 249, 0.65); line-height: 1.05; }
+.tv-v64-aurora-prism.is-active .tv-v64-ice-tr { font-size: 64px; color: #ffffff; }
+.tv-v64-ice-bn { font-family: var(--font-bn); font-size: 35px; font-weight: 700; color: #fde68a; }
+.tv-v64-ice-ex { width: 100%; padding: 9px 16px; border-radius: 10px; background: rgba(6, 22, 42, 0.62); border: 1.5px solid rgba(186, 230, 253, 0.48); font-size: 20px; font-weight: 600; color: #e0f2fe; }
+
+/* 4F) 🌋 CONCEPT 11: MOLTEN FORGE OBSİDYEN (RIVETED BASALT STONE + MAGMA VEINS!) */
+.tv-v64-forge-slab {
+  position: relative; padding: 26px 24px 18px; border-radius: 14px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
+  background: radial-gradient(circle at 50% 100%, rgba(234, 88, 12, 0.22), transparent 58%), linear-gradient(170deg, rgba(46, 34, 28, 0.94), rgba(20, 14, 12, 0.98));
+  border: 3px solid #b45309;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.84), inset 0 0 26px rgba(249, 115, 22, 0.22);
+}
+.tv-v64-forge-slab.is-active {
+  transform: translateY(-10px) scale(1.03);
+  border: 3.5px solid #fbbf24;
+  box-shadow: 0 0 48px rgba(249, 115, 22, 0.65), 0 0 22px rgba(253, 224, 71, 0.45), 0 26px 56px rgba(0, 0, 0, 0.88);
+}
+.tv-v64-rivet {
+  position: absolute; width: 11px; height: 11px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fef08a, #78350f); border: 1px solid #451a03;
+}
+.tv-v64-rivet.tl { top: 10px; left: 10px; } .tv-v64-rivet.tr { top: 10px; right: 10px; }
+.tv-v64-rivet.bl { bottom: 10px; left: 10px; } .tv-v64-rivet.br { bottom: 10px; right: 10px; }
+.tv-v64-forge-crest {
+  position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
+  padding: 4px 20px; border-radius: 8px; font-size: 15px; font-weight: 900; letter-spacing: 1px; white-space: nowrap;
+  background: linear-gradient(135deg, #431407, #7c2d12); border: 2px solid #fb923c; color: #fef08a;
+}
+.tv-v64-forge-tr { font-family: var(--font-serif); font-size: 54px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; background: linear-gradient(180deg, #fffbeb 0%, #fbbf24 55%, #ea580c 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.05; }
+.tv-v64-forge-slab.is-active .tv-v64-forge-tr { font-size: 64px; }
+.tv-v64-forge-bn { padding: 5px 22px; border-radius: 999px; background: rgba(124, 45, 18, 0.55); border: 1.5px solid #fb923c; font-family: var(--font-bn); font-size: 33px; font-weight: 700; color: #fffbeb; }
+.tv-v64-forge-ex { width: 100%; padding: 9px 16px; border-radius: 10px; background: rgba(12, 8, 6, 0.72); border: 1.5px solid rgba(251, 146, 60, 0.42); font-size: 20px; font-weight: 600; color: #ffedd5; }
+
+/* --- 5. CONCEPT 5: 🔄 3D FLİP-CARD STUDİO (5-CARD CURVED 3D PERSPECTIVE FAN STAGE!) --- */
+.tv-v64-layout-fan {
+  flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+  gap: 14px; perspective: 1800px; padding: 12px 10px;
+}
+.tv-v64-fan-card {
+  position: relative; overflow: hidden; flex: 1; height: 82%; border-radius: 26px; padding: 22px 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
+  background: linear-gradient(165deg, rgba(22, 32, 66, 0.90), rgba(8, 14, 34, 0.97));
+  border: 2.4px solid rgba(245, 158, 11, 0.58);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.76), inset 0 2px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tv-v64-fan-card.fan-pos-0 { transform: rotateY(22deg) scale(0.88); opacity: 0.84; }
+.tv-v64-fan-card.fan-pos-1 { transform: rotateY(12deg) scale(0.94); opacity: 0.93; }
+.tv-v64-fan-card.fan-pos-3 { transform: rotateY(-12deg) scale(0.94); opacity: 0.93; }
+.tv-v64-fan-card.fan-pos-4 { transform: rotateY(-22deg) scale(0.88); opacity: 0.84; }
+.tv-v64-fan-card.is-active {
+  flex: 1.48; height: 96%; z-index: 8;
+  transform: translateZ(48px) scale(1.02);
+  background: radial-gradient(circle at 50% 0%, rgba(253, 224, 71, 0.24), transparent 62%), linear-gradient(165deg, rgba(32, 46, 90, 0.96), rgba(10, 16, 38, 0.98));
+  border: 3.5px solid #fde047;
+  box-shadow: 0 0 54px rgba(245, 158, 11, 0.56), 0 30px 64px rgba(0, 0, 0, 0.86);
+  animation: tvFanFlipIn64 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes tvFanFlipIn64 {
+  0% { opacity: 0.4; transform: rotateY(-36deg) scale(0.90); }
+  100% { opacity: 1; transform: translateZ(48px) scale(1.02); }
+}
+.tv-v64-fan-num { padding: 4px 16px; border-radius: 999px; font-size: 16px; font-weight: 900; background: linear-gradient(135deg, #f59e0b, #fde047); color: #1e1202; }
+.tv-v64-fan-tr { font-family: var(--font-serif); font-size: 42px; font-weight: 800; color: #ffffff; line-height: 1.06; }
+.tv-v64-fan-card.is-active .tv-v64-fan-tr { font-size: 62px; color: #fef08a; }
+.tv-v64-fan-bn { font-family: var(--font-bn); font-size: 30px; font-weight: 700; color: #fde68a; }
+.tv-v64-fan-card.is-active .tv-v64-fan-bn { font-size: 40px; }
+.tv-v64-fan-div { color: #f59e0b; font-size: 16px; }
+.tv-v64-fan-ex { width: 100%; padding: 10px 12px; border-radius: 12px; background: rgba(3, 8, 20, 0.58); border: 1px solid rgba(255, 255, 255, 0.18); font-size: 18px; font-weight: 600; font-style: italic; color: #e2e8f0; line-height: 1.3; }
+.tv-v64-fan-card.is-active .tv-v64-fan-ex { font-size: 22px; color: #ffffff; border-color: rgba(253, 224, 71, 0.45); }

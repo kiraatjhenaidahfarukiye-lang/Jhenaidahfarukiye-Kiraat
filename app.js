@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist63 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist63";
+      ? `Jhenaidah Farukiye • v.ist64 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist64";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -2998,7 +2998,17 @@ $("downloadWeeklyPdfBtn").addEventListener("click", triggerWeeklyPdfDownload);
 $("shareWeeklyPdfBtn").addEventListener("click", async () => {
   if (!_lastGeneratedImageBlobs || !_lastGeneratedImageBlobs.length) return;
   const total = _lastGeneratedImageBlobs.length;
-  const base = _lastGeneratedImageBaseName || "Jhenaidah_Farukiye_Haftalik";
+  const base = _lastGeneratedImageBaseName || "Jhenaidah_Farukiye_Pano";
+  const waText = ($("weeklyWaCaptionInput") && $("weeklyWaCaptionInput").value.trim()) || "Jhenaidah Farukiye • Takip Panosu";
+  const modalTitle = ($("weeklyPdfModalTitle") && $("weeklyPdfModalTitle").textContent.trim()) || "Jhenaidah Farukiye • Pano";
+
+  // Automatically copy WA caption to clipboard so even if an Android/iOS WA build ignores text alongside multiple files, user can 1-tap Paste!
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(waText);
+    }
+  } catch (_) {}
+
   const files = _lastGeneratedImageBlobs.map((blob, idx) =>
     new File([blob], total > 1 ? `${base}_Sayfa${idx + 1}.png` : `${base}.png`, { type: "image/png" })
   );
@@ -3006,15 +3016,12 @@ $("shareWeeklyPdfBtn").addEventListener("click", async () => {
   try {
     if (navigator.share && navigator.canShare && navigator.canShare({ files })) {
       try {
-        await navigator.share({
-          title: "Jhenaidah Farukiye • Haftalık Takip",
-          text: "Haftalık ders vermeyen talebeler listesi",
-          files
-        });
+        await navigator.share({ title: modalTitle, text: waText, files });
         return;
       } catch (innerErr) {
         if (innerErr && innerErr.name === "AbortError") return;
         await navigator.share({ files });
+        showToast("📋 WA metni panoya kopyalandı — fotoğraf açıklamasına yapıştırabilirsiniz.");
         return;
       }
     }
@@ -3023,7 +3030,7 @@ $("shareWeeklyPdfBtn").addEventListener("click", async () => {
   }
 
   triggerWeeklyImageDownload();
-  showToast("🖼️ Fotoğraf indirildi — WhatsApp'tan galeri/fotoğraf olarak gönderebilirsiniz.");
+  showToast("🖼️ Fotoğraf indirildi & 📋 WA metni panoya kopyalandı!");
 });
 
 if ($("hubListContainer")) {
@@ -10762,7 +10769,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist63", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist64", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12918,7 +12925,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist63): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist64): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13175,7 +13182,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist63)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist64)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13241,7 +13248,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist63) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist64) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13375,7 +13382,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist63)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist64)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -16816,3 +16823,602 @@ populateYoneticiTvFields = function () {
     $("tvVocabQuizChk").checked = meta.vocab_quiz_enabled !== false;
   }
 };
+
+
+// ============================================================================
+// v=ist64 HP ENGINE UPGRADE:
+// 1) Bu Hafta Pano / PDF: Otomatik Hazır WhatsApp Metni + Foto İndir (PNG) + Metin Kopyala
+// 2) 🛡️ Yönetici -> 📊 Aylık Rapor & 3 Aylık Karşılaştırma (Bu Ay vs Geçen Ay vs 2 Ay Önce)
+//    + Açık Fildişi–Altın–Lacivert A4 Mading Panosu (PDF + HD PNG + Otomatik WA Metni!)
+// ============================================================================
+
+const TR_MONTHS_64 = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+
+function shiftYearMonth64(ym, deltaMonths) {
+  const parts = String(ym || getTodayISO().slice(0, 7)).split("-").map(Number);
+  const dt = new Date(Date.UTC(parts[0] || 2026, (parts[1] || 1) - 1 + deltaMonths, 1));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+function formatYearMonthTr64(ym) {
+  const [y, m] = String(ym || "").split("-").map(Number);
+  if (!y || !m) return ym || "";
+  return `${TR_MONTHS_64[(m - 1) % 12]} ${y}`;
+}
+
+// Wire new PNG Download & Copy WA Caption buttons in #weeklyPdfModal
+if ($("downloadWeeklyPngBtn")) {
+  $("downloadWeeklyPngBtn").addEventListener("click", () => {
+    triggerWeeklyImageDownload();
+    showToast("📸 HD Fotoğraf (PNG) indirildi!");
+  });
+}
+if ($("copyWeeklyWaCaptionBtn")) {
+  $("copyWeeklyWaCaptionBtn").addEventListener("click", async () => {
+    const txt = ($("weeklyWaCaptionInput") && $("weeklyWaCaptionInput").value.trim()) || "";
+    if (!txt) { showToast("Kopyalanacak metin boş."); return; }
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast("📋 WhatsApp metni panoya kopyalandı!");
+    } catch (_) {
+      $("weeklyWaCaptionInput").select();
+      document.execCommand("copy");
+      showToast("📋 WhatsApp metni kopyalandı!");
+    }
+  });
+}
+
+// --- 1. BUILD AUTO WHATSAPP CAPTION FOR BU HAFTA PANO / PDF ---
+function buildWeeklyWaCaption64(comp, meta, list, mode) {
+  const isHz = mode === "hazirlik_ezber";
+  const secTitle = isHz ? "Hazırlık Ezber" : "Hafızlık & Hafızlık B";
+  const deltaIcon = !comp.hasPrev ? "📊" : (comp.totalDelta > 0 ? "📈" : (comp.totalDelta < 0 ? "📉" : "➖"));
+  const deltaTxt = comp.hasPrev
+    ? `${comp.totalDelta >= 0 ? "+" : ""}${comp.totalDelta}% (Geçen Hafta: %${comp.prevAvg})`
+    : "İlk Hafta Ortalaması";
+  const perfectGrps = (comp.grpRows || []).filter(g => g.hasCur && g.cp >= 100).map(g => g.title);
+  const lines = [
+    `🕌 *JHENAİDAH FARUKİYE • HAFTALIK TAKİP RAPORU*`,
+    `📚 *Bölüm:* ${secTitle}`,
+    `🗓️ *Dönem:* ${meta.rangeText}`,
+    ``,
+    `✅ *Bu Hafta Genel Başarı:* %${comp.curAvg} (${comp.curV}/${comp.curA} ders)`,
+    `${deltaIcon} *Haftalık Gelişim:* ${deltaTxt}`
+  ];
+  if (comp.bestDay) {
+    lines.push(`🔥 *En İyi Gün:* ${comp.bestDay.name} (%${comp.bestDay.cPct} • ${comp.bestDay.cVerdi}/${comp.bestDay.cTot})`);
+  }
+  if (comp.topRiser) {
+    lines.push(`🚀 *En Hızlı Yükselen Grup:* ${comp.topRiser.title} (${comp.topRiser.delta >= 0 ? "+" : ""}${comp.topRiser.delta}%)`);
+  }
+  if (perfectGrps.length) {
+    lines.push(`🌟 *%100 Tam Kadro Gruplar:* ${perfectGrps.join(", ")}`);
+  }
+  lines.push(``);
+  if (list.length === 0) {
+    lines.push(`🎉 *Elhamdülillah!* Bu hafta hiç ders vermeyen talebe bulunmamaktadır.`);
+  } else {
+    lines.push(`⚠️ *Takip Edilen Talebe:* ${list.length} kişi (${meta.totalMisses} eksik ders${meta.criticalCount ? ` • ${meta.criticalCount} kritik` : ""})`);
+  }
+  lines.push(``, `🖼️ _Detaylı liste ve gelişim grafiği ekteki görsellerde yer almaktadır._`);
+  return lines.join("\n");
+}
+
+// Wrap openWeeklyVermediPdfModal to automatically set Modal Title + populate #weeklyWaCaptionInput!
+const _origOpenWeeklyPdf64 = openWeeklyVermediPdfModal;
+openWeeklyVermediPdfModal = async function (triggerBtn, mode = "hafizlik") {
+  await _origOpenWeeklyPdf64(triggerBtn, mode);
+  if ($("weeklyPdfModalTitle")) {
+    $("weeklyPdfModalTitle").textContent = mode === "hazirlik_ezber"
+      ? "🖼️ Hazırlık Ezber • Haftalık Pano & WA"
+      : "🖼️ Haftalık Pano Önizleme & WA";
+  }
+  try {
+    const isHz = mode === "hazirlik_ezber";
+    const { week, list } = isHz ? getWeeklyHazirlikEzberVermediList() : getWeeklyVermediList();
+    const comp = computeWeeklyComparisonForPoster57(mode);
+    const meta = {
+      rangeText: week.rangeText,
+      totalMisses: list.reduce((sum, x) => sum + x.count, 0),
+      criticalCount: list.filter(x => x.count >= 3).length
+    };
+    if ($("weeklyWaCaptionInput")) {
+      $("weeklyWaCaptionInput").value = buildWeeklyWaCaption64(comp, meta, list, mode);
+    }
+  } catch (_) {}
+};
+
+// --- 2. YÖNETİCİ -> 📊 AYLIK RAPOR & 3 AYLIK KARŞILAŞTIRMA MOTORU ---
+const _origSetYonTab64 = setYoneticiTab;
+setYoneticiTab = function (tabKey) {
+  _origSetYonTab64(tabKey);
+  const el = $("yoneticiTabAylikRapor");
+  if (el) el.classList.toggle("hidden", tabKey !== "aylik_rapor");
+  if (tabKey === "aylik_rapor" && $("yoneticiMainSaveBar")) {
+    $("yoneticiMainSaveBar").classList.add("hidden");
+  }
+};
+
+const _origShowBento64 = showYoneticiBentoHub50;
+showYoneticiBentoHub50 = function () {
+  _origShowBento64();
+  if ($("yoneticiTabAylikRapor")) $("yoneticiTabAylikRapor").classList.add("hidden");
+};
+
+const _origOpenBento64 = openYoneticiBentoSection50;
+openYoneticiBentoSection50 = function (secKey) {
+  if (secKey === "monthly_report") {
+    _yonBentoActive50 = secKey;
+    if ($("yoneticiBentoHub")) $("yoneticiBentoHub").classList.add("hidden");
+    if ($("yoneticiSubHeadBar")) $("yoneticiSubHeadBar").classList.remove("hidden");
+    if ($("yonSubSwitchPills")) { $("yonSubSwitchPills").classList.add("hidden"); $("yonSubSwitchPills").innerHTML = ""; }
+    if ($("yonSubTitleLbl")) $("yonSubTitleLbl").textContent = "📊 Aylık Rapor & 3 Aylık Karşılaştırma";
+    setYoneticiTab("aylik_rapor");
+    if ($("aylikRaporMonthInp") && !$("aylikRaporMonthInp").value) {
+      $("aylikRaporMonthInp").value = getTodayISO().slice(0, 7);
+    }
+    void refreshAylikRaporDashboard64();
+    pushNavHistoryState45("yon_bento_monthly_report");
+    return;
+  }
+  return _origOpenBento64(secKey);
+};
+
+async function computeMonthly3MoReport64(targetYm, sectionMode = "all") {
+  const ym0 = targetYm || getTodayISO().slice(0, 7);
+  const ym1 = shiftYearMonth64(ym0, -1); // Geçen Ay
+  const ym2 = shiftYearMonth64(ym0, -2); // 2 Ay Önce
+  const yms = [ym2, ym1, ym0];
+
+  // Ensure all 3 months of attendance logs are loaded from Supabase
+  for (const ym of yms) {
+    if (sectionMode !== "hazirlik") await ensureMonthLogsLoaded(ym, false).catch(() => {});
+    if (sectionMode !== "hafizlik") await ensureHazirlikEzberMonthLoaded(ym, false).catch(() => {});
+  }
+
+  const hafGroups = getHafizlikGroups();
+  const hzGroups = getHazirlikGroups().length ? getHazirlikGroups() : (hazirlikStudents.length ? [{ id: "HAZIRLIK", title: "Hazırlık Ezber", leader: "", nevi: "HAZIRLIK" }] : []);
+  const activeGroups = sectionMode === "hafizlik" ? hafGroups : (sectionMode === "hazirlik" ? hzGroups : hafGroups.concat(hzGroups));
+
+  const stInfo = new Map();
+  if (sectionMode !== "hazirlik") {
+    students.forEach(s => {
+      const g = hafGroups.find(x => x.id === s.group);
+      stInfo.set("H:" + s.id, { id: s.id, name: s.name, groupId: s.group, groupTitle: g ? g.title : s.group, neviLbl: g ? getGroupNeviLabel(g.nevi) : "Hafızlık" });
+    });
+  }
+  if (sectionMode !== "hafizlik") {
+    hazirlikStudents.forEach(h => {
+      const gid = getHazirlikEffectiveGroupIdForStudent(h) || "HAZIRLIK";
+      const g = hzGroups.find(x => x.id === gid);
+      stInfo.set("Z:" + h.id, { id: h.id, name: h.name, groupId: gid, groupTitle: g ? g.title : "Hazırlık", neviLbl: "Hazırlık" });
+    });
+  }
+
+  const combinedLogs = [];
+  if (sectionMode !== "hazirlik") {
+    allLogs.forEach(l => {
+      if (l && l.date) combinedLogs.push({ key: "H:" + l.studentId, date: l.date, status: l.status });
+    });
+  }
+  if (sectionMode !== "hafizlik") {
+    allHazirlikEzberLogs.forEach(l => {
+      if (l && l.date) combinedLogs.push({ key: "Z:" + l.studentId, date: l.date, status: l.status });
+    });
+  }
+
+  // Monthly aggregate buckets
+  const moStats = {};
+  yms.forEach(ym => { moStats[ym] = { ym, label: formatYearMonthTr64(ym), v: 0, n: 0, iz: 0, days: new Set() }; });
+
+  // Group 3-month map
+  const grpMap = new Map();
+  activeGroups.forEach(g => {
+    grpMap.set(g.id, {
+      id: g.id, title: g.title || g.id, leader: g.leader || "", neviLbl: getGroupNeviLabel(g.nevi),
+      m: { [ym2]: { v: 0, n: 0 }, [ym1]: { v: 0, n: 0 }, [ym0]: { v: 0, n: 0 } }
+    });
+  });
+
+  // Target-month student stats (for Sıfır Zayiat Stars & Needs Attention count)
+  const curStMap = new Map();
+
+  for (let i = 0; i < combinedLogs.length; i++) {
+    const l = combinedLogs[i];
+    const ym = l.date.slice(0, 7);
+    if (!moStats[ym]) continue;
+    const info = stInfo.get(l.key);
+    const isV = (l.status === "Setor" || l.status === "Verdi");
+    const isN = (l.status === "Tidak Setor" || l.status === "Vermedi");
+    const isIz = !isV && !isN && Boolean(l.status);
+
+    if (isV) { moStats[ym].v++; moStats[ym].days.add(l.date); }
+    else if (isN) { moStats[ym].n++; moStats[ym].days.add(l.date); }
+    else if (isIz) { moStats[ym].iz++; }
+
+    if (info && grpMap.has(info.groupId) && (isV || isN)) {
+      const gm = grpMap.get(info.groupId).m[ym];
+      if (isV) gm.v++; else gm.n++;
+    }
+
+    if (ym === ym0 && info) {
+      let cs = curStMap.get(l.key);
+      if (!cs) { cs = { ...info, v: 0, n: 0 }; curStMap.set(l.key, cs); }
+      if (isV) cs.v++;
+      else if (isN) cs.n++;
+    }
+  }
+
+  const finalizeMo = (ym) => {
+    const s = moStats[ym];
+    const tot = s.v + s.n;
+    return {
+      ym, label: s.label, v: s.v, n: s.n, iz: s.iz, tot,
+      activeDays: s.days.size,
+      pct: tot > 0 ? Number(((s.v / tot) * 100).toFixed(1)) : 0
+    };
+  };
+
+  const m2 = finalizeMo(ym2);
+  const m1 = finalizeMo(ym1);
+  const m0 = finalizeMo(ym0);
+
+  const deltaVs1 = (m1.tot > 0 && m0.tot > 0) ? Number((m0.pct - m1.pct).toFixed(1)) : null;
+  const deltaVs2 = (m2.tot > 0 && m0.tot > 0) ? Number((m0.pct - m2.pct).toFixed(1)) : null;
+
+  const grpRows = [];
+  let champGroup = null;
+  let riserVs2 = null;
+  let riserVs1 = null;
+
+  grpMap.forEach(g => {
+    const p2 = (g.m[ym2].v + g.m[ym2].n) > 0 ? Number(((g.m[ym2].v / (g.m[ym2].v + g.m[ym2].n)) * 100).toFixed(1)) : null;
+    const p1 = (g.m[ym1].v + g.m[ym1].n) > 0 ? Number(((g.m[ym1].v / (g.m[ym1].v + g.m[ym1].n)) * 100).toFixed(1)) : null;
+    const p0 = (g.m[ym0].v + g.m[ym0].n) > 0 ? Number(((g.m[ym0].v / (g.m[ym0].v + g.m[ym0].n)) * 100).toFixed(1)) : null;
+    const d1 = (p0 !== null && p1 !== null) ? Number((p0 - p1).toFixed(1)) : null;
+    const d2 = (p0 !== null && p2 !== null) ? Number((p0 - p2).toFixed(1)) : null;
+    const row = { ...g, p2, p1, p0, d1, d2, curV: g.m[ym0].v, curN: g.m[ym0].n };
+    grpRows.push(row);
+    if (p0 !== null && (!champGroup || p0 > champGroup.p0 || (p0 === champGroup.p0 && row.curV > champGroup.curV))) champGroup = row;
+    if (d2 !== null && (!riserVs2 || d2 > riserVs2.d2 || (d2 === riserVs2.d2 && p0 > riserVs2.p0))) riserVs2 = row;
+    if (d1 !== null && (!riserVs1 || d1 > riserVs1.d1 || (d1 === riserVs1.d1 && p0 > riserVs1.p0))) riserVs1 = row;
+  });
+  grpRows.sort((a, b) => ((b.p0 ?? -1) - (a.p0 ?? -1)) || (b.curV - a.curV));
+
+  // Sıfır Zayiat Stars (0 Vermedi, >= 60% of active days or >= 5 days)
+  const minStarDays = Math.max(3, Math.floor(m0.activeDays * 0.55));
+  const sifirStars = [];
+  const attentionList = [];
+  curStMap.forEach(st => {
+    if (st.n === 0 && st.v >= minStarDays) sifirStars.push(st);
+    else if (st.n >= 4) attentionList.push(st);
+  });
+  sifirStars.sort((a, b) => (b.v - a.v) || a.name.localeCompare(b.name, "tr"));
+  attentionList.sort((a, b) => (b.n - a.n) || a.name.localeCompare(b.name, "tr"));
+
+  const secLabel = sectionMode === "hafizlik" ? "Hafızlık & Hafızlık B" : (sectionMode === "hazirlik" ? "Hazırlık Ezber" : "Tüm Bölümler (Hafızlık + Hazırlık)");
+  return {
+    sectionMode, secLabel, m2, m1, m0, deltaVs1, deltaVs2,
+    grpRows, champGroup, topRiser: riserVs2 || riserVs1, riserBasis: riserVs2 ? "2 Ay Önceye Göre" : "Geçen Aya Göre",
+    sifirStars, attentionList, printDateTr: formatTurkishDate(getTodayISO())
+  };
+}
+
+async function refreshAylikRaporDashboard64() {
+  const box = $("aylikRaporDashboardBox");
+  if (!box) return;
+  const targetYm = ($("aylikRaporMonthInp") && $("aylikRaporMonthInp").value) || getTodayISO().slice(0, 7);
+  const sec = ($("aylikRaporSectionSel") && $("aylikRaporSectionSel").value) || "all";
+  box.innerHTML = `<div class="privacy-mini-note" style="text-align:center;padding:18px;">⏳ 3 aylık veriler hesaplanıyor (${escHtml(formatYearMonthTr64(targetYm))})...</div>`;
+  try {
+    const rep = await computeMonthly3MoReport64(targetYm, sec);
+    const fmtD = (d) => d === null ? "—" : `${d >= 0 ? "+" : ""}${d}% ${d > 0 ? "▲" : (d < 0 ? "▼" : "•")}`;
+    box.innerHTML = `
+      <div class="aylik-kpi-grid-64">
+        <div class="aylik-kpi-card-64">
+          <div class="aylik-kpi-mo-64">2 AY ÖNCE • ${escHtml(rep.m2.label)}</div>
+          <div class="aylik-kpi-pct-64">${rep.m2.tot > 0 ? `%${rep.m2.pct}` : "—"}</div>
+          <div class="aylik-kpi-sub-64">${rep.m2.v} Verdi • ${rep.m2.activeDays} Gün</div>
+        </div>
+        <div class="aylik-kpi-card-64">
+          <div class="aylik-kpi-mo-64">GEÇEN AY • ${escHtml(rep.m1.label)}</div>
+          <div class="aylik-kpi-pct-64">${rep.m1.tot > 0 ? `%${rep.m1.pct}` : "—"}</div>
+          <div class="aylik-kpi-sub-64">${rep.m1.v} Verdi • ${rep.m1.activeDays} Gün</div>
+        </div>
+        <div class="aylik-kpi-card-64 is-cur">
+          <div class="aylik-kpi-mo-64">SEÇİLİ AY • ${escHtml(rep.m0.label)}</div>
+          <div class="aylik-kpi-pct-64">${rep.m0.tot > 0 ? `%${rep.m0.pct}` : "—"}</div>
+          <div class="aylik-kpi-sub-64">${rep.m0.v} Verdi • ${rep.m0.activeDays} Gün</div>
+        </div>
+      </div>
+
+      <div class="aylik-delta-row-64">
+        <div class="aylik-delta-pill-64 ${rep.deltaVs1 !== null && rep.deltaVs1 < 0 ? "is-down" : ""}">Geçen Aya Göre: ${escHtml(fmtD(rep.deltaVs1))}</div>
+        <div class="aylik-delta-pill-64 ${rep.deltaVs2 !== null && rep.deltaVs2 < 0 ? "is-down" : ""}">2 Ay Önceye Göre: ${escHtml(fmtD(rep.deltaVs2))}</div>
+      </div>
+
+      <div class="student-card" style="padding:10px 12px;">
+        <div style="font-weight:900;color:#0a2640;font-size:0.86rem;margin-bottom:7px;">🏅 Grup Bazlı 3 Aylık Karşılaştırma</div>
+        <table class="aylik-grp-tbl-64">
+          <thead>
+            <tr>
+              <th>Grup</th>
+              <th>${escHtml(rep.m2.label.split(" ")[0])}</th>
+              <th>${escHtml(rep.m1.label.split(" ")[0])}</th>
+              <th>${escHtml(rep.m0.label.split(" ")[0])}</th>
+              <th>2 Ay Fark</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rep.grpRows.map(g => `<tr>
+              <td>${escHtml(g.title)}</td>
+              <td>${g.p2 !== null ? `%${g.p2}` : "—"}</td>
+              <td>${g.p1 !== null ? `%${g.p1}` : "—"}</td>
+              <td style="color:#0a2640;font-weight:900;">${g.p0 !== null ? `%${g.p0}` : "—"}</td>
+              <td style="color:${g.d2 !== null && g.d2 < 0 ? "#c2410c" : "#15803d"};">${escHtml(fmtD(g.d2 !== null ? g.d2 : g.d1))}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="student-card" style="padding:10px 12px;">
+        <div style="font-weight:900;color:#0a2640;font-size:0.86rem;margin-bottom:4px;">🌟 Sıfır Zayiat Yıldızları (${rep.sifirStars.length} Talebe)</div>
+        <div class="privacy-mini-note">${rep.sifirStars.length ? rep.sifirStars.slice(0, 14).map(s => `<strong>${escHtml(s.name)}</strong> (${escHtml(s.groupTitle)} • ${s.v}g)`).join(" • ") : "Bu ay henüz sıfır zayiat kaydı oluşmadı."}</div>
+      </div>
+    `;
+  } catch (err) {
+    box.innerHTML = `<div class="privacy-mini-note" style="color:#b91c1c;padding:12px;">⚠️ Rapor yüklenemedi: ${escHtml(err.message || err)}</div>`;
+  }
+}
+
+// --- 3. LIGHT IVORY–GOLD–NAVY A4 MADING POSTER GENERATOR (PDF + HD PNG + WA CAPTION) ---
+function buildMonthlyWaCaption64(rep) {
+  const fmtD = (d) => d === null ? "—" : `${d >= 0 ? "+" : ""}${d}% ${d > 0 ? "📈" : (d < 0 ? "📉" : "➖")}`;
+  const lines = [
+    `🏛️ *JHENAİDAH FARUKİYE • AYLIK BAŞARI & GELİŞİM RAPORU*`,
+    `🗓️ *Ay:* ${rep.m0.label} (${rep.secLabel})`,
+    ``,
+    `📊 *3 Aylık Karşılaştırma:*`,
+    `• ${rep.m2.label} (2 Ay Önce): *%${rep.m2.pct}* (${rep.m2.v} ders)`,
+    `• ${rep.m1.label} (Geçen Ay): *%${rep.m1.pct}* (${rep.m1.v} ders)`,
+    `• *${rep.m0.label} (Bu Ay): %${rep.m0.pct}* (${rep.m0.v} ders • ${rep.m0.activeDays} gün)`,
+    ``,
+    `📌 *Trend:* Geçen aya göre ${fmtD(rep.deltaVs1)} | 2 ay önceye göre ${fmtD(rep.deltaVs2)}`
+  ];
+  if (rep.champGroup) {
+    lines.push(`🏆 *Ayın Şampiyon Grubu:* ${rep.champGroup.title} (%${rep.champGroup.p0})`);
+  }
+  if (rep.topRiser) {
+    const val = rep.topRiser.d2 !== null ? rep.topRiser.d2 : rep.topRiser.d1;
+    lines.push(`🚀 *En Çok Yükselen Grup:* ${rep.topRiser.title} (${val >= 0 ? "+" : ""}${val}% • ${rep.riserBasis})`);
+  }
+  if (rep.sifirStars.length) {
+    const topNames = rep.sifirStars.slice(0, 8).map(s => s.name).join(", ");
+    lines.push(`🌟 *Sıfır Zayiat Yıldızları (${rep.sifirStars.length} Talebe):* ${topNames}${rep.sifirStars.length > 8 ? " ve diğerleri" : ""}`);
+  }
+  lines.push(``, `🖼️ _Mading panosu ve detaylı 3 aylık tablo ekteki görseldedir. Gayret gösteren tüm hocalarımıza ve talebelerimize teşekkür ederiz._`);
+  return lines.join("\n");
+}
+
+function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
+  const fmtD = (d) => d === null ? "—" : `${d >= 0 ? "+" : ""}${d}% ${d > 0 ? "▲" : (d < 0 ? "▼" : "•")}`;
+  const logoHtml = logoDataUrl
+    ? `<img src="${logoDataUrl}" alt="DAİMİ" style="width:62px;height:62px;border-radius:14px;border:2.5px solid #c7993b;background:#fffdf7;object-fit:contain;padding:2px;" />`
+    : `<div style="width:62px;height:62px;border-radius:14px;border:2.5px solid #c7993b;background:#fffdf7;color:#0a2640;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;">DAİMİ</div>`;
+
+  const bars = [
+    { tag: "2 AY ÖNCE", mo: rep.m2, col: "#64748b", bg: "#f1f5f9", brd: "#cbd5e1" },
+    { tag: "GEÇEN AY", mo: rep.m1, col: "#12436b", bg: "#eff6ff", brd: "#93c5fd" },
+    { tag: "SEÇİLİ AY", mo: rep.m0, col: "#b47b19", bg: "#fffbeb", brd: "#d9a944" }
+  ].map(b => {
+    const hPx = b.mo.tot > 0 ? Math.max(14, Math.round((b.mo.pct / 100) * 116)) : 6;
+    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;background:${b.bg};border:1.5px solid ${b.brd};border-radius:11px;padding:9px 8px 8px;">
+      <div style="font-size:9.5px;font-weight:800;color:#64748b;letter-spacing:0.7px;">${b.tag}</div>
+      <div style="font-size:12px;font-weight:900;color:#0a2640;margin-bottom:6px;">${escHtml(b.mo.label)}</div>
+      <div style="width:54px;height:122px;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,38,64,0.06);border-radius:8px;padding:3px;">
+        <div style="width:100%;height:${hPx}px;border-radius:6px;background:linear-gradient(180deg,${b.col},#0a2640);"></div>
+      </div>
+      <div style="font-size:22px;font-weight:900;color:#0a2640;margin-top:5px;line-height:1.1;">${b.mo.tot > 0 ? `%${b.mo.pct}` : "—"}</div>
+      <div style="font-size:10px;font-weight:700;color:#475569;margin-top:2px;">${b.mo.v}/${b.mo.tot || 0} Verdi • ${b.mo.activeDays} Gün</div>
+    </div>`;
+  }).join("");
+
+  const tblRows = rep.grpRows.slice(0, 9).map((g, i) => {
+    const dVal = g.d2 !== null ? g.d2 : g.d1;
+    const dCol = dVal === null ? "#64748b" : (dVal >= 0 ? "#15803d" : "#c2410c");
+    const rowBg = i % 2 === 0 ? "#fffdf7" : "#f7f2e4";
+    return `<tr style="background:${rowBg};">
+      <td style="padding:7px 10px;font-weight:800;color:#0a2640;border-bottom:1px solid #e5d8b8;text-align:left;">${i === 0 ? "🏆 " : ""}${escHtml(g.title)} <span style="font-size:9.5px;color:#64748b;font-weight:700;">(${escHtml(g.neviLbl)})</span></td>
+      <td style="padding:7px 8px;text-align:center;font-weight:700;color:#475569;border-bottom:1px solid #e5d8b8;">${g.p2 !== null ? `%${g.p2}` : "—"}</td>
+      <td style="padding:7px 8px;text-align:center;font-weight:700;color:#12436b;border-bottom:1px solid #e5d8b8;">${g.p1 !== null ? `%${g.p1}` : "—"}</td>
+      <td style="padding:7px 8px;text-align:center;font-weight:900;color:#0a2640;font-size:13px;border-bottom:1px solid #e5d8b8;">${g.p0 !== null ? `%${g.p0}` : "—"}</td>
+      <td style="padding:7px 8px;text-align:center;font-weight:900;color:${dCol};border-bottom:1px solid #e5d8b8;">${escHtml(fmtD(dVal))}</td>
+    </tr>`;
+  }).join("");
+
+  const starsHtml = rep.sifirStars.length
+    ? rep.sifirStars.slice(0, 12).map((s, idx) => `<div style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:99px;background:#fffdf7;border:1.2px solid #c7993b;font-size:10.5px;font-weight:800;color:#0a2640;">
+        <span style="color:#b47b19;">★</span> ${escHtml(s.name)} <span style="color:#64748b;font-weight:700;">(${escHtml(s.groupTitle)} • ${s.v}g)</span>
+      </div>`).join("")
+    : `<div style="font-size:11px;color:#64748b;font-weight:700;">Bu ay için sıfır zayiat listesi oluşturuluyor.</div>`;
+
+  const d1Up = rep.deltaVs1 === null || rep.deltaVs1 >= 0;
+  const d2Up = rep.deltaVs2 === null || rep.deltaVs2 >= 0;
+
+  return `<div style="width:794px;height:1123px;overflow:hidden;box-sizing:border-box;padding:18px 22px 14px;background:linear-gradient(180deg,#fffdf7 0%,#f9f4e6 100%);color:#18232e;font-family:'Outfit',-apple-system,BlinkMacSystemFont,sans-serif;display:flex;flex-direction:column;border:6px double #c7993b;">
+    <!-- HEADER: LUXURY IVORY–GOLD–NAVY CERTIFICATE BANNER -->
+    <div style="position:relative;overflow:hidden;background:linear-gradient(145deg,#0a2640 0%,#12436b 65%,#0a2640 100%);color:#fffdf7;border:2.5px solid #c7993b;border-radius:14px;padding:14px 18px;margin-bottom:12px;">
+      <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#c7993b,#fff4d2,#c7993b);"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="display:flex;align-items:center;gap:13px;">
+          ${logoHtml}
+          <div>
+            <div style="font-size:10px;font-weight:800;letter-spacing:1.8px;color:#e5ce9a;text-transform:uppercase;">JHENAİDAH FARUKİYE • MADİNG RESMİ PANOSU</div>
+            <div style="font-family:'Playfair Display',Georgia,serif;font-size:25px;font-weight:800;color:#ffffff;line-height:1.1;">Aylık Başarı &amp; 3 Aylık Gelişim Raporu</div>
+            <div style="font-size:12px;font-weight:700;color:#fde68a;margin-top:2px;">${escHtml(rep.m0.label)} • ${escHtml(rep.secLabel)}</div>
+          </div>
+        </div>
+        <div style="text-align:right;background:rgba(255,255,255,0.12);border:1.5px solid rgba(229,206,154,0.62);border-radius:10px;padding:7px 13px;">
+          <div style="font-size:9.5px;font-weight:800;color:#e5ce9a;letter-spacing:1px;">KARŞILAŞTIRMA</div>
+          <div style="font-size:12px;font-weight:900;color:#ffffff;margin-top:2px;">${escHtml(rep.m2.label.split(" ")[0])} → ${escHtml(rep.m1.label.split(" ")[0])} → ${escHtml(rep.m0.label.split(" ")[0])}</div>
+          <div style="font-size:9.5px;color:#e5ce9a;margin-top:1px;">Tarih: ${escHtml(rep.printDateTr)}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3-MONTH VISUAL BAR CHART + TREND PILLS -->
+    <div style="background:#ffffff;border:1.8px solid #d9c593;border-radius:13px;padding:11px 13px;margin-bottom:11px;box-shadow:0 4px 12px rgba(10,38,64,0.06);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;padding-bottom:6px;border-bottom:1.5px dashed #e2d5b2;">
+        <span style="font-size:12.5px;font-weight:900;color:#0a2640;letter-spacing:0.6px;">📊 3 AYLIK GENEL BAŞARI GRAFİĞİ (2 AY ÖNCE → GEÇEN AY → BU AY)</span>
+        <div style="display:flex;gap:6px;">
+          <span style="padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:900;background:${d1Up ? "#dcfce7" : "#ffedd5"};color:${d1Up ? "#166534" : "#9a3412"};border:1px solid ${d1Up ? "#86efac" : "#fdba74"};">Geçen Ay: ${escHtml(fmtD(rep.deltaVs1))}</span>
+          <span style="padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:900;background:${d2Up ? "#dcfce7" : "#ffedd5"};color:${d2Up ? "#166534" : "#9a3412"};border:1px solid ${d2Up ? "#86efac" : "#fdba74"};">2 Ay Önce: ${escHtml(fmtD(rep.deltaVs2))}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:11px;align-items:stretch;">
+        ${bars}
+      </div>
+    </div>
+
+    <!-- AWARD BANNERS: CHAMPION GROUP & MOST IMPROVED -->
+    <div style="display:flex;gap:11px;margin-bottom:11px;">
+      <div style="flex:1;display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:12px;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.8px solid #d99b26;">
+        <div style="font-size:28px;">🏆</div>
+        <div>
+          <div style="font-size:9.5px;font-weight:900;color:#92400e;letter-spacing:0.8px;">AYIN ŞAMPİYON GRUBU</div>
+          <div style="font-size:16px;font-weight:900;color:#0a2640;">${rep.champGroup ? `${escHtml(rep.champGroup.title)} (%${rep.champGroup.p0})` : "Hazırlanıyor"}</div>
+          <div style="font-size:10.5px;font-weight:700;color:#78350f;">${rep.champGroup ? `${rep.champGroup.curV} Ders Verdi • ${escHtml(rep.champGroup.neviLbl)}` : ""}</div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:12px;background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border:1.8px solid #0284c7;">
+        <div style="font-size:28px;">🚀</div>
+        <div>
+          <div style="font-size:9.5px;font-weight:900;color:#0369a1;letter-spacing:0.8px;">EN ÇOK YÜKSELEN GRUP (${escHtml(rep.riserBasis.toUpperCase())})</div>
+          <div style="font-size:16px;font-weight:900;color:#0a2640;">${rep.topRiser ? `${escHtml(rep.topRiser.title)} (${escHtml(fmtD(rep.topRiser.d2 !== null ? rep.topRiser.d2 : rep.topRiser.d1))})` : "Hazırlanıyor"}</div>
+          <div style="font-size:10.5px;font-weight:700;color:#0c4a6e;">${rep.topRiser ? `%${rep.topRiser.p2 !== null ? rep.topRiser.p2 : (rep.topRiser.p1 ?? 0)} → %${rep.topRiser.p0}` : ""}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GROUP-BY-GROUP 3-MONTH TABLE -->
+    <div style="background:#ffffff;border:1.8px solid #d9c593;border-radius:13px;padding:10px 12px;margin-bottom:11px;">
+      <div style="font-size:12px;font-weight:900;color:#0a2640;letter-spacing:0.6px;margin-bottom:7px;text-align:center;">
+        🏅 GRUP BAZLI 3 AYLIK PERFORMANS TABLOSU
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+        <thead>
+          <tr style="background:#0a2640;color:#fffdf7;">
+            <th style="padding:7px 10px;text-align:left;border-radius:7px 0 0 0;">Grup Adı</th>
+            <th style="padding:7px 8px;text-align:center;">${escHtml(rep.m2.label)}</th>
+            <th style="padding:7px 8px;text-align:center;">${escHtml(rep.m1.label)}</th>
+            <th style="padding:7px 8px;text-align:center;">${escHtml(rep.m0.label)}</th>
+            <th style="padding:7px 8px;text-align:center;border-radius:0 7px 0 0;">Gelişim</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tblRows || `<tr><td colspan="5" style="padding:12px;text-align:center;color:#64748b;">Grup verisi bulunamadı.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SIFIR ZAYİAT STARS RIBBON -->
+    <div style="background:#fffbeb;border:1.8px solid #c7993b;border-radius:13px;padding:10px 12px;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;">
+        <span style="font-size:12px;font-weight:900;color:#0a2640;">🌟 ${escHtml(rep.m0.label.toUpperCase())} • SIFIR ZAYİAT YILDIZLARI (0 VERMEDİ)</span>
+        <span style="font-size:10.5px;font-weight:900;color:#92400e;">Toplam ${rep.sifirStars.length} Talebe</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">
+        ${starsHtml}
+      </div>
+    </div>
+
+    <!-- FOOTER CERTIFICATE BAR -->
+    <div style="margin-top:auto;padding-top:4px;">
+      <div style="background:#0a2640;color:#fde68a;border:1.5px solid #c7993b;border-radius:10px;padding:8px 14px;text-align:center;margin-bottom:5px;font-size:11.5px;font-weight:700;">
+        Hadis-i Şerif: “Sizin en hayırlınız Kur’an’ı öğrenen ve öğretendir.” (Buhârî)
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
+        <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist64</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function openMonthlyMadingPosterModal64(triggerBtn) {
+  if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = "⏳ Mading Panosu Hazırlanıyor..."; }
+  try {
+    const targetYm = ($("aylikRaporMonthInp") && $("aylikRaporMonthInp").value) || getTodayISO().slice(0, 7);
+    const sec = ($("aylikRaporSectionSel") && $("aylikRaporSectionSel").value) || "all";
+    const rep = await computeMonthly3MoReport64(targetYm, sec);
+
+    await ensurePdfLibsLoaded();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready.catch(() => {});
+    const logoDataUrl = await loadLogoDataUrl();
+
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:-10000px;top:0;z-index:-1;pointer-events:none;";
+    document.body.appendChild(host);
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+    let imgData = "";
+    let pngBlob = null;
+
+    try {
+      host.innerHTML = buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl);
+      const pageEl = host.firstElementChild;
+      const canvas = await window.html2canvas(pageEl, { scale: 2.3, useCORS: true, backgroundColor: "#fffdf7", width: 794, height: 1123 });
+      imgData = canvas.toDataURL("image/jpeg", 0.95);
+      pngBlob = await canvasToPngBlob(canvas);
+      pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+    } finally {
+      host.remove();
+    }
+
+    const baseName = `Jhenaidah_Farukiye_Aylik_Mading_${targetYm}`;
+    _lastGeneratedPdfBlob = pdf.output("blob");
+    _lastGeneratedPdfName = `${baseName}.pdf`;
+    _lastGeneratedImageBlobs = pngBlob ? [pngBlob] : [];
+    _lastGeneratedImageBaseName = baseName;
+
+    if ($("weeklyPdfModalTitle")) $("weeklyPdfModalTitle").textContent = `📊 ${rep.m0.label} • Aylık Mading Panosu`;
+    if ($("weeklyPdfPreviewWrap")) {
+      $("weeklyPdfPreviewWrap").innerHTML = `<img src="${imgData}" alt="Aylık Mading Panosu" class="pdf-preview-img" />`;
+    }
+    if ($("weeklyWaCaptionInput")) {
+      $("weeklyWaCaptionInput").value = buildMonthlyWaCaption64(rep);
+    }
+    $("weeklyPdfModal").classList.remove("hidden");
+  } catch (err) {
+    showToast("⚠️ Aylık pano oluşturulamadı: " + (err.message || err));
+  } finally {
+    if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = "🖼️ Mading Panosu (PDF / Foto / WA)"; }
+  }
+}
+
+// Wire Aylık Rapor UI controls
+if ($("aylikRaporMonthInp")) {
+  $("aylikRaporMonthInp").addEventListener("change", () => void refreshAylikRaporDashboard64());
+}
+if ($("aylikRaporSectionSel")) {
+  $("aylikRaporSectionSel").addEventListener("change", () => void refreshAylikRaporDashboard64());
+}
+if ($("aylikQuickCurBtn")) {
+  $("aylikQuickCurBtn").addEventListener("click", () => {
+    if ($("aylikRaporMonthInp")) $("aylikRaporMonthInp").value = getTodayISO().slice(0, 7);
+    void refreshAylikRaporDashboard64();
+  });
+}
+if ($("aylikQuickPrevBtn")) {
+  $("aylikQuickPrevBtn").addEventListener("click", () => {
+    if ($("aylikRaporMonthInp")) $("aylikRaporMonthInp").value = shiftYearMonth64(getTodayISO().slice(0, 7), -1);
+    void refreshAylikRaporDashboard64();
+  });
+}
+if ($("aylikRaporRefreshBtn")) {
+  $("aylikRaporRefreshBtn").addEventListener("click", () => void refreshAylikRaporDashboard64());
+}
+if ($("aylikRaporPosterBtn")) {
+  $("aylikRaporPosterBtn").addEventListener("click", () => void openMonthlyMadingPosterModal64($("aylikRaporPosterBtn")));
+}

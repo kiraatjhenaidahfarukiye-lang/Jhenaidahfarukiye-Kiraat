@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist53">
+  <link rel="stylesheet" href="style.css?v=ist54">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -212,12 +212,20 @@
   <div id="weeklyPdfModal" class="pdf-modal-overlay hidden" aria-hidden="true">
     <div class="pdf-modal-card">
       <div class="pdf-modal-head">
-        <span>🖼️ Haftalık Pano Önizleme</span>
+        <span id="weeklyPdfModalTitle">🖼️ Haftalık Pano Önizleme</span>
         <button id="closeWeeklyPdfBtn" class="back-btn" type="button">✕ Kapat</button>
       </div>
       <div id="weeklyPdfPreviewWrap" class="pdf-preview-wrap"></div>
-      <div class="pdf-modal-actions">
-        <button id="shareWeeklyPdfBtn" class="btn btn-wa" type="button">🖼️ Fotoğraf Gönder (WA)</button>
+      <div id="weeklyWaCaptionBox" class="wa-caption-box-64">
+        <div class="wa-caption-head-64">
+          <span>💬 WhatsApp Paylaşım Metni (Fotoğraf ile birlikte gönderilir)</span>
+          <button id="copyWeeklyWaCaptionBtn" class="hadis-mini-btn" type="button">📋 Metni Kopyala</button>
+        </div>
+        <textarea id="weeklyWaCaptionInput" rows="4" class="wa-caption-textarea-64" placeholder="WhatsApp açıklaması burada otomatik hazırlanır..."></textarea>
+      </div>
+      <div class="pdf-modal-actions is-tri-64">
+        <button id="shareWeeklyPdfBtn" class="btn btn-wa" type="button">🖼️ Foto + Metin (WA)</button>
+        <button id="downloadWeeklyPngBtn" class="btn btn-secondary" type="button">📸 Foto İndir (PNG)</button>
         <button id="downloadWeeklyPdfBtn" class="btn btn-primary" type="button">⬇️ PDF İndir</button>
       </div>
     </div>
@@ -695,7 +703,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist63</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist64</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -1327,7 +1335,7 @@
         <button type="button" class="yon-bento-card" data-ybento="tv_content">
           <span class="yon-bento-ico">📜</span>
           <strong class="yon-bento-title">Aylık İçerik</strong>
-          <span class="yon-bento-sub">PDF Hadis, 10 Kelime, Galeri</span>
+          <span class="yon-bento-sub">PDF Hadis, 5 Kelime, Galeri</span>
         </button>
         <button type="button" class="yon-bento-card" data-ybento="groups_holiday">
           <span class="yon-bento-ico">👥</span>
@@ -1343,6 +1351,11 @@
           <span class="yon-bento-ico">🔐</span>
           <strong class="yon-bento-title">Güvenlik &amp; PIN</strong>
           <span class="yon-bento-sub">Giriş ve Yönetici PIN</span>
+        </button>
+        <button type="button" class="yon-bento-card is-highlight-64" data-ybento="monthly_report" style="grid-column: 1 / -1;">
+          <span class="yon-bento-ico">📊</span>
+          <strong class="yon-bento-title">Aylık Rapor &amp; 3 Aylık Karşılaştırma (Mading PDF/Foto)</strong>
+          <span class="yon-bento-sub">Bu Ay vs Geçen Ay vs 2 Ay Önce • Mading A4 PDF, HD Foto &amp; WA Metni</span>
         </button>
         <button type="button" class="yon-bento-card" data-ybento="donem">
           <span class="yon-bento-ico">🎓</span>
@@ -2218,6 +2231,42 @@
         </details>
       </div>
 
+      <!-- SEKME 8: AYLIK REKAPAN & 3 AYLIK KARŞILAŞTIRMA + MADİNG PANOSU (v=ist64) -->
+      <div id="yoneticiTabAylikRapor" class="yonetici-tab-pane hidden">
+        <div class="student-card import-card-box" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">📊 Aylık Rekapan &amp; 2 Ay Önceyle Karşılaştırma</span>
+            <span class="privacy-badge">🖼️ Mading A4</span>
+          </div>
+          <div class="privacy-mini-note" style="margin-bottom:9px;">
+            Seçtiğiniz ayı <strong>Geçen Ay</strong> ve <strong>2 Ay Önce</strong> ile otomatik karşılaştırır; Mading için <strong>Açık Fildişi–Altın–Lacivert A4 PDF</strong>, <strong>HD Fotoğraf (PNG)</strong> ve <strong>hazır WhatsApp metni</strong> üretir.
+          </div>
+          <div class="special-sched-row">
+            <div>
+              <span class="field-lbl">🗓️ Rapor Ayı Seçin</span>
+              <input id="aylikRaporMonthInp" type="month" style="width:100%;" />
+            </div>
+            <div>
+              <span class="field-lbl">📚 Bölüm Filtresi</span>
+              <select id="aylikRaporSectionSel" style="width:100%;">
+                <option value="all" selected>Tümü (Hafızlık + Hazırlık)</option>
+                <option value="hafizlik">Sadece Hafızlık &amp; Hafızlık B</option>
+                <option value="hazirlik">Sadece Hazırlık Ezber</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;">
+            <button id="aylikQuickCurBtn" class="hadis-mini-btn" type="button">📅 Bu Ay</button>
+            <button id="aylikQuickPrevBtn" class="hadis-mini-btn" type="button">⏪ Geçen Ay</button>
+            <button id="aylikRaporRefreshBtn" class="st-btn" type="button">🔄 Verileri Yenile</button>
+            <button id="aylikRaporPosterBtn" class="btn btn-primary btn-sm" type="button" style="flex:1;min-width:190px;">🖼️ Mading Panosu (PDF / Foto / WA)</button>
+          </div>
+        </div>
+        <div id="aylikRaporDashboardBox" class="aylik-rapor-dash-64">
+          <div class="privacy-mini-note" style="text-align:center;padding:16px;">📊 Aylık veriler yükleniyor...</div>
+        </div>
+      </div>
+
       <div id="yoneticiMainSaveBar" class="action-bar" style="grid-template-columns:1fr; margin-bottom:0;">
         <button id="saveYoneticiBtn" class="btn btn-primary" type="button">💾 Genel Ayarları / Grupları / Tatilleri Kaydet</button>
       </div>
@@ -2316,7 +2365,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=ist63" defer></script>
+  <script src="app.js?v=ist64" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

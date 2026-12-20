@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist53)
+   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist54)
    ========================================================================== */
 :root,
 body[data-theme="iznik"] {
@@ -7536,7 +7536,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist53 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
+   v=ist54 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
    ========================================================================== */
 .tv-rem-ders-box {
   padding: 12px 13px;
@@ -7610,14 +7610,132 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   color: #fffdf7;
 }
 
-/* v=ist53: Pazar / Tatil Remote Box Subtle Accent */
+/* v=ist54: Pazar / Tatil Remote Box Subtle Accent */
 .tv-rem-ders-box.is-hol-62 {
   background: linear-gradient(145deg, rgba(14, 42, 52, 0.88), rgba(6, 20, 34, 0.94));
   border-color: rgba(52, 211, 153, 0.45);
 }
 
-/* v=ist53: Vocab 3D Concept Remote Box */
+/* v=ist54: Vocab 3D Concept Remote Box */
 .tv-rem-ders-box.is-vocab-63 {
   background: linear-gradient(145deg, rgba(12, 34, 68, 0.88), rgba(6, 16, 36, 0.94));
   border-color: rgba(56, 189, 248, 0.45);
 }
+
+
+/* ==========================================================================
+   v=ist54 / ist64 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
+   ========================================================================== */
+.wa-caption-box-64 {
+  margin: 8px 0 4px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #faf6eb;
+  border: 1.5px solid #d9c593;
+}
+.wa-caption-head-64 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #0a2640;
+}
+.wa-caption-textarea-64 {
+  width: 100%;
+  border-radius: 10px;
+  border: 1.2px solid #cbd5e1;
+  background: #ffffff;
+  color: #18232e;
+  font-family: inherit;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  padding: 8px 10px;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.pdf-modal-actions.is-tri-64 {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 0.9fr;
+  gap: 7px;
+}
+@media (max-width: 440px) {
+  .pdf-modal-actions.is-tri-64 { grid-template-columns: 1fr 1fr; }
+  .pdf-modal-actions.is-tri-64 #shareWeeklyPdfBtn { grid-column: 1 / -1; }
+}
+.yon-bento-card.is-highlight-64 {
+  background: linear-gradient(135deg, #fffdf5 0%, #f7eed6 100%);
+  border: 1.8px solid #c7993b;
+}
+.aylik-rapor-dash-64 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.aylik-kpi-grid-64 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.aylik-kpi-card-64 {
+  background: #fffdf7;
+  border: 1.5px solid #dfd2b2;
+  border-top: 4px solid #12436b;
+  border-radius: 14px;
+  padding: 10px 8px;
+  text-align: center;
+}
+.aylik-kpi-card-64.is-cur {
+  background: linear-gradient(180deg, #fffcf2 0%, #f8efd6 100%);
+  border-color: #c7993b;
+  border-top-color: #c7993b;
+}
+.aylik-kpi-mo-64 { font-size: 0.68rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.4px; }
+.aylik-kpi-pct-64 { font-size: 1.45rem; font-weight: 900; color: #0a2640; line-height: 1.15; margin: 2px 0; }
+.aylik-kpi-sub-64 { font-size: 0.7rem; font-weight: 700; color: #475569; }
+.aylik-delta-row-64 {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.aylik-delta-pill-64 {
+  flex: 1;
+  min-width: 130px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-align: center;
+  background: #f0fdf4;
+  border: 1.4px solid #86efac;
+  color: #166534;
+}
+.aylik-delta-pill-64.is-down {
+  background: #fff7ed;
+  border-color: #fdba74;
+  color: #9a3412;
+}
+.aylik-grp-tbl-64 {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+}
+.aylik-grp-tbl-64 th {
+  background: #0a2640;
+  color: #fffdf7;
+  padding: 7px 6px;
+  font-weight: 800;
+  text-align: center;
+}
+.aylik-grp-tbl-64 th:first-child { text-align: left; border-radius: 8px 0 0 0; }
+.aylik-grp-tbl-64 th:last-child { border-radius: 0 8px 0 0; }
+.aylik-grp-tbl-64 td {
+  padding: 7px 6px;
+  border-bottom: 1px solid #e5dec9;
+  text-align: center;
+  font-weight: 700;
+  color: #18232e;
+}
+.aylik-grp-tbl-64 td:first-child { text-align: left; color: #0a2640; font-weight: 800; }

@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist67 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist67";
+      ? `Jhenaidah Farukiye • v.ist68 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist68";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -3002,7 +3002,11 @@ $("shareWeeklyPdfBtn").addEventListener("click", async () => {
   const waText = ($("weeklyWaCaptionInput") && $("weeklyWaCaptionInput").value.trim()) || "Jhenaidah Farukiye • Takip Panosu";
   const modalTitle = ($("weeklyPdfModalTitle") && $("weeklyPdfModalTitle").textContent.trim()) || "Jhenaidah Farukiye • Pano";
 
-  // Automatically copy WA caption to clipboard so even if an Android/iOS WA build ignores text alongside multiple files, user can 1-tap Paste!
+  // Detect Laptop/Desktop (Windows/Mac/Linux) vs Mobile (Android/iOS)
+  const ua = navigator.userAgent || "";
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+
+  // Always copy WA caption to clipboard cleanly so it's 1 Ctrl+V away for image caption!
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(waText);
@@ -3015,6 +3019,15 @@ $("shareWeeklyPdfBtn").addEventListener("click", async () => {
 
   try {
     if (navigator.share && navigator.canShare && navigator.canShare({ files })) {
+      if (!isMobile) {
+        // ON LAPTOP/DESKTOP: Share ONLY { files } first!
+        // Windows Share + WhatsApp Desktop sends `text` BEFORE `files` as a separate chat if passed together.
+        // Sending { files } guarantees IMAGE FIRST; user simply hits Ctrl+V in WA's caption box (text is already in clipboard)!
+        showToast("🖼️ Önce fotoğraf gönderiliyor • 📋 Metin kopyalandı (WA'da Ctrl+V yapıştırın)!");
+        await navigator.share({ files });
+        return;
+      }
+      // ON MOBILE (Android/iOS): WhatsApp attaches `text` directly as caption under the photo!
       try {
         await navigator.share({ title: modalTitle, text: waText, files });
         return;
@@ -3029,8 +3042,18 @@ $("shareWeeklyPdfBtn").addEventListener("click", async () => {
     if (err && err.name === "AbortError") return;
   }
 
+  // Fallback for Desktop browsers without Web Share Files (e.g. Firefox / Chrome WA Web):
+  // Copy the image itself to clipboard first if single image, or download PNG!
+  if (!isMobile && total === 1 && navigator.clipboard && window.ClipboardItem) {
+    try {
+      await navigator.clipboard.write([new window.ClipboardItem({ "image/png": _lastGeneratedImageBlobs[0] })]);
+      showToast("🖼️ Fotoğraf panoya kopyalandı! WA'da Ctrl+V ile önce resmi yapıştırın, sonra '📋 Metni Kopyala' yapın.");
+      return;
+    } catch (_) {}
+  }
+
   triggerWeeklyImageDownload();
-  showToast("🖼️ Fotoğraf indirildi & 📋 WA metni panoya kopyalandı!");
+  showToast("🖼️ Fotoğraf indirildi (önce resmi gönderin) • 📋 Metin panoya kopyalandı!");
 });
 
 if ($("hubListContainer")) {
@@ -10769,7 +10792,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist67", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist68", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12925,7 +12948,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist67): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist68): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13182,7 +13205,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist67)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist68)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13248,7 +13271,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist67) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist68) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13382,7 +13405,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist67)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist68)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -17342,7 +17365,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist67</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist68</span>
       </div>
     </div>
   </div>`;
@@ -20862,3 +20885,230 @@ if ($("aylikArchDeleteBtn67")) {
     }
   });
 }
+
+
+// ============================================================================
+// v=ist68 LUXURY GRUP GRAFİK & SIRALAMA STUDIO + LAPTOP WA COPY-IMAGE HELPER
+// ============================================================================
+if ($("copyWeeklyImageBtn68")) {
+  $("copyWeeklyImageBtn68").addEventListener("click", async () => {
+    if (!_lastGeneratedImageBlobs || !_lastGeneratedImageBlobs.length) return;
+    try {
+      if (navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([new window.ClipboardItem({ "image/png": _lastGeneratedImageBlobs[0] })]);
+        showToast("🖼️ Fotoğraf panoya kopyalandı! WhatsApp'ta doğrudan Ctrl+V yapabilirsiniz.");
+        return;
+      }
+    } catch (_) {}
+    triggerWeeklyImageDownload();
+    showToast("📸 Tarayıcı doğrudan kopyalamayı desteklemiyor — PNG indirildi.");
+  });
+}
+
+// Upgrade renderDashboardPage to Luxury Ottoman Executive Analytics Studio!
+renderDashboardPage = async function () {
+  const ym = dashMonthInput.value || getTodayISO().slice(0, 7);
+  await loadHistoryIfNeeded(false).catch(() => {});
+  if (!loadedMonthsSet.has(ym)) {
+    await ensureMonthLogsLoaded(ym, false).catch(() => {});
+  }
+  const prevYm = shiftYearMonth64(ym, -1);
+  if (!loadedMonthsSet.has(prevYm)) {
+    await ensureMonthLogsLoaded(prevYm, false).catch(() => {});
+  }
+
+  const filterG = dashGroupFilter.value || "ALL";
+  const hafGroups = getHafizlikGroups();
+  const targetGroups = filterG === "ALL" ? hafGroups : hafGroups.filter(g => g.id === filterG);
+
+  const SHORT_TR_MO_68 = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+  const fmtShortMo = (mStr) => {
+    const mNum = Number(String(mStr || "").split("-")[1]) || 1;
+    return SHORT_TR_MO_68[(mNum - 1) % 12] || mStr;
+  };
+
+  let sumVerdi = 0, sumVermedi = 0, prevSumV = 0, prevSumN = 0;
+  const grpStatsList = [];
+
+  targetGroups.forEach(grp => {
+    const gStudents = getStudentsByGroup(grp.id);
+    let gVerdi = 0, gVermedi = 0, gPrevV = 0, gPrevN = 0;
+    gStudents.forEach(st => {
+      const c = computeMonthlyStatsForStudent(st, ym);
+      gVerdi += c.verdi; gVermedi += c.vermedi;
+      const pc = computeMonthlyStatsForStudent(st, prevYm);
+      gPrevV += pc.verdi; gPrevN += pc.vermedi;
+    });
+    sumVerdi += gVerdi; sumVermedi += gVermedi;
+    prevSumV += gPrevV; prevSumN += gPrevN;
+
+    const tot = gVerdi + gVermedi;
+    const pct = tot > 0 ? Math.round((gVerdi / tot) * 100) : 0;
+    const pTot = gPrevV + gPrevN;
+    const pPct = pTot > 0 ? Math.round((gPrevV / pTot) * 100) : null;
+    const deltaPrev = (tot > 0 && pPct !== null) ? (pct - pPct) : null;
+
+    // Collect valid previous archive months (skip empty 0-total months and HZ:: rows!)
+    const prevMoSet = [...new Set(
+      monthlyHistory
+        .filter(m => !String(m.group || "").startsWith("HZ::") && (m.group === grp.id || normName(m.group) === normName(grp.title)) && m.month < ym)
+        .map(m => m.month)
+    )].sort().slice(-2);
+
+    const prevChips = [];
+    prevMoSet.forEach(mKey => {
+      const rowsM = monthlyHistory.filter(r => !String(r.group || "").startsWith("HZ::") && (r.group === grp.id || normName(r.group) === normName(grp.title)) && r.month === mKey);
+      const sM = rowsM.reduce((a, b) => a + (b.verdi || 0), 0);
+      const vM = rowsM.reduce((a, b) => a + (b.vermedi || 0), 0);
+      if (sM + vM > 0) {
+        prevChips.push(`${fmtShortMo(mKey)} %${Math.round((sM / (sM + vM)) * 100)}`);
+      }
+    });
+
+    grpStatsList.push({
+      grp, gVerdi, gVermedi, tot, pct, deltaPrev, prevChips, stCount: gStudents.length
+    });
+  });
+
+  // Sort groups from highest performance % to lowest!
+  grpStatsList.sort((a, b) => (b.pct - a.pct) || (b.gVerdi - a.gVerdi));
+
+  const totalAll = sumVerdi + sumVermedi;
+  const overallPct = totalAll > 0 ? Math.round((sumVerdi / totalAll) * 100) : 0;
+  const prevTotalAll = prevSumV + prevSumN;
+  const prevOverallPct = prevTotalAll > 0 ? Math.round((prevSumV / prevTotalAll) * 100) : null;
+  const overallDelta = (totalAll > 0 && prevOverallPct !== null) ? (overallPct - prevOverallPct) : null;
+
+  // Update Luxury Hero Card + Animated SVG Circular Ring
+  const circ = 2 * Math.PI * 48; // 301.59
+  const arc = $("dash68GaugeArc");
+  if (arc) {
+    arc.setAttribute("stroke-dasharray", circ.toFixed(1));
+    arc.setAttribute("stroke-dashoffset", (circ * (1 - overallPct / 100)).toFixed(1));
+  }
+  if ($("kpiRateVal")) $("kpiRateVal").textContent = `%${overallPct}`;
+  if ($("kpiSetorVal")) $("kpiSetorVal").textContent = String(sumVerdi);
+  if ($("kpiVermeyenVal")) $("kpiVermeyenVal").textContent = String(sumVermedi);
+
+  const selectedGrpObj = filterG === "ALL" ? null : hafGroups.find(g => g.id === filterG);
+  if ($("dash68HeroKicker")) $("dash68HeroKicker").textContent = `${formatYearMonthTr64(ym).toUpperCase()} • HAFIZLIK ANALİZİ`;
+  if ($("dash68HeroTitle")) $("dash68HeroTitle").textContent = selectedGrpObj ? `${selectedGrpObj.title} Performansı` : "Tüm Hafızlık Grupları";
+  const dBadge = $("dash68HeroDelta");
+  if (dBadge) {
+    dBadge.classList.remove("is-up", "is-down");
+    if (overallDelta !== null) {
+      dBadge.classList.add(overallDelta >= 0 ? "is-up" : "is-down");
+      dBadge.textContent = `${overallDelta >= 0 ? "▲ +" : "▼ "}${overallDelta}% • Geçen Ay (%${prevOverallPct})`;
+    } else {
+      dBadge.textContent = `📊 ${targetGroups.length} Aktif Grup • ${totalAll} Toplam Ders`;
+    }
+  }
+  if ($("dash68GrpCountPill")) $("dash68GrpCountPill").textContent = `${grpStatsList.length} Grup`;
+
+  // Render Sculpted Group Leaderboard Cards
+  const grpBox = $("groupChartBars");
+  if (grpBox) {
+    grpBox.innerHTML = grpStatsList.length
+      ? grpStatsList.map((g, idx) => {
+          const rankIcon = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `${idx + 1}.`));
+          const pctCls = g.pct >= 85 ? "is-high" : (g.pct < 70 && g.tot > 0 ? "is-low" : "");
+          const deltaHtml = g.deltaPrev !== null
+            ? `<span class="dash68-trend-chip ${g.deltaPrev >= 0 ? "is-delta-up" : "is-delta-down"}">${g.deltaPrev >= 0 ? "▲ +" : "▼ "}${g.deltaPrev}%</span>`
+            : "";
+          return `<div class="dash68-grp-card is-rank-${idx + 1}">
+            <div class="dash68-grp-top">
+              <div class="dash68-grp-left">
+                <div class="dash68-grp-rank">${rankIcon}</div>
+                <div style="min-width:0;">
+                  <div class="dash68-grp-name">${escHtml(getGroupFlower(g.grp.id))} ${escHtml(g.grp.title)}</div>
+                  <div class="dash68-grp-hoca">👨‍🏫 ${escHtml(g.grp.leader || "Hoca")} • ${g.stCount} Talebe</div>
+                </div>
+              </div>
+              <span class="dash68-grp-pct-pill ${pctCls}">%${g.pct}</span>
+            </div>
+            <div class="dash68-bar-track"><div class="dash68-bar-fill" style="width:${g.pct}%;"></div></div>
+            <div class="dash68-grp-foot">
+              <div class="dash68-grp-counts">
+                <span>✅ ${g.gVerdi} Verdi</span>
+                <span>❌ ${g.gVermedi} Vermedi</span>
+              </div>
+              <div class="dash68-grp-trends">
+                ${g.prevChips.map(ch => `<span class="dash68-trend-chip">${escHtml(ch)}</span>`).join("")}
+                ${deltaHtml}
+              </div>
+            </div>
+          </div>`;
+        }).join("")
+      : `<div class="privacy-mini-note" style="text-align:center;padding:14px;">Grup verisi bulunamadı.</div>`;
+  }
+
+  // Compute Student Leaderboard
+  const poolStudents = filterG === "ALL" ? students : getStudentsByGroup(filterG);
+  const ranked = poolStudents
+    .map(st => {
+      const c = computeMonthlyStatsForStudent(st, ym);
+      const denom = c.verdi + c.vermedi;
+      const pct = denom > 0 ? Math.round((c.verdi / denom) * 100) : 0;
+      return { student: st, ...c, denom, pct, consistency: denom > 0 ? c.verdi / denom : 0 };
+    })
+    .sort((a, b) => (b.verdi - a.verdi) || (b.consistency - a.consistency) || (a.vermedi - b.vermedi));
+
+  const fullStarsCount = ranked.filter(r => r.verdi > 0 && r.vermedi === 0).length;
+  if ($("kpiFullStarsVal68")) $("kpiFullStarsVal68").textContent = String(fullStarsCount);
+  if ($("dash68StCountPill")) $("dash68StCountPill").textContent = `${ranked.length} Talebe`;
+
+  // Render Top-3 Gala Podium (#2 Left, #1 Center Elevated, #3 Right)
+  const podEl = $("dash68PodiumStage");
+  if (podEl) {
+    const top3 = ranked.slice(0, 3).filter(x => x.verdi > 0);
+    if (top3.length >= 2) {
+      podEl.classList.remove("hidden");
+      const order = [];
+      if (top3[1]) order.push({ item: top3[1], rank: 2, cls: "is-p2", medal: "🥈" });
+      if (top3[0]) order.push({ item: top3[0], rank: 1, cls: "is-p1", medal: "👑" });
+      if (top3[2]) order.push({ item: top3[2], rank: 3, cls: "is-p3", medal: "🥉" });
+      podEl.innerHTML = order.map(({ item, cls, medal }) => {
+        const avHtml = item.student.photoUrl
+          ? `<img src="${escHtml(item.student.photoUrl)}" alt="" />`
+          : escHtml(getInitialsShort57(item.student.name));
+        return `<div class="dash68-pod-slot ${cls}">
+          <div class="dash68-pod-crown">${medal}</div>
+          <div class="dash68-pod-av">${avHtml}</div>
+          <div class="dash68-pod-name">${escHtml(item.student.name)}</div>
+          <div class="dash68-pod-grp">${escHtml(item.student.group)}</div>
+          <div class="dash68-pod-stat">✅ ${item.verdi} • %${item.pct}</div>
+        </div>`;
+      }).join("");
+    } else {
+      podEl.classList.add("hidden");
+      podEl.innerHTML = "";
+    }
+  }
+
+  // Render Remaining Ranked Students (start from #4 if podium is shown, else from #1)
+  const startIdx = (podEl && !podEl.classList.contains("hidden")) ? 3 : 0;
+  const listSlice = ranked.slice(startIdx);
+  const rankBox = $("rankListBox");
+  if (rankBox) {
+    rankBox.innerHTML = listSlice.length
+      ? listSlice.map((item, i) => {
+          const rankNum = startIdx + i + 1;
+          const isFull = item.verdi > 0 && item.vermedi === 0;
+          const pctCls = isFull ? "is-full" : (item.pct < 70 && item.denom > 0 ? "is-warn" : "");
+          return `<div class="dash68-rank-row ${isFull ? "is-perfect" : ""}">
+            <div class="dash68-rr-left">
+              <span class="dash68-rr-num">${rankNum}</span>
+              <div class="dash68-rr-info">
+                <div class="dash68-rr-name">${escHtml(item.student.name)}</div>
+                <div class="dash68-rr-grp">${escHtml(item.student.group)}</div>
+              </div>
+            </div>
+            <div class="dash68-rr-right">
+              <span class="dash68-rr-counts">✅ ${item.verdi} &nbsp;❌ ${item.vermedi}</span>
+              <span class="dash68-rr-pct ${pctCls}">%${item.pct}</span>
+            </div>
+          </div>`;
+        }).join("")
+      : (!ranked.length ? `<div class="privacy-mini-note" style="text-align:center;padding:12px;">Veri bulunamadı.</div>` : "");
+  }
+};

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist57)
+   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist58)
    ========================================================================== */
 :root,
 body[data-theme="iznik"] {
@@ -7536,7 +7536,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist57 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
+   v=ist58 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
    ========================================================================== */
 .tv-rem-ders-box {
   padding: 12px 13px;
@@ -7610,13 +7610,13 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   color: #fffdf7;
 }
 
-/* v=ist57: Pazar / Tatil Remote Box Subtle Accent */
+/* v=ist58: Pazar / Tatil Remote Box Subtle Accent */
 .tv-rem-ders-box.is-hol-62 {
   background: linear-gradient(145deg, rgba(14, 42, 52, 0.88), rgba(6, 20, 34, 0.94));
   border-color: rgba(52, 211, 153, 0.45);
 }
 
-/* v=ist57: Vocab 3D Concept Remote Box */
+/* v=ist58: Vocab 3D Concept Remote Box */
 .tv-rem-ders-box.is-vocab-63 {
   background: linear-gradient(145deg, rgba(12, 34, 68, 0.88), rgba(6, 16, 36, 0.94));
   border-color: rgba(56, 189, 248, 0.45);
@@ -7624,7 +7624,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist57 / ist64 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
+   v=ist58 / ist64 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
    ========================================================================== */
 .wa-caption-box-64 {
   margin: 8px 0 4px;
@@ -7742,7 +7742,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist57 / ist65 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
+   v=ist58 / ist65 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
    ========================================================================== */
 .subpage-head { position: relative; z-index: 4; }
 .acc-btn.is-daimi-feat-65 {
@@ -8122,7 +8122,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist57 / ist66 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
+   v=ist58 / ist66 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
    ========================================================================== */
 .sig66-block {
   background: #fffdf7;
@@ -8221,7 +8221,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist57 / ist67 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
+   v=ist58 / ist67 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
    ========================================================================== */
 .yon-sub-pills.hidden,
 #yonSubSwitchPills.hidden,
@@ -8278,4 +8278,449 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   font-size: 0.78rem;
   background: #ffffff;
   color: #0a2640;
+}
+
+
+/* ==========================================================================
+   v=ist58 / ist68 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
+   ========================================================================== */
+/* Ensure ← Ana Sayfa is NEVER obscured by top-right sun/cloud seasonal ornaments */
+.subpage-head { position: relative; z-index: 12 !important; }
+.subpage-head .back-btn { position: relative; z-index: 14 !important; }
+body[data-season="gunesli"] .subpage-shell::after { z-index: 2 !important; opacity: 0.48; top: -18px; right: -14px; }
+body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opacity: 0.45; top: 10px; right: -10px; }
+
+.dash68-head-sub {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+/* Luxury Filter Strip */
+.dash68-filter-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffdf7 0%, #f8f2e2 100%);
+  border: 1.5px solid #dfd0aa;
+  box-shadow: 0 4px 14px rgba(10, 38, 64, 0.05);
+  margin-bottom: 13px;
+}
+.dash68-filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dash68-filter-item label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #0a2640;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.dash68-filter-item input,
+.dash68-filter-item select {
+  width: 100%;
+  border-radius: 11px;
+  border: 1.4px solid #d4c398;
+  background: #ffffff;
+  color: #0a2640;
+  font-weight: 800;
+  padding: 8px 10px;
+}
+
+/* Royal Navy & Gold Hero Summary Card */
+.dash68-hero-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 18px 16px 15px;
+  margin-bottom: 14px;
+  background:
+    radial-gradient(ellipse at 92% 0%, rgba(253, 224, 71, 0.22), transparent 55%),
+    radial-gradient(ellipse at 10% 100%, rgba(16, 185, 129, 0.18), transparent 52%),
+    linear-gradient(145deg, #071d35 0%, #0e355b 55%, #092440 100%);
+  border: 2px solid #c7993b;
+  box-shadow: 0 14px 34px rgba(7, 29, 53, 0.26), inset 0 1px 0 rgba(255, 248, 214, 0.35);
+  color: #fffdf7;
+}
+.dash68-hero-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, #b47b19, #fef08a, #c7993b, #34d399, #c7993b);
+}
+.dash68-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.dash68-gauge-wrap {
+  position: relative;
+  width: 102px;
+  height: 102px;
+  flex-shrink: 0;
+}
+.dash68-gauge-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.dash68-gauge-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 10;
+}
+.dash68-gauge-fg {
+  fill: none;
+  stroke: url(#dash68GoldGrad);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.55));
+}
+.dash68-gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.dash68-gauge-val {
+  font-size: 1.52rem;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.dash68-gauge-lbl {
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #fde68a;
+  margin-top: 3px;
+}
+.dash68-hero-info { flex: 1; min-width: 0; }
+.dash68-hero-kicker {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  color: #e5ce9a;
+  text-transform: uppercase;
+}
+.dash68-hero-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.18;
+  margin: 3px 0 7px;
+}
+.dash68-hero-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 99px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(253, 224, 71, 0.42);
+  color: #fef08a;
+}
+.dash68-hero-delta.is-up { background: rgba(16, 185, 129, 0.22); border-color: rgba(110, 231, 183, 0.55); color: #a7f3d0; }
+.dash68-hero-delta.is-down { background: rgba(249, 115, 22, 0.22); border-color: rgba(253, 186, 116, 0.55); color: #fed7aa; }
+
+.dash68-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.dash68-kpi-tile {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  padding: 10px 8px;
+  text-align: center;
+  backdrop-filter: blur(6px);
+}
+.dash68-kpi-tile.is-verdi { border-top: 3px solid #34d399; }
+.dash68-kpi-tile.is-vermedi { border-top: 3px solid #fb7185; }
+.dash68-kpi-tile.is-full { border-top: 3px solid #fde047; }
+.dash68-kpi-ico { font-size: 0.92rem; display: block; margin-bottom: 2px; }
+.dash68-kpi-num { font-size: 1.42rem; font-weight: 900; color: #ffffff; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dash68-kpi-lbl { font-size: 0.67rem; font-weight: 700; color: #cbd5e1; margin-top: 2px; }
+
+/* Section Container Cards */
+.dash68-section-card {
+  background: linear-gradient(180deg, #fffdf8 0%, #faf6eb 100%);
+  border: 1.6px solid #dfd1ad;
+  border-radius: 20px;
+  padding: 15px 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 24px rgba(10, 38, 64, 0.06);
+}
+.dash68-sec-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1.5px dashed #e2d4ae;
+}
+.dash68-sec-title { font-size: 0.98rem; font-weight: 900; color: #0a2640; }
+.dash68-sec-sub { font-size: 0.71rem; font-weight: 600; color: #64748b; margin-top: 2px; }
+.dash68-sec-pill {
+  padding: 4px 11px;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: #0a2640;
+  color: #fde68a;
+  white-space: nowrap;
+}
+
+/* Sculpted Group Leaderboard Cards */
+.dash68-grp-list { display: flex; flex-direction: column; gap: 10px; }
+.dash68-grp-card {
+  position: relative;
+  background: #ffffff;
+  border: 1.5px solid #e5d8b8;
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: 0 4px 14px rgba(10, 38, 64, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.dash68-grp-card.is-rank-1 {
+  background: linear-gradient(135deg, #fffef8 0%, #fbf3dc 100%);
+  border: 1.8px solid #c7993b;
+  box-shadow: 0 6px 20px rgba(199, 153, 59, 0.18);
+}
+.dash68-grp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.dash68-grp-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.dash68-grp-rank {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 900;
+  background: #f1f5f9;
+  color: #0a2640;
+  flex-shrink: 0;
+}
+.dash68-grp-card.is-rank-1 .dash68-grp-rank { background: linear-gradient(135deg, #fde047, #d99b26); color: #2b1802; box-shadow: 0 4px 10px rgba(217, 155, 38, 0.35); }
+.dash68-grp-card.is-rank-2 .dash68-grp-rank { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #0f172a; }
+.dash68-grp-card.is-rank-3 .dash68-grp-rank { background: linear-gradient(135deg, #fed7aa, #c2410c); color: #fff7ed; }
+.dash68-grp-name { font-size: 0.96rem; font-weight: 900; color: #0a2640; line-height: 1.15; }
+.dash68-grp-hoca { font-size: 0.7rem; font-weight: 700; color: #64748b; margin-top: 1px; }
+.dash68-grp-pct-pill {
+  padding: 5px 12px;
+  border-radius: 99px;
+  font-size: 0.96rem;
+  font-weight: 900;
+  background: #0a2640;
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dash68-grp-pct-pill.is-high { background: linear-gradient(135deg, #065f46, #047857); color: #ecfdf5; }
+.dash68-grp-pct-pill.is-low { background: linear-gradient(135deg, #9a3412, #c2410c); color: #ffedd5; }
+
+.dash68-bar-track {
+  position: relative;
+  height: 12px;
+  border-radius: 99px;
+  background: #ebe4d1;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.dash68-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #0a2640 0%, #14638c 55%, #d99b26 100%);
+  position: relative;
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dash68-grp-card.is-rank-1 .dash68-bar-fill {
+  background: linear-gradient(90deg, #065f46 0%, #10b981 55%, #f0c257 100%);
+}
+.dash68-grp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+.dash68-grp-counts { color: #334155; display: flex; gap: 10px; }
+.dash68-grp-trends { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.dash68-trend-chip {
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+.dash68-trend-chip.is-delta-up { background: #dcfce7; color: #166534; border-color: #86efac; }
+.dash68-trend-chip.is-delta-down { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+
+/* Grand Top-3 Gala Podium Stage inside Talebe Sıralaması */
+.dash68-podium-stage {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr 1fr;
+  align-items: end;
+  gap: 8px;
+  padding: 16px 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(253, 224, 71, 0.20), transparent 62%),
+    linear-gradient(160deg, #081e36 0%, #0f365c 60%, #07192e 100%);
+  border: 1.8px solid #c7993b;
+  box-shadow: 0 10px 26px rgba(7, 25, 46, 0.22);
+}
+.dash68-pod-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 15px;
+  padding: 11px 6px 10px;
+  color: #fffdf7;
+}
+.dash68-pod-slot.is-p1 {
+  background: linear-gradient(180deg, rgba(253, 224, 71, 0.22), rgba(199, 153, 59, 0.10));
+  border: 1.8px solid #fde047;
+  padding-top: 14px;
+  padding-bottom: 14px;
+  box-shadow: 0 0 24px rgba(253, 224, 71, 0.22);
+}
+.dash68-pod-crown { font-size: 1.15rem; margin-bottom: 2px; line-height: 1; }
+.dash68-pod-av {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.96rem;
+  font-weight: 900;
+  overflow: hidden;
+  border: 2.5px solid #cbd5e1;
+  background: linear-gradient(135deg, #1e3a5f, #0a2640);
+  color: #fffdf7;
+  margin-bottom: 6px;
+}
+.dash68-pod-slot.is-p1 .dash68-pod-av { width: 56px; height: 56px; border-color: #fde047; box-shadow: 0 0 14px rgba(253, 224, 71, 0.55); font-size: 1.05rem; }
+.dash68-pod-slot.is-p3 .dash68-pod-av { border-color: #fb923c; }
+.dash68-pod-av img { width: 100%; height: 100%; object-fit: cover; }
+.dash68-pod-name {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.dash68-pod-grp { font-size: 0.64rem; font-weight: 700; color: #fde68a; margin-top: 2px; }
+.dash68-pod-stat {
+  margin-top: 6px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 900;
+  background: rgba(16, 185, 129, 0.25);
+  border: 1px solid rgba(110, 231, 183, 0.55);
+  color: #d1fae5;
+  white-space: nowrap;
+}
+
+/* Ranked Student Cards (#4+) */
+.dash68-rank-list { display: flex; flex-direction: column; gap: 7px; }
+.dash68-rank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 13px;
+  background: #ffffff;
+  border: 1.3px solid #e6dcc2;
+  box-shadow: 0 2px 8px rgba(10, 38, 64, 0.04);
+}
+.dash68-rank-row.is-perfect {
+  background: linear-gradient(90deg, #fffef7 0%, #f6fdf8 100%);
+  border-color: #bbf7d0;
+}
+.dash68-rr-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+.dash68-rr-num {
+  min-width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: #f1f5f9;
+  color: #0a2640;
+  font-size: 0.76rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.dash68-rr-info { min-width: 0; flex: 1; }
+.dash68-rr-name { font-size: 0.86rem; font-weight: 900; color: #0a2640; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash68-rr-grp { font-size: 0.68rem; font-weight: 700; color: #64748b; }
+.dash68-rr-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.dash68-rr-counts { font-size: 0.74rem; font-weight: 800; color: #334155; white-space: nowrap; }
+.dash68-rr-pct {
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  background: #e2e8f0;
+  color: #0f172a;
+  min-width: 48px;
+  text-align: center;
+}
+.dash68-rr-pct.is-full {
+  background: linear-gradient(135deg, #065f46, #10b981);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.28);
+}
+.dash68-rr-pct.is-warn { background: #ffedd5; color: #9a3412; }
+
+@media (max-width: 520px) {
+  .dash68-filter-bar { grid-template-columns: 1fr; }
+  .dash68-hero-top { gap: 12px; }
+  .dash68-gauge-wrap { width: 88px; height: 88px; }
+  .dash68-hero-title { font-size: 1.15rem; }
 }

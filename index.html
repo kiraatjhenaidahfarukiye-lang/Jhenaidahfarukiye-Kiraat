@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist57">
+  <link rel="stylesheet" href="style.css?v=ist58">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -218,8 +218,11 @@
       <div id="weeklyPdfPreviewWrap" class="pdf-preview-wrap"></div>
       <div id="weeklyWaCaptionBox" class="wa-caption-box-64">
         <div class="wa-caption-head-64">
-          <span>💬 WhatsApp Paylaşım Metni (Fotoğraf ile birlikte gönderilir)</span>
-          <button id="copyWeeklyWaCaptionBtn" class="hadis-mini-btn" type="button">📋 Metni Kopyala</button>
+          <span>💬 WhatsApp Metni <small style="font-weight:600;color:#64748b;">(Laptop'ta önce Foto, sonra Ctrl+V Metin)</small></span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button id="copyWeeklyImageBtn68" class="hadis-mini-btn" type="button" title="Fotoğrafı panoya kopyala (WA Web'de Ctrl+V)">🖼️ Foto Kopyala</button>
+            <button id="copyWeeklyWaCaptionBtn" class="hadis-mini-btn" type="button">📋 Metni Kopyala</button>
+          </div>
         </div>
         <textarea id="weeklyWaCaptionInput" rows="4" class="wa-caption-textarea-64" placeholder="WhatsApp açıklaması burada otomatik hazırlanır..."></textarea>
       </div>
@@ -713,7 +716,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist67</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist68</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -1024,41 +1027,99 @@
     </section>
 
     <!-- GRAFİK & SIRALAMA -->
-    <section id="pageDashboard" class="subpage-shell card hidden">
-      <div class="subpage-head">
-        <span class="subpage-title">🏆 Grup Grafik &amp; Sıralama</span>
+    <section id="pageDashboard" class="subpage-shell card dash68-shell hidden">
+      <div class="subpage-head dash68-head">
+        <div>
+          <span class="subpage-title">🏆 Grup Grafik &amp; Sıralama</span>
+          <div class="dash68-head-sub">Hafızlık Performans Analizi • İstikamet &amp; Gelişim Panosu</div>
+        </div>
         <button id="backFromDashboardBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
-      <div class="controls-bar controls-bar-split">
-        <div class="date-box">
-          <label for="dashMonthInput">🗓️ Ay:</label>
+
+      <!-- LÜKS FİLTRE ŞERİDİ -->
+      <div class="dash68-filter-bar">
+        <div class="dash68-filter-item">
+          <label for="dashMonthInput">🗓️ Rapor Ayı</label>
           <input type="month" id="dashMonthInput" />
         </div>
-        <select id="dashGroupFilter">
-          <option value="ALL">Tüm Gruplar</option>
-        </select>
-      </div>
-      <div class="kpi-grid">
-        <div class="kpi-box">
-          <div id="kpiSetorVal" class="kpi-val">0</div>
-          <div class="kpi-lbl">Toplam Verdi</div>
-        </div>
-        <div class="kpi-box">
-          <div id="kpiVermeyenVal" class="kpi-val">0</div>
-          <div class="kpi-lbl">Toplam Vermedi</div>
-        </div>
-        <div class="kpi-box">
-          <div id="kpiRateVal" class="kpi-val">0%</div>
-          <div class="kpi-lbl">Verdi Oranı</div>
+        <div class="dash68-filter-item">
+          <label for="dashGroupFilter">👥 Grup Filtresi</label>
+          <select id="dashGroupFilter">
+            <option value="ALL">Tüm Gruplar</option>
+          </select>
         </div>
       </div>
-      <div class="chart-card">
-        <div class="chart-title">📈 Grup Gelişim Grafiği (Verdi Oranı &amp; Geçmiş Aylar)</div>
-        <div id="groupChartBars"></div>
+
+      <!-- LÜKS LACİVERT–ALTIN HERO ÖZET KARTI (SVG CANLI HALKA + KPI KARTLARI) -->
+      <div class="dash68-hero-card">
+        <div class="dash68-hero-top">
+          <div class="dash68-gauge-wrap">
+            <svg class="dash68-gauge-svg" viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="dash68GoldGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fef08a" />
+                  <stop offset="55%" stop-color="#f0c257" />
+                  <stop offset="100%" stop-color="#34d399" />
+                </linearGradient>
+              </defs>
+              <circle class="dash68-gauge-bg" cx="60" cy="60" r="48" />
+              <circle id="dash68GaugeArc" class="dash68-gauge-fg" cx="60" cy="60" r="48" stroke-dasharray="301.6" stroke-dashoffset="301.6" />
+            </svg>
+            <div class="dash68-gauge-center">
+              <div id="kpiRateVal" class="dash68-gauge-val">%0</div>
+              <div class="dash68-gauge-lbl">BAŞARI</div>
+            </div>
+          </div>
+
+          <div class="dash68-hero-info">
+            <div id="dash68HeroKicker" class="dash68-hero-kicker">AYLIK PERFORMANS ÖZETİ</div>
+            <div id="dash68HeroTitle" class="dash68-hero-title">Tüm Hafızlık Grupları</div>
+            <div id="dash68HeroDelta" class="dash68-hero-delta">📊 Veriler hesaplanıyor...</div>
+          </div>
+        </div>
+
+        <div class="dash68-kpi-row">
+          <div class="dash68-kpi-tile is-verdi">
+            <span class="dash68-kpi-ico">✅</span>
+            <div id="kpiSetorVal" class="dash68-kpi-num">0</div>
+            <div class="dash68-kpi-lbl">Toplam Verdi</div>
+          </div>
+          <div class="dash68-kpi-tile is-vermedi">
+            <span class="dash68-kpi-ico">❌</span>
+            <div id="kpiVermeyenVal" class="dash68-kpi-num">0</div>
+            <div class="dash68-kpi-lbl">Toplam Vermedi</div>
+          </div>
+          <div class="dash68-kpi-tile is-full">
+            <span class="dash68-kpi-ico">🌟</span>
+            <div id="kpiFullStarsVal68" class="dash68-kpi-num">0</div>
+            <div class="dash68-kpi-lbl">%100 Tam Kadro</div>
+          </div>
+        </div>
       </div>
-      <div class="chart-card" style="margin-bottom:0;">
-        <div class="chart-title">🥇 En İstiqomah &amp; Full Talebe Sıralaması</div>
-        <div id="rankListBox"></div>
+
+      <!-- GRUP GELİŞİM & SIRALAMA KARTLARI -->
+      <div class="dash68-section-card">
+        <div class="dash68-sec-head">
+          <div>
+            <div class="dash68-sec-title">📈 Grup Gelişim Grafiği &amp; Sıralaması</div>
+            <div class="dash68-sec-sub">Başarı oranına göre sıralı • Geçmiş aylarla otomatik trend</div>
+          </div>
+          <span id="dash68GrpCountPill" class="dash68-sec-pill">0 Grup</span>
+        </div>
+        <div id="groupChartBars" class="dash68-grp-list"></div>
+      </div>
+
+      <!-- EN İSTİQOMAH & FULL TALEBE PODİUMU + LİDERLİK TABLOSU -->
+      <div class="dash68-section-card" style="margin-bottom:0;">
+        <div class="dash68-sec-head">
+          <div>
+            <div class="dash68-sec-title">🥇 En İstiqomah &amp; Full Talebe Sıralaması</div>
+            <div class="dash68-sec-sub">En çok ders veren ve en istikrarlı talebeler podyumu</div>
+          </div>
+          <span id="dash68StCountPill" class="dash68-sec-pill">0 Talebe</span>
+        </div>
+        <div id="dash68PodiumStage" class="dash68-podium-stage hidden"></div>
+        <div id="rankListBox" class="dash68-rank-list"></div>
       </div>
     </section>
 
@@ -2635,8 +2696,8 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="karne-assets.js?v=ist67" defer></script>
-  <script src="app.js?v=ist67" defer></script>
+  <script src="karne-assets.js?v=ist68" defer></script>
+  <script src="app.js?v=ist68" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

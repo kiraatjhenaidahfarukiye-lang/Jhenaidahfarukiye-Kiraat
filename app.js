@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist68 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist68";
+      ? `Jhenaidah Farukiye • v.ist69 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist69";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10792,7 +10792,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist68", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist69", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12948,7 +12948,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist68): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist69): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13205,7 +13205,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist68)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist69)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13271,7 +13271,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist68) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist69) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13405,7 +13405,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist68)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist69)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -17365,7 +17365,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist68</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist69</span>
       </div>
     </div>
   </div>`;
@@ -21112,3 +21112,694 @@ renderDashboardPage = async function () {
       : (!ranked.length ? `<div class="privacy-mini-note" style="text-align:center;padding:12px;">Veri bulunamadı.</div>` : "");
   }
 };
+
+
+// ============================================================================
+// v=ist69 MASTER UPGRADE:
+// 1) PAZAR, RESMİ TATİL & 3 AYLIK KONTROL ERİŞİM KAPATMA (TAM KORUMA)
+//    - Hafızlık Günlük, Hazırlık Ders Takibi, Hazırlık Ezber, Grup Kartları & Kayıt Kalkanı
+//    - Tarih seçici açık kalır + "📅 Son Ders Gününe Git" hızlı geçiş butonu
+// 2) 🏆 GRUP GRAFİK & SIRALAMA MADİNG PANOSU (A4 PDF • HD PNG • HAZIR WA METNİ)
+// ============================================================================
+
+// --- PART 1: UNIFIED SUNDAY / TATİL / KONTROL ACCESS CLOSURE ENGINE ---
+function getClosedDayInfo69(groupId, isoStr) {
+  const dtStr = String(isoStr || getTodayISO()).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dtStr)) return null;
+  const dObj = parseISO(dtStr);
+  if (dObj.getDay() === 0) {
+    return {
+      closed: true,
+      type: "PAZAR",
+      icon: "🕌",
+      kicker: "PAZAR GÜNÜ • TATİL",
+      badge: "🔒 Pazar • Ders Kapalı",
+      title: "Bugün Pazar • Ders Girişi Kapalıdır",
+      desc: "Pazar günleri medresemizde ders yapılmamaktadır. Yeni hafta ders girişi Pazartesi günü açılacaktır.",
+      dateTr: formatTurkishDate(dtStr)
+    };
+  }
+  const gid = String(groupId || "ALL").trim();
+  for (let i = 0; i < holidays.length; i++) {
+    const h = holidays[i];
+    if (!h || !h.start) continue;
+    const end = h.end || h.start;
+    if (dtStr >= h.start && dtStr <= end) {
+      const tg = String(h.groupId || "ALL").trim();
+      const matches = (tg === "ALL") || (gid !== "ALL" && (tg === gid || normName(tg) === normName(gid)));
+      if (!matches) continue;
+      const isCtrl = h.type === "KONTROL_3AY";
+      const noteTxt = String(h.note || "").trim();
+      return {
+        closed: true,
+        type: isCtrl ? "KONTROL_3AY" : "TATIL",
+        icon: isCtrl ? "📋" : "🏖️",
+        kicker: isCtrl ? "3 AYLIK KONTROLÜ" : "RESMİ TATİL / İZİN",
+        badge: isCtrl ? "🔒 3 Aylık Kontrol • Kapalı" : "🔒 Tatil • Ders Kapalı",
+        title: isCtrl ? "3 Aylık Kontrolü • Normal Ders Kapalı" : "Tatil / İzin Günü • Ders Girişi Kapalı",
+        desc: isCtrl
+          ? `${noteTxt ? `(${noteTxt}) ` : ""}3 Aylık Kontrolü nedeniyle normal günlük ders girişi kapalıdır. Tüm talebeler sistemde otomatik izinli sayılır.`
+          : `${noteTxt ? `"${noteTxt}" ` : "Planlı tatil "}nedeniyle bu tarihte ders ve yoklama girişi kapatılmıştır.`,
+        note: noteTxt,
+        dateTr: formatTurkishDate(dtStr)
+      };
+    }
+  }
+  return null;
+}
+
+function findLastOpenDersDate69(groupId, fromISO) {
+  let cur = String(fromISO || getTodayISO()).slice(0, 10);
+  for (let i = 1; i <= 30; i++) {
+    const prev = shiftISOByDays(cur, -i);
+    if (!getClosedDayInfo69(groupId, prev)) return prev;
+  }
+  return shiftISOByDays(cur, -1);
+}
+
+function buildClosedDayLockCardHtml69(info, lastOpenISO, jumpDataAttr) {
+  return `<div class="closed69-lock-card">
+    <div class="closed69-lock-ico">${info.icon}</div>
+    <div class="closed69-lock-kicker">🔒 ${escHtml(info.kicker)} • ${escHtml(info.dateTr)}</div>
+    <div class="closed69-lock-title">${escHtml(info.title)}</div>
+    <div class="closed69-lock-desc">${escHtml(info.desc)}</div>
+    <div class="closed69-lock-note">💡 Geçmiş bir ders gününü doldurmak veya kontrol etmek için yukarıdaki <strong>📅 Tarih</strong> kutusundan başka bir gün seçebilirsiniz.</div>
+    <button type="button" class="closed69-jump-btn" ${jumpDataAttr}="${escHtml(lastOpenISO)}">📅 Son Ders Gününe Git (${escHtml(formatTurkishDate(lastOpenISO))})</button>
+  </div>`;
+}
+
+// 1A) Group Selection Cards: Show 🔒 Pazar / Tatil • Kapalı cleanly instead of misleading 0/X!
+const _origRenderGroupSel69 = renderGroupSelectionPages;
+renderGroupSelectionPages = function () {
+  _origRenderGroupSel69();
+  const todayStr = getTodayISO();
+  const allClosed = getClosedDayInfo69("ALL", todayStr);
+  const topBanner = $("gunlukGroupsClosedNote69");
+  if (topBanner) {
+    if (allClosed) {
+      topBanner.classList.remove("hidden");
+      topBanner.innerHTML = `<span>${allClosed.icon} <strong>${escHtml(allClosed.title)}</strong> (${escHtml(allClosed.dateTr)}) — Geçmiş bir günü doldurmak için gruba girip tarih seçebilirsiniz.</span>`;
+    } else {
+      topBanner.classList.add("hidden");
+      topBanner.innerHTML = "";
+    }
+  }
+  const grid = $("gunlukGroupsGrid");
+  if (!grid) return;
+  grid.querySelectorAll("[data-pick-gunluk]").forEach(btn => {
+    const gid = btn.getAttribute("data-pick-gunluk");
+    const cl = getClosedDayInfo69(gid, todayStr);
+    if (cl) {
+      const stEl = btn.querySelector(".group-pick-status");
+      if (stEl) {
+        stEl.className = "group-pick-status st-closed-69";
+        stEl.textContent = cl.badge;
+      }
+    }
+  });
+};
+
+// 1B) Hafızlık Günlük Detail Page: Lock UI completely on Pazar / Tatil / 3 Aylık Kontrol
+const _origRenderGunlukDetail69 = renderGunlukDetailPage;
+renderGunlukDetailPage = function () {
+  _origRenderGunlukDetail69();
+  if (!selectedGunlukGroupId) return;
+  const closedInfo = getClosedDayInfo69(selectedGunlukGroupId, currentDate);
+  const listEl = $("gunlukStudentList");
+  const waBtn = $("waGunlukBtn");
+  const saveBtn = $("saveGunlukBtn");
+  const takrirBanner = $("takrirDayBanner");
+  const waCard = $("waPreview") ? $("waPreview").closest(".student-card") : null;
+  const noteDetails = pageGunlukDetail ? pageGunlukDetail.querySelector("details.subtle-slip") : null;
+
+  if (closedInfo) {
+    const lastOpen = findLastOpenDersDate69(selectedGunlukGroupId, currentDate);
+    if (takrirBanner) takrirBanner.classList.add("hidden");
+    if (noteDetails) noteDetails.classList.add("hidden");
+    if (waBtn) waBtn.classList.add("hidden");
+    if (saveBtn) saveBtn.classList.add("hidden");
+    if (waCard) waCard.classList.add("hidden");
+    if (listEl) {
+      listEl.innerHTML = buildClosedDayLockCardHtml69(closedInfo, lastOpen, "data-jump-gunluk-open");
+      const jBtn = listEl.querySelector("[data-jump-gunluk-open]");
+      if (jBtn) {
+        jBtn.addEventListener("click", async () => {
+          const targetDate = jBtn.getAttribute("data-jump-gunluk-open");
+          if (!targetDate) return;
+          currentDate = targetDate;
+          if (datePicker) datePicker.value = targetDate;
+          await loadData(targetDate, false);
+          renderGunlukDetailPage();
+        });
+      }
+    }
+  } else {
+    if (noteDetails) noteDetails.classList.remove("hidden");
+    if (waBtn) waBtn.classList.remove("hidden");
+    if (waCard) waCard.classList.remove("hidden");
+  }
+};
+
+// Hard write-guards for Hafızlık Günlük
+const _origExecGunlukSave69 = executeGunlukSave;
+executeGunlukSave = async function (records, totalCount, isManual) {
+  const cl = getClosedDayInfo69(selectedGunlukGroupId, currentDate);
+  if (cl) {
+    if (isManual) showToast(`${cl.badge} — Bu tarihte kayıt yapılamaz.`);
+    return;
+  }
+  return _origExecGunlukSave69(records, totalCount, isManual);
+};
+
+const _origTapGunluk69 = onGunlukStatusTapAutoSave50;
+onGunlukStatusTapAutoSave50 = function (st, opt) {
+  const cl = getClosedDayInfo69(selectedGunlukGroupId, currentDate);
+  if (cl) {
+    showToast(`${cl.badge} — Bu tarihte giriş kapalıdır.`);
+    return;
+  }
+  return _origTapGunluk69(st, opt);
+};
+
+// 1C) Hazırlık Ders Takibi (View 1): Lock UI & Guard Auto-Save on Pazar / Tatil / 3 Aylık Kontrol
+const _origRenderHazirlikPage69 = renderHazirlikPage;
+renderHazirlikPage = function () {
+  _origRenderHazirlikPage69();
+  const hDate = (hazirlikDateInput && hazirlikDateInput.value) || getTodayISO();
+  const gid = getEffectiveHazirlikGroupId() || "ALL";
+  const closedInfo = getClosedDayInfo69(gid, hDate);
+  const yList = $("hazirlikYoklamaList");
+  const waBtn = $("waHazirlikBtn");
+  const saveBtn = $("saveHazirlikYoklamaBtn");
+
+  if (closedInfo && yList) {
+    const lastOpen = findLastOpenDersDate69(gid, hDate);
+    if (waBtn) waBtn.classList.add("hidden");
+    if (saveBtn) saveBtn.classList.add("hidden");
+    yList.innerHTML = buildClosedDayLockCardHtml69(closedInfo, lastOpen, "data-jump-hz-open");
+    const jBtn = yList.querySelector("[data-jump-hz-open]");
+    if (jBtn) {
+      jBtn.addEventListener("click", async () => {
+        const dt = jBtn.getAttribute("data-jump-hz-open");
+        if (!dt) return;
+        if (hazirlikDateInput) hazirlikDateInput.value = dt;
+        await loadHazirlikFromServer(dt, false).catch(() => {});
+        renderHazirlikPage();
+      });
+    }
+  } else {
+    if (waBtn) waBtn.classList.remove("hidden");
+  }
+};
+
+const _origTapHz69 = onHazirlikStatusTapAutoSave50;
+onHazirlikStatusTapAutoSave50 = function (hs, opt) {
+  const hDate = (hazirlikDateInput && hazirlikDateInput.value) || getTodayISO();
+  const gid = getEffectiveHazirlikGroupId() || "ALL";
+  const cl = getClosedDayInfo69(gid, hDate);
+  if (cl) {
+    showToast(`${cl.badge} — Bu tarihte giriş kapalıdır.`);
+    return;
+  }
+  return _origTapHz69(hs, opt);
+};
+
+// 1D) Hazırlık Ezber (Takibat Detail): Lock UI & Guard Auto-Save on Pazar / Tatil / 3 Aylık Kontrol
+const _origRenderHzTakibat69 = renderHazirlikTakibatDetail;
+renderHazirlikTakibatDetail = function () {
+  _origRenderHzTakibat69();
+  if (selectedHazirlikSubjectKey !== "ezber") return;
+  const dateStr = currentEzberDate || getTodayISO();
+  const gid = selectedEzberGroupFilter || "ALL";
+  const closedInfo = getClosedDayInfo69(gid, dateStr);
+  const body = $("hazirlikTakibatDetailBody");
+  const waCard = $("hzEzberWaPreviewCard");
+  const waBtn = $("waHzTakibatDetailBtn");
+  const saveBtn = $("saveHzTakibatBtn");
+
+  if (closedInfo && body) {
+    const listWrap = body.querySelector(".student-list");
+    const lastOpen = findLastOpenDersDate69(gid, dateStr);
+    if (waCard) waCard.classList.add("hidden");
+    if (waBtn) waBtn.classList.add("hidden");
+    if (saveBtn) saveBtn.classList.add("hidden");
+    const lockHtml = buildClosedDayLockCardHtml69(closedInfo, lastOpen, "data-jump-hzez-open");
+    if (listWrap) {
+      listWrap.outerHTML = lockHtml;
+    } else {
+      const div = document.createElement("div");
+      div.innerHTML = lockHtml;
+      body.appendChild(div.firstElementChild);
+    }
+    const jBtn = body.querySelector("[data-jump-hzez-open]");
+    if (jBtn) {
+      jBtn.addEventListener("click", async () => {
+        const dt = jBtn.getAttribute("data-jump-hzez-open");
+        if (!dt) return;
+        currentEzberDate = dt;
+        selectedMufredatSaturday = snapToSaturdayISO(dt);
+        await ensureHazirlikEzberMonthLoaded(dt.slice(0, 7), false).catch(() => {});
+        buildHazirlikEzberEntriesForDate(dt);
+        renderHazirlikTakibatDetail();
+      });
+    }
+  } else {
+    if (waBtn) waBtn.classList.remove("hidden");
+  }
+};
+
+const _origTapHzEzber69 = onHazirlikEzberTapAutoSave54;
+onHazirlikEzberTapAutoSave54 = function (hs, opt) {
+  const dateStr = currentEzberDate || getTodayISO();
+  const cl = getClosedDayInfo69(selectedEzberGroupFilter || "ALL", dateStr);
+  if (cl) {
+    showToast(`${cl.badge} — Bu tarihte giriş kapalıdır.`);
+    return;
+  }
+  return _origTapHzEzber69(hs, opt);
+};
+
+const _origExecHzEzberSave69 = executeHazirlikEzberSave;
+executeHazirlikEzberSave = async function (records, totalCount, isManual) {
+  const dateStr = currentEzberDate || getTodayISO();
+  const cl = getClosedDayInfo69(selectedEzberGroupFilter || "ALL", dateStr);
+  if (cl) {
+    if (isManual) showToast(`${cl.badge} — Bu tarihte kayıt yapılamaz.`);
+    return;
+  }
+  return _origExecHzEzberSave69(records, totalCount, isManual);
+};
+
+// 1E) Namaz Page: Gentle Holiday/Pazar Notice Banner (non-blocking in case students stay at dorm)
+const _origRenderNamaz69 = renderNamazPage;
+renderNamazPage = function () {
+  _origRenderNamaz69();
+  const nDate = (namazDateInput && namazDateInput.value) || getTodayISO();
+  const cl = getClosedDayInfo69(namazGroupFilter?.value || "ALL", nDate);
+  const noteEl = $("namazHolidayNote69");
+  if (!noteEl) return;
+  if (cl) {
+    noteEl.classList.remove("hidden");
+    noteEl.innerHTML = `<span>${cl.icon} <strong>${escHtml(cl.kicker)} (${escHtml(cl.dateTr)})</strong> — Dersler kapalıdır; medresede kalan talebeler için namaz takibi isteğe bağlı açıktır.</span>`;
+  } else {
+    noteEl.classList.add("hidden");
+    noteEl.innerHTML = "";
+  }
+};
+
+
+// ============================================================================
+// PART 2: 🏆 GRUP GRAFİK & SIRALAMA — MADİNG A4 PANOSU (PDF + HD FOTO + WA METNİ)
+// ============================================================================
+async function collectDashboardMadingData69() {
+  const ym = (dashMonthInput && dashMonthInput.value) || getTodayISO().slice(0, 7);
+  await loadHistoryIfNeeded(false).catch(() => {});
+  if (!loadedMonthsSet.has(ym)) await ensureMonthLogsLoaded(ym, false).catch(() => {});
+  const prevYm = shiftYearMonth64(ym, -1);
+  if (!loadedMonthsSet.has(prevYm)) await ensureMonthLogsLoaded(prevYm, false).catch(() => {});
+
+  const filterG = (dashGroupFilter && dashGroupFilter.value) || "ALL";
+  const hafGroups = getHafizlikGroups();
+  const targetGroups = filterG === "ALL" ? hafGroups : hafGroups.filter(g => g.id === filterG);
+
+  const SHORT_MO = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+  const fmtSh = (mStr) => SHORT_MO[(Number(String(mStr || "").split("-")[1]) || 1) - 1] || mStr;
+
+  let sumVerdi = 0, sumVermedi = 0, prevSumV = 0, prevSumN = 0;
+  const grpRows = [];
+
+  targetGroups.forEach(grp => {
+    const gStudents = getStudentsByGroup(grp.id);
+    let gVerdi = 0, gVermedi = 0, gPrevV = 0, gPrevN = 0;
+    gStudents.forEach(st => {
+      const c = computeMonthlyStatsForStudent(st, ym);
+      gVerdi += c.verdi; gVermedi += c.vermedi;
+      const pc = computeMonthlyStatsForStudent(st, prevYm);
+      gPrevV += pc.verdi; gPrevN += pc.vermedi;
+    });
+    sumVerdi += gVerdi; sumVermedi += gVermedi;
+    prevSumV += gPrevV; prevSumN += gPrevN;
+
+    const tot = gVerdi + gVermedi;
+    const pct = tot > 0 ? Math.round((gVerdi / tot) * 100) : 0;
+    const pTot = gPrevV + gPrevN;
+    const pPct = pTot > 0 ? Math.round((gPrevV / pTot) * 100) : null;
+    const deltaPrev = (tot > 0 && pPct !== null) ? (pct - pPct) : null;
+
+    const prevMoSet = [...new Set(
+      monthlyHistory
+        .filter(m => !String(m.group || "").startsWith("HZ::") && (m.group === grp.id || normName(m.group) === normName(grp.title)) && m.month < ym)
+        .map(m => m.month)
+    )].sort().slice(-2);
+
+    const prevChips = [];
+    prevMoSet.forEach(mKey => {
+      const rowsM = monthlyHistory.filter(r => !String(r.group || "").startsWith("HZ::") && (r.group === grp.id || normName(r.group) === normName(grp.title)) && r.month === mKey);
+      const sM = rowsM.reduce((a, b) => a + (b.verdi || 0), 0);
+      const vM = rowsM.reduce((a, b) => a + (b.vermedi || 0), 0);
+      if (sM + vM > 0) prevChips.push(`${fmtSh(mKey)} %${Math.round((sM / (sM + vM)) * 100)}`);
+    });
+
+    grpRows.push({
+      id: grp.id, title: grp.title || grp.id, leader: grp.leader || "", flower: getGroupFlower(grp.id),
+      stCount: gStudents.length, gVerdi, gVermedi, tot, pct, deltaPrev, prevChips
+    });
+  });
+  grpRows.sort((a, b) => (b.pct - a.pct) || (b.gVerdi - a.gVerdi));
+
+  const poolStudents = filterG === "ALL" ? students : getStudentsByGroup(filterG);
+  const ranked = poolStudents
+    .map(st => {
+      const c = computeMonthlyStatsForStudent(st, ym);
+      const denom = c.verdi + c.vermedi;
+      const pct = denom > 0 ? Math.round((c.verdi / denom) * 100) : 0;
+      return {
+        id: st.id, name: st.name, group: st.group, photoUrl: st.photoUrl || "",
+        verdi: c.verdi, vermedi: c.vermedi, denom, pct,
+        consistency: denom > 0 ? c.verdi / denom : 0,
+        isFull: c.verdi > 0 && c.vermedi === 0
+      };
+    })
+    .sort((a, b) => (b.verdi - a.verdi) || (b.consistency - a.consistency) || (a.vermedi - b.vermedi));
+
+  const totalAll = sumVerdi + sumVermedi;
+  const overallPct = totalAll > 0 ? Math.round((sumVerdi / totalAll) * 100) : 0;
+  const prevTotalAll = prevSumV + prevSumN;
+  const prevOverallPct = prevTotalAll > 0 ? Math.round((prevSumV / prevTotalAll) * 100) : null;
+  const overallDelta = (totalAll > 0 && prevOverallPct !== null) ? (overallPct - prevOverallPct) : null;
+  const fullStarsCount = ranked.filter(r => r.isFull).length;
+  const selectedGrpObj = filterG === "ALL" ? null : hafGroups.find(g => g.id === filterG);
+
+  return {
+    ym,
+    monthLabel: formatYearMonthTr64(ym),
+    prevMonthLabel: formatYearMonthTr64(prevYm),
+    filterG,
+    scopeTitle: selectedGrpObj ? `${selectedGrpObj.title} Grubu` : "Tüm Hafızlık Grupları",
+    sumVerdi, sumVermedi, totalAll, overallPct, prevOverallPct, overallDelta,
+    fullStarsCount, grpRows, ranked,
+    printDateTr: formatTurkishDate(getTodayISO())
+  };
+}
+
+function buildDashboardWaCaption69(d) {
+  const deltaLine = d.overallDelta !== null
+    ? `${d.overallDelta >= 0 ? "📈 +" : "📉 "}${d.overallDelta}% (${d.prevMonthLabel}: %${d.prevOverallPct})`
+    : "📊 Aylık Özet";
+
+  const lines = [
+    `🏆 *JHENAİDAH FARUKİYE • GRUP GRAFİK & İSTİKAMET SIRALAMASI*`,
+    `🗓️ *Dönem:* ${d.monthLabel} (${d.scopeTitle})`,
+    ``,
+    `✅ *Genel Başarı:* *%${d.overallPct}* (${d.sumVerdi} Verdi • ${d.sumVermedi} Vermedi)`,
+    `${deltaLine}`,
+    `🌟 *%100 Tam Kadro Yıldızlar:* ${d.fullStarsCount} Talebe`,
+    ``,
+    `📈 *Grup Sıralaması:*`
+  ];
+  d.grpRows.forEach((g, idx) => {
+    const medal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `${idx + 1}.`));
+    const dStr = g.deltaPrev !== null ? ` (${g.deltaPrev >= 0 ? "+" : ""}${g.deltaPrev}%)` : "";
+    lines.push(`${medal} *${g.title}:* %${g.pct}${dStr} — ${g.gVerdi}/${g.tot} Verdi`);
+  });
+
+  const top3 = d.ranked.slice(0, 3).filter(x => x.verdi > 0);
+  if (top3.length) {
+    lines.push(``, `👑 *En İstiqomah İlk 3 Talebe:*`);
+    top3.forEach((st, i) => {
+      const m = i === 0 ? "🥇" : (i === 1 ? "🥈" : "🥉");
+      lines.push(`${m} *${st.name}* (${st.group}) — ✅ ${st.verdi} • %${st.pct}`);
+    });
+  }
+  lines.push(``, `🖼️ _Detaylı grafik ve tam talebe sıralaması ekteki mading panosundadır._`);
+  return lines.join("\n");
+}
+
+function buildDashboardMadingPagesHtml69(d, logoDataUrl) {
+  const logoHtml = logoDataUrl
+    ? `<img src="${logoDataUrl}" alt="DAİMİ" style="width:58px;height:58px;border-radius:13px;border:2.2px solid #c7993b;background:#fffdf7;object-fit:contain;padding:2px;" />`
+    : `<div style="width:58px;height:58px;border-radius:13px;border:2.2px solid #c7993b;background:#fffdf7;color:#0a2640;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;">DAİMİ</div>`;
+
+  // Dynamically calculate how many ranked rows fit cleanly on Page 1 after Top-3 podium
+  // (4 groups = ~215px, so 12-14 rows in 2 columns = 6-7 rows tall fits comfortably with generous breathing room!)
+  const page1RankLimit = d.grpRows.length <= 4 ? 14 : (d.grpRows.length <= 6 ? 10 : 8);
+  const top3 = d.ranked.slice(0, 3).filter(x => x.verdi > 0);
+  const hasPodium = top3.length >= 2;
+  const startAfterPod = hasPodium ? 3 : 0;
+  const page1Rest = d.ranked.slice(startAfterPod, startAfterPod + page1RankLimit);
+  const page2Rest = d.ranked.slice(startAfterPod + page1RankLimit);
+  const totalPages = page2Rest.length > 0 ? 2 : 1;
+
+  // Mini SVG Ring for Hero
+  const circ = 2 * Math.PI * 30; // 188.5
+  const dashOff = (circ * (1 - d.overallPct / 100)).toFixed(1);
+  const deltaBadge = d.overallDelta !== null
+    ? `<span style="display:inline-block;margin-top:3px;padding:2px 8px;border-radius:99px;font-size:9.5px;font-weight:900;background:${d.overallDelta >= 0 ? "#dcfce7" : "#ffedd5"};color:${d.overallDelta >= 0 ? "#166534" : "#9a3412"};border:1px solid ${d.overallDelta >= 0 ? "#86efac" : "#fdba74"};">${d.overallDelta >= 0 ? "▲ +" : "▼ "}${d.overallDelta}% (${escHtml(d.prevMonthLabel.split(" ")[0])})</span>`
+    : "";
+
+  // Group Horizontal Bars HTML
+  const grpBarsHtml = d.grpRows.map((g, idx) => {
+    const medal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `${idx + 1}.`));
+    const isTop = idx === 0;
+    const barGrad = isTop
+      ? "linear-gradient(90deg,#065f46 0%,#10b981 55%,#d99b26 100%)"
+      : "linear-gradient(90deg,#0a2640 0%,#14638c 58%,#c7993b 100%)";
+    const pctBg = g.pct >= 85 ? "#065f46" : (g.pct < 70 && g.tot > 0 ? "#9a3412" : "#0a2640");
+    const trendTxt = [
+      ...g.prevChips,
+      g.deltaPrev !== null ? `${g.deltaPrev >= 0 ? "▲ +" : "▼ "}${g.deltaPrev}%` : ""
+    ].filter(Boolean).join(" • ");
+
+    return `<div style="padding:7px 11px;border-radius:10px;background:${isTop ? "linear-gradient(135deg,#fffef6,#fbf3dc)" : "#ffffff"};border:${isTop ? "1.6px solid #c7993b" : "1.2px solid #e5d8b8"};margin-bottom:6px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+        <div style="display:flex;align-items:center;gap:7px;">
+          <span style="font-size:15px;">${medal}</span>
+          <strong style="font-size:12.5px;color:#0a2640;">${escHtml(g.flower)} ${escHtml(g.title)}</strong>
+          <span style="font-size:10px;font-weight:700;color:#64748b;">(${escHtml(g.leader || "Hoca")} • ${g.stCount} Talebe)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;">
+          <span style="font-size:10px;font-weight:700;color:#475569;">✅ ${g.gVerdi} • ❌ ${g.gVermedi}${trendTxt ? ` &nbsp;|&nbsp; ${escHtml(trendTxt)}` : ""}</span>
+          <span style="padding:2px 9px;border-radius:99px;background:${pctBg};color:#fffdf7;font-size:11.5px;font-weight:900;">%${g.pct}</span>
+        </div>
+      </div>
+      <div style="height:9px;border-radius:99px;background:#ece4cf;overflow:hidden;">
+        <div style="height:100%;width:${g.pct}%;border-radius:99px;background:${barGrad};"></div>
+      </div>
+    </div>`;
+  }).join("");
+
+  // Top-3 Gala Podium HTML
+  let podiumHtml = "";
+  if (hasPodium) {
+    const order = [];
+    if (top3[1]) order.push({ item: top3[1], medal: "🥈 2. SIRA", isFirst: false, brd: "#cbd5e1" });
+    if (top3[0]) order.push({ item: top3[0], medal: "👑 1. ŞAMPİYON", isFirst: true, brd: "#fde047" });
+    if (top3[2]) order.push({ item: top3[2], medal: "🥉 3. SIRA", isFirst: false, brd: "#fb923c" });
+    podiumHtml = `<div style="display:flex;align-items:flex-end;gap:10px;padding:10px 12px;border-radius:13px;background:linear-gradient(155deg,#081e36 0%,#10385e 60%,#081e36 100%);border:1.8px solid #c7993b;margin-bottom:9px;">
+      ${order.map(({ item, medal, isFirst, brd }) => `
+        <div style="flex:${isFirst ? "1.18" : "1"};text-align:center;padding:${isFirst ? "10px 8px" : "8px 6px"};border-radius:11px;background:${isFirst ? "linear-gradient(180deg,rgba(253,224,71,0.22),rgba(199,153,59,0.10))" : "rgba(255,255,255,0.09)"};border:1.5px solid ${brd};color:#fffdf7;">
+          <div style="font-size:10px;font-weight:900;color:${isFirst ? "#fde047" : "#e2e8f0"};letter-spacing:0.6px;">${medal}</div>
+          <div style="font-size:${isFirst ? "14px" : "12.5px"};font-weight:900;color:#ffffff;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(item.name)}</div>
+          <div style="font-size:10px;font-weight:700;color:#fde68a;margin-top:1px;">${escHtml(item.group)}</div>
+          <div style="display:inline-block;margin-top:5px;padding:2px 9px;border-radius:99px;background:rgba(16,185,129,0.28);border:1px solid #6ee7b7;color:#d1fae5;font-size:10.5px;font-weight:900;">✅ ${item.verdi} • ❌ ${item.vermedi} • %${item.pct}</div>
+        </div>
+      `).join("")}
+    </div>`;
+  }
+
+  const renderRankChipRow = (item, rankNum) => {
+    const pctBg = item.isFull ? "#065f46" : (item.pct < 70 && item.denom > 0 ? "#c2410c" : "#0a2640");
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5.5px 9px;border-radius:8px;background:${item.isFull ? "#f6fdf8" : "#ffffff"};border:1px solid ${item.isFull ? "#a7f3d0" : "#e5d8b8"};">
+      <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
+        <span style="min-width:22px;height:22px;border-radius:6px;background:#0a2640;color:#fde68a;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${rankNum}</span>
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:11px;font-weight:900;color:#0a2640;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(item.name)}</div>
+          <div style="font-size:9px;font-weight:700;color:#64748b;">${escHtml(item.group)}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+        <span style="font-size:9.5px;font-weight:800;color:#334155;">✅${item.verdi} ❌${item.vermedi}</span>
+        <span style="padding:2px 7px;border-radius:99px;background:${pctBg};color:#ffffff;font-size:9.5px;font-weight:900;">%${item.pct}</span>
+      </div>
+    </div>`;
+  };
+
+  const footerHtml = (pg) => `<div style="margin-top:auto;padding-top:6px;">
+    <div style="background:#0a2640;color:#fde68a;border:1.5px solid #c7993b;border-radius:9px;padding:7px 12px;text-align:center;margin-bottom:5px;font-size:11px;font-weight:700;">
+      Hadis-i Şerif: “Sizin en hayırlınız Kur’an’ı öğrenen ve öğretendir.” (Buhârî)
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:9.8px;font-weight:700;color:#64748b;">
+      <span>Jhenaidah Farukiye Medresesi • Grafik &amp; Sıralama Mading Panosu (A4)</span>
+      <span>Sayfa ${pg}/${totalPages} • ${escHtml(d.printDateTr)}</span>
+    </div>
+  </div>`;
+
+  // PAGE 1 HTML
+  const page1Html = `<div style="width:794px;height:1123px;overflow:hidden;box-sizing:border-box;padding:18px 22px 14px;background:linear-gradient(180deg,#fffdf7 0%,#f9f4e6 100%);color:#18232e;font-family:'Outfit',-apple-system,BlinkMacSystemFont,sans-serif;display:flex;flex-direction:column;border:6px double #c7993b;">
+    <!-- HEADER -->
+    <div style="position:relative;overflow:hidden;background:linear-gradient(145deg,#0a2640 0%,#12436b 65%,#0a2640 100%);color:#fffdf7;border:2.2px solid #c7993b;border-radius:14px;padding:12px 16px;margin-bottom:10px;">
+      <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#c7993b,#fff4d2,#c7993b);"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          ${logoHtml}
+          <div>
+            <div style="font-size:9.5px;font-weight:800;letter-spacing:1.8px;color:#e5ce9a;">JHENAİDAH FARUKİYE • MADİNG RESMİ PANOSU</div>
+            <div style="font-family:'Playfair Display',Georgia,serif;font-size:24px;font-weight:800;color:#ffffff;line-height:1.1;">Grup Grafik &amp; İstikamet Sıralaması</div>
+            <div style="font-size:11.5px;font-weight:700;color:#fde68a;margin-top:2px;">${escHtml(d.monthLabel)} • ${escHtml(d.scopeTitle)}</div>
+          </div>
+        </div>
+        <div style="text-align:right;background:rgba(255,255,255,0.12);border:1.4px solid rgba(229,206,154,0.6);border-radius:9px;padding:6px 11px;">
+          <div style="font-size:9px;font-weight:800;color:#e5ce9a;">SAYFA 1/${totalPages}</div>
+          <div style="font-size:12px;font-weight:900;color:#ffffff;margin-top:1px;">${escHtml(d.monthLabel)}</div>
+          <div style="font-size:9.5px;color:#e5ce9a;">${escHtml(d.printDateTr)}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-KPI EXECUTIVE STRIP -->
+    <div style="display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:9px;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:10px;background:#ffffff;border:1.6px solid #c7993b;border-radius:12px;padding:8px 11px;">
+        <div style="position:relative;width:64px;height:64px;flex-shrink:0;">
+          <svg width="64" height="64" viewBox="0 0 72 72" style="transform:rotate(-90deg);">
+            <circle cx="36" cy="36" r="30" fill="none" stroke="#e5dec9" stroke-width="7"></circle>
+            <circle cx="36" cy="36" r="30" fill="none" stroke="#0a2640" stroke-width="7" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOff}"></circle>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#0a2640;">%${d.overallPct}</div>
+        </div>
+        <div>
+          <div style="font-size:9.5px;font-weight:900;color:#64748b;">GENEL BAŞARI</div>
+          <div style="font-size:13px;font-weight:900;color:#0a2640;">${d.sumVerdi}/${d.totalAll} Ders</div>
+          ${deltaBadge}
+        </div>
+      </div>
+      <div style="background:#ffffff;border:1.4px solid #a7f3d0;border-top:4px solid #10b981;border-radius:12px;padding:9px 8px;text-align:center;">
+        <div style="font-size:9.5px;font-weight:800;color:#065f46;">TOPLAM VERDİ</div>
+        <div style="font-size:25px;font-weight:900;color:#047857;line-height:1.15;margin-top:2px;">${d.sumVerdi}</div>
+        <div style="font-size:9.5px;font-weight:700;color:#64748b;">Başarılı Ders</div>
+      </div>
+      <div style="background:#ffffff;border:1.4px solid #fecdd3;border-top:4px solid #e11d48;border-radius:12px;padding:9px 8px;text-align:center;">
+        <div style="font-size:9.5px;font-weight:800;color:#9f1239;">TOPLAM VERMEDİ</div>
+        <div style="font-size:25px;font-weight:900;color:#be123c;line-height:1.15;margin-top:2px;">${d.sumVermedi}</div>
+        <div style="font-size:9.5px;font-weight:700;color:#64748b;">Eksik Ders</div>
+      </div>
+      <div style="background:#fffbeb;border:1.4px solid #fcd34d;border-top:4px solid #d99b26;border-radius:12px;padding:9px 8px;text-align:center;">
+        <div style="font-size:9.5px;font-weight:800;color:#92400e;">%100 TAM KADRO</div>
+        <div style="font-size:25px;font-weight:900;color:#b45309;line-height:1.15;margin-top:2px;">${d.fullStarsCount}</div>
+        <div style="font-size:9.5px;font-weight:700;color:#78350f;">Sıfır Zayiat Yıldız</div>
+      </div>
+    </div>
+
+    <!-- GROUP CHART SECTION -->
+    <div style="background:#ffffff;border:1.6px solid #d9c593;border-radius:13px;padding:9px 12px 5px;margin-bottom:10px;">
+      <div style="font-size:12px;font-weight:900;color:#0a2640;letter-spacing:0.5px;margin-bottom:7px;padding-bottom:5px;border-bottom:1.4px dashed #e2d5b2;display:flex;justify-content:space-between;">
+        <span>📈 GRUP GELİŞİM GRAFİĞİ &amp; SIRALAMASI</span>
+        <span style="color:#64748b;font-size:10.5px;">${d.grpRows.length} Grup • Başarı Sıralı</span>
+      </div>
+      ${grpBarsHtml || `<div style="text-align:center;color:#64748b;padding:10px;font-size:11.5px;">Grup verisi yok.</div>`}
+    </div>
+
+    <!-- TOP-3 PODIUM + LEADERBOARD GRID -->
+    <div style="background:#ffffff;border:1.6px solid #d9c593;border-radius:13px;padding:9px 12px 10px;margin-bottom:8px;">
+      <div style="font-size:12px;font-weight:900;color:#0a2640;letter-spacing:0.5px;margin-bottom:7px;display:flex;justify-content:space-between;">
+        <span>🥇 EN İSTİQOMAH &amp; FULL TALEBE SIRALAMASI</span>
+        <span style="color:#64748b;font-size:10.5px;">Toplam ${d.ranked.length} Talebe</span>
+      </div>
+      ${podiumHtml}
+      ${page1Rest.length ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        ${page1Rest.map((it, idx) => renderRankChipRow(it, startAfterPod + idx + 1)).join("")}
+      </div>` : ""}
+    </div>
+
+    ${footerHtml(1)}
+  </div>`;
+
+  const pages = [page1Html];
+
+  // PAGE 2 HTML (only if > 17 students, renders remaining students cleanly in 2 columns!)
+  if (page2Rest.length > 0) {
+    const startRank2 = startAfterPod + page1RankLimit + 1;
+    const page2Html = `<div style="width:794px;height:1123px;overflow:hidden;box-sizing:border-box;padding:18px 22px 14px;background:linear-gradient(180deg,#fffdf7 0%,#f9f4e6 100%);color:#18232e;font-family:'Outfit',-apple-system,BlinkMacSystemFont,sans-serif;display:flex;flex-direction:column;border:6px double #c7993b;">
+      <div style="background:linear-gradient(145deg,#0a2640 0%,#12436b 65%,#0a2640 100%);color:#fffdf7;border:2px solid #c7993b;border-radius:13px;padding:11px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:11px;">
+          ${logoHtml}
+          <div>
+            <div style="font-size:9.5px;font-weight:800;letter-spacing:1.6px;color:#e5ce9a;">JHENAİDAH FARUKİYE • İSTİKAMET SIRALAMASI (DEVAMI)</div>
+            <div style="font-family:'Playfair Display',Georgia,serif;font-size:21px;font-weight:800;color:#ffffff;">${escHtml(d.monthLabel)} • ${escHtml(d.scopeTitle)}</div>
+          </div>
+        </div>
+        <span style="padding:5px 11px;border-radius:8px;background:rgba(255,255,255,0.14);border:1px solid #e5ce9a;font-size:11px;font-weight:800;color:#fde68a;">Sayfa 2/2</span>
+      </div>
+
+      <div style="background:#ffffff;border:1.6px solid #d9c593;border-radius:13px;padding:12px;margin-bottom:10px;">
+        <div style="font-size:12px;font-weight:900;color:#0a2640;margin-bottom:9px;padding-bottom:6px;border-bottom:1.4px dashed #e2d5b2;">
+          🏅 TALEBE SIRALAMASI (#${startRank2} – #${d.ranked.length})
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+          ${page2Rest.map((it, idx) => renderRankChipRow(it, startRank2 + idx)).join("")}
+        </div>
+      </div>
+
+      ${footerHtml(2)}
+    </div>`;
+    pages.push(page2Html);
+  }
+
+  return pages;
+}
+
+async function openDashboardMadingModal69(triggerBtn) {
+  if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = "⏳ Mading Panosu Hazırlanıyor..."; }
+  try {
+    const d = await collectDashboardMadingData69();
+    await ensurePdfLibsLoaded();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready.catch(() => {});
+    const logoDataUrl = await loadLogoDataUrl();
+    const pagesHtml = buildDashboardMadingPagesHtml69(d, logoDataUrl);
+
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:-10000px;top:0;z-index:-1;pointer-events:none;";
+    document.body.appendChild(host);
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+    const previewImgs = [];
+    const pngBlobs = [];
+
+    try {
+      for (let i = 0; i < pagesHtml.length; i++) {
+        host.innerHTML = pagesHtml[i];
+        const canvas = await window.html2canvas(host.firstElementChild, { scale: 2.6, useCORS: true, backgroundColor: "#fffdf7", width: 794, height: 1123 });
+        const imgData = canvas.toDataURL("image/jpeg", 0.98);
+        previewImgs.push(imgData);
+        const pngBlob = await canvasToPngBlob(canvas);
+        if (pngBlob) pngBlobs.push(pngBlob);
+        if (i > 0) pdf.addPage("a4", "portrait");
+        pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "NONE");
+      }
+    } finally {
+      host.remove();
+    }
+
+    const scopeSlug = d.filterG === "ALL" ? "Tum_Gruplar" : d.filterG.replace(/[^a-zA-Z0-9ğüşöçıİĞÜŞÖÇ]+/g, "_");
+    const baseName = `Jhenaidah_Farukiye_Grafik_Siralama_${scopeSlug}_${d.ym}`;
+    _lastGeneratedPdfBlob = pdf.output("blob");
+    _lastGeneratedPdfName = `${baseName}.pdf`;
+    _lastGeneratedImageBlobs = pngBlobs;
+    _lastGeneratedImageBaseName = baseName;
+
+    if ($("weeklyPdfModalTitle")) $("weeklyPdfModalTitle").textContent = `🏆 ${d.monthLabel} • Grafik & Sıralama Mading Panosu`;
+    if ($("weeklyPdfPreviewWrap")) {
+      $("weeklyPdfPreviewWrap").innerHTML = previewImgs.map((src, i) => `<img src="${src}" alt="Grafik Pano Sayfa ${i + 1}" class="pdf-preview-img" />`).join("");
+    }
+    if ($("weeklyWaCaptionInput")) $("weeklyWaCaptionInput").value = buildDashboardWaCaption69(d);
+    $("weeklyPdfModal").classList.remove("hidden");
+  } catch (err) {
+    showToast("⚠️ Mading panosu oluşturulamadı: " + (err.message || err));
+  } finally {
+    if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = "🖼️ Grafik & Sıralama Mading Panosu (A4 PDF • HD Foto • WA)"; }
+  }
+}
+
+if ($("dashMadingPosterBtn69")) {
+  $("dashMadingPosterBtn69").addEventListener("click", () => void openDashboardMadingModal69($("dashMadingPosterBtn69")));
+}

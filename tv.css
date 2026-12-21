@@ -1,5 +1,5 @@
 /* ============================================================================
-   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist70)
+   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist71)
    7 Mevsim + Opsi A Header Ornameni (Kartlara 0% Temas!)
    6 Yarış Modu (Pilot Foto + Komik Balon) • 5 Vermeyen Konsepti • 4m Okunaklılık
    ============================================================================ */
@@ -4035,7 +4035,7 @@ body[data-slide-mode^="vocab"][data-vocab-concept="garden"]  { --tv-bg-img: url(
 
 
 /* ============================================================================
-   v=ist70 HADİS BÜYÜK TİPOGRAFİ FİX + 12 ÖZEL 3D KELİME MİMARİSİ
+   v=ist71 HADİS BÜYÜK TİPOGRAFİ FİX + 12 ÖZEL 3D KELİME MİMARİSİ
    ============================================================================ */
 
 /* --- 1. FOTO 1 FİX: HADİS-İ ŞERİF BÜYÜK & KESKİN TİPOGRAFİ (0% KÜÇÜK YAZI!) --- */
@@ -4522,3 +4522,22 @@ body[data-slide-mode^="vocab"][data-vocab-concept="garden"]  { --tv-bg-img: url(
 .tv-v64-fan-div { color: #f59e0b; font-size: 16px; }
 .tv-v64-fan-ex { width: 100%; padding: 10px 12px; border-radius: 12px; background: rgba(3, 8, 20, 0.58); border: 1px solid rgba(255, 255, 255, 0.18); font-size: 18px; font-weight: 600; font-style: italic; color: #e2e8f0; line-height: 1.3; }
 .tv-v64-fan-card.is-active .tv-v64-fan-ex { font-size: 22px; color: #ffffff; border-color: rgba(253, 224, 71, 0.45); }
+
+
+/* v=ist71 Anti-Blink Stability for TV Header & Ders Program Strip */
+.tv-header,
+.tv-program-strip,
+.tv-strip-ders,
+.tv-strip-namaz {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(0);
+}
+.tv-program-strip.is-active .tv-strip-ders .tv-strip-tag,
+.tv-program-strip.is-soon .tv-strip-ders .tv-strip-tag {
+  animation: none !important;
+}
+.tv-header .tv-live-dot {
+  animation: none !important;
+  opacity: 1 !important;
+}

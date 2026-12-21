@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist60)
+   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist61)
    ========================================================================== */
 :root,
 body[data-theme="iznik"] {
@@ -7536,7 +7536,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist60 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
+   v=ist61 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
    ========================================================================== */
 .tv-rem-ders-box {
   padding: 12px 13px;
@@ -7610,13 +7610,13 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   color: #fffdf7;
 }
 
-/* v=ist60: Pazar / Tatil Remote Box Subtle Accent */
+/* v=ist61: Pazar / Tatil Remote Box Subtle Accent */
 .tv-rem-ders-box.is-hol-62 {
   background: linear-gradient(145deg, rgba(14, 42, 52, 0.88), rgba(6, 20, 34, 0.94));
   border-color: rgba(52, 211, 153, 0.45);
 }
 
-/* v=ist60: Vocab 3D Concept Remote Box */
+/* v=ist61: Vocab 3D Concept Remote Box */
 .tv-rem-ders-box.is-vocab-63 {
   background: linear-gradient(145deg, rgba(12, 34, 68, 0.88), rgba(6, 16, 36, 0.94));
   border-color: rgba(56, 189, 248, 0.45);
@@ -7624,7 +7624,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist60 / ist64 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
+   v=ist61 / ist64 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
    ========================================================================== */
 .wa-caption-box-64 {
   margin: 8px 0 4px;
@@ -7742,7 +7742,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist60 / ist65 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
+   v=ist61 / ist65 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
    ========================================================================== */
 .subpage-head { position: relative; z-index: 4; }
 .acc-btn.is-daimi-feat-65 {
@@ -8122,7 +8122,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist60 / ist66 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
+   v=ist61 / ist66 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
    ========================================================================== */
 .sig66-block {
   background: #fffdf7;
@@ -8221,7 +8221,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist60 / ist67 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
+   v=ist61 / ist67 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
    ========================================================================== */
 .yon-sub-pills.hidden,
 #yonSubSwitchPills.hidden,
@@ -8282,7 +8282,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist60 / ist68 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
+   v=ist61 / ist68 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
    ========================================================================== */
 /* Ensure ← Ana Sayfa is NEVER obscured by top-right sun/cloud seasonal ornaments */
 .subpage-head { position: relative; z-index: 12 !important; }
@@ -8727,7 +8727,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 
 
 /* ==========================================================================
-   v=ist60 / ist69 PAZAR & TATİL ERİŞİM KAPATMA KARTI + GRAFİK MADİNG BUTONU
+   v=ist61 / ist69 PAZAR & TATİL ERİŞİM KAPATMA KARTI + GRAFİK MADİNG BUTONU
    ========================================================================== */
 .dash69-mading-cta-row {
   margin: -4px 0 13px;
@@ -8849,7 +8849,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 
 
 /* ==========================================================================
-   v=ist60 / ist70 İŞLEMLER REORGANIZATION + 20:00 REMINDER + QUEUE PILL
+   v=ist61 / ist70 İŞLEMLER REORGANIZATION + 20:00 REMINDER + QUEUE PILL
    ========================================================================== */
 .isl70-queue-strip {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -8871,3 +8871,52 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 #islemlerSheetOverlay .sheet-grp-hafizlik .sheet-group-head { border-left: 4px solid #c7993b; padding-left: 10px; }
 #islemlerSheetOverlay .sheet-grp-hazirlik .sheet-group-head { border-left: 4px solid #0d9488; padding-left: 10px; }
 #islemlerSheetOverlay .sheet-grp-daimi .sheet-group-head { border-left: 4px solid #0a2640; padding-left: 10px; }
+
+
+/* v=ist71 Mobile Home Safe-Area Dock, Segmented Tabs & Weather Ornament Z-Index Fix */
+#pageHome {
+  padding-bottom: 92px !important;
+}
+.home-bottom-dock {
+  position: sticky;
+  bottom: 8px;
+  z-index: 30 !important;
+  margin-top: 14px;
+}
+.hub-seg-bar {
+  position: relative;
+  z-index: 12 !important;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hub-seg-bar::-webkit-scrollbar { display: none; }
+.hub-seg-btn {
+  flex: 1 0 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+#pageHome .card,
+#pageHome .kpi-box,
+#pageHome .hub-card,
+#pageHome .hub-seg-bar,
+#pageHome .btn-pdf-mading {
+  position: relative;
+  z-index: 8;
+}
+body[data-season="gunesli"] #pageHome .card::before,
+body[data-season="gunesli"] #pageHome .card::after,
+body[data-season="gunesli"] #pageHome .hub-seg-bar::before,
+body[data-season="gunesli"] #pageHome .hub-seg-bar::after,
+body[data-season="gunesli"] #pageHome .btn-pdf-mading::before,
+body[data-season="gunesli"] #pageHome .btn-pdf-mading::after {
+  z-index: 1 !important;
+  opacity: 0.35 !important;
+}
+#islemlerSheetOverlay .sheet-body {
+  padding-bottom: 24px;
+}
+#islemlerSheetOverlay .sheet-group {
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(10, 38, 64, 0.06);
+}

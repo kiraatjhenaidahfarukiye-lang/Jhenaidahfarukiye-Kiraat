@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist61)
+   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist62)
    ========================================================================== */
 :root,
 body[data-theme="iznik"] {
@@ -7536,7 +7536,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist61 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
+   v=ist62 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
    ========================================================================== */
 .tv-rem-ders-box {
   padding: 12px 13px;
@@ -7610,13 +7610,13 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   color: #fffdf7;
 }
 
-/* v=ist61: Pazar / Tatil Remote Box Subtle Accent */
+/* v=ist62: Pazar / Tatil Remote Box Subtle Accent */
 .tv-rem-ders-box.is-hol-62 {
   background: linear-gradient(145deg, rgba(14, 42, 52, 0.88), rgba(6, 20, 34, 0.94));
   border-color: rgba(52, 211, 153, 0.45);
 }
 
-/* v=ist61: Vocab 3D Concept Remote Box */
+/* v=ist62: Vocab 3D Concept Remote Box */
 .tv-rem-ders-box.is-vocab-63 {
   background: linear-gradient(145deg, rgba(12, 34, 68, 0.88), rgba(6, 16, 36, 0.94));
   border-color: rgba(56, 189, 248, 0.45);
@@ -7624,7 +7624,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist61 / ist64 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
+   v=ist62 / ist64 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
    ========================================================================== */
 .wa-caption-box-64 {
   margin: 8px 0 4px;
@@ -7742,7 +7742,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist61 / ist65 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
+   v=ist62 / ist65 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
    ========================================================================== */
 .subpage-head { position: relative; z-index: 4; }
 .acc-btn.is-daimi-feat-65 {
@@ -8122,7 +8122,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist61 / ist66 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
+   v=ist62 / ist66 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
    ========================================================================== */
 .sig66-block {
   background: #fffdf7;
@@ -8221,7 +8221,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist61 / ist67 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
+   v=ist62 / ist67 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
    ========================================================================== */
 .yon-sub-pills.hidden,
 #yonSubSwitchPills.hidden,
@@ -8282,7 +8282,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist61 / ist68 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
+   v=ist62 / ist68 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
    ========================================================================== */
 /* Ensure ← Ana Sayfa is NEVER obscured by top-right sun/cloud seasonal ornaments */
 .subpage-head { position: relative; z-index: 12 !important; }
@@ -8727,7 +8727,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 
 
 /* ==========================================================================
-   v=ist61 / ist69 PAZAR & TATİL ERİŞİM KAPATMA KARTI + GRAFİK MADİNG BUTONU
+   v=ist62 / ist69 PAZAR & TATİL ERİŞİM KAPATMA KARTI + GRAFİK MADİNG BUTONU
    ========================================================================== */
 .dash69-mading-cta-row {
   margin: -4px 0 13px;
@@ -8849,7 +8849,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 
 
 /* ==========================================================================
-   v=ist61 / ist70 İŞLEMLER REORGANIZATION + 20:00 REMINDER + QUEUE PILL
+   v=ist62 / ist70 İŞLEMLER REORGANIZATION + 20:00 REMINDER + QUEUE PILL
    ========================================================================== */
 .isl70-queue-strip {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -8919,4 +8919,88 @@ body[data-season="gunesli"] #pageHome .btn-pdf-mading::after {
 #islemlerSheetOverlay .sheet-group {
   border-radius: 16px;
   box-shadow: 0 6px 18px rgba(10, 38, 64, 0.06);
+}
+
+
+/* ==========================================================================
+   v=ist62 / ist72 COMPREHENSIVE LAYERING & DOCK CENTERING FIX
+   1) .home-bottom-dock: Reset left:50% & translateX(-50%) so sticky dock is
+      100% centered and aligned on Desktop, Tablet, and Mobile (zero shift, zero overlap!)
+   2) ALL 10 Seasonal Themes (kis, yagmur, yaz, gece, seher, deniz, ayaz,
+      firtina, yayla, gunesli): Force ornaments strictly BEHIND card content
+      so text, progress rings, teacher badges, tabs & buttons are NEVER covered!
+   ========================================================================== */
+#pageHome {
+  padding-bottom: 26px !important;
+}
+.home-bottom-dock {
+  position: sticky !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 16px 0 0 0 !important;
+  z-index: 900 !important;
+  box-shadow: 0 10px 28px rgba(10, 38, 64, 0.16), 0 2px 8px rgba(10, 38, 64, 0.08);
+}
+
+/* Establish clean stacking context on every ornamented card & elevate all content above ornaments */
+body[data-season] .pin-card,
+body[data-season] .prog-card,
+body[data-season] .home-hadith-card,
+body[data-season] .bento-card,
+body[data-season] .takip-hub-card,
+body[data-season] .daimi-hadis-hero,
+body[data-season] .group-pick-btn,
+body[data-season] .subpage-shell {
+  position: relative;
+  isolation: isolate;
+}
+body[data-season] .pin-card > *,
+body[data-season] .prog-card > *,
+body[data-season] .home-hadith-card > *,
+body[data-season] .bento-card > *,
+body[data-season] .takip-hub-card > *,
+body[data-season] .daimi-hadis-hero > *,
+body[data-season] .group-pick-btn > *,
+body[data-season] .subpage-shell > * {
+  position: relative;
+  z-index: 4;
+}
+
+/* Push ALL 10 seasonal ::before and ::after ornaments strictly behind content */
+body[data-season] .pin-card::before,
+body[data-season] .pin-card::after,
+body[data-season] .prog-card::before,
+body[data-season] .prog-card::after,
+body[data-season] .home-hadith-card::before,
+body[data-season] .home-hadith-card::after,
+body[data-season] .bento-card::before,
+body[data-season] .bento-card::after,
+body[data-season] .takip-hub-card::before,
+body[data-season] .takip-hub-card::after,
+body[data-season] .daimi-hadis-hero::before,
+body[data-season] .daimi-hadis-hero::after,
+body[data-season] .group-pick-btn::before,
+body[data-season] .group-pick-btn::after,
+body[data-season] .subpage-shell::before,
+body[data-season] .subpage-shell::after {
+  z-index: 1 !important;
+  pointer-events: none !important;
+  opacity: 0.34 !important;
+}
+
+/* Extra-clean clearance on high-density right-edge cards (progress rings, Sabah tab, Masudurrahman badge, Ana Sayfa button) */
+body[data-season] .prog-card::before,
+body[data-season] .prog-card::after,
+body[data-season] .takip-hub-card::before,
+body[data-season] .takip-hub-card::after,
+body[data-season] .home-hadith-card::before,
+body[data-season] .home-hadith-card::after,
+body[data-season] .subpage-shell::before,
+body[data-season] .subpage-shell::after {
+  z-index: 0 !important;
+  opacity: 0.22 !important;
 }

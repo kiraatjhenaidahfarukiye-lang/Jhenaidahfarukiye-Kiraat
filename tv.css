@@ -1,5 +1,5 @@
 /* ============================================================================
-   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist71)
+   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist72)
    7 Mevsim + Opsi A Header Ornameni (Kartlara 0% Temas!)
    6 Yarış Modu (Pilot Foto + Komik Balon) • 5 Vermeyen Konsepti • 4m Okunaklılık
    ============================================================================ */
@@ -4035,7 +4035,7 @@ body[data-slide-mode^="vocab"][data-vocab-concept="garden"]  { --tv-bg-img: url(
 
 
 /* ============================================================================
-   v=ist71 HADİS BÜYÜK TİPOGRAFİ FİX + 12 ÖZEL 3D KELİME MİMARİSİ
+   v=ist72 HADİS BÜYÜK TİPOGRAFİ FİX + 12 ÖZEL 3D KELİME MİMARİSİ
    ============================================================================ */
 
 /* --- 1. FOTO 1 FİX: HADİS-İ ŞERİF BÜYÜK & KESKİN TİPOGRAFİ (0% KÜÇÜK YAZI!) --- */
@@ -4524,7 +4524,7 @@ body[data-slide-mode^="vocab"][data-vocab-concept="garden"]  { --tv-bg-img: url(
 .tv-v64-fan-card.is-active .tv-v64-fan-ex { font-size: 22px; color: #ffffff; border-color: rgba(253, 224, 71, 0.45); }
 
 
-/* v=ist71 Anti-Blink Stability for TV Header & Ders Program Strip */
+/* v=ist72 Anti-Blink Stability for TV Header & Ders Program Strip */
 .tv-header,
 .tv-program-strip,
 .tv-strip-ders,
@@ -4540,4 +4540,48 @@ body[data-slide-mode^="vocab"][data-vocab-concept="garden"]  { --tv-bg-img: url(
 .tv-header .tv-live-dot {
   animation: none !important;
   opacity: 1 !important;
+}
+
+
+/* ==========================================================================
+   v=ist72 COMPREHENSIVE TV SLIDE & ORNAMENT LAYERING PROTECTION
+   - Keeps TV header, program strip & all slide content strictly ABOVE
+     seasonal corner & bottom ornaments on EVERY slide mode!
+   - Fixes padding-right !important override on full-width slides
+     (ders, holiday, vocab, vocab_quiz, redzone, race, hijri).
+   ========================================================================== */
+.tv-header,
+.tv-program-strip {
+  position: relative;
+  z-index: 15 !important;
+}
+.tv-main,
+.tv-slide-wrap {
+  position: relative;
+  z-index: 6;
+}
+.tv-corner-ornament {
+  z-index: 4 !important;
+  pointer-events: none !important;
+}
+.tv-bottom-ornaments {
+  z-index: 2 !important;
+  opacity: 0.42;
+  pointer-events: none !important;
+}
+body[data-slide-mode="ders"] .tv-header,
+body[data-slide-mode="ders"] .tv-program-strip,
+body[data-slide-mode="holiday"] .tv-header,
+body[data-slide-mode="holiday"] .tv-program-strip,
+body[data-slide-mode="vocab"] .tv-header,
+body[data-slide-mode="vocab"] .tv-program-strip,
+body[data-slide-mode="vocab_quiz"] .tv-header,
+body[data-slide-mode="vocab_quiz"] .tv-program-strip,
+body[data-slide-mode="redzone"] .tv-header,
+body[data-slide-mode="redzone"] .tv-program-strip,
+body[data-slide-mode="race"] .tv-header,
+body[data-slide-mode="race"] .tv-program-strip,
+body[data-slide-mode="hijri"] .tv-header,
+body[data-slide-mode="hijri"] .tv-program-strip {
+  padding-right: 42px !important;
 }

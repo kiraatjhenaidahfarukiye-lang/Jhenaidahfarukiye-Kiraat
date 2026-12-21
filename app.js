@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist69 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist69";
+      ? `Jhenaidah Farukiye • v.ist70 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist70";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10792,7 +10792,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist69", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist70", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12948,7 +12948,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist69): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist70): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13205,7 +13205,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist69)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist70)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13271,7 +13271,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist69) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist70) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13405,7 +13405,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist69)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist70)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -17365,7 +17365,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist69</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist70</span>
       </div>
     </div>
   </div>`;
@@ -21802,4 +21802,232 @@ async function openDashboardMadingModal69(triggerBtn) {
 
 if ($("dashMadingPosterBtn69")) {
   $("dashMadingPosterBtn69").addEventListener("click", () => void openDashboardMadingModal69($("dashMadingPosterBtn69")));
+}
+
+
+// ============================================================================
+// v=ist70 MASTER STABILITY & WORKFLOW UPGRADE:
+// 1) 2-STAGE 20:00 AUTO-VERMEDİ REMINDER (ALL NEVİ: Hafızlık, Hazırlık, Daimi)
+// 2) SINGLE-FLIGHT AUTO-SAVE QUEUE (Anti-race, retry + backoff, flush on exit)
+// 3) HAFIZLIK ÖZETİ 4:5 LUXURY POSTER (PNG HD + WA Text + Laptop Image-First)
+// 4) İŞLEMLER LIVE QUEUE STATUS & FLUSH CONTROL
+// ============================================================================
+
+const _autoSaveQueue70 = { busy: false, retryCount: 0, lastStatus: "ok", lastText: "⚡ Auto-Save Queue: ✓ Senkron" };
+
+function updateQueueBadge70(state, text) {
+  _autoSaveQueue70.lastStatus = state;
+  _autoSaveQueue70.lastText = text;
+  const el = $("isl70QueueBadge");
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle("is-busy", state === "busy");
+  el.classList.toggle("is-err", state === "err");
+}
+
+const _origFlushGunluk70 = flushPendingGunlukAutoSave51;
+flushPendingGunlukAutoSave51 = async function () {
+  if (_autoSaveQueue70.busy) {
+    clearTimeout(_gunlukAutoSaveTimer50);
+    _gunlukAutoSaveTimer50 = setTimeout(() => { void flushPendingGunlukAutoSave51(); }, 650);
+    return;
+  }
+  _autoSaveQueue70.busy = true;
+  updateQueueBadge70("busy", "⚡ Auto-Save Queue: Kaydediliyor...");
+  try {
+    await _origFlushGunluk70();
+    _autoSaveQueue70.retryCount = 0;
+    updateQueueBadge70("ok", "⚡ Auto-Save Queue: ✓ Senkron");
+  } catch (err) {
+    _autoSaveQueue70.retryCount++;
+    const delay = Math.min(8000, 1200 * Math.pow(2, Math.min(3, _autoSaveQueue70.retryCount - 1)));
+    updateQueueBadge70("err", `⚠️ Auto-Save Retry (${_autoSaveQueue70.retryCount})...`);
+    clearTimeout(_gunlukAutoSaveTimer50);
+    _gunlukAutoSaveTimer50 = setTimeout(() => { void flushPendingGunlukAutoSave51(); }, delay);
+  } finally {
+    _autoSaveQueue70.busy = false;
+  }
+};
+
+const _origOnTapGunluk70 = onGunlukStatusTapAutoSave50;
+onGunlukStatusTapAutoSave50 = function (st, opt) {
+  updateQueueBadge70("busy", "⚡ Auto-Save Queue: Beklemede...");
+  _origOnTapGunluk70(st, opt);
+  if (_gunlukAutoSaveTimer50) {
+    clearTimeout(_gunlukAutoSaveTimer50);
+    _gunlukAutoSaveTimer50 = setTimeout(() => { void flushPendingGunlukAutoSave51(); }, 650);
+  }
+};
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    if (_gunlukAutoSaveTimer50) void flushPendingGunlukAutoSave51();
+    if (_hzEzberAutoTimer54) void flushPendingHazirlikEzberAutoSave54();
+  }
+});
+
+if ($("isl70FlushNowBtn")) {
+  $("isl70FlushNowBtn").addEventListener("click", () => {
+    if (!_gunlukAutoSaveTimer50 && _pendingGunlukMeta51) {
+      _gunlukAutoSaveTimer50 = setTimeout(() => {}, 10);
+    }
+    void flushPendingGunlukAutoSave51();
+    void flushPendingHazirlikEzberAutoSave54();
+    showToast("↺ Senkronizasyon tetiklendi");
+  });
+}
+
+let _lastReminderStage70 = "";
+function checkTwoStageCutoffReminder70() {
+  const now = new Date();
+  const todayStr = getTodayISO();
+  if (getClosedDayInfo69("ALL", todayStr)) {
+    const b = $("islemlerReminderBanner70");
+    if (b) b.classList.add("hidden");
+    return;
+  }
+  const minsNow = now.getHours() * 60 + now.getMinutes();
+  let stage = "";
+  if (minsNow >= 1190 && minsNow <= 1205) stage = "stage2";
+  else if (minsNow >= 1155 && minsNow < 1190) stage = "stage1";
+
+  const hafSum = computeTodayHafizlikSummary(todayStr);
+  const hzSum = computeTodayHazirlikEzberSummary(todayStr);
+  const pendingHaf = Math.max(0, (hafSum.eligible || 0) - (hafSum.verdi || 0) - (hafSum.vermedi || 0));
+  const pendingHz = Math.max(0, (hzSum.eligible || 0) - (hzSum.verdi || 0) - (hzSum.vermedi || 0));
+  const hasPending = (pendingHaf + pendingHz) > 0;
+
+  const banner = $("islemlerReminderBanner70");
+  if (banner) {
+    if (stage && hasPending) {
+      banner.classList.remove("hidden");
+      banner.classList.toggle("is-urgent", stage === "stage2");
+      banner.textContent = stage === "stage2"
+        ? `🚨 SON 10 DAKİKA (20:00 Auto-Vermedi)! Eksik: Hafızlık ${pendingHaf} • Hazırlık ${pendingHz} — Hemen tamamlayın!`
+        : `⏰ HATIRLATMA (20:00 Auto-Vermedi): Tüm bölümlerde eksik dersleri girin (Hafızlık: ${pendingHaf}, Hazırlık: ${pendingHz}).`;
+    } else {
+      banner.classList.add("hidden");
+    }
+  }
+
+  const key = `${todayStr}__${stage}`;
+  if (stage && hasPending && _lastReminderStage70 !== key && currentPin) {
+    _lastReminderStage70 = key;
+    const msg = stage === "stage2"
+      ? `🚨 20:00 Auto-Vermedi'ye 10 dk! Hafızlık (${pendingHaf}) & Hazırlık (${pendingHz}) eksik.`
+      : `⏰ 20:00 Auto-Vermedi hatırlatması: Tüm nevi ders girişlerini kontrol edin.`;
+    showToast(msg);
+    try {
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+        new Notification("Jhenaidah Farukiye • 20:00 Hatırlatma", { body: msg });
+      }
+    } catch (_) {}
+  }
+}
+setInterval(checkTwoStageCutoffReminder70, 45000);
+setTimeout(checkTwoStageCutoffReminder70, 2500);
+
+function buildHafizlikOzetPosterHtml70(st, ym, logoDataUrl) {
+  const grp = getGroupObj(st.group);
+  const stats = computeMonthlyStatsForStudent(st, ym);
+  const tot = Math.max(1, (stats.verdi || 0) + (stats.vermedi || 0));
+  const pct = Math.min(100, Math.round(((stats.verdi || 0) / tot) * 100));
+  const circ = 2 * Math.PI * 66;
+  const off = (circ * (1 - pct / 100)).toFixed(1);
+  const logoImg = logoDataUrl
+    ? `<img src="${logoDataUrl}" alt="DAİMİ" style="width:52px;height:52px;border-radius:50%;border:2px solid #c7993b;background:#fffdf7;object-fit:contain;padding:2px;" />`
+    : "";
+
+  return `<div style="width:880px;height:1100px;box-sizing:border-box;padding:34px;background:linear-gradient(180deg,#0a2640 0%,#0f3558 100%);font-family:'Hind Siliguri','Outfit',sans-serif;display:flex;">
+    <div style="flex:1;border-radius:28px;background:linear-gradient(180deg,#fffdf7 0%,#f7f0dc 100%);border:4px solid #c7993b;padding:32px 36px;display:flex;flex-direction:column;justify-content:space-between;position:relative;">
+      <div style="text-align:center;border-bottom:2px solid #e2d4ae;padding-bottom:18px;">
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px;">
+          ${logoImg}
+          <div style="text-align:left;">
+            <div style="font-family:'Outfit',sans-serif;font-size:26px;font-weight:900;color:#0a2640;letter-spacing:1px;">JHENAİDAH FARUKİYE</div>
+            <div style="font-size:13px;font-weight:800;color:#92400e;">HAFIZLIK ÖZETİ • ${escHtml(formatYearMonthTr64(ym))}</div>
+          </div>
+        </div>
+        <div style="display:inline-block;padding:6px 22px;border-radius:99px;background:#0a2640;color:#fde68a;font-size:16px;font-weight:800;">মাসিক পড়া মূল্যায়ন প্রতিবেদন</div>
+      </div>
+
+      <div style="text-align:center;margin:14px 0;">
+        <div style="font-size:32px;font-weight:900;color:#0a2640;">${escHtml(st.name)}</div>
+        <div style="font-size:16px;font-weight:700;color:#475569;margin-top:4px;">${escHtml((grp && grp.title) || st.group)} • Cüz ${escHtml(String(st.juz || 1))} • Tur ${escHtml(String(st.tur || 1))}</div>
+      </div>
+
+      <div style="display:flex;justify-content:center;margin:8px 0;">
+        <div style="position:relative;width:176px;height:176px;">
+          <svg width="176" height="176" viewBox="0 0 160 160" style="transform:rotate(-90deg);">
+            <circle cx="80" cy="80" r="66" fill="none" stroke="#e5dec9" stroke-width="14"></circle>
+            <circle cx="80" cy="80" r="66" fill="none" stroke="#0f766e" stroke-width="14" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off}"></circle>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+            <div style="font-size:42px;font-weight:900;color:#0a2640;line-height:1;">%${pct}</div>
+            <div style="font-size:13px;font-weight:800;color:#64748b;margin-top:4px;">Verdi Oranı</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0;">
+        <div style="background:#ffffff;border:2px solid #86efac;border-radius:18px;padding:16px 10px;text-align:center;">
+          <div style="font-size:13px;font-weight:800;color:#166534;">VERDİ</div>
+          <div style="font-size:36px;font-weight:900;color:#047857;line-height:1.15;">${stats.verdi || 0}</div>
+        </div>
+        <div style="background:#ffffff;border:2px solid #fca5a5;border-radius:18px;padding:16px 10px;text-align:center;">
+          <div style="font-size:13px;font-weight:800;color:#991b1b;">VERMEDİ</div>
+          <div style="font-size:36px;font-weight:900;color:#b91c1c;line-height:1.15;">${stats.vermedi || 0}</div>
+        </div>
+        <div style="background:#ffffff;border:2px solid #fde68a;border-radius:18px;padding:16px 10px;text-align:center;">
+          <div style="font-size:13px;font-weight:800;color:#92400e;">İZİN / HUSUSİ</div>
+          <div style="font-size:36px;font-weight:900;color:#b45309;line-height:1.15;">${stats.hususi || 0}</div>
+        </div>
+      </div>
+
+      <div style="background:#0a2640;color:#fde68a;border-radius:16px;padding:14px 20px;text-align:center;font-size:15px;font-weight:700;">
+        ঝিনাইদহ ফারুকিয়া • সম্মানিত অভিভাবকের প্রতি শ্রদ্ধাভরে নিবেদিত
+      </div>
+    </div>
+  </div>`;
+}
+
+if ($("hafizlikOzetPosterBtn70")) {
+  $("hafizlikOzetPosterBtn70").addEventListener("click", async () => {
+    const st = students.find(s => String(s.id) === String(selectedRaporStudentId));
+    if (!st) { showToast("⚠️ Önce bir talebe seçin."); return; }
+    const ym = selectedRaporMonth || getTodayISO().slice(0, 7);
+    const btn = $("hafizlikOzetPosterBtn70");
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ Hazırlanıyor..."; }
+    try {
+      await ensurePdfLibsLoaded();
+      const logoUrl = await loadLogoDataUrl();
+      const host = document.createElement("div");
+      host.style.cssText = "position:fixed;left:-10000px;top:0;z-index:-1;pointer-events:none;";
+      document.body.appendChild(host);
+      host.innerHTML = buildHafizlikOzetPosterHtml70(st, ym, logoUrl);
+      const canvas = await window.html2canvas(host.firstElementChild, { scale: 2.0, useCORS: true, backgroundColor: "#0a2640", width: 880, height: 1100 });
+      host.remove();
+      const imgData = canvas.toDataURL("image/jpeg", 0.96);
+      const pngBlob = await canvasToPngBlob(canvas);
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+      pdf.addImage(imgData, "JPEG", 12, 22, 186, 232.5, undefined, "NONE");
+
+      const safeNm = st.name.replace(/[^a-zA-Z0-9ğüşöçıİĞÜŞÖÇ]+/g, "_").slice(0, 28) || "Talebe";
+      _lastGeneratedPdfBlob = pdf.output("blob");
+      _lastGeneratedPdfName = `Hafizlik_Ozeti_${safeNm}_${ym}.pdf`;
+      _lastGeneratedImageBlobs = pngBlob ? [pngBlob] : [];
+      _lastGeneratedImageBaseName = `Hafizlik_Ozeti_${safeNm}_${ym}`;
+
+      if ($("weeklyPdfModalTitle")) $("weeklyPdfModalTitle").textContent = `🖼️ ${st.name} • Hafızlık Özeti (4:5)`;
+      if ($("weeklyPdfPreviewWrap")) $("weeklyPdfPreviewWrap").innerHTML = `<img src="${imgData}" alt="Hafızlık Özeti" class="pdf-preview-img" />`;
+      if ($("weeklyWaCaptionInput")) $("weeklyWaCaptionInput").value = buildBengaliParentReport(st, ym);
+      $("weeklyPdfModal").classList.remove("hidden");
+    } catch (err) {
+      showToast("⚠️ Özet posteri oluşturulamadı: " + (err.message || err));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "🖼️ Özet Foto & WA (4:5)"; }
+    }
+  });
 }

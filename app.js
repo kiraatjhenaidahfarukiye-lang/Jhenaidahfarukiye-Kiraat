@@ -1681,7 +1681,8 @@ function applyOptimisticAttendance(dateStr, records, groupId) {
       sayfa: syf,
       hafizPages: hPages,
       dersMode: mode,
-      turChoiceAction: (mode === "HAFIZ" && r.turChoice !== "TOPLU_TAKRIR") ? "" : (r.turChoice || "")
+      turChoiceAction: (mode === "HAFIZ" && r.turChoice !== "TOPLU_TAKRIR") ? "" : (r.turChoice || ""),
+      updatedAt: r.updatedAt || new Date().toISOString()
     });
 
     const maxDt = _maxLogDateByStudent.get(sid) || "";
@@ -2278,8 +2279,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist75 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist75";
+      ? `Jhenaidah Farukiye • v.ist78 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist78";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -3484,7 +3485,7 @@ function renderGunlukDetailPage() {
       const pillText = takrirInfo.count > 0
         ? `${takrirInfo.rangeLabel} • ${takrirInfo.count} Cüz${tagExtra}`
         : `Bu hafta setoran yok (0 Cüz)${tagExtra}`;
-      rightWrap.innerHTML = `<span class="juz-tur-pill pill-takrir">${escHtml(pillText)}</span>`;
+      rightWrap.innerHTML = `<span class="juz-tur-pill pill-takrir">${escHtml(pillText)}</span>${renderStatusTimeChipHtml76(sid, currentDate, activeStatus, false, entry)}`;
 
       top.appendChild(leftWrap);
       top.appendChild(rightWrap);
@@ -3511,7 +3512,9 @@ function renderGunlukDetailPage() {
         btn.dataset.statusKey = opt.key;
         btn.addEventListener("click", () => {
           entry.status = opt.key;
+          entry.loggedTime = getBdtNowHhMm76();
           entry.turChoice = "TOPLU_TAKRIR";
+          updateCardTimeChipInPlace76(card, entry.loggedTime, opt.key);
           if (!holidayToday) {
             btnRefs.forEach(b => {
               b.classList.remove("active-setor", "active-vermeyen", "active-izin", "active-hasta");
@@ -3649,6 +3652,8 @@ function renderGunlukDetailPage() {
         ? `${formatHaslamaPillBase(entry.juz, entry.sayfa, entry.hafizPages, entry.tur)}${nextInfoTag}${tagExtra}`
         : `${choiceModeLabel}Cüz ${entry.juz} • Tur ${entry.tur}${nextInfoTag}${tagExtra}`);
     rightPillWrap.appendChild(pillSpan);
+    const timeChipEl76 = buildStatusTimeChipEl76(sid, currentDate, activeStatus, false, entry);
+    rightPillWrap.appendChild(timeChipEl76);
 
     if (entry.needsTurChoice) {
       const changeBtn = document.createElement("button");
@@ -3680,6 +3685,8 @@ function renderGunlukDetailPage() {
       btn.dataset.statusKey = opt.key;
       btn.addEventListener("click", () => {
         entry.status = opt.key;
+        entry.loggedTime = getBdtNowHhMm76();
+        applyStatusTimeChipStyle76(timeChipEl76, entry.loggedTime, opt.key);
         if (entry.turChoice === "TOPLU_TAKRIR") entry.turChoice = "";
         if (entry.backfillAnchor) {
           const bf = computeBackfillJuzTur(entry.backfillAnchor, opt.key);
@@ -5456,7 +5463,8 @@ function applyOptimisticHazirlikEzber(dateStr, records) {
       groupId: r.groupId || "",
       studentId: String(r.id).trim(),
       studentName: r.name || "",
-      status: r.status || ""
+      status: r.status || "",
+      updatedAt: r.updatedAt || new Date().toISOString()
     });
   });
   const nextLogs = allHazirlikEzberLogs.filter(l => !updatedMap.has(`${l.date}__${l.studentId}`));
@@ -5890,7 +5898,10 @@ function renderHazirlikTakibatDetail() {
       card.innerHTML = `
         <div class="student-top">
           <span class="student-name">${idx + 1}. ${escHtml(hs.name)}</span>
-          ${pillParts.length ? `<span class="juz-tur-pill">${escHtml(pillParts.join(" • "))}</span>` : ""}
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            ${pillParts.length ? `<span class="juz-tur-pill">${escHtml(pillParts.join(" • "))}</span>` : ""}
+            ${renderStatusTimeChipHtml76(hs.id, dateStr, activeStatus, true, ezEntry)}
+          </div>
         </div>
       `;
 
@@ -5906,6 +5917,8 @@ function renderHazirlikTakibatDetail() {
         btn.dataset.statusKey = opt.key;
         btn.addEventListener("click", () => {
           ezEntry.status = opt.key;
+          ezEntry.loggedTime = getBdtNowHhMm76();
+          updateCardTimeChipInPlace76(card, ezEntry.loggedTime, opt.key);
           if (!holidayToday) {
             btnRefs.forEach(b => {
               b.classList.remove("active-setor", "active-vermeyen", "active-izin", "active-hasta");
@@ -6969,8 +6982,10 @@ function populateYoneticiPanelFields() {
 
 $("openYoneticiBtn").addEventListener("click", async () => {
   if (yoneticiUnlocked) {
+    if (typeof showYoneticiBentoHub50 === "function") showYoneticiBentoHub50();
     populateYoneticiPanelFields();
     navigateTo(pageYoneticiPanel);
+    if (typeof syncLatestTvConfigFromServer78 === "function") void syncLatestTvConfigFromServer78(true);
   } else {
     resetYoneticiPinEntry(true);
     navigateTo(pageYoneticiAuth);
@@ -7233,8 +7248,10 @@ $("yoneticiUnlockBtn").addEventListener("click", async () => {
     if (enteredY === String(YONETICI_PIN).trim()) {
       yoneticiUnlocked = true;
       resetYoneticiPinEntry(true);
+      if (typeof showYoneticiBentoHub50 === "function") showYoneticiBentoHub50();
       populateYoneticiPanelFields();
       navigateTo(pageYoneticiPanel);
+      if (typeof syncLatestTvConfigFromServer78 === "function") void syncLatestTvConfigFromServer78(true);
       showToast("🛡️ Yönetici paneli açıldı");
     } else {
       triggerYoneticiPinShake("Hatalı Yönetici PIN kodu!");
@@ -10794,7 +10811,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist75", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist78", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12950,7 +12967,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist75): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist78): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13207,7 +13224,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist75)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist78)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13273,7 +13290,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist75) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist78) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13407,7 +13424,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist75)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist78)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -14929,7 +14946,7 @@ if ($("yonSubSwitchPills")) {
 const _origPopulateYon50 = populateYoneticiPanelFields;
 populateYoneticiPanelFields = function () {
   _origPopulateYon50();
-  showYoneticiBentoHub50();
+  if (!_yonBentoActive50) showYoneticiBentoHub50();
 };
 
 // Integrate TV Remote Sheet & Yönetici Bento Back into Android/iPhone Smart Back
@@ -17380,7 +17397,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist75</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist78</span>
       </div>
     </div>
   </div>`;
@@ -22049,7 +22066,7 @@ if ($("hafizlikOzetPosterBtn70")) {
 
 
 // ============================================================================
-// v=ist75 HAFTA SONU AI GALERİ (44 SANTRİ + HOCA + 15 DERS POSTERİ + ÖZEL VİDEO)
+// v=ist78 HAFTA SONU AI GALERİ (44 SANTRİ + HOCA + 15 DERS POSTERİ + ÖZEL VİDEO)
 // - Supabase Storage `tv-media` direct upload (auto-compressed crisp JPEG)
 // - Cara 2 Batch Face-to-Name Matcher (Zero file renaming, zero duplicates!)
 // - Auto-detection of uploaded vs missing photos per student, Hoca, & 15 Ders Slots
@@ -22690,7 +22707,7 @@ if ($("hs74StopPreviewTvBtn")) {
 
 
 // ============================================================================
-// v=ist75 NAMAZ CUSTOM WEEKDAY SCHEDULE + GALA v3 AUDIO MP3 SLOTS + SETTINGS
+// v=ist78 NAMAZ CUSTOM WEEKDAY SCHEDULE + GALA v3 AUDIO MP3 SLOTS + SETTINGS
 // ============================================================================
 const DEFAULT_NAMAZ_WEEKDAY_75 = [
   { key: "sabah",  name: "Sabah",  time: "05:30" },
@@ -22871,3 +22888,285 @@ if ($("hs74SaveCfgBtn")) {
     cfg.muhLayout = ($("hs75MuhLayoutSel")?.value || "auto");
   }, true); // capture phase so values are set BEFORE hs74SaveCfgBtn persists!
 }
+
+
+// ============================================================================
+// v=ist78 GÜNLÜK DERS & HAZIRLIK EZBER TIMESTAMP BADGE (`🕒 HH:MM`)
+// Shows exact BDT time when a student was marked Verdi, Vermedi, İzin or Hasta!
+// ============================================================================
+function getBdtNowHhMm76() {
+  const bdt = new Date(Date.now() + 6 * 3600000);
+  return `${String(bdt.getUTCHours()).padStart(2, "0")}:${String(bdt.getUTCMinutes()).padStart(2, "0")}`;
+}
+
+function formatIsoToBdtHhMm76(isoStr) {
+  if (!isoStr) return "";
+  if (/^\d{2}:\d{2}/.test(isoStr)) return isoStr.slice(0, 5);
+  try {
+    const dt = new Date(isoStr);
+    if (isNaN(dt.getTime())) return "";
+    const bdt = new Date(dt.getTime() + 6 * 3600000);
+    return `${String(bdt.getUTCHours()).padStart(2, "0")}:${String(bdt.getUTCMinutes()).padStart(2, "0")}`;
+  } catch (_) { return ""; }
+}
+
+function getStatusTimeCls76(stKey) {
+  if (stKey === "Setor" || stKey === "Verdi") return "st-setor";
+  if (stKey === "Tidak Setor" || stKey === "Vermedi") return "st-vermedi";
+  if (stKey === "Izin" || stKey === "İzinli") return "st-izin";
+  if (stKey === "Sakit" || stKey === "Hasta") return "st-hasta";
+  return "";
+}
+
+function resolveStudentStatusTime76(sid, dateStr, activeStatus, isHz, entryObj) {
+  if (!activeStatus) return "";
+  if (entryObj && entryObj.loggedTime) return String(entryObj.loggedTime).slice(0, 5);
+  const key = `${dateStr}__${sid}`;
+  const savedLog = isHz ? _hzEzberLogByDateSid.get(key) : _logByDateSid.get(key);
+  if (savedLog && savedLog.updatedAt) {
+    const hhmm = formatIsoToBdtHhMm76(savedLog.updatedAt);
+    if (hhmm) return hhmm;
+  }
+  if (dateStr === getTodayISO() && (activeStatus === "Setor" || activeStatus === "Verdi")) {
+    const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+    const mt = (meta.morning_taps && meta.morning_taps.dateISO === dateStr) ? meta.morning_taps.entries : null;
+    const raw = mt && mt[sid];
+    if (raw && typeof raw === "object" && raw.t) return String(raw.t).slice(0, 5);
+    if (typeof raw === "string" && raw) return raw.slice(0, 5);
+  }
+  return "";
+}
+
+function applyStatusTimeChipStyle76(el, hhmm, stKey) {
+  if (!el) return;
+  el.classList.remove("st-setor", "st-vermedi", "st-izin", "st-hasta", "hidden");
+  if (!hhmm || !stKey) {
+    el.classList.add("hidden");
+    el.textContent = "";
+    return;
+  }
+  const cls = getStatusTimeCls76(stKey);
+  if (cls) el.classList.add(cls);
+  el.textContent = `🕒 ${hhmm}`;
+}
+
+function buildStatusTimeChipEl76(sid, dateStr, activeStatus, isHz, entryObj) {
+  const sp = document.createElement("span");
+  sp.className = "ders-time-chip-76";
+  const hhmm = resolveStudentStatusTime76(sid, dateStr, activeStatus, isHz, entryObj);
+  applyStatusTimeChipStyle76(sp, hhmm, activeStatus);
+  return sp;
+}
+
+function renderStatusTimeChipHtml76(sid, dateStr, activeStatus, isHz, entryObj) {
+  const hhmm = resolveStudentStatusTime76(sid, dateStr, activeStatus, isHz, entryObj);
+  if (!hhmm || !activeStatus) return `<span class="ders-time-chip-76 hidden"></span>`;
+  return `<span class="ders-time-chip-76 ${getStatusTimeCls76(activeStatus)}">🕒 ${escHtml(hhmm)}</span>`;
+}
+
+function updateCardTimeChipInPlace76(cardEl, hhmm, stKey) {
+  if (!cardEl) return;
+  const chip = cardEl.querySelector(".ders-time-chip-76");
+  if (chip) applyStatusTimeChipStyle76(chip, hhmm, stKey);
+}
+
+
+// ============================================================================
+// v=ist78 CROSS-DEVICE TV_CONFIG SYNC (HP <-> LAPTOP <-> TV)
+// + DIRECT NAMAZ SAVE BUTTON + KAYAN ALT DUYURU (TICKER) CONTROLS
+// ============================================================================
+function getTickerCfg78(metaObj) {
+  const m = metaObj || ((tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {});
+  const tc = (m.ticker_cfg && typeof m.ticker_cfg === "object") ? m.ticker_cfg : {};
+  const sp = ["yavas", "normal", "hizli"].includes(String(tc.speed || "")) ? String(tc.speed) : "normal";
+  return {
+    enabled: tc.enabled !== false,
+    speed: sp,
+    includeManevi: tc.includeManevi !== false,
+    includeDaily: tc.includeDaily !== false
+  };
+}
+
+// Always pull fresh tv_config from Supabase so HP & Laptop NEVER show stale Namaz/Duyuru/Ders configs!
+async function syncLatestTvConfigFromServer78(refreshUi = true) {
+  if (!isSupabaseConfigured()) return false;
+  try {
+    const rows = await sbFetch("/tv_config?id=eq.main&select=*");
+    if (Array.isArray(rows) && rows[0]) {
+      tvAdminConfig = { ...tvAdminConfig, ...rows[0] };
+      _tvAdminLoaded = true;
+      ensureTvMetaHydrated45();
+      if (typeof renderHomeDersQuickCard === "function") renderHomeDersQuickCard();
+      if (refreshUi && typeof populateYoneticiTvFields === "function") {
+        populateYoneticiTvFields();
+      }
+      return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+// Upgrade sendTvRemotePatch50 to ALWAYS fetch-merge latest server tv_config before mutating!
+sendTvRemotePatch50 = async function (mutatorFn, okMsg) {
+  if (!isSupabaseConfigured()) { showToast("Supabase ayarlı değil."); return; }
+  try {
+    const rows = await sbFetch("/tv_config?id=eq.main&select=*").catch(() => []);
+    if (Array.isArray(rows) && rows[0]) {
+      tvAdminConfig = { ...tvAdminConfig, ...rows[0] };
+      _tvAdminLoaded = true;
+      ensureTvMetaHydrated45();
+    }
+    if (!tvAdminConfig.enabled_slides || typeof tvAdminConfig.enabled_slides !== "object") tvAdminConfig.enabled_slides = {};
+    if (!tvAdminConfig.enabled_slides._meta || typeof tvAdminConfig.enabled_slides._meta !== "object") tvAdminConfig.enabled_slides._meta = {};
+    mutatorFn(tvAdminConfig.enabled_slides._meta, tvAdminConfig);
+    await persistTvConfigSafe45(tvAdminConfig);
+    if (typeof renderHomeDersQuickCard === "function") renderHomeDersQuickCard();
+    if (okMsg) showToast(okMsg);
+  } catch (err) {
+    showToast("⚠️ TV'ye gönderilemedi: " + (err.message || err));
+  }
+};
+
+// Upgrade persistTvConfigSafe45 to preserve server-side _meta keys (morning_taps, hs_ai_media, etc.) & refresh Home Namaz!
+const _origPersistTv78 = persistTvConfigSafe45;
+persistTvConfigSafe45 = async function (cfgObj) {
+  let merged = { ...cfgObj };
+  if (isSupabaseConfigured()) {
+    try {
+      const rows = await sbFetch("/tv_config?id=eq.main&select=enabled_slides").catch(() => []);
+      const srvMeta = (Array.isArray(rows) && rows[0] && rows[0].enabled_slides && rows[0].enabled_slides._meta) || null;
+      if (srvMeta && typeof srvMeta === "object") {
+        const localEn = { ...(merged.enabled_slides || {}) };
+        const localMeta = (localEn._meta && typeof localEn._meta === "object") ? localEn._meta : {};
+        // Merge server _meta as base so keys edited on another device (AI photos, morning_taps, etc.) are preserved!
+        localEn._meta = { ...srvMeta, ...localMeta };
+        merged.enabled_slides = localEn;
+      }
+    } catch (_) {}
+  }
+  await _origPersistTv78(merged);
+  if (typeof renderHomeDersQuickCard === "function") renderHomeDersQuickCard();
+};
+
+// Refresh latest tv_config whenever opening TV sections in Yönetici or TV Remote sheet!
+const _origOpenBento78 = openYoneticiBentoSection50;
+openYoneticiBentoSection50 = function (secKey) {
+  const res = _origOpenBento78(secKey);
+  if (secKey === "tv_look" || secKey === "tv_content") {
+    void syncLatestTvConfigFromServer78(true).then(() => {
+      if (secKey === "tv_content" && typeof renderHs74StudioAll === "function") renderHs74StudioAll();
+    });
+  }
+  return res;
+};
+
+const _origOpenRemote78 = openTvRemoteSheet50;
+openTvRemoteSheet50 = async function () {
+  await syncLatestTvConfigFromServer78(false);
+  await _origOpenRemote78();
+  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  const tc = getTickerCfg78(meta);
+  if ($("remTickerEnabledChk78")) $("remTickerEnabledChk78").checked = tc.enabled;
+  if ($("remTickerTextInput78")) $("remTickerTextInput78").value = tvAdminConfig.ticker_text || "";
+  if ($("remTickerSpeedSel78")) $("remTickerSpeedSel78").value = tc.speed;
+  if (typeof syncRemoteDersUi58 === "function") syncRemoteDersUi58(meta);
+};
+
+// Pack & populate ticker_cfg seamlessly inside Yönetici TV config
+const _origPack78 = packTvMetaIntoConfig45;
+packTvMetaIntoConfig45 = function (cfg, readDom = false) {
+  const out = _origPack78(cfg, readDom);
+  const en = { ...(out.enabled_slides || {}) };
+  const prevMeta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  const prevTc = getTickerCfg78(prevMeta);
+  const nextTc = {
+    enabled: (readDom && $("tvTickerEnabledChk78")) ? Boolean($("tvTickerEnabledChk78").checked) : prevTc.enabled,
+    speed: (readDom && $("tvTickerSpeedSel78")) ? ($("tvTickerSpeedSel78").value || "normal") : prevTc.speed,
+    includeManevi: (readDom && $("tvTickerIncManeviChk78")) ? Boolean($("tvTickerIncManeviChk78").checked) : prevTc.includeManevi,
+    includeDaily: (readDom && $("tvTickerIncDailyChk78")) ? Boolean($("tvTickerIncDailyChk78").checked) : prevTc.includeDaily
+  };
+  en._meta = { ...prevMeta, ticker_cfg: nextTc };
+  out.enabled_slides = en;
+  return out;
+};
+
+const _origPop78 = populateYoneticiTvFields;
+populateYoneticiTvFields = function () {
+  _origPop78();
+  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  const tc = getTickerCfg78(meta);
+  if ($("tvTickerEnabledChk78")) $("tvTickerEnabledChk78").checked = tc.enabled;
+  if ($("tvTickerSpeedSel78")) $("tvTickerSpeedSel78").value = tc.speed;
+  if ($("tvTickerIncManeviChk78")) $("tvTickerIncManeviChk78").checked = tc.includeManevi;
+  if ($("tvTickerIncDailyChk78")) $("tvTickerIncDailyChk78").checked = tc.includeDaily;
+  if ($("tvTickerInput")) $("tvTickerInput").value = tvAdminConfig.ticker_text || "";
+};
+
+// Direct Save Button: 🕌 Namaz Saatlerini Kaydet (HP & TV)
+if ($("tvSaveNamazSlotsBtn78")) {
+  $("tvSaveNamazSlotsBtn78").addEventListener("click", async () => {
+    const slots = readNamazCustomSlotsFromDom75();
+    const durMin = Math.min(45, Math.max(5, Number($("tvNamazDurSel75")?.value) || 15));
+    const btn = $("tvSaveNamazSlotsBtn78");
+    if (btn) btn.disabled = true;
+    try {
+      await sendTvRemotePatch50(m => {
+        if (slots) m.namaz_custom_slots = slots;
+        m.namaz_dur_min = durMin;
+      }, "🕌 Medrese namaz vakitleri kaydedildi (HP & Smart TV senkron!)");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+}
+
+// Direct Save Button: 📢 Duyuru Ayarlarını Kaydet (Yönetici)
+if ($("tvSaveTickerBtn78")) {
+  $("tvSaveTickerBtn78").addEventListener("click", async () => {
+    const txt = ($("tvTickerInput")?.value || "").trim();
+    const nextTc = {
+      enabled: $("tvTickerEnabledChk78") ? Boolean($("tvTickerEnabledChk78").checked) : true,
+      speed: $("tvTickerSpeedSel78") ? ($("tvTickerSpeedSel78").value || "normal") : "normal",
+      includeManevi: $("tvTickerIncManeviChk78") ? Boolean($("tvTickerIncManeviChk78").checked) : true,
+      includeDaily: $("tvTickerIncDailyChk78") ? Boolean($("tvTickerIncDailyChk78").checked) : true
+    };
+    const btn = $("tvSaveTickerBtn78");
+    if (btn) btn.disabled = true;
+    try {
+      await sendTvRemotePatch50((m, rootCfg) => {
+        rootCfg.ticker_text = txt;
+        m.ticker_cfg = nextTc;
+      }, "📢 Kayan Alt Duyuru ayarları TV'ye gönderildi!");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+}
+
+// Quick Save Button: 📜 Kayan Alt Duyuru inside TV Remote Sheet
+if ($("remSaveTickerBtn78")) {
+  $("remSaveTickerBtn78").addEventListener("click", async () => {
+    const txt = ($("remTickerTextInput78")?.value || "").trim();
+    const enOn = $("remTickerEnabledChk78") ? Boolean($("remTickerEnabledChk78").checked) : true;
+    const sp = $("remTickerSpeedSel78") ? ($("remTickerSpeedSel78").value || "normal") : "normal";
+    const btn = $("remSaveTickerBtn78");
+    if (btn) btn.disabled = true;
+    try {
+      await sendTvRemotePatch50((m, rootCfg) => {
+        const prev = getTickerCfg78(m);
+        rootCfg.ticker_text = txt;
+        m.ticker_cfg = { ...prev, enabled: enOn, speed: sp };
+      }, "📢 Kayan Alt Duyuru güncellendi!");
+      if ($("tvTickerInput")) $("tvTickerInput").value = txt;
+      if ($("tvTickerEnabledChk78")) $("tvTickerEnabledChk78").checked = enOn;
+      if ($("tvTickerSpeedSel78")) $("tvTickerSpeedSel78").value = sp;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+}
+
+// Periodically keep Home `MEDRESE NAMAZI` synced with server tv_config on startup!
+window.addEventListener("load", () => {
+  setTimeout(() => { void syncLatestTvConfigFromServer78(false); }, 2200);
+});

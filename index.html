@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist65">
+  <link rel="stylesheet" href="style.css?v=ist68">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -165,6 +165,23 @@
             <input type="checkbox" id="remGuestModeChk" />
             <span class="tv-switch-slider"></span>
           </label>
+        </div>
+        <div class="tv-rem-notice-box rem-ticker-box-78" style="margin-bottom:10px;border-color:rgba(52,211,153,0.45);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <span style="font-weight:800; color:#6ee7b7; font-size:0.84rem;">📜 Kayan Alt Duyuru (Hızlı Kontrol)</span>
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.75rem;color:#e2e8f0;font-weight:700;">
+              <input type="checkbox" id="remTickerEnabledChk78" checked /> Açık
+            </label>
+          </div>
+          <input id="remTickerTextInput78" type="text" placeholder="Özel alt duyuru metni..." style="width:100%; margin-bottom:6px;" />
+          <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+            <select id="remTickerSpeedSel78" style="flex:1; min-width:110px;">
+              <option value="yavas">🐢 Yavaş</option>
+              <option value="normal" selected>⚡ Normal</option>
+              <option value="hizli">🚀 Hızlı</option>
+            </select>
+            <button id="remSaveTickerBtn78" class="st-btn" type="button" style="background:linear-gradient(135deg,#059669,#047857); color:#fff; border-color:#6ee7b7;">💾 Uygula</button>
+          </div>
         </div>
         <div class="tv-rem-notice-box">
           <div style="font-weight:800; color:#fde047; font-size:0.86rem; margin-bottom:6px;">📢 Anlık Tam Ekran Duyurusu (Yalnızca gönderilince TV'de çıkar)</div>
@@ -721,7 +738,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist75</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist78</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -1749,33 +1766,6 @@
               <input type="time" id="nsTime_auto_vermedi" value="20:00" class="notif-time-inp" />
             </div>
           </div>
-          <div class="namaz75-cfg-box" style="margin-top:10px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-              <span class="field-lbl" style="margin:0;">🕌 Medrese Namaz Vakitleri (Hafta İçi • Özel Saat)</span>
-              <button id="tvResetNamazSlotsBtn75" class="st-btn" type="button" style="padding:3px 9px;font-size:0.72rem;">↺ Varsayılan</button>
-            </div>
-            <div class="namaz75-time-grid">
-              <label><span>Sabah</span><input id="tvNamazSabah75" type="time" value="05:30" /></label>
-              <label><span>Öğlen</span><input id="tvNamazOglen75" type="time" value="13:50" /></label>
-              <label><span>İkindi</span><input id="tvNamazIkindi75" type="time" value="16:15" /></label>
-              <label><span>Akşam</span><input id="tvNamazAksam75" type="time" value="17:35" /></label>
-              <label><span>Yatsı</span><input id="tvNamazYatsi75" type="time" value="19:55" /></label>
-              <label><span>Huşu Süresi</span>
-                <select id="tvNamazDurSel75">
-                  <option value="10">10 dk</option>
-                  <option value="15" selected>15 dk</option>
-                  <option value="20">20 dk</option>
-                  <option value="25">25 dk</option>
-                </select>
-              </label>
-            </div>
-            <div class="namaz75-ov-row">
-              <button id="tvNamazForceOnBtn75" class="st-btn" type="button" style="flex:1;font-size:0.73rem;">🕌 Şimdi Göster (15 dk)</button>
-              <button id="tvNamazForceOffBtn75" class="st-btn" type="button" style="flex:1;font-size:0.73rem;">⏭️ Bugün Atla</button>
-              <button id="tvNamazAutoBtn75" class="st-btn" type="button" style="font-size:0.73rem;">↺ Oto</button>
-            </div>
-            <div class="privacy-mini-note" style="margin-top:4px;">Hafta içi medrese namaz saatleri HP ve Smart TV'de anında senkronlanır. Hafta sonu (Cumartesi öğleden sonra &amp; Pazar) yerel Shailkupa/Jhenaidah astronomik vakitleri otomatik devam eder.</div>
-          </div>
           <div class="tv-slides-chk-grid" style="margin-top:8px;">
             <label class="donem-chk-item"><input type="checkbox" id="nsChk_instant_daily" checked /><span>📊 Günlük Tamamlanma Özeti (Anlık)</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="nsChk_instant_weekly_miss" checked /><span>⚠️ Haftalık 2x/3x+ Vermeyen Uyarısı (Anlık)</span></label>
@@ -1971,6 +1961,43 @@
           </div>
         </div>
 
+        <div class="student-card import-card-box tv-sec-look tv-sub-theme" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">📢 Kayan Alt Duyuru (Ticker) Ayarları</span>
+            <span class="privacy-badge">⚡ Canlı Senkron</span>
+          </div>
+          <label class="donem-chk-item" style="margin-bottom:8px;">
+            <input type="checkbox" id="tvTickerEnabledChk78" checked />
+            <span>📢 <strong>Alt Duyuru Bandını Göster</strong> (Kapalıysa TV alt bandı gizlenir)</span>
+          </label>
+          <div style="margin-bottom:8px;">
+            <span class="field-lbl">✏️ Özel Duyuru Metni (İsteğe bağlı • TV'de öncelikli akar)</span>
+            <textarea id="tvTickerInput" rows="2" style="width:100%;" placeholder="Örn: Yarın saat 10:00'da 3 Aylık Kontrolü vardır..."></textarea>
+          </div>
+          <div class="duyuru78-grid">
+            <div>
+              <span class="field-lbl">🏃 Akış Hızı</span>
+              <select id="tvTickerSpeedSel78" style="width:100%;">
+                <option value="yavas">🐢 Yavaş (Sakin Okuma)</option>
+                <option value="normal" selected>⚡ Normal (Önerilen)</option>
+                <option value="hizli">🚀 Hızlı Akış</option>
+              </select>
+            </div>
+            <div style="display:flex;flex-direction:column;justify-content:center;gap:5px;">
+              <label class="donem-chk-item" style="margin:0;padding:5px 8px;">
+                <input type="checkbox" id="tvTickerIncManeviChk78" checked />
+                <span>🎙️ Manevi Programı Ekle</span>
+              </label>
+              <label class="donem-chk-item" style="margin:0;padding:5px 8px;">
+                <input type="checkbox" id="tvTickerIncDailyChk78" checked />
+                <span>📊 Günlük Durumu Ekle</span>
+              </label>
+            </div>
+          </div>
+          <button id="tvSaveTickerBtn78" class="btn btn-primary btn-sm" type="button" style="width:100%;margin-top:8px;">💾 Duyuru Ayarlarını Kaydet (Anında TV'ye Gönder)</button>
+          <div class="privacy-mini-note" style="margin-top:5px;">HP ve TV Bro dostu segment motoru: metinler asla kaybolmaz, kesilmez ve her cihazda aynı hızda akar.</div>
+        </div>
+
         <div class="student-card import-card-box tv-sec-look tv-sub-slides" style="margin-bottom:10px;">
           <div class="student-top">
             <span class="student-name">🔀 Slayt Sırası &amp; Görünürlük</span>
@@ -2059,6 +2086,36 @@
             <textarea id="tvDersSlotsInput" rows="2" placeholder="06:10-07:25, 08:20-09:50, 10:20-10:50, 10:50-12:20, 14:55-15:40, 15:40-16:15, 16:35-17:05, 18:15-19:55" style="width:100%;font-size:0.8rem;">06:10-07:25, 08:20-09:50, 10:20-10:50, 10:50-12:20, 14:55-15:40, 15:40-16:15, 16:35-17:05, 18:15-19:55</textarea>
             <div class="privacy-mini-note" style="margin-top:3px;">Pilihan A aktif: Ders saatlerinde TV otomatik <strong>🚨 DERS DEVAM EDİYOR!</strong> ekranına geçer; sabah teneffüslerinde <strong>🌅 SABAHIN İLKLERİ</strong> podyumunu gösterir.</div>
           </div>
+          <div class="namaz75-cfg-box" style="margin-top:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+              <span class="field-lbl" style="margin:0;">🕌 Medrese Namaz Vakitleri (Hafta İçi • Özel Saat)</span>
+              <button id="tvResetNamazSlotsBtn75" class="st-btn" type="button" style="padding:3px 9px;font-size:0.72rem;">↺ Varsayılan</button>
+            </div>
+            <div class="namaz75-time-grid">
+              <label><span>Sabah</span><input id="tvNamazSabah75" type="time" value="05:30" /></label>
+              <label><span>Öğlen</span><input id="tvNamazOglen75" type="time" value="13:50" /></label>
+              <label><span>İkindi</span><input id="tvNamazIkindi75" type="time" value="16:15" /></label>
+              <label><span>Akşam</span><input id="tvNamazAksam75" type="time" value="17:35" /></label>
+              <label><span>Yatsı</span><input id="tvNamazYatsi75" type="time" value="19:55" /></label>
+              <label><span>Huşu Süresi</span>
+                <select id="tvNamazDurSel75">
+                  <option value="10">10 dk</option>
+                  <option value="15" selected>15 dk</option>
+                  <option value="20">20 dk</option>
+                  <option value="25">25 dk</option>
+                </select>
+              </label>
+            </div>
+            <div class="namaz75-ov-row" style="margin-bottom:7px;">
+              <button id="tvSaveNamazSlotsBtn78" class="btn btn-primary btn-sm" type="button" style="width:100%;">💾 Namaz Saatlerini Kaydet (HP &amp; TV)</button>
+            </div>
+            <div class="namaz75-ov-row">
+              <button id="tvNamazForceOnBtn75" class="st-btn" type="button" style="flex:1;font-size:0.73rem;">🕌 Şimdi Göster</button>
+              <button id="tvNamazForceOffBtn75" class="st-btn" type="button" style="flex:1;font-size:0.73rem;">⏭️ Bugün Atla</button>
+              <button id="tvNamazAutoBtn75" class="st-btn" type="button" style="font-size:0.73rem;">↺ Oto</button>
+            </div>
+            <div class="privacy-mini-note" style="margin-top:4px;">Hafta içi medrese namaz saatleri HP, Laptop ve Smart TV'de anında senkronlanır. Hafta sonu (Cumartesi öğleden sonra &amp; Pazar) yerel Shailkupa/Jhenaidah astronomik vakitleri otomatik devam eder.</div>
+          </div>
           <div class="tv-slides-chk-grid" style="margin-top:8px;">
             <label class="donem-chk-item"><input type="checkbox" id="tvDersScreenChk" checked /><span>🚨 Ders Vaktinde "DERS DEVAM EDİYOR!"</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="tvHolidayScreenChk" checked /><span>🏖️ Pazar &amp; Resmi Tatil Özel Ekranı</span></label>
@@ -2107,11 +2164,7 @@
 
         <div class="student-card import-card-box tv-sec-content tv-sub-hadis" style="margin-bottom:10px;">
           <div class="student-top">
-            <span class="student-name">📢 Kayan Alt Duyuru &amp; ۞ Haftalık Hadis (3 Dil)</span>
-          </div>
-          <div style="margin-bottom:7px;">
-            <span class="field-lbl">📢 Kayan Duyuru Metni (Boş bırakılırsa otomatik Manevi Program akar)</span>
-            <textarea id="tvTickerInput" rows="2" style="width:100%;" placeholder="Örn: Yarın saat 10:00'da 3 Aylık Kontrolü vardır..."></textarea>
+            <span class="student-name">۞ Haftalık Hadis-i Şerif (3 Dil • Manuel Metin)</span>
           </div>
           <div style="margin-bottom:6px;">
             <span class="field-lbl">۞ Haftalık Hadis-i Şerif (Arapça Harekeli)</span>
@@ -2172,7 +2225,7 @@
         </div>
 
 
-        <!-- HAFTA SONU (CUMARTESİ FİNALİ) + AI GALERİ & 15 DERS POSTERİ STÜDYOSU (v=ist75) -->
+        <!-- HAFTA SONU (CUMARTESİ FİNALİ) + AI GALERİ & 15 DERS POSTERİ STÜDYOSU (v=ist78) -->
         <div class="student-card import-card-box tv-sec-content tv-sub-hs_ai" style="margin-bottom:10px;">
           <div class="student-top">
             <span class="student-name">🌟 Hafta Sonu AI Galeri &amp; 15 Ders Posteri</span>
@@ -2883,8 +2936,8 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="karne-assets.js?v=ist75" defer></script>
-  <script src="app.js?v=ist75" defer></script>
+  <script src="karne-assets.js?v=ist78" defer></script>
+  <script src="app.js?v=ist78" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

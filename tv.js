@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist75)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist78)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -329,7 +329,7 @@ function startAmbientCanvasLoop() {
     ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
     ctx.clearRect(0, 0, 1920, 1080);
     const _sm75 = document.body.getAttribute("data-slide-mode") || "";
-    if (tvConfig.animMode === "sabit" || _sm75 === "ders" || _sm75 === "hafta_sonu" || _sm75 === "holiday") return;
+    if (tvConfig.animMode === "sabit" || _sm75 === "ders" || _sm75 === "hafta_sonu" || _sm75 === "holiday" || _sm75 === "vocab" || _sm75 === "vocab_quiz" || _sm75 === "dense") return;
 
     if (fx.redzone) {
       const c = fx.concept;
@@ -537,7 +537,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist75", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist78", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -1762,17 +1762,25 @@ function updateIst50OverlaysAndModes() {
     }
   }
 
-  // 3. Namaz Vakti Huşu Ekranı (Vakit girince 15 dakika)
+  // 3. Namaz Vakti Huşu Ekranı (v=ist78 single-pass custom weekday + astronomical weekend + override!)
   const namazOv = $("tvNamazOverlay");
   const isWeekend = bdt.dow === 0 || (bdt.dow === 6 && bdt.mins >= 780);
-  const nSrc = isWeekend ? calcJhenaidahWeekendPrayers(bdt.y, bdt.m + 1, bdt.d) : WEEKDAY_MADRASAH_NAMAZ;
-  const nList = nSrc.map(n => ({ ...n, sec: parseHhMmToSec(n.time), endSec: parseHhMmToSec(n.time) + 900 }));
+  const durSec78 = (Number(tvConfig.namazDurMin) || 15) * 60;
+  const nSrc = isWeekend
+    ? calcJhenaidahWeekendPrayers(bdt.y, bdt.m + 1, bdt.d)
+    : ((Array.isArray(tvConfig.namazCustomSlots) && tvConfig.namazCustomSlots.length === 5) ? tvConfig.namazCustomSlots : WEEKDAY_MADRASAH_NAMAZ);
+  const nList = nSrc.map(n => ({ ...n, sec: parseHhMmToSec(n.time), endSec: parseHhMmToSec(n.time) + durSec78 }));
   const curN = nList.find(n => bdt.secs >= n.sec && bdt.secs < n.endSec);
-  const showNamaz = tvDemoForceNamaz50 || (tvConfig.namazScreenEnabled && !IS_DEMO_MODE && Boolean(curN));
+  const nOv78 = tvConfig.namazOverride;
+  let showNamaz = tvDemoForceNamaz50 || (tvConfig.namazScreenEnabled && !IS_DEMO_MODE && Boolean(curN));
+  if (!IS_DEMO_MODE && nOv78) {
+    if (nOv78.mode === "force_on" && (!nOv78.expiresAt || Date.now() < Number(nOv78.expiresAt))) showNamaz = true;
+    else if (nOv78.mode === "force_off" && nOv78.dateISO === bdt.iso) showNamaz = false;
+  }
   if (namazOv) {
     namazOv.classList.toggle("hidden", !showNamaz);
     if (showNamaz) {
-      if ($("tvNamazOverlayName")) $("tvNamazOverlayName").textContent = curN ? curN.name : "İkindi Namazı";
+      if ($("tvNamazOverlayName")) $("tvNamazOverlayName").textContent = curN ? curN.name : "Namaz Vakti";
       if ($("tvNamazOverlayClock")) $("tvNamazOverlayClock").textContent = `${bdt.hh}:${bdt.mm}`;
     }
   }
@@ -5076,7 +5084,7 @@ function startSpecialFxCanvas58() {
     ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
     ctx.clearRect(0, 0, 1920, 1080);
     const _sm75 = document.body.getAttribute("data-slide-mode") || "";
-    if (tvConfig.animMode === "sabit" || _sm75 === "ders" || _sm75 === "hafta_sonu" || _sm75 === "holiday") return;
+    if (tvConfig.animMode === "sabit" || _sm75 === "ders" || _sm75 === "hafta_sonu" || _sm75 === "holiday" || _sm75 === "vocab" || _sm75 === "vocab_quiz" || _sm75 === "dense") return;
 
     const mode = document.body.getAttribute("data-slide-mode") || "normal";
 
@@ -6209,6 +6217,7 @@ const stageDust60 = Array.from({ length: 44 }, (_, i) => ({
 }));
 
 function startExtraStageFx60() {
+  return; // v=ist78 TV Bro GPU optimization: disabled redundant 3rd rAF loop
   const cv = $("tvSpecialFxCanvas58");
   if (!cv) return;
   const ctx = cv.getContext("2d");
@@ -7773,7 +7782,7 @@ function startVocabQuizSequence63() {
       if (flipCard) flipCard.classList.add("is-flipped");
       const pill = document.querySelector(`[data-vq-pill="${idx}"]`);
       if (pill) pill.classList.add("is-done");
-      if (typeof triggerMorningGoldSparkBurst58 === "function") triggerMorningGoldSparkBurst58(false);
+      /* v=ist78 TV Bro smooth flip: no canvas burst */
     }, revealAtMs));
   };
 
@@ -8003,7 +8012,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist75 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
+// v=ist78 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
 // 1) Hadis Text Size Fix: Guaranteed crisp large Arabic/TR/BN typography on Dark Mushaf Glass
 // 2) 12 Truly Distinct 3D Vocab Layouts matching previews:
 //    - 1+4 Hero-Left + 4-Other-Right (iznik, library, garden -> stack | cosmic, ocean -> 2x2)
@@ -8291,7 +8300,7 @@ startVocabSpotlight63 = function () {
 
 
 // ============================================================================
-// v=ist75 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
+// v=ist78 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
 // 1) Eliminates 1-second double-write flicker on Header & Program/Namaz Strip
 // 2) Full DUYURU Footer Ticker: Özel Duyuru + Çarşamba Sohbet + Salı Aşır +
 //    Perşembe Bürde + Cuma Aşır + Günlük Özet (Seamless continuous loop!)
@@ -8484,7 +8493,7 @@ setInterval(() => {
 
 
 // ============================================================================
-// v=ist75 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
+// v=ist78 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
 // + 4+1 HEYECANLI BABAK (HOCA FOTO PODİUM • AI HEROİK • AI REFLEKTİF • HS VİDEO)
 // + DERS DEVAM EDİYOR: 15 GERÇEK SANTRİ POSTERİ (3 SANTRİ / OTURUM ROTASYONU)
 // ============================================================================
@@ -8504,7 +8513,10 @@ DEFAULT_TV_CONFIG.hsConfig = {
   videoTitle: "🏆 Haftanın Büyük Finali • Özel Video",
   videoUrl: "",
   videoMuted: false,
-  previewUntil: 0
+  previewUntil: 0,
+  countdownSec: 15,
+  muhLayout: "auto",
+  audio: {}
 };
 
 const _origNormalizeTvConfig74 = normalizeTvConfig;
@@ -8686,9 +8698,9 @@ function computeHaftaSonuAnalytics74(an) {
   const prevEnd = addDaysISO(prevMon, 5);
 
   const hafMap = new Map();
-  (tvLogs || []).forEach(l => { if (l.date && l.sid) hafMap.set(`${l.date}__${l.sid}`, l.status); });
+  (tvLogs || []).forEach(l => { const k = l.studentId || l.sid; if (l.date && k) hafMap.set(`${l.date}__${k}`, l.status); });
   const hzMap = new Map();
-  (tvHzLogs || []).forEach(l => { if (l.date && l.sid) hzMap.set(`${l.date}__${l.sid}`, l.status); });
+  (tvHzLogs || []).forEach(l => { const k = l.studentId || l.sid; if (l.date && k) hzMap.set(`${l.date}__${k}`, l.status); });
 
   function sumRange(list, map, monISO, endISO, isHz) {
     let v = 0, n = 0;
@@ -9155,7 +9167,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist75 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
+// v=ist78 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
 // + CUSTOM WEEKDAY NAMAZ SCHEDULE + HAFTA SONU GALA v3 (EXACT LOCKED DEMO v3)
 // + 4 EMBEDDED 3D STAGE BACKDROPS + WEBAUDIO/MP3 AUDIO + AUTO MUHASABAH (3x+)
 // ============================================================================
@@ -10132,4 +10144,1274 @@ if (IS_DEMO_MODE) {
     _tvHsDidCountdown75 = false;
     invalidateTvAnalyticsCache75();
   }, true);
+}
+
+
+// ============================================================================
+// v=ist78 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY + BUGFIXES
+// 1) Rich full Mon–Sat + Previous-Week Demo Dataset so Babak 0, 1, 2, 3, 4
+//    ALL showcase live scores (+6%), Stars, & 3x+ Muhasabah in ?demo=1!
+// 2) Bulletproof Babak 0 Countdown (15s -> 0 -> auto-advance to Babak 1!)
+// 3) Luxury Studio Medallion Portrait Fallback (zero stretched giant circles!)
+// 4) Full-Bleed 3D Cinema Theater for Babak 0–4 matching Demo v3 1:1!
+// ============================================================================
+
+// Enrich Demo Dataset with full Mon–Sat week + previous-week baseline so Demo shows ALL 5 Acts richly!
+const _origLoadDemo76 = loadDemoDataset;
+loadDemoDataset = function () {
+  _origLoadDemo76();
+  const bdt = getBdtNow();
+  const mon = getMondayISO(bdt.iso);
+  const prevMon = addDaysISO(mon, -7);
+  const d = (offset) => addDaysISO(mon, offset);
+  const p = (offset) => addDaysISO(prevMon, offset);
+
+  // Build realistic Mon..Sat logs for Demo so:
+  // - d1, d2, d3, d4, d9, h1 are 100% Zero-Miss Stars (6/6 Verdi)
+  // - d7 (4x Vermedi), d8 (3x Vermedi), d5 (3x Vermedi) qualify for >=3x Muhasabah!
+  // - Agus He (~94%), Şerif He (~85%), Raşit He (~83%), Masud He (~78%)
+  const demoWeekLogs = [];
+  const push6 = (sid, pattern) => {
+    pattern.forEach((st, i) => {
+      if (!st) return;
+      demoWeekLogs.push({ date: d(i), studentId: sid, status: st, updatedAt: new Date(Date.now() - (6 - i) * 3600000).toISOString() });
+    });
+  };
+  const S = "Setor", N = "Tidak Setor";
+  push6("d1",  [S, S, S, S, S, S]); // Agus He - 100%
+  push6("d4",  [S, S, S, S, S, S]); // Agus He - 100%
+  push6("d2",  [S, S, S, S, S, S]); // Şerif He - 100%
+  push6("d3",  [S, S, S, S, S, S]); // Masud He - 100%
+  push6("d9",  [S, S, S, S, S, S]); // Raşit He - 100%
+  push6("d6",  [S, S, S, N, S, S]); // Masud He - 1x miss
+  push6("d10", [S, S, N, S, S, N]); // Raşit He - 2x miss
+  push6("d11", [S, N, S, S, N, S]); // Masud He - 2x miss
+  push6("d7",  [N, S, N, N, S, N]); // Agus He  - 4x Vermedi (KRİTİK MUHASEBE!)
+  push6("d8",  [S, N, S, N, N, S]); // Şerif He - 3x Vermedi (CİDDİ UYARI!)
+  push6("d5",  [N, S, N, S, N, S]); // Şerif He - 3x Vermedi (CİDDİ UYARI!)
+
+  // Previous week baseline (~76% Hafızlık so this week shows strong positive trend!)
+  ["d1","d2","d3","d4","d5","d6","d7","d8","d9","d10","d11"].forEach((sid, sIdx) => {
+    for (let i = 0; i < 6; i++) {
+      const missed = (sIdx % 3 === 0 && i === 2) || (sIdx >= 6 && (i === 1 || i === 4));
+      demoWeekLogs.push({ date: p(i), studentId: sid, status: missed ? N : S });
+    }
+  });
+  tvLogs = demoWeekLogs;
+
+  const demoHz = [];
+  for (let i = 0; i < 6; i++) {
+    demoHz.push({ date: d(i), studentId: "h1", status: S });
+    demoHz.push({ date: d(i), studentId: "h2", status: i === 2 ? N : S });
+    demoHz.push({ date: p(i), studentId: "h1", status: i === 4 ? N : S });
+    demoHz.push({ date: p(i), studentId: "h2", status: (i === 1 || i === 3) ? N : S });
+  }
+  tvHzLogs = demoHz;
+
+  tvConfig.juzMilestones = [
+    { name: "Muhammed Yusuf", groupTitle: "Agus He", label: "14. Cüz'e Geçti!", dateISO: d(2), ts: Date.now() - 86400000 },
+    { name: "Ahmet Bilal", groupTitle: "Şerif He", label: "22. Cüz'e Geçti!", dateISO: d(4), ts: Date.now() - 3600000 }
+  ];
+};
+
+// Helper: Luxury studio portrait OR framed monogram crest (NEVER a giant stretched circle!)
+function renderHs76PortraitInner(photoUrl, name, theme = "gold") {
+  if (photoUrl) {
+    return `<img src="${esc(photoUrl)}" alt="${esc(name)}" class="hs76-real-photo" />`;
+  }
+  return `<div class="hs76-crest-fallback is-${theme}">
+    <div class="hs76-crest-aura"></div>
+    <div class="hs76-crest-medallion">
+      <span>${esc(getInitials(name))}</span>
+    </div>
+    <div class="hs76-crest-sub">${theme === "muh" ? "AI REFLEKTİF" : (theme === "hoca" ? "GRUP HOCASI" : "AI HEROİK")}</div>
+  </div>`;
+}
+
+// --- BABAK 0: GERİ SAYIM (CINEMATIC CALL TO SCREEN + AUTO-ADVANCE AT 0) ---
+renderHsAct0Countdown75 = function (L) {
+  const sec = IS_DEMO_MODE ? 10 : Math.max(5, Number(tvConfig.hsConfig?.countdownSec) || 15);
+  return {
+    totalPages: 1,
+    durMs: (sec + 2) * 1000,
+    slideMode: "hafta_sonu",
+    confetti: false,
+    redzone: false,
+    stinger: L.modePill,
+    html: `<div class="tv-slide-wrap hs75-stage hs76-full-stage hs75-bg-verdict">
+      <div class="hs76-stage-topbar">
+        <span class="hs76-top-kicker">✦ ${esc(L.modePill)}</span>
+        <span class="hs74-lang-pill">${esc(L.badge)}</span>
+      </div>
+      <div class="hs75-cd-shell">
+        <div class="hs75-cd-kicker">${esc(L.b0Kicker)}</div>
+        <div class="hs75-cd-title">${esc(L.b0Title)}</div>
+        <div class="hs76-cd-orb-wrap">
+          <div class="hs76-cd-spin-ring"></div>
+          <div class="hs75-cd-ring">
+            <div id="hs75CdNum" class="hs75-cd-num">${sec}</div>
+          </div>
+        </div>
+        <div class="hs75-cd-sub">${esc(L.b0Sub)}</div>
+      </div>
+    </div>`
+  };
+};
+
+startHs75CountdownLoop = function () {
+  const numEl = $("hs75CdNum");
+  if (!numEl) return;
+  let rem = Math.max(3, Number(numEl.textContent) || 10);
+  hsAudio75.stopAll();
+  const hasMp3 = hsAudio75.tryPlayMp3("b0", true);
+  if (!hasMp3) hsAudio75.playTick(rem <= 5);
+  const iv = setInterval(() => {
+    rem--;
+    const el = $("hs75CdNum");
+    if (!el) { clearInterval(iv); return; }
+    if (rem <= 0) {
+      el.textContent = "0";
+      el.classList.add("is-urgent");
+      clearInterval(iv);
+      _tvHsDidCountdown75 = true;
+      _tvHsExtraTimers75.push(setTimeout(() => {
+        if (tvPaused) return;
+        tvSlideIdx = 0; // Now buildActiveSlidesList drops hs_countdown so index 0 is hs_score!
+        showCurrentSlide(true, true);
+      }, 650));
+      return;
+    }
+    el.textContent = String(rem);
+    el.classList.toggle("is-urgent", rem <= 5);
+    if (!hasMp3) hsAudio75.playTick(rem <= 5);
+  }, 1000);
+  _tvHsExtraTimers75.push(iv);
+};
+
+// --- BABAK 1: THE VERDICT (DEMO v3 GALA LUXURY CARDS) ---
+renderHsAct1Score74 = function (an, hs, L) {
+  const fmtD = (d) => d === null ? "—" : `${d >= 0 ? "▲ +" : "▼ "}${d}%`;
+  const overall = Math.round(((hs.curHaf.pct || 0) + (hs.curHz.tot > 0 ? hs.curHz.pct : hs.curHaf.pct)) / 2);
+  const overallDelta = hs.hafDelta !== null ? hs.hafDelta : 0;
+  const stampText = overall >= 88 ? L.verdictRecord : (overallDelta >= 0 ? L.verdictUp : L.verdictFocus);
+  const stampCls = overall >= 88 ? "is-record" : (overallDelta >= 0 ? "is-up" : "is-warn");
+
+  const renderCard = (title, cur, prev, delta, isHz) => {
+    const circ = 2 * Math.PI * 72;
+    const off = (circ * (1 - cur.pct / 100)).toFixed(1);
+    const dCls = delta === null ? "" : (delta >= 0 ? "is-up" : "is-down");
+    return `<div class="hs76-v-card ${isHz ? "is-hz" : ""}">
+      <div class="hs76-corner tl"></div><div class="hs76-corner tr"></div>
+      <div class="hs76-corner bl"></div><div class="hs76-corner br"></div>
+      <div class="hs76-v-head">${isHz ? "🌱" : "🏆"} ${esc(title)}</div>
+      <div class="hs76-v-ring-box">
+        <svg viewBox="0 0 180 180" class="hs76-v-svg">
+          <circle cx="90" cy="90" r="72" class="hs76-v-rbg"></circle>
+          <circle cx="90" cy="90" r="72" class="hs76-v-rfg ${isHz ? "is-hz" : ""}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off}"></circle>
+        </svg>
+        <div class="hs76-v-pct" data-countup="${cur.pct}" data-prefix="%">%${cur.pct}</div>
+      </div>
+      <div class="hs76-v-delta ${dCls}">${esc(L.vsPrev)}: <strong>${esc(fmtD(delta))}</strong> ${prev.tot > 0 ? `(%${prev.pct})` : ""}</div>
+      <div class="hs76-v-counts">
+        <div class="hs76-v-cnt is-ok"><span>${esc(L.verdi)}</span><strong data-countup="${cur.v}">${cur.v}</strong></div>
+        <div class="hs76-v-cnt is-no"><span>${esc(L.vermedi)}</span><strong data-countup="${cur.n}">${cur.n}</strong></div>
+      </div>
+    </div>`;
+  };
+
+  const starNames = (hs.stars || []).slice(0, 10).map(s => s.name).join("  ★  ");
+
+  return {
+    totalPages: 1,
+    durMs: 17000,
+    slideMode: "hafta_sonu",
+    confetti: overall >= 85,
+    redzone: false,
+    stinger: L.b1Kicker,
+    html: `<div class="tv-slide-wrap hs75-stage hs76-full-stage hs75-bg-verdict">
+      <div class="hs76-gala-header">
+        <div class="hs76-gh-left">
+          <div class="hs74-kicker">${esc(L.b1Kicker)}</div>
+          <div class="hs76-gh-title">${esc(L.b1Title)}</div>
+        </div>
+        <div class="hs76-gh-right">
+          <span class="hs74-lang-pill">${esc(L.badge)}</span>
+          <span id="hs75VerdictStamp" class="hs75-verdict-stamp ${stampCls}">${esc(stampText)}</span>
+        </div>
+      </div>
+
+      <div class="hs76-verdict-grid">
+        ${renderCard(L.hafLabel, hs.curHaf, hs.prevHaf, hs.hafDelta, false)}
+        ${renderCard(L.hzLabel, hs.curHz, hs.prevHz, hs.hzDelta, true)}
+      </div>
+
+      <div class="hs76-stars-bar">
+        <span class="hs76-sb-badge">🌟 ${hs.stars.length} ${esc(L.zeroStars)}</span>
+        <span class="hs76-sb-names">${esc(starNames || an.weekRange || "")}</span>
+        <span class="hs76-sb-champ">👑 ${esc(hs.grpBoard[0] ? `${hs.grpBoard[0].title} • %${hs.grpBoard[0].pct}` : "—")}</span>
+      </div>
+    </div>`
+  };
+};
+
+// --- BABAK 2: BALLON D'OR CHAMPION REVEAL + 3D CROWN & GRAND PODIUM ---
+renderHsAct2Groups74 = function (an, hs, L) {
+  const board = hs.grpBoard || [];
+  const g1 = board[0] || { title: "Grup 1", leader: "Hoca", pct: 0, verdi: 0, hocaPhoto: "" };
+  const g2 = board[1] || null;
+  const g3 = board[2] || null;
+  const rest = board.slice(3);
+
+  const ordered = [];
+  if (g2) ordered.push({ g: g2, cls: "is-r2", lbl: L.rank2, step: "2", cup: "🥈" });
+  ordered.push({ g: g1, cls: "is-r1", lbl: L.rank1, step: "1", cup: "🏆" });
+  if (g3) ordered.push({ g: g3, cls: "is-r3", lbl: L.rank3, step: "3", cup: "🥉" });
+
+  const renderSoloReveal = (id, g, badgeTxt, themeCls, isChamp) => !g ? "" : `
+    <div id="${id}" class="hs75-p2-phase hidden ${themeCls}">
+      ${isChamp ? `<div class="hs76-sunburst"></div><div class="hs76-crown-float">👑</div>` : ""}
+      <div class="hs75-solo-badge">${esc(badgeTxt)}</div>
+      <div class="hs76-laurel-ring ${themeCls}">
+        <div class="hs75-solo-avatar">
+          ${renderHs76PortraitInner(g.hocaPhoto, g.leader || g.title, "hoca")}
+        </div>
+      </div>
+      <div class="hs75-solo-grp">${esc(g.title)}</div>
+      <div class="hs75-solo-hoca">${esc(L.hocaLbl)}: ${esc(g.leader)}</div>
+      <div class="hs76-solo-score-row">
+        <span class="hs75-solo-pct">%${g.pct}</span>
+        <span class="hs76-solo-verdi-pill">✅ ${g.verdi} ${esc(L.verdi)}</span>
+      </div>
+    </div>`;
+
+  return {
+    totalPages: 1,
+    durMs: 25000,
+    slideMode: "hafta_sonu",
+    confetti: true,
+    redzone: false,
+    stinger: L.b2Kicker,
+    html: `<div class="tv-slide-wrap hs75-stage hs76-full-stage hs75-bg-podium">
+      <div class="hs76-gala-header">
+        <div class="hs76-gh-left">
+          <div class="hs74-kicker">${esc(L.b2Kicker)}</div>
+          <div class="hs76-gh-title">${esc(L.b2Title)}</div>
+        </div>
+        <span class="hs74-lang-pill">${esc(L.badge)}</span>
+      </div>
+
+      <div id="hs75PhaseRoulette" class="hs75-p2-phase">
+        <div class="hs75-roulette-q">✨ ${esc(L.rouletteQ)} ✨</div>
+        <div class="hs75-roulette-sub">${esc(L.rouletteSub)}</div>
+        <div class="hs75-roulette-chips">
+          ${board.map((g, idx) => `<div class="hs75-r-chip" data-r-idx="${idx}">
+            <span class="hs76-rc-grp">${esc(g.title)}</span>
+            <span class="hs76-rc-hoca">${esc(g.leader)}</span>
+          </div>`).join("")}
+        </div>
+      </div>
+
+      ${renderSoloReveal("hs75PhaseRank3", g3, L.rank3, "is-bronze", false)}
+      ${renderSoloReveal("hs75PhaseRank2", g2, L.rank2, "is-silver", false)}
+      ${renderSoloReveal("hs75PhaseRank1", g1, L.rank1, "is-champion", true)}
+
+      <div id="hs75PhaseGrandPodium" class="hs75-p2-phase hidden hs75-p2-podium-wrap">
+        <div class="hs76-3d-podium-arena">
+          ${ordered.map(({ g, cls, lbl, step, cup }) => `
+            <div class="hs76-3d-pod ${cls}">
+              ${step === "1" ? `<div class="hs76-pod-crown">👑</div>` : ""}
+              <div class="hs76-pod-ribbon">${esc(lbl)}</div>
+              <div class="hs76-pod-avatar">
+                ${renderHs76PortraitInner(g.hocaPhoto, g.leader || g.title, "hoca")}
+              </div>
+              <div class="hs76-pod-gname">${esc(g.title)}</div>
+              <div class="hs76-pod-hname">${esc(g.leader)}</div>
+              <div class="hs76-pod-pct">%${g.pct}</div>
+              <div class="hs76-pod-step">
+                <span class="hs76-step-cup">${cup}</span>
+                <span class="hs76-step-num">${step}</span>
+              </div>
+            </div>`).join("")}
+        </div>
+        ${rest.length ? `<div class="hs74-other-grps" style="margin-top:8px;">
+          ${rest.map((g, i) => `<span class="hs74-other-chip">#${i + 4} <strong>${esc(g.title)}</strong> (${esc(g.leader)}) • %${g.pct}</span>`).join("")}
+        </div>` : ""}
+      </div>
+    </div>`
+  };
+};
+
+// --- BABAK 3: HALL OF LEGENDS v3 — 3x1 RAKSASA TEGAK HOLOGRAPHIC MVP ---
+renderHsAct3Stars74 = function (an, hs, L, subPage) {
+  const list = hs.stars || [];
+  const perPage = 3;
+  const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+  const pageIdx = subPage % totalPages;
+  const slice = list.slice(pageIdx * perPage, (pageIdx + 1) * perPage);
+
+  return {
+    totalPages,
+    durMs: 13000,
+    slideMode: "hafta_sonu",
+    confetti: false,
+    redzone: false,
+    stinger: L.b3Kicker,
+    html: `<div class="tv-slide-wrap hs75-stage hs76-full-stage hs75-bg-legends">
+      <div class="hs76-gala-header">
+        <div class="hs76-gh-left">
+          <div class="hs74-kicker">${esc(L.b3Kicker)}</div>
+          <div class="hs76-gh-title">${esc(L.b3Title)}</div>
+        </div>
+        <span class="hs74-lang-pill">${esc(L.badge)}${totalPages > 1 ? ` • ${pageIdx + 1}/${totalPages}` : ""}</span>
+      </div>
+
+      ${slice.length ? `<div id="hs75LegendsRow" class="hs75-mvp-row count-${slice.length}">
+        ${slice.map((st, idx) => `<div class="hs75-mvp-card hs76-mvp-deluxe ${idx === 0 ? "is-spot" : "is-dim"}" style="--d:${idx * 130}ms;">
+          <div class="hs76-corner tl"></div><div class="hs76-corner tr"></div>
+          <div class="hs75-holo-sheen"></div>
+          <div class="hs75-mvp-top-badges">
+            <span class="hs75-mvp-pill-100">★ %100</span>
+            <span class="hs75-mvp-pill-juz">${esc(st.juzLbl)}</span>
+          </div>
+          <div class="hs75-mvp-portrait">
+            ${renderHs76PortraitInner(st.aiHeroUrl, st.name, "gold")}
+            <div class="hs76-mvp-fade"></div>
+          </div>
+          <div class="hs75-mvp-bottom">
+            <div class="hs75-mvp-name">${esc(st.name)}</div>
+            <div class="hs75-mvp-grp">${esc(st.groupTitle)}</div>
+            <div class="hs75-mvp-stats">
+              <span class="hs75-mvp-streak">🔥 ${st.streak} ${esc(L.mvpStreak)}</span>
+              ${st.jumped ? `<span class="hs75-mvp-cuz-up">${esc(L.mvpCuzUp)}</span>` : ""}
+            </div>
+          </div>
+        </div>`).join("")}
+      </div>` : `<div class="tv-center-state"><div class="tv-center-title">🌟 ${esc(L.b3Empty)}</div></div>`}
+
+      ${hs.weekMilestones.length ? `<div class="hs74-mile-ribbon">
+        <strong>${esc(L.mileRibbon)}</strong>
+        ${hs.weekMilestones.map(m => `<span class="hs74-mile-chip">${esc(m.name)} • ${esc(m.label)}</span>`).join("")}
+      </div>` : ""}
+    </div>`
+  };
+};
+
+// --- BABAK 4: CINEMA BLACKOUT MUHASABAH v3 (SEAMLESS VIGNETTE -> FAJAR SENİN) ---
+renderHsAct4Muhasabah74 = function (an, hs, L, subPage) {
+  const list = hs.muhasabah3Plus || [];
+  if (!list.length) {
+    return {
+      totalPages: 1,
+      durMs: 11000,
+      slideMode: "hafta_sonu",
+      confetti: true,
+      redzone: false,
+      stinger: L.b4Kicker,
+      html: `<div class="tv-slide-wrap hs75-stage hs76-full-stage hs75-bg-muhasabah">
+        <div class="hs75-muh-phase hs75-dawn-panel">
+          <div class="hs75-dawn-kicker">✨ ${esc(L.b4Kicker)}</div>
+          <div class="hs75-dawn-title" style="color:#6ee7b7;">${esc(L.b4AllOk)}</div>
+          <div class="hs75-dawn-quote">${esc(L.b4Quote)}</div>
+        </div>
+      </div>`
+    };
+  }
+
+  const pref = (tvConfig.hsConfig && tvConfig.hsConfig.muhLayout) || "auto";
+  const isSplit = pref === "split" || (pref === "auto" && list.length >= 4);
+  const perPage = isSplit ? 2 : 1;
+  const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+  const pageIdx = subPage % totalPages;
+  const isFirstPage = pageIdx === 0;
+  const isLastPage = pageIdx === totalPages - 1;
+  const slice = list.slice(pageIdx * perPage, (pageIdx + 1) * perPage);
+
+  const tierOf = (n) => n >= 6 ? { txt: L.tier6, cls: "is-t6" } : (n >= 4 ? { txt: L.tier4, cls: "is-t4" } : { txt: L.tier3, cls: "is-t3" });
+
+  const renderMuhPortrait = (st) => {
+    const tier = tierOf(st.weeklyVermedi);
+    return `<div class="hs75-muh-person ${isSplit ? "is-split" : "is-solo"}">
+      <div class="hs75-vignette-wrap">
+        ${renderHs76PortraitInner(st.aiSadUrl, st.name, "muh")}
+        <div class="hs75-vignette-mask"></div>
+      </div>
+      <div class="hs75-muh-copy">
+        <span class="hs75-muh-tier ${tier.cls}">${esc(tier.txt)}</span>
+        <div class="hs75-muh-pname">${esc(st.name)}</div>
+        <div class="hs75-muh-pgrp">${esc(st.groupTitle)}</div>
+        <div class="hs75-muh-bigmiss"><strong>${st.weeklyVermedi}</strong> <span>${esc(L.missedLbl)}</span></div>
+        <div class="hs75-day-lamps">
+          ${(st.dayStates || []).map((ds, i) => `<div class="hs75-lamp is-${ds}"><span>${esc((L.daysShort && L.daysShort[i]) || "")}</span><i></i></div>`).join("")}
+        </div>
+      </div>
+    </div>`;
+  };
+
+  const durMs = (isFirstPage ? 4200 : 0) + (isSplit ? 9500 : 7500) + (isLastPage ? 5000 : 0);
+
+  return {
+    totalPages,
+    durMs,
+    slideMode: "hafta_sonu",
+    confetti: false,
+    redzone: false,
+    stinger: L.b4Kicker,
+    html: `<div id="hs75MuhRoot" class="tv-slide-wrap hs75-stage hs76-full-stage hs75-bg-muhasabah" data-first="${isFirstPage ? "1" : "0"}" data-last="${isLastPage ? "1" : "0"}" data-focus-ms="${isSplit ? 9500 : 7500}">
+      <div class="hs76-rain-overlay" aria-hidden="true"></div>
+
+      ${isFirstPage ? `<div id="hs75MuhBlackout" class="hs75-muh-phase hs75-blackout-box">
+        <div class="hs75-bo-sub">${esc(L.blackoutSub)}</div>
+        <div class="hs75-bo-line">${esc(L.blackoutLine)}</div>
+      </div>` : ""}
+
+      <div id="hs75MuhFocus" class="hs75-muh-phase ${isFirstPage ? "hidden" : ""}">
+        <div class="hs75-muh-topbar">
+          <span>🌧️ ${esc(L.b4Kicker)}</span>
+          <span>${esc(L.badge)} • ${pageIdx + 1}/${totalPages}</span>
+        </div>
+        <div class="hs75-muh-stage-grid ${isSplit ? "is-two" : "is-one"}">
+          ${slice.map(renderMuhPortrait).join("")}
+        </div>
+      </div>
+
+      ${isLastPage ? `<div id="hs75MuhDawn" class="hs75-muh-phase hs75-dawn-panel hidden">
+        <div class="hs75-dawn-kicker">${esc(L.dawnKicker)}</div>
+        <div class="hs75-dawn-title">${esc(L.dawnTitle)}</div>
+        <div class="hs75-dawn-names">
+          ${list.map(st => `<span class="hs75-dawn-chip">${esc(st.name)}</span>`).join("")}
+        </div>
+        <div class="hs75-dawn-quote">${esc(L.b4Quote)}</div>
+      </div>` : ""}
+    </div>`
+  };
+};
+
+// Fix Babak 0 Countdown flag bug: NEVER mark _tvHsDidCountdown75 = true before countdown finishes!
+const _origShowSlide76 = showCurrentSlide;
+showCurrentSlide = function (resetSub = true, useStinger = true) {
+  const wasCd = _tvHsDidCountdown75;
+  const res = _origShowSlide76(resetSub, useStinger);
+  if (tvSlides[tvSlideIdx] === "hs_countdown") {
+    _tvHsDidCountdown75 = wasCd; // Keep false while countdown is actively ticking so it NEVER vanishes prematurely!
+  }
+  return res;
+};
+
+// Cleanly replace demoHaftaSonuBtn74 listener so clicking 🏆 Hafta Sonu ALWAYS starts from Babak 0 Countdown!
+if (IS_DEMO_MODE && $("demoHaftaSonuBtn74")) {
+  const oldBtn = $("demoHaftaSonuBtn74");
+  const freshBtn = oldBtn.cloneNode(true);
+  oldBtn.parentNode.replaceChild(freshBtn, oldBtn);
+  freshBtn.addEventListener("click", () => {
+    tvDemoForceHaftaSonu74 = !tvDemoForceHaftaSonu74;
+    tvDemoForceDers58 = false;
+    tvDemoForceHoliday62 = false;
+    tvDemoForceMorning50 = false;
+    _tvHsDidCountdown75 = false;
+    invalidateTvAnalyticsCache75();
+    freshBtn.classList.toggle("is-on", tvDemoForceHaftaSonu74);
+    $("demoDersBtn")?.classList.remove("is-on");
+    $("demoHolidayBtn")?.classList.remove("is-on");
+    $("demoMorningBtn")?.classList.remove("is-on");
+    tvSlideIdx = 0;
+    showCurrentSlide(true, true);
+  });
+}
+
+
+// ============================================================================
+// v=ist78 GALA v3 CINEMA CHOREOGRAPHY UPGRADE (SMOOTH + ZERO TV BRO PENALTY)
+// Fixes awkward static pop-in after Countdown:
+// 1) Babak 0: Punchy tick pulse + shockwave on 3-2-1 + "✨ BAŞLIYOR!" climax + smooth dissolve
+// 2) Babak 1: 3-Beat Reveal: Opening Verdict Curtain -> Cards Glide + SVG Ring Sweep + Real Count-Up -> Stamp Slam!
+// 3) Babak 2: Smooth phase cross-fades + staggered 3D Podium rise (#3 -> #2 -> #1)
+// 4) Babak 3: Clean staggered entrance -> smooth Dynamic Spotlight Walk handoff
+// 5) Babak 4: Smooth Blackout -> Vignette fade + sequential 6-day lamp reveal -> Fajar Senin
+// ============================================================================
+
+Object.assign(HS74_I18N.tr, {
+  cdGo: "✨ BAŞLIYOR!",
+  vCurtainEyebrow: "✦ BABAK 1 • HAFTANIN BÜYÜK FİNALİ",
+  vCurtainTitle: "HAFTANIN KARARI AÇIKLANIYOR..."
+});
+Object.assign(HS74_I18N.bn, {
+  cdGo: "✨ শুরু হচ্ছে!",
+  vCurtainEyebrow: "✦ পর্ব ১ • সাপ্তাহিক মহা-ফাইনাল",
+  vCurtainTitle: "সপ্তাহের ফলাফল ঘোষণা হচ্ছে..."
+});
+Object.assign(HS74_I18N.en, {
+  cdGo: "✨ SHOWTIME!",
+  vCurtainEyebrow: "✦ ACT 1 • WEEKLY GRAND FINALE",
+  vCurtainTitle: "THE WEEKLY VERDICT IS IN..."
+});
+
+// --- 1. BABAK 0: PUNCHY TICK + SHOCKWAVE + "BAŞLIYOR!" CLIMAX + SMOOTH DISSOLVE ---
+renderHsAct0Countdown75 = function (L) {
+  const sec = IS_DEMO_MODE ? 8 : Math.max(5, Number(tvConfig.hsConfig?.countdownSec) || 15);
+  return {
+    totalPages: 1,
+    durMs: (sec + 3) * 1000,
+    slideMode: "hafta_sonu",
+    confetti: false,
+    redzone: false,
+    stinger: L.modePill,
+    html: `<div id="hs77CdStage" class="tv-slide-wrap hs75-stage hs76-full-stage hs75-bg-verdict" data-go-lbl="${esc(L.cdGo)}">
+      <div class="hs76-stage-topbar">
+        <span class="hs76-top-kicker">✦ ${esc(L.modePill)}</span>
+        <span class="hs74-lang-pill">${esc(L.badge)}</span>
+      </div>
+      <div class="hs75-cd-shell">
+        <div class="hs75-cd-kicker">${esc(L.b0Kicker)}</div>
+        <div class="hs75-cd-title">${esc(L.b0Title)}</div>
+        <div class="hs76-cd-orb-wrap">
+          <div id="hs77CdPulse" class="hs77-cd-pulse-ring"></div>
+          <div class="hs76-cd-spin-ring"></div>
+          <div class="hs75-cd-ring">
+            <div id="hs75CdNum" class="hs75-cd-num">${sec}</div>
+          </div>
+        </div>
+        <div class="hs75-cd-sub">${esc(L.b0Sub)}</div>
+      </div>
+    </div>`
+  };
+};
+
+startHs75CountdownLoop = function () {
+  const numEl = $("hs75CdNum");
+  if (!numEl) return;
+  let rem = Math.max(3, Number(numEl.textContent) || 8);
+  hsAudio75.stopAll();
+  const hasMp3 = hsAudio75.tryPlayMp3("b0", true);
+  const pulseTick = (urgent) => {
+    const n = $("hs75CdNum");
+    if (n) {
+      n.classList.remove("is-tick-pop");
+      void n.offsetWidth;
+      n.classList.add("is-tick-pop");
+      _tvHsExtraTimers75.push(setTimeout(() => n.classList.remove("is-tick-pop"), 220));
+    }
+    const pr = $("hs77CdPulse");
+    if (pr && urgent) {
+      pr.classList.remove("is-ping");
+      void pr.offsetWidth;
+      pr.classList.add("is-ping");
+    }
+  };
+  if (!hasMp3) hsAudio75.playTick(rem <= 3);
+  pulseTick(rem <= 3);
+
+  const iv = setInterval(() => {
+    rem--;
+    const el = $("hs75CdNum");
+    if (!el) { clearInterval(iv); return; }
+    if (rem <= 0) {
+      clearInterval(iv);
+      const stage = $("hs77CdStage");
+      const goLbl = (stage && stage.getAttribute("data-go-lbl")) || "✨ BAŞLIYOR!";
+      el.textContent = goLbl;
+      el.classList.add("is-go-burst");
+      pulseTick(true);
+      if (!hasMp3) {
+        [392, 523.25, 659.25, 783.99].forEach((f, i) => hsAudio75.tone(f, i * 0.06, 0.95, "triangle", 0.08));
+      }
+      _tvHsDidCountdown75 = true;
+      _tvHsExtraTimers75.push(setTimeout(() => {
+        if ($("hs77CdStage")) $("hs77CdStage").classList.add("hs77-stage-out");
+      }, 650));
+      _tvHsExtraTimers75.push(setTimeout(() => {
+        if (tvPaused) return;
+        tvSlideIdx = 0; // Index 0 is now hs_score; dissolve smoothly with NO jarring stinger cut!
+        showCurrentSlide(true, false);
+      }, 1050));
+      return;
+    }
+    el.textContent = String(rem);
+    el.classList.toggle("is-urgent", rem <= 3);
+    pulseTick(rem <= 3);
+    if (!hasMp3) hsAudio75.playTick(rem <= 3);
+  }, 1000);
+  _tvHsExtraTimers75.push(iv);
+};
+
+// --- 2. BABAK 1: 3-BEAT VERDICT CURTAIN -> GLIDE CARDS + RING SWEEP + REAL COUNT-UP -> STAMP SLAM ---
+renderHsAct1Score74 = function (an, hs, L) {
+  const fmtD = (d) => d === null ? "—" : `${d >= 0 ? "▲ +" : "▼ "}${d}%`;
+  const overall = Math.round(((hs.curHaf.pct || 0) + (hs.curHz.tot > 0 ? hs.curHz.pct : hs.curHaf.pct)) / 2);
+  const overallDelta = hs.hafDelta !== null ? hs.hafDelta : 0;
+  const stampText = overall >= 88 ? L.verdictRecord : (overallDelta >= 0 ? L.verdictUp : L.verdictFocus);
+  const stampCls = overall >= 88 ? "is-record" : (overallDelta >= 0 ? "is-up" : "is-warn");
+
+  const renderCard = (title, cur, prev, delta, isHz) => {
+    const circ = 2 * Math.PI * 72;
+    const targetOff = (circ * (1 - cur.pct / 100)).toFixed(1);
+    const dCls = delta === null ? "" : (delta >= 0 ? "is-up" : "is-down");
+    return `<div class="hs76-v-card ${isHz ? "is-hz" : ""}">
+      <div class="hs76-corner tl"></div><div class="hs76-corner tr"></div>
+      <div class="hs76-corner bl"></div><div class="hs76-corner br"></div>
+      <div class="hs76-v-head">${isHz ? "🌱" : "🏆"} ${esc(title)}</div>
+      <div class="hs76-v-ring-box">
+        <svg viewBox="0 0 180 180" class="hs76-v-svg">
+          <circle cx="90" cy="90" r="72" class="hs76-v-rbg"></circle>
+          <circle cx="90" cy="90" r="72" class="hs76-v-rfg ${isHz ? "is-hz" : ""}" data-hs77-ring-off="${targetOff}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${circ.toFixed(1)}"></circle>
+        </svg>
+        <div class="hs76-v-pct" data-hs77-cu="${cur.pct}" data-hs77-pre="%">%0</div>
+      </div>
+      <div class="hs76-v-delta ${dCls}">${esc(L.vsPrev)}: <strong>${esc(fmtD(delta))}</strong> ${prev.tot > 0 ? `(%${prev.pct})` : ""}</div>
+      <div class="hs76-v-counts">
+        <div class="hs76-v-cnt is-ok"><span>${esc(L.verdi)}</span><strong data-hs77-cu="${cur.v}">0</strong></div>
+        <div class="hs76-v-cnt is-no"><span>${esc(L.vermedi)}</span><strong data-hs77-cu="${cur.n}">0</strong></div>
+      </div>
+    </div>`;
+  };
+
+  const starNames = (hs.stars || []).slice(0, 10).map(s => s.name).join("  ★  ");
+
+  return {
+    totalPages: 1,
+    durMs: 18500,
+    slideMode: "hafta_sonu",
+    confetti: false,
+    redzone: false,
+    stinger: L.b1Kicker,
+    html: `<div class="tv-slide-wrap hs75-stage hs76-full-stage hs75-bg-verdict">
+      <!-- BEAT 1: OPENING VERDICT CURTAIN -->
+      <div id="hs77VerdictCurtain" class="hs77-verdict-curtain">
+        <div class="hs77-vc-eyebrow">${esc(L.vCurtainEyebrow)}</div>
+        <div class="hs77-vc-headline">${esc(L.vCurtainTitle)}</div>
+        <div class="hs77-vc-line"></div>
+      </div>
+
+      <!-- BEAT 2 & 3: CARDS GLIDE -> RINGS SWEEP -> COUNT-UP -> STAMP SLAM -->
+      <div id="hs77VerdictContent" class="hs77-verdict-content is-waiting">
+        <div class="hs76-gala-header">
+          <div class="hs76-gh-left">
+            <div class="hs74-kicker">${esc(L.b1Kicker)}</div>
+            <div class="hs76-gh-title">${esc(L.b1Title)}</div>
+          </div>
+          <div class="hs76-gh-right">
+            <span class="hs74-lang-pill">${esc(L.badge)}</span>
+            <span id="hs75VerdictStamp" class="hs75-verdict-stamp ${stampCls}">${esc(stampText)}</span>
+          </div>
+        </div>
+
+        <div class="hs76-verdict-grid">
+          ${renderCard(L.hafLabel, hs.curHaf, hs.prevHaf, hs.hafDelta, false)}
+          ${renderCard(L.hzLabel, hs.curHz, hs.prevHz, hs.hzDelta, true)}
+        </div>
+
+        <div class="hs76-stars-bar">
+          <span class="hs76-sb-badge">🌟 ${hs.stars.length} ${esc(L.zeroStars)}</span>
+          <span class="hs76-sb-names">${esc(starNames || an.weekRange || "")}</span>
+          <span class="hs76-sb-champ">👑 ${esc(hs.grpBoard[0] ? `${hs.grpBoard[0].title} • %${hs.grpBoard[0].pct}` : "—")}</span>
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+// Lightweight 25fps interval count-up (zero 60fps CPU overhead on TV Bro!)
+function runHs77VerdictChoreography() {
+  const curtain = $("hs77VerdictCurtain");
+  const content = $("hs77VerdictContent");
+  if (!content) return;
+
+  hsAudio75.stopAll();
+  const hasMp3 = hsAudio75.tryPlayMp3("b1", false);
+  if (!hasMp3) {
+    // Rising swell during curtain intro
+    hsAudio75.tone(165, 0, 1.65, "sine", 0.055, 392);
+    hsAudio75.tone(247, 0.25, 1.4, "triangle", 0.035, 587);
+  }
+
+  // Beat 2 (at 1.55s): Lift curtain -> glide cards in -> sweep rings -> count up numbers!
+  _tvHsExtraTimers75.push(setTimeout(() => {
+    if (curtain) curtain.classList.add("is-lifted");
+    content.classList.remove("is-waiting");
+
+    // Sweep SVG progress rings smoothly
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      document.querySelectorAll("[data-hs77-ring-off]").forEach(c => {
+        c.style.strokeDashoffset = c.getAttribute("data-hs77-ring-off");
+      });
+      // Smooth lightweight count-up (~25fps interval = 40ms step, 1300ms total)
+      const items = Array.from(document.querySelectorAll("[data-hs77-cu]")).map(el => ({
+        el,
+        target: Number(el.getAttribute("data-hs77-cu")) || 0,
+        pre: el.getAttribute("data-hs77-pre") || ""
+      }));
+      const tStart = Date.now();
+      const dur = 1300;
+      const cuIv = setInterval(() => {
+        const p = Math.min(1, (Date.now() - tStart) / dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        items.forEach(it => {
+          if (document.body.contains(it.el)) {
+            it.el.textContent = it.pre + String(Math.round(it.target * ease));
+          }
+        });
+        if (p >= 1) clearInterval(cuIv);
+      }, 40);
+      _tvHsExtraTimers75.push(cuIv);
+    }, 180));
+  }, 1550));
+
+  // Beat 3 (at 3.15s): Synchronized Stamp Slam + Victory Impact!
+  _tvHsExtraTimers75.push(setTimeout(() => {
+    const st = $("hs75VerdictStamp");
+    if (st) st.classList.add("is-slammed");
+    if (!hasMp3) {
+      hsAudio75.tone(92, 0, 0.45, "sine", 0.16, 42);
+      [523.25, 659.25, 783.99].forEach((f, i) => hsAudio75.tone(f, i * 0.05, 0.9, "triangle", 0.065));
+    }
+  }, 3150));
+}
+
+// --- 3. BABAK 2: SMOOTH PHASE CROSS-FADES + STAGGERED 3D PODIUM RISE ---
+startHs74PodiumSuspenseReveal = function () {
+  clearHs75AllTimers();
+  hsAudio75.stopAll();
+  const hasMp3 = hsAudio75.tryPlayMp3("b2", true);
+  const allIds = ["hs75PhaseRoulette", "hs75PhaseRank3", "hs75PhaseRank2", "hs75PhaseRank1", "hs75PhaseGrandPodium"];
+
+  const transitionTo = (nextId, onShown) => {
+    const activeEl = allIds.map(id => $(id)).find(el => el && !el.classList.contains("hidden") && el.id !== nextId);
+    const commit = () => {
+      allIds.forEach(pid => {
+        const el = $(pid);
+        if (!el) return;
+        el.classList.remove("is-leaving");
+        el.classList.toggle("hidden", pid !== nextId);
+      });
+      if (typeof onShown === "function") onShown();
+    };
+    if (activeEl) {
+      activeEl.classList.add("is-leaving");
+      _tvHsExtraTimers75.push(setTimeout(commit, 260));
+    } else {
+      commit();
+    }
+  };
+
+  transitionTo("hs75PhaseRoulette");
+  const chips = Array.from(document.querySelectorAll(".hs75-r-chip"));
+  let step = 0;
+  const rIv = setInterval(() => {
+    if (!chips.length) return;
+    chips.forEach((c, i) => c.classList.toggle("is-lit", i === (step % chips.length)));
+    if (!hasMp3) hsAudio75.playRouletteTick(step);
+    step++;
+  }, 190);
+  _tvHsExtraTimers75.push(rIv);
+
+  let cursor = 3400;
+  _tvHsExtraTimers75.push(setTimeout(() => clearInterval(rIv), cursor));
+
+  if ($("hs75PhaseRank3")) {
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      transitionTo("hs75PhaseRank3", () => hsAudio75.playPodiumBronzeSilver(false));
+    }, cursor));
+    cursor += 3700;
+  }
+  if ($("hs75PhaseRank2")) {
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      transitionTo("hs75PhaseRank2", () => hsAudio75.playPodiumBronzeSilver(true));
+    }, cursor));
+    cursor += 3900;
+  }
+  _tvHsExtraTimers75.push(setTimeout(() => {
+    transitionTo("hs75PhaseRank1", () => hsAudio75.playChampionFanfare());
+  }, cursor + 350));
+  cursor += 6400;
+
+  _tvHsExtraTimers75.push(setTimeout(() => {
+    transitionTo("hs75PhaseGrandPodium", () => {
+      // Staggered 3D Podium Rise: #3 -> #2 -> #1 Champion!
+      const p3 = document.querySelector(".hs76-3d-pod.is-r3");
+      const p2 = document.querySelector(".hs76-3d-pod.is-r2");
+      const p1 = document.querySelector(".hs76-3d-pod.is-r1");
+      if (p3) _tvHsExtraTimers75.push(setTimeout(() => p3.classList.add("is-risen"), 80));
+      if (p2) _tvHsExtraTimers75.push(setTimeout(() => p2.classList.add("is-risen"), 320));
+      if (p1) _tvHsExtraTimers75.push(setTimeout(() => p1.classList.add("is-risen"), 620));
+    });
+  }, cursor));
+};
+
+// --- 4. BABAK 3: SMOOTH STAGGERED ENTRANCE -> SEAMLESS SPOTLIGHT HANDOFF ---
+startHs75LegendsSpotlight = function () {
+  hsAudio75.playLegendsPad();
+  const row = $("hs75LegendsRow");
+  if (!row) return;
+  const cards = Array.from(row.querySelectorAll(".hs75-mvp-card"));
+  cards.forEach(c => c.classList.remove("is-spot", "is-dim", "is-entered"));
+
+  // Stagger cards smoothly onto the stage
+  cards.forEach((c, i) => {
+    _tvHsExtraTimers75.push(setTimeout(() => c.classList.add("is-entered"), 90 + i * 160));
+  });
+
+  if (cards.length < 2) return;
+  let active = 0;
+  // Activate Spotlight #1 cleanly after entrance finishes
+  _tvHsExtraTimers75.push(setTimeout(() => {
+    cards.forEach((c, i) => {
+      c.classList.toggle("is-spot", i === 0);
+      c.classList.toggle("is-dim", i !== 0);
+    });
+    const iv = setInterval(() => {
+      if (!$("hs75LegendsRow")) { clearInterval(iv); return; }
+      active = (active + 1) % cards.length;
+      cards.forEach((c, i) => {
+        c.classList.toggle("is-spot", i === active);
+        c.classList.toggle("is-dim", i !== active);
+      });
+    }, 3200);
+    _tvHsExtraTimers75.push(iv);
+  }, 950));
+};
+
+// --- 5. BABAK 4: SMOOTH CROSS-FADE + SEQUENTIAL 6-DAY LAMPS -> FAJAR SENİN ---
+startHs75MuhasabahDirector = function () {
+  const root = $("hs75MuhRoot");
+  if (!root) return;
+  const isFirst = root.getAttribute("data-first") === "1";
+  const isLast = root.getAttribute("data-last") === "1";
+  const focusMs = Number(root.getAttribute("data-focus-ms")) || 8000;
+
+  const animateLamps = () => {
+    const lamps = Array.from(root.querySelectorAll(".hs75-lamp"));
+    lamps.forEach((lm, idx) => {
+      _tvHsExtraTimers75.push(setTimeout(() => lm.classList.add("is-lit-in"), 260 + (idx % 6) * 115));
+    });
+  };
+
+  if (isFirst) hsAudio75.playMuhasabahRainNey();
+  let tCursor = 0;
+
+  if (isFirst && $("hs75MuhBlackout")) {
+    document.body.classList.add("hs75-blackout");
+    tCursor = 3900;
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      if ($("hs75MuhBlackout")) $("hs75MuhBlackout").classList.add("is-fading-out");
+    }, tCursor - 450));
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      document.body.classList.remove("hs75-blackout");
+      if ($("hs75MuhBlackout")) $("hs75MuhBlackout").classList.add("hidden");
+      if ($("hs75MuhFocus")) $("hs75MuhFocus").classList.remove("hidden");
+      animateLamps();
+    }, tCursor));
+  } else {
+    animateLamps();
+  }
+
+  if (isLast && $("hs75MuhDawn")) {
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      if ($("hs75MuhFocus")) $("hs75MuhFocus").classList.add("is-fading-out");
+    }, tCursor + focusMs - 450));
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      if ($("hs75MuhFocus")) $("hs75MuhFocus").classList.add("hidden");
+      if ($("hs75MuhDawn")) $("hs75MuhDawn").classList.remove("hidden");
+      hsAudio75.playDawnChord();
+    }, tCursor + focusMs));
+  }
+};
+
+// Re-wire Babak 1 (`hs_score`) to launch runHs77VerdictChoreography() instead of instant static slam!
+const _origShowSlide77 = showCurrentSlide;
+showCurrentSlide = function (resetSub = true, useStinger = true) {
+  const res = _origShowSlide77(resetSub, useStinger);
+  const key = tvSlides[tvSlideIdx];
+  if (key === "hs_score") {
+    // Cancel the old instant 350ms stamp slam from ist75 and run full 3-Beat Verdict Choreography!
+    clearHs75AllTimers();
+    const delay = (!useStinger || tvConfig.animMode === "sabit") ? 40 : 320;
+    _tvHsExtraTimers75.push(setTimeout(runHs77VerdictChoreography, delay));
+  }
+  return res;
+};
+
+
+// ============================================================================
+// v=ist78 SMART TV BRO RELIABILITY, REMOTE SYNC ANTI-PUTUS & SAFE SEGMENT DUYURU
+// 1) Fast Supabase Credential Cache (localStorage + 2KB Range fetch -> zero 1MB stall!)
+// 2) 10s AbortController timeout on tvSbFetch (never freezes in BEKLENİYOR!)
+// 3) WebSocket Activity Watchdog + 8s Lightweight tv_config Remote Poller
+//    (Remote Ders Devam Ediyor, Namaz, Duyuru, Misafir Modu ALWAYS respond in <=8s!)
+// 4) Safe Segment DUYURU Glider (< 2400px texture -> ZERO mobile GPU 4096px blanking!)
+// 5) Hadis Dark Glass Single-Pass Cache (zero double-processing RAM spike!)
+// ============================================================================
+
+// --- 1. FAST CREDENTIAL LOADER + 10s TIMEOUT FETCH ---
+const _SB_CRED_CACHE_KEY_78 = "farukiye_tv_sb_creds_v1";
+
+resolveSupabaseCredentials = async function () {
+  if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
+  // Try cached credentials first for instant 0ms boot on TV Bro!
+  try {
+    const raw = localStorage.getItem(_SB_CRED_CACHE_KEY_78);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.url && parsed.key) {
+        TV_SUPABASE_URL = parsed.url;
+        TV_SUPABASE_ANON_KEY = parsed.key;
+        // Silently verify/refresh in background via 2KB Range request
+        void refreshCredsFromAppJs78(true);
+        return true;
+      }
+    }
+  } catch (_) {}
+  await refreshCredsFromAppJs78(false);
+  return Boolean(TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY);
+};
+
+async function refreshCredsFromAppJs78(silent = false) {
+  const tryParse = (txt) => {
+    const u = txt.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
+    const k = txt.match(/const\s+SUPABASE_ANON_KEY\s*=\s*["']([^"']+)["']/);
+    if (u && u[1] && k && k[1]) {
+      TV_SUPABASE_URL = u[1].trim();
+      TV_SUPABASE_ANON_KEY = k[1].trim();
+      try { localStorage.setItem(_SB_CRED_CACHE_KEY_78, JSON.stringify({ url: TV_SUPABASE_URL, key: TV_SUPABASE_ANON_KEY })); } catch (_) {}
+      return true;
+    }
+    return false;
+  };
+  try {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 8000);
+    // Try 2 KB Range header first (GitHub Pages supports Range -> 500x smaller than 1 MB!)
+    const r = await fetch("app.js?v=ist78", {
+      cache: "no-store",
+      headers: { Range: "bytes=0-2048" },
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    clearTimeout(to);
+    if (r.ok) {
+      const t = await r.text();
+      if (tryParse(t)) return true;
+    }
+  } catch (_) {}
+  if (silent && TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
+  try {
+    const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const to2 = setTimeout(() => { try { ctrl2 && ctrl2.abort(); } catch (_) {} }, 12000);
+    const r2 = await fetch("app.js?v=ist78", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
+    clearTimeout(to2);
+    if (r2.ok) return tryParse(await r2.text());
+  } catch (_) {}
+  return false;
+}
+
+tvSbFetch = async function (path, timeoutMs = 10000) {
+  const root = TV_SUPABASE_URL.replace(/\/+$/, "");
+  const base = root.endsWith("/rest/v1") ? root : `${root}/rest/v1`;
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, timeoutMs);
+  try {
+    const r = await fetch(`${base}${path}`, {
+      cache: "no-store",
+      headers: { apikey: TV_SUPABASE_ANON_KEY, Authorization: `Bearer ${TV_SUPABASE_ANON_KEY}` },
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  } finally {
+    clearTimeout(to);
+  }
+};
+
+// --- 2. WEBSOCKET ACTIVITY WATCHDOG + 8-SECOND FAST REMOTE CONFIG POLLER ---
+let _rtLastActivityMs78 = Date.now();
+let _fastCfgPolling78 = false;
+
+connectRealtimeSocket = function () {
+  if (IS_DEMO_MODE || !TV_SUPABASE_URL || !TV_SUPABASE_ANON_KEY) return;
+  if (rtSocket && (rtSocket.readyState === 0 || rtSocket.readyState === 1)) return;
+  try {
+    const wsUrl = TV_SUPABASE_URL.replace(/^http/, "ws").replace(/\/rest\/v1\/?$/, "") + `/realtime/v1/websocket?apikey=${encodeURIComponent(TV_SUPABASE_ANON_KEY)}&vsn=1.0.0`;
+    const ws = new WebSocket(wsUrl);
+    rtSocket = ws;
+    _rtLastActivityMs78 = Date.now();
+    ws.onopen = () => {
+      _rtLastActivityMs78 = Date.now();
+      ["attendance_logs", "hazirlik_ezber_logs", "tv_config", "hadith_schedules"].forEach((tbl, idx) => {
+        try {
+          ws.send(JSON.stringify({
+            topic: `realtime:public:${tbl}`,
+            event: "phx_join",
+            payload: { config: { broadcast: { self: false }, postgres_changes: [{ event: "*", schema: "public", table: tbl }] } },
+            ref: `r${idx + 1}`
+          }));
+        } catch (_) {}
+      });
+      clearInterval(rtHeartbeatTimer);
+      rtHeartbeatTimer = setInterval(() => {
+        try {
+          if (ws.readyState === 1) {
+            ws.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: "hb" }));
+          }
+        } catch (_) {}
+      }, 20000);
+    };
+    ws.onmessage = (ev) => {
+      _rtLastActivityMs78 = Date.now();
+      try {
+        const msg = JSON.parse(ev.data);
+        if (msg.event === "postgres_changes") {
+          const tbl = msg.payload?.table || "";
+          if (tbl === "tv_config") void pollTvConfigFast78();
+          else void refreshLoop(false, tbl === "attendance_logs" || tbl === "hazirlik_ezber_logs");
+        }
+      } catch (_) {}
+    };
+    ws.onerror = () => {
+      try { ws.close(); } catch (_) {}
+    };
+    ws.onclose = () => {
+      if (rtSocket === ws) rtSocket = null;
+      clearInterval(rtHeartbeatTimer);
+      clearTimeout(rtRetryTimer);
+      rtRetryTimer = setTimeout(connectRealtimeSocket, 6000);
+    };
+  } catch (_) {}
+};
+
+// Detect zombie/half-open WebSocket on TV Bro every 15s -> force reconnect!
+setInterval(() => {
+  if (IS_DEMO_MODE || !tvUnlocked) return;
+  if (!rtSocket) {
+    connectRealtimeSocket();
+    return;
+  }
+  if (Date.now() - _rtLastActivityMs78 > 45000) {
+    try { rtSocket.close(); } catch (_) {}
+    rtSocket = null;
+    connectRealtimeSocket();
+  }
+}, 15000);
+
+window.addEventListener("online", () => {
+  if (IS_DEMO_MODE) return;
+  if (rtSocket) { try { rtSocket.close(); } catch (_) {} rtSocket = null; }
+  connectRealtimeSocket();
+  void pollTvConfigFast78();
+});
+
+// Lightweight 8-second `tv_config` poller (~2 KB): guarantees Remote Ders/Namaz/Duyuru/Misafir ALWAYS apply on TV Bro!
+async function pollTvConfigFast78() {
+  if (IS_DEMO_MODE || !tvUnlocked || _fastCfgPolling78) return;
+  if (!(await resolveSupabaseCredentials())) return;
+  _fastCfgPolling78 = true;
+  try {
+    const rows = await tvSbFetch("/tv_config?id=eq.main&select=*", 6500);
+    if (!Array.isArray(rows) || !rows[0]) return;
+    const badge = $("tvLiveBadge");
+    if (badge) { badge.innerHTML = '<i class="tv-live-dot"></i> CANLI'; badge.classList.remove("is-offline"); }
+
+    const prevSig = getTvConfigSig54();
+    const prevRemoteTs = tvLastRemoteTs50;
+    tvConfig = normalizeTvConfig(rows[0]);
+    const nextSig = getTvConfigSig54();
+
+    // Process immediate remote action commands (Next/Prev/Pause/Refresh/Video)
+    if (tvConfig.remoteCmd && tvConfig.remoteCmd.ts) {
+      const rts = Number(tvConfig.remoteCmd.ts) || 0;
+      if (rts > prevRemoteTs) {
+        tvLastRemoteTs50 = rts;
+        const act = tvConfig.remoteCmd.action;
+        if (act === "next") $("tvNextSlideBtn")?.click();
+        else if (act === "prev") $("tvPrevSlideBtn")?.click();
+        else if (act === "toggle_pause") $("tvPauseBtn")?.click();
+        else if (act === "refresh") showCurrentSlide(false, false);
+        else if (act === "jump_video" && tvConfig.specialVideoUrl) {
+          tvDemoForceMorning50 = false;
+          tvSlides = buildActiveSlidesList(computeAllTvAnalytics());
+          const vIdx = tvSlides.indexOf("video");
+          if (vIdx >= 0) { tvSlideIdx = vIdx; showCurrentSlide(true, true); }
+        }
+      }
+    }
+
+    if (nextSig !== prevSig) {
+      tvConfigSig54 = nextSig;
+      invalidateTvAnalyticsCache75();
+      applyThemeAttributes();
+      updateIst50OverlaysAndModes();
+      updateHeaderClockAndTicker(computeAllTvAnalytics());
+      if (tvConfig.vermediStyle === "classic" || ALL_RED_CONCEPTS_52.includes(tvConfig.redConcept)) {
+        tvActiveConceptKey = getActiveConceptForTour();
+      }
+      if (RACE_MODES.includes(tvConfig.raceMode)) tvActiveRaceMode = tvConfig.raceMode;
+      const curKey = tvSlides[tvSlideIdx] || "";
+      const wantDers = isDersActiveNow58(getBdtNow());
+      const wantHs = isHaftaSonuActiveNow74(getBdtNow());
+      if (wantDers && curKey !== "ders_active") {
+        tvSlideIdx = 0; showCurrentSlide(true, false);
+      } else if (!wantDers && curKey === "ders_active") {
+        tvSlideIdx = 0; showCurrentSlide(true, false);
+      } else if (wantHs && !curKey.startsWith("hs_")) {
+        tvSlideIdx = 0; showCurrentSlide(true, false);
+      } else if (!wantHs && curKey.startsWith("hs_")) {
+        tvSlideIdx = 0; showCurrentSlide(true, false);
+      } else {
+        showCurrentSlide(false, false);
+      }
+    }
+  } catch (_) {
+    // Silent retry next 8s tick
+  } finally {
+    _fastCfgPolling78 = false;
+  }
+}
+
+setInterval(() => { void pollTvConfigFast78(); }, 8000);
+
+// --- 3. SAFE SEGMENT DUYURU ENGINE (ZERO 4096px GPU BLANKING ON HP & TV BRO!) ---
+DEFAULT_TV_CONFIG.tickerCfg = { enabled: true, speed: "normal", includeManevi: true, includeDaily: true };
+
+const _origNormCfg78 = normalizeTvConfig;
+normalizeTvConfig = function (raw) {
+  const out = _origNormCfg78(raw);
+  const en = (raw && raw.enabled_slides && typeof raw.enabled_slides === "object") ? raw.enabled_slides : {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  const tc = (meta.ticker_cfg && typeof meta.ticker_cfg === "object") ? meta.ticker_cfg : {};
+  out.tickerCfg = {
+    enabled: tc.enabled !== false,
+    speed: ["yavas", "normal", "hizli"].includes(String(tc.speed || "")) ? String(tc.speed) : "normal",
+    includeManevi: tc.includeManevi !== false,
+    includeDaily: tc.includeDaily !== false
+  };
+  return out;
+};
+
+const _origGetSig78 = getTvConfigSig54;
+getTvConfigSig54 = function () {
+  return _origGetSig78()
+    + "|" + String(tvConfig.tickerText || "")
+    + "|" + JSON.stringify(tvConfig.tickerCfg || {});
+};
+
+let _tickerItems78 = [];
+let _tickerIdx78 = 0;
+let _tickerTimer78 = null;
+let _tickerRunning78 = false;
+let _tickerSpeedKey78 = "normal";
+
+function buildDuyuruSegments78(an) {
+  const tc = tvConfig.tickerCfg || DEFAULT_TV_CONFIG.tickerCfg;
+  if (tc.enabled === false) return [];
+  const items = [];
+  const sn = tvConfig.specialNotice;
+  if (sn && sn.active && String(sn.message || "").trim() && (!sn.expiresAt || Date.now() < Number(sn.expiresAt))) {
+    items.push(`📢 ${sn.title ? `${sn.title}: ` : ""}${String(sn.message).trim()}`);
+  }
+  if (tvConfig.tickerText && String(tvConfig.tickerText).trim()) {
+    // Split multi-line custom Duyuru into clean individual segments
+    String(tvConfig.tickerText).split(/\r?\n|\s*\|\s*/).map(s => s.trim()).filter(Boolean).forEach(s => {
+      items.push(`✨ ${s}`);
+    });
+  }
+  if (tc.includeManevi !== false && an && an.manevi) {
+    const m = an.manevi;
+    if (m.mevzu) items.push(`🎙️ Çarşamba Manevi Sohbet: ${m.mevzu} (${m.sohbetHoca || "Hoca"})`);
+    if (m.saliHoca) items.push(`📖 Salı Aşır-ı Şerif: ${m.saliHoca}`);
+    if (m.burdeHoca) items.push(`🕌 Perşembe Kaside-i Bürde: ${m.burdeHoca}`);
+    if (m.cumaStudent) items.push(`🌙 Cuma Aşır-ı Şerif: ${m.cumaStudent}${m.cumaGroup ? ` (${m.cumaGroup})` : ""}`);
+  }
+  if (tc.includeDaily !== false && an) {
+    const hafV = Number(an.haf?.verdi) || 0;
+    const hafT = Number(an.haf?.activeTarget ?? an.haf?.total) || (tvStudents || []).length;
+    const hzV = Number(an.hz?.verdi) || 0;
+    const hzT = Number(an.hz?.activeTarget ?? an.hz?.total) || (tvHzStudents || []).length;
+    if (hafT > 0 || hzT > 0) {
+      items.push(`📊 Günlük Durum — Hafızlık: ${hafV}/${hafT}${hzT > 0 ? ` • Hazırlık: ${hzV}/${hzT}` : ""}`);
+    }
+  }
+  if (!items.length) items.push("✨ Jhenaidah Farukiye • Canlı Takip Panosu");
+  return items;
+}
+
+function runNextTickerSegment78() {
+  clearTimeout(_tickerTimer78);
+  const tr = $("tvTickerTrack");
+  const vp = tr ? tr.parentElement : null;
+  const tc = tvConfig.tickerCfg || DEFAULT_TV_CONFIG.tickerCfg;
+  document.body.classList.toggle("tv-ticker-off-78", tc.enabled === false);
+
+  if (!tr || !vp || tc.enabled === false || !_tickerItems78.length) {
+    _tickerRunning78 = false;
+    if (tr) tr.innerHTML = "";
+    return;
+  }
+
+  _tickerRunning78 = true;
+  const txt = _tickerItems78[_tickerIdx78 % _tickerItems78.length];
+  _tickerIdx78 = (_tickerIdx78 + 1) % _tickerItems78.length;
+
+  tr.innerHTML = "";
+  const el = document.createElement("span");
+  el.className = "tv-ticker-item-78";
+  el.textContent = txt;
+  tr.appendChild(el);
+
+  const vpW = Math.max(800, vp.clientWidth || 1380);
+  const elW = Math.min(2400, Math.max(260, el.offsetWidth || (txt.length * 14)));
+  const pxPerSec = tc.speed === "hizli" ? 165 : (tc.speed === "yavas" ? 78 : 118);
+  const totalDist = vpW + elW + 80;
+  const durSec = Math.max(6.5, Math.min(26, totalDist / pxPerSec));
+
+  el.style.setProperty("--tk-dur", `${durSec.toFixed(2)}s`);
+  el.style.transition = "none";
+  el.style.transform = `translate3d(${vpW + 24}px, -50%, 0)`;
+  void el.offsetWidth; // Single clean paint commit for this segment only!
+  el.style.transition = `transform ${durSec.toFixed(2)}s linear`;
+  el.style.transform = `translate3d(${-(elW + 56)}px, -50%, 0)`;
+
+  _tickerTimer78 = setTimeout(runNextTickerSegment78, Math.round(durSec * 1000) + 120);
+}
+
+updateHeaderClockAndTicker = function (an) {
+  const bdt = getBdtNow();
+  setTextIfChanged73("tvDateDisplay", bdt.dateText);
+  setTextIfChanged73("tvClockDisplay", `${bdt.hh}:${bdt.mm}`);
+  updateProgramAndNamazStrip();
+
+  if (an) {
+    const tc = tvConfig.tickerCfg || DEFAULT_TV_CONFIG.tickerCfg;
+    document.body.classList.toggle("tv-ticker-off-78", tc.enabled === false);
+    const nextItems = buildDuyuruSegments78(an);
+    const speedChanged = tc.speed !== _tickerSpeedKey78;
+    _tickerSpeedKey78 = tc.speed;
+    _tickerItems78 = nextItems;
+    // Update queue silently WITHOUT jarring mid-scroll reset unless stopped or speed/visibility changed!
+    if (tc.enabled === false) {
+      clearTimeout(_tickerTimer78);
+      _tickerRunning78 = false;
+      if ($("tvTickerTrack")) $("tvTickerTrack").innerHTML = "";
+    } else if (!_tickerRunning78 || speedChanged) {
+      _tickerIdx78 = 0;
+      runNextTickerSegment78();
+    }
+  }
+};
+
+// --- 4. DEDUPLICATE HADIS DARK GLASS CANVAS PROCESSING (ZERO DOUBLE RAM SPIKE!) ---
+if (typeof applyDarkGlassCanvasToHadisImg52 === "function") {
+  const _origHadisDark78 = applyDarkGlassCanvasToHadisImg52;
+  const _hadisDarkCache78 = new Map();
+  applyDarkGlassCanvasToHadisImg52 = function (imgEl, rawSrc) {
+    if (!imgEl || !rawSrc) return;
+    if (imgEl.dataset.darkDone78 === rawSrc) return;
+    if (_hadisDarkCache78.has(rawSrc)) {
+      imgEl.dataset.darkDone78 = rawSrc;
+      imgEl.src = _hadisDarkCache78.get(rawSrc);
+      return;
+    }
+    imgEl.dataset.darkDone78 = rawSrc;
+    _origHadisDark78(imgEl, rawSrc);
+    setTimeout(() => {
+      if (imgEl && imgEl.src && imgEl.src.startsWith("data:image/")) {
+        _hadisDarkCache78.set(rawSrc, imgEl.src);
+      }
+    }, 600);
+  };
 }

@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist73)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist74)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -535,7 +535,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist73", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist74", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -7992,7 +7992,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist73 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
+// v=ist74 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
 // 1) Hadis Text Size Fix: Guaranteed crisp large Arabic/TR/BN typography on Dark Mushaf Glass
 // 2) 12 Truly Distinct 3D Vocab Layouts matching previews:
 //    - 1+4 Hero-Left + 4-Other-Right (iznik, library, garden -> stack | cosmic, ocean -> 2x2)
@@ -8280,7 +8280,7 @@ startVocabSpotlight63 = function () {
 
 
 // ============================================================================
-// v=ist73 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
+// v=ist74 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
 // 1) Eliminates 1-second double-write flicker on Header & Program/Namaz Strip
 // 2) Full DUYURU Footer Ticker: Özel Duyuru + Çarşamba Sohbet + Salı Aşır +
 //    Perşembe Bürde + Cuma Aşır + Günlük Özet (Seamless continuous loop!)
@@ -8470,3 +8470,674 @@ setInterval(() => {
     }
   }
 }, 5000);
+
+
+// ============================================================================
+// v=ist74 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
+// + 4+1 HEYECANLI BABAK (HOCA FOTO PODİUM • AI HEROİK • AI REFLEKTİF • HS VİDEO)
+// + DERS DEVAM EDİYOR: 15 GERÇEK SANTRİ POSTERİ (3 SANTRİ / OTURUM ROTASYONU)
+// ============================================================================
+
+const HS74_LANG_ORDER = ["tr", "bn", "en"];
+let tvDemoForceHaftaSonu74 = false;
+let tvDemoHsLangPref74 = "auto"; // "auto" | "tr" | "bn" | "en"
+let tvHsLangCycleIdx74 = 0;
+let tvWasHaftaSonu74 = null;
+let tvHsRevealTimers74 = [];
+
+DEFAULT_TV_CONFIG.hsAiMedia = { hero: {}, sad: {}, hoca: {}, dersSlots: [] };
+DEFAULT_TV_CONFIG.hsConfig = {
+  enabled: true,
+  startTime: "14:00",
+  videoEnabled: false,
+  videoTitle: "🏆 Haftanın Büyük Finali • Özel Video",
+  videoUrl: "",
+  videoMuted: false,
+  previewUntil: 0
+};
+
+const _origNormalizeTvConfig74 = normalizeTvConfig;
+normalizeTvConfig = function (raw) {
+  const out = _origNormalizeTvConfig74(raw);
+  const c = raw || {};
+  const en = (c.enabled_slides && typeof c.enabled_slides === "object") ? c.enabled_slides : {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+
+  const mRaw = (meta.hs_ai_media && typeof meta.hs_ai_media === "object") ? meta.hs_ai_media : {};
+  out.hsAiMedia = {
+    hero: (mRaw.hero && typeof mRaw.hero === "object") ? mRaw.hero : {},
+    sad: (mRaw.sad && typeof mRaw.sad === "object") ? mRaw.sad : {},
+    hoca: (mRaw.hoca && typeof mRaw.hoca === "object") ? mRaw.hoca : {},
+    dersSlots: Array.isArray(mRaw.dersSlots) ? mRaw.dersSlots : []
+  };
+
+  const hc = (meta.hs_config && typeof meta.hs_config === "object") ? meta.hs_config : {};
+  out.hsConfig = {
+    enabled: hc.enabled !== false,
+    startTime: /^\d{1,2}:\d{2}$/.test(String(hc.startTime || "")) ? String(hc.startTime) : "14:00",
+    videoEnabled: Boolean(hc.videoEnabled),
+    videoTitle: String(hc.videoTitle || "🏆 Haftanın Büyük Finali • Özel Video").trim(),
+    videoUrl: String(hc.videoUrl || "").trim(),
+    videoMuted: Boolean(hc.videoMuted),
+    previewUntil: Number(hc.previewUntil) || 0
+  };
+  return out;
+};
+
+// Local Saturday Isha (Yatsı) time in seconds from calcJhenaidahWeekendPrayers
+function getSaturdayLocalIshaSec74(bdt) {
+  try {
+    const list = calcJhenaidahWeekendPrayers(bdt.y, bdt.m + 1, bdt.d);
+    const yatsi = list.find(x => x.name === "Yatsı") || list[list.length - 1];
+    if (yatsi && yatsi.time) return parseHhMmToSec(yatsi.time);
+  } catch (_) {}
+  return 19 * 3600 + 30 * 60;
+}
+
+function isHaftaSonuActiveNow74(bdt) {
+  if (tvDemoForceHaftaSonu74) return true;
+  if (IS_DEMO_MODE) return false;
+  const hc = tvConfig.hsConfig || DEFAULT_TV_CONFIG.hsConfig;
+  if (hc.previewUntil && Date.now() < hc.previewUntil) return true;
+  if (hc.enabled === false) return false;
+  if (bdt.dow !== 6) return false; // Strictly Saturday!
+  const startSec = parseHhMmToSec(hc.startTime || "14:00");
+  const ishaSec = getSaturdayLocalIshaSec74(bdt);
+  return bdt.secs >= startSec && bdt.secs < ishaSec;
+}
+
+// Saturday after local Isha (+ 15 min Namaz screen) -> immediately enter Sleep / Rest Screen!
+const _origIsSleep74 = isSleepWindowNow50;
+isSleepWindowNow50 = function (bdt) {
+  if (tvDemoForceHaftaSonu74) return false;
+  if (!IS_DEMO_MODE && bdt.dow === 6 && tvConfig.hsConfig && tvConfig.hsConfig.enabled !== false) {
+    const hc = tvConfig.hsConfig;
+    if (!(hc.previewUntil && Date.now() < hc.previewUntil)) {
+      const ishaEndSec = getSaturdayLocalIshaSec74(bdt) + 900; // 15 min after Isha adhan
+      if (bdt.secs >= ishaEndSec) return true;
+    }
+  }
+  return _origIsSleep74(bdt);
+};
+
+// 3-Language Dictionary (TR • BN • EN) — Rotates cleanly per complete cycle!
+const HS74_I18N = {
+  tr: {
+    badge: "🇹🇷 TÜRKÇE • HAFTA SONU FİNALİ",
+    modePill: "HAFTA SONU ÖZEL",
+    b1Kicker: "BABAK 1 • HAFTANIN BÜYÜK FİNALİ",
+    b1Title: "BU HAFTANIN GENEL PERFORMANS SONUÇLARI",
+    b1Sub: "Pazartesi – Cumartesi tüm derslerin heyecan verici haftalık bilançosu",
+    hafLabel: "HAFIZLIK BÖLÜMÜ",
+    hzLabel: "HAZIRLIK EZBER",
+    vsPrev: "Geçen Haftaya Göre",
+    verdi: "Verdi",
+    vermedi: "Vermedi",
+    zeroStars: "%100 Sıfır Zayiat Yıldız",
+    b2Kicker: "BABAK 2 • ŞAMPİYONLUK PODYUMU",
+    b2Title: "HAFTANIN EN BAŞARILI GRUPLARI VE HOCALARI",
+    b2Sub: "3. sıradan şampiyonluğa doğru nefes kesen grup sıralaması",
+    rank3: "🥉 3. SIRA",
+    rank2: "🥈 2. SIRA",
+    rank1: "👑 HAFTANIN ŞAMPİYONU",
+    hocaLbl: "Grup Hocası",
+    b3Kicker: "BABAK 3 • ŞEREF KÜRSÜSÜ",
+    b3Title: "%100 SIFIR ZAYİAT • HAFTANIN KAHRAMANLARI",
+    b3Sub: "Hafta boyunca tek bir ders bile kaçırmayan azimli hafızlarımız",
+    b3Empty: "Bu hafta sıfır zayiat yıldızları hazırlanıyor",
+    mileRibbon: "🎉 BU HAFTA CÜZ / TUR ATLAYANLAR:",
+    b4Kicker: "BABAK 4 • HAFTANIN MUHASEBESİ VE DİRİLİŞ",
+    b4Title: "PAZARTESİ DAHA GÜÇLÜ DÖNME VAKTİ!",
+    b4Sub: "Bu hafta eksik kalan derslerimizi telafi edip yeni haftaya zirveden başlayalım",
+    b4Quote: "“Her yeni hafta, Allah’ın izniyle yeniden ayağa kalkmak ve Kur’an’a daha sıkı sarılmak için bir fırsattır.”",
+    b4Miss: "Eksik Ders",
+    b4AllOk: "ELHAMDÜLİLLAH • BU HAFTA EKSİK VEREN YOK!",
+    b5Title: "HAFTA SONU ÖZEL KAPANIŞ VİDEOSU"
+  },
+  bn: {
+    badge: "🇧🇩 বাংলা • সাপ্তাহিক মহা-ফাইনাল",
+    modePill: "সাপ্তাহিক বিশেষ পর্ব",
+    b1Kicker: "পর্ব ১ • সাপ্তাহিক ফলাফল ঘোষণা",
+    b1Title: "এই সপ্তাহের সার্বিক পড়া ও অগ্রগতির ফলাফল",
+    b1Sub: "সোমবার থেকে শনিবার পর্যন্ত সারা সপ্তাহের সবকের চূড়ান্ত হিসাব",
+    hafLabel: "হিফজ বিভাগ",
+    hzLabel: "হাজিরলিক (ইজবার)",
+    vsPrev: "গত সপ্তাহের তুলনায়",
+    verdi: "সবক দিয়েছে",
+    vermedi: "সবক দেয়নি",
+    zeroStars: "১০০% শতভাগ সফল তারকা",
+    b2Kicker: "পর্ব ২ • চ্যাম্পিয়ন গ্রুপ ও উস্তাদ পডিয়াম",
+    b2Title: "সপ্তাহের সেরা গ্রুপ এবং সম্মানিত শ্রেণি শিক্ষকবৃন্দ",
+    b2Sub: "তৃতীয় স্থান থেকে চ্যাম্পিয়নশিপ পর্যন্ত রোমাঞ্চকর ফলাফল",
+    rank3: "🥉 ৩য় স্থান",
+    rank2: "🥈 ২য় স্থান",
+    rank1: "👑 সপ্তাহের চ্যাম্পিয়ন",
+    hocaLbl: "গ্রুপ উস্তাদ",
+    b3Kicker: "পর্ব ৩ • গৌরবময় তারকা মঞ্চ",
+    b3Title: "১০০% শতভাগ সফল • সপ্তাহের সেরা হিফজ বীরগণ",
+    b3Sub: "যারা পুরো সপ্তাহে একটি সবকও মিস করেনি — মাশাআল্লাহ!",
+    b3Empty: "এই সপ্তাহের তারকা তালিকা প্রস্তুত হচ্ছে",
+    mileRibbon: "🎉 এই সপ্তাহে নতুন পারা / তুর অর্জনকারী:",
+    b4Kicker: "পর্ব ৪ • আত্মসমালোচনা ও ঘুরে দাঁড়ানোর আহ্বান",
+    b4Title: "আগামী সোমবার নতুন উদ্যমে ফিরে আসার পালা!",
+    b4Sub: "এই সপ্তাহের ঘাটতি কাটিয়ে নতুন সপ্তাহে আরও দৃঢ় মনোযোগ দিয়ে শুরু করি",
+    b4Quote: "“প্রতিটি নতুন সপ্তাহ আল্লাহর রহমতে আবার ঘুরে দাঁড়ানোর এবং কুরআনকে আরও দৃঢ়ভাবে আঁকড়ে ধরার সুবর্ণ সুযোগ।”",
+    b4Miss: "সবক বাকি",
+    b4AllOk: "আলহামদুলিল্লাহ • এই সপ্তাহে কারও সবক বাকি নেই!",
+    b5Title: "সাপ্তাহিক ফাইনাল বিশেষ ভিডিও"
+  },
+  en: {
+    badge: "🇬🇧 ENGLISH • WEEKEND GRAND FINALE",
+    modePill: "WEEKEND SPECIAL",
+    b1Kicker: "ACT 1 • WEEKLY GRAND FINALE",
+    b1Title: "THIS WEEK'S OVERALL ACHIEVEMENT REPORT",
+    b1Sub: "Full Monday–Saturday thrilling wrap-up of Hifz & Hazırlık progress",
+    hafLabel: "HAFIZLIK DIVISION",
+    hzLabel: "HAZIRLIK EZBER",
+    vsPrev: "vs Last Week",
+    verdi: "Completed",
+    vermedi: "Missed",
+    zeroStars: "100% Zero-Miss Stars",
+    b2Kicker: "ACT 2 • CHAMPIONSHIP PODIUM",
+    b2Title: "TOP PERFORMING GROUPS & RESPECTED TEACHERS",
+    b2Sub: "Suspenseful countdown from 3rd place to our Weekly Champions",
+    rank3: "🥉 3RD PLACE",
+    rank2: "🥈 2ND PLACE",
+    rank1: "👑 WEEKLY CHAMPIONS",
+    hocaLbl: "Group Teacher",
+    b3Kicker: "ACT 3 • HALL OF HEROES",
+    b3Title: "100% ZERO-MISS • HEROES OF THE WEEK",
+    b3Sub: "Dedicated students who completed every single lesson without a miss",
+    b3Empty: "Preparing this week's zero-miss heroes",
+    mileRibbon: "🎉 WEEKLY JUZ / TUR MILESTONES:",
+    b4Kicker: "ACT 4 • REFLECTION & MONDAY COMEBACK",
+    b4Title: "TIME TO RISE STRONGER THIS MONDAY!",
+    b4Sub: "Let us turn this week's missed lessons into determination for the new week",
+    b4Quote: "“Every new week is a fresh gift from Allah to rise stronger and hold closer to the Noble Qur'an.”",
+    b4Miss: "Missed",
+    b4AllOk: "ALHAMDULILLAH • ZERO MISSED LESSONS THIS WEEK!",
+    b5Title: "WEEKEND FINALE SPECIAL VIDEO"
+  }
+};
+
+function getActiveHsLang74() {
+  if (IS_DEMO_MODE && tvDemoHsLangPref74 !== "auto" && HS74_I18N[tvDemoHsLangPref74]) {
+    return tvDemoHsLangPref74;
+  }
+  return HS74_LANG_ORDER[tvHsLangCycleIdx74 % HS74_LANG_ORDER.length];
+}
+
+// Compute Weekly Grand Finale analytics (this week vs previous week, group rankings with Hoca info, stars & muhasabah!)
+function computeHaftaSonuAnalytics74(an) {
+  const curMon = an.weekMon;
+  const curEnd = addDaysISO(curMon, 5); // Mon..Sat
+  const prevMon = addDaysISO(curMon, -7);
+  const prevEnd = addDaysISO(prevMon, 5);
+
+  const hafMap = new Map();
+  (tvLogs || []).forEach(l => { if (l.date && l.sid) hafMap.set(`${l.date}__${l.sid}`, l.status); });
+  const hzMap = new Map();
+  (tvHzLogs || []).forEach(l => { if (l.date && l.sid) hzMap.set(`${l.date}__${l.sid}`, l.status); });
+
+  function sumRange(list, map, monISO, endISO, isHz) {
+    let v = 0, n = 0;
+    list.forEach(st => {
+      const gid = isHz ? (st.group || "HAZIRLIK") : st.group;
+      let d = monISO;
+      while (d <= endISO) {
+        if (!isHolidayForGroup(gid, d)) {
+          const status = map.get(`${d}__${st.id}`) || "";
+          if (isVerdi(status)) v++;
+          else if (isVermedi(status)) n++;
+        }
+        d = addDaysISO(d, 1);
+      }
+    });
+    const tot = v + n;
+    return { v, n, tot, pct: tot > 0 ? Math.round((v / tot) * 100) : 0 };
+  }
+
+  const curHaf = sumRange(tvStudents || [], hafMap, curMon, curEnd, false);
+  const prevHaf = sumRange(tvStudents || [], hafMap, prevMon, prevEnd, false);
+  const curHz = sumRange(tvHzStudents || [], hzMap, curMon, curEnd, true);
+  const prevHz = sumRange(tvHzStudents || [], hzMap, prevMon, prevEnd, true);
+
+  const hafDelta = (curHaf.tot > 0 && prevHaf.tot > 0) ? (curHaf.pct - prevHaf.pct) : null;
+  const hzDelta = (curHz.tot > 0 && prevHz.tot > 0) ? (curHz.pct - prevHz.pct) : null;
+
+  const media = tvConfig.hsAiMedia || DEFAULT_TV_CONFIG.hsAiMedia;
+  const grpBoard = (an.raceStandings || []).map(r => {
+    const gObj = (tvGroups || []).find(g => g.id === r.id) || {};
+    return {
+      id: r.id,
+      title: r.title || gObj.title || r.id,
+      leader: gObj.leader || "Hoca",
+      pct: Number(r.pct) || 0,
+      verdi: Number(r.verdi) || 0,
+      hocaPhoto: (media.hoca && media.hoca[r.id]) || ""
+    };
+  }).sort((a, b) => (b.pct - a.pct) || (b.verdi - a.verdi));
+
+  const stars = (an.weeklyStars || []).map(st => ({
+    ...st,
+    aiHeroUrl: (media.hero && media.hero[st.id]) || st.photoUrl || ""
+  }));
+
+  const muhasabah = (an.weeklyFlagged || []).map(st => ({
+    ...st,
+    aiSadUrl: (media.sad && media.sad[st.id]) || st.photoUrl || ""
+  })).sort((a, b) => (b.weeklyVermedi - a.weeklyVermedi) || (b.streak - a.streak));
+
+  const weekMilestones = (Array.isArray(tvConfig.juzMilestones) ? tvConfig.juzMilestones : [])
+    .filter(m => m && m.dateISO && m.dateISO >= curMon)
+    .slice(-6);
+
+  return { curHaf, prevHaf, hafDelta, curHz, prevHz, hzDelta, grpBoard, stars, muhasabah, weekMilestones };
+}
+
+function clearHs74RevealTimers() {
+  tvHsRevealTimers74.forEach(t => clearTimeout(t));
+  tvHsRevealTimers74 = [];
+}
+
+// --- ACT 1: WEEKLY SCORE & PREVIOUS-WEEK COMPARISON ---
+function renderHsAct1Score74(an, hs, L) {
+  const fmtD = (d) => d === null ? "—" : `${d >= 0 ? "▲ +" : "▼ "}${d}%`;
+  const renderDivCard = (title, cur, prev, delta, isHz) => {
+    const circ = 2 * Math.PI * 66;
+    const off = (circ * (1 - cur.pct / 100)).toFixed(1);
+    const dCls = delta === null ? "" : (delta >= 0 ? "is-up" : "is-down");
+    return `<div class="hs74-div-card ${isHz ? "is-hz" : ""}">
+      <div class="hs74-div-kicker">${esc(title)}</div>
+      <div class="hs74-div-body">
+        <div class="hs74-ring-wrap">
+          <svg viewBox="0 0 160 160" class="hs74-ring-svg">
+            <circle cx="80" cy="80" r="66" class="hs74-ring-bg"></circle>
+            <circle cx="80" cy="80" r="66" class="hs74-ring-fg ${isHz ? "is-hz" : ""}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off}"></circle>
+          </svg>
+          <div class="hs74-ring-val" data-countup="${cur.pct}" data-prefix="%">%${cur.pct}</div>
+        </div>
+        <div class="hs74-div-metrics">
+          <div class="hs74-delta-pill ${dCls}">${esc(L.vsPrev)}: <strong>${esc(fmtD(delta))}</strong> ${prev.tot > 0 ? `(%${prev.pct})` : ""}</div>
+          <div class="hs74-stat-grid">
+            <div class="hs74-stat-box is-ok"><span>${esc(L.verdi)}</span><strong data-countup="${cur.v}">${cur.v}</strong></div>
+            <div class="hs74-stat-box is-no"><span>${esc(L.vermedi)}</span><strong data-countup="${cur.n}">${cur.n}</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  };
+
+  return {
+    totalPages: 1,
+    durMs: 17000,
+    slideMode: "stars",
+    confetti: true,
+    redzone: false,
+    stinger: L.modePill,
+    html: `<div class="tv-slide-wrap hs74-stage">
+      <div class="hs74-head">
+        <div>
+          <div class="hs74-kicker">${esc(L.b1Kicker)}</div>
+          <div class="hs74-title">${esc(L.b1Title)}</div>
+          <div class="hs74-sub">${esc(L.b1Sub)}</div>
+        </div>
+        <span class="hs74-lang-pill">${esc(L.badge)}</span>
+      </div>
+
+      <div class="hs74-act1-grid">
+        ${renderDivCard(L.hafLabel, hs.curHaf, hs.prevHaf, hs.hafDelta, false)}
+        ${renderDivCard(L.hzLabel, hs.curHz, hs.prevHz, hs.hzDelta, true)}
+      </div>
+
+      <div class="hs74-act1-footer-strip">
+        <div class="hs74-foot-chip">🌟 <strong>${hs.stars.length}</strong> ${esc(L.zeroStars)}</div>
+        <div class="hs74-foot-chip">📅 ${esc(an.weekRange || "")}</div>
+        <div class="hs74-foot-chip">🏆 ${esc(hs.grpBoard[0] ? `${hs.grpBoard[0].title} (%${hs.grpBoard[0].pct})` : "—")}</div>
+      </div>
+    </div>`
+  };
+}
+
+// --- ACT 2: SUSPENSEFUL GROUP CHAMPION REVEAL + HOCA PHOTOS + GRAND PODIUM ---
+function renderHsAct2Groups74(an, hs, L) {
+  const top3 = hs.grpBoard.slice(0, 3);
+  const rest = hs.grpBoard.slice(3);
+  const ordered = [];
+  if (top3[1]) ordered.push({ g: top3[1], rank: 2, cls: "is-r2", lbl: L.rank2, step: "2" });
+  if (top3[0]) ordered.push({ g: top3[0], rank: 1, cls: "is-r1", lbl: L.rank1, step: "1" });
+  if (top3[2]) ordered.push({ g: top3[2], rank: 3, cls: "is-r3", lbl: L.rank3, step: "3" });
+
+  return {
+    totalPages: 1,
+    durMs: 21000,
+    slideMode: "stars",
+    confetti: true,
+    redzone: false,
+    stinger: L.b2Kicker,
+    html: `<div class="tv-slide-wrap hs74-stage">
+      <div class="hs74-head">
+        <div>
+          <div class="hs74-kicker">${esc(L.b2Kicker)}</div>
+          <div class="hs74-title">${esc(L.b2Title)}</div>
+          <div class="hs74-sub">${esc(L.b2Sub)}</div>
+        </div>
+        <span class="hs74-lang-pill">${esc(L.badge)}</span>
+      </div>
+
+      <div id="hs74PodiumArena" class="hs74-podium-arena">
+        ${ordered.map(({ g, cls, lbl, step }) => `
+          <div class="hs74-pod-col ${cls} is-await" data-hs-reveal="${step}">
+            <div class="hs74-pod-badge">${esc(lbl)}</div>
+            <div class="hs74-hoca-frame">
+              ${g.hocaPhoto
+                ? `<img src="${esc(g.hocaPhoto)}" alt="${esc(g.leader)}" />`
+                : `<div class="tv-coin-avatar">${esc(getInitials(g.leader || g.title))}</div>`}
+            </div>
+            <div class="hs74-pod-grp">${esc(g.title)}</div>
+            <div class="hs74-pod-hoca">${esc(L.hocaLbl)}: ${esc(g.leader)}</div>
+            <div class="hs74-pod-score">%${g.pct}</div>
+            <div class="hs74-pod-sub">✅ ${g.verdi} ${esc(L.verdi)}</div>
+            <div class="hs74-pod-pedestal">${step}</div>
+          </div>
+        `).join("")}
+      </div>
+
+      ${rest.length ? `<div class="hs74-other-grps">
+        ${rest.map((g, i) => `<span class="hs74-other-chip">#${i + 4} <strong>${esc(g.title)}</strong> (${esc(g.leader)}) • %${g.pct}</span>`).join("")}
+      </div>` : ""}
+    </div>`
+  };
+}
+
+function startHs74PodiumSuspenseReveal() {
+  clearHs74RevealTimers();
+  const arena = $("hs74PodiumArena");
+  if (!arena) return;
+  const reveal = (stepNum, chimeKind) => {
+    const el = arena.querySelector(`[data-hs-reveal="${stepNum}"]`);
+    if (el) {
+      el.classList.remove("is-await");
+      el.classList.add("is-revealed");
+      if (chimeKind) playSoftChime50(chimeKind);
+    }
+  };
+  // Suspenseful cadence: #3 at 0.7s -> #2 at 3.2s -> #1 GRAND CHAMPION at 6.4s!
+  tvHsRevealTimers74.push(setTimeout(() => reveal("3", "gentle"), 700));
+  tvHsRevealTimers74.push(setTimeout(() => reveal("2", "podium"), 3200));
+  tvHsRevealTimers74.push(setTimeout(() => {
+    reveal("1", "celebrate");
+    if (typeof triggerMorningGoldSparkBurst58 === "function") triggerMorningGoldSparkBurst58(true);
+  }, 6400));
+}
+
+// --- ACT 3: %100 ZERO-MISS HEROES (AI HEROIC PORTRAITS + CÜZ/TUR MILESTONES) ---
+function renderHsAct3Stars74(an, hs, L, subPage) {
+  const list = hs.stars;
+  const perPage = 6;
+  const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+  const slice = list.slice((subPage % totalPages) * perPage, ((subPage % totalPages) + 1) * perPage);
+
+  return {
+    totalPages,
+    durMs: 16000,
+    slideMode: "stars",
+    confetti: list.length > 0,
+    redzone: false,
+    stinger: L.b3Kicker,
+    html: `<div class="tv-slide-wrap hs74-stage">
+      <div class="hs74-head">
+        <div>
+          <div class="hs74-kicker">${esc(L.b3Kicker)}</div>
+          <div class="hs74-title">${esc(L.b3Title)}</div>
+          <div class="hs74-sub">${esc(L.b3Sub)}</div>
+        </div>
+        <span class="hs74-lang-pill">${esc(L.badge)}${totalPages > 1 ? ` • ${(subPage % totalPages) + 1}/${totalPages}` : ""}</span>
+      </div>
+
+      ${slice.length ? `<div class="hs74-hero-grid">
+        ${slice.map((st, idx) => `<div class="hs74-hero-card tv-stagger-left" style="--d:${idx * 90}ms;">
+          <div class="hs74-hero-photo">
+            ${st.aiHeroUrl
+              ? `<img src="${esc(st.aiHeroUrl)}" alt="${esc(st.name)}" />`
+              : `<div class="tv-coin-avatar">${esc(getInitials(st.name))}</div>`}
+            <span class="hs74-hero-star-tag">★ %100</span>
+          </div>
+          <div class="hs74-hero-meta">
+            <div class="hs74-hero-name">${esc(st.name)}</div>
+            <div class="hs74-hero-grp">${esc(st.groupTitle)} • ${st.daysVerdi} ${esc(L.verdi)}</div>
+          </div>
+        </div>`).join("")}
+      </div>` : `<div class="tv-center-state"><div class="tv-center-title">🌟 ${esc(L.b3Empty)}</div></div>`}
+
+      ${hs.weekMilestones.length ? `<div class="hs74-mile-ribbon">
+        <strong>${esc(L.mileRibbon)}</strong>
+        ${hs.weekMilestones.map(m => `<span class="hs74-mile-chip">${esc(m.name)} • ${esc(m.label)}</span>`).join("")}
+      </div>` : ""}
+    </div>`
+  };
+}
+
+// --- ACT 4: CINEMATIC MUHASABAH & COMEBACK STAGE (AI REFLECTIVE PORTRAITS • HIDDEN IN GUEST MODE!) ---
+function renderHsAct4Muhasabah74(an, hs, L, subPage) {
+  const list = hs.muhasabah;
+  const perPage = 6;
+  const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+  const slice = list.slice((subPage % totalPages) * perPage, ((subPage % totalPages) + 1) * perPage);
+
+  return {
+    totalPages,
+    durMs: 17000,
+    slideMode: "redzone",
+    concept: "storm",
+    confetti: false,
+    redzone: list.length > 0,
+    isRed: true,
+    stinger: L.b4Kicker,
+    html: `<div class="tv-slide-wrap hs74-stage hs74-muhasabah-stage">
+      <div class="hs74-head">
+        <div>
+          <div class="hs74-kicker is-muh">${esc(L.b4Kicker)}</div>
+          <div class="hs74-title is-muh">${esc(L.b4Title)}</div>
+          <div class="hs74-sub">${esc(L.b4Sub)}</div>
+        </div>
+        <span class="hs74-lang-pill is-muh">${esc(L.badge)}${totalPages > 1 ? ` • ${(subPage % totalPages) + 1}/${totalPages}` : ""}</span>
+      </div>
+
+      ${slice.length ? `<div class="hs74-muh-grid">
+        ${slice.map((st, idx) => `<div class="hs74-muh-card tv-stagger-left" style="--d:${idx * 95}ms;">
+          <div class="hs74-muh-photo">
+            ${st.aiSadUrl
+              ? `<img src="${esc(st.aiSadUrl)}" alt="${esc(st.name)}" />`
+              : `<div class="tv-coin-avatar is-crimson">${esc(getInitials(st.name))}</div>`}
+            <span class="hs74-muh-miss-tag">${st.weeklyVermedi}x ${esc(L.b4Miss)}</span>
+          </div>
+          <div class="hs74-muh-info">
+            <div class="hs74-muh-name">${esc(st.name)}</div>
+            <div class="hs74-muh-grp">${esc(st.groupTitle)}</div>
+            ${st.missedDays && st.missedDays.length ? `<div class="hs74-muh-days">${esc(st.missedDays.join(" • "))}</div>` : ""}
+          </div>
+        </div>`).join("")}
+      </div>` : `<div class="tv-center-state" style="border-color:#34d399;"><div class="tv-center-title" style="color:#6ee7b7;">${esc(L.b4AllOk)}</div></div>`}
+
+      <div class="hs74-muh-quote">${esc(L.b4Quote)}</div>
+    </div>`
+  };
+}
+
+// --- ACT 5: DEDICATED HAFTA SONU SPECIAL VIDEO (OPTIONAL ON/OFF) ---
+function renderHsAct5Video74(L) {
+  const hc = tvConfig.hsConfig || DEFAULT_TV_CONFIG.hsConfig;
+  const url = String(hc.videoUrl || "").trim();
+  const title = hc.videoTitle || L.b5Title;
+  const muted = Boolean(hc.videoMuted);
+  return {
+    totalPages: 1,
+    durMs: 300000,
+    slideMode: "stars",
+    confetti: true,
+    redzone: false,
+    isVideo: true,
+    stinger: L.b5Title,
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico">${ICONS.play}</span><span>${esc(title)}</span></div>
+        <span id="tvVideoLivePill" class="tv-slide-pill">${esc(L.badge)}</span>
+      </div>
+      <div class="tv-video-theater">
+        <div class="tv-video-frame-52">
+          <video id="tvSpecialVideoEl" src="${esc(url)}" autoplay playsinline ${muted ? "muted" : ""}></video>
+          <span class="tv-video-sound-pill">${muted ? "🔇 Sessiz" : "🔊 Sesli"}</span>
+          <div class="tv-video-bar-wrap">
+            <span id="tvVideoTimeLbl" class="tv-video-time-lbl">00:00 / --:--</span>
+            <div class="tv-video-prog-rail"><div id="tvVideoProgFill" class="tv-video-prog-fill"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+}
+
+// --- WIRE HAFTA SONU EXCLUSIVE PLAYLIST INTO buildActiveSlidesList, renderSlideHtml & showCurrentSlide ---
+const _origBuildSlides74 = buildActiveSlidesList;
+buildActiveSlidesList = function (an) {
+  if (getActiveHolidayInfo62(an.bdt).active) return ["holiday_day"];
+  if (isHaftaSonuActiveNow74(an.bdt)) {
+    const seq = ["hs_score", "hs_groups", "hs_stars"];
+    if (!tvConfig.guestMode) seq.push("hs_muhasabah");
+    const hc = tvConfig.hsConfig || DEFAULT_TV_CONFIG.hsConfig;
+    if (hc.videoEnabled && hc.videoUrl) seq.push("hs_video");
+    return seq;
+  }
+  return _origBuildSlides74(an);
+};
+
+const _origRenderSlide74 = renderSlideHtml;
+renderSlideHtml = function (key, an, subPage) {
+  if (key && key.startsWith("hs_")) {
+    const langKey = getActiveHsLang74();
+    const L = HS74_I18N[langKey] || HS74_I18N.tr;
+    const hs = computeHaftaSonuAnalytics74(an);
+    if (key === "hs_score") return renderHsAct1Score74(an, hs, L);
+    if (key === "hs_groups") return renderHsAct2Groups74(an, hs, L);
+    if (key === "hs_stars") return renderHsAct3Stars74(an, hs, L, subPage);
+    if (key === "hs_muhasabah") return renderHsAct4Muhasabah74(an, hs, L, subPage);
+    if (key === "hs_video") return renderHsAct5Video74(L);
+  }
+  return _origRenderSlide74(key, an, subPage);
+};
+
+let _lastHsTourCount74 = -1;
+const _origShowSlide74 = showCurrentSlide;
+showCurrentSlide = function (resetSub = true, useStinger = true) {
+  clearHs74RevealTimers();
+  // Rotate language cleanly every full Hafta Sonu cycle (TR -> BN -> EN)
+  if (tvSlides && tvSlides[0] === "hs_score" && tvTourCount !== _lastHsTourCount74) {
+    if (_lastHsTourCount74 >= 0) tvHsLangCycleIdx74 = (tvHsLangCycleIdx74 + 1) % HS74_LANG_ORDER.length;
+    _lastHsTourCount74 = tvTourCount;
+  }
+  const res = _origShowSlide74(resetSub, useStinger);
+  const key = tvSlides[tvSlideIdx];
+  const delay = (!useStinger || tvConfig.animMode === "sabit") ? 60 : 350;
+  if (key === "hs_groups") {
+    tvHsRevealTimers74.push(setTimeout(startHs74PodiumSuspenseReveal, delay));
+  } else if (key === "hs_video") {
+    clearTimeout(tvSlideTimer);
+    setTimeout(attachCinemaVideoController52, delay);
+  }
+  return res;
+};
+
+// Transition automatically into/out of Hafta Sonu at 14:00 & at Local Isha!
+const _origUpdateOverlays74 = updateIst50OverlaysAndModes;
+updateIst50OverlaysAndModes = function () {
+  _origUpdateOverlays74();
+  const bdt = getBdtNow();
+  const nowHs = isHaftaSonuActiveNow74(bdt);
+  if (!tvUnlocked) return;
+  if (tvWasHaftaSonu74 !== null && nowHs !== tvWasHaftaSonu74) {
+    tvWasHaftaSonu74 = nowHs;
+    tvSlideIdx = 0;
+    tvHsLangCycleIdx74 = 0;
+    showCurrentSlide(true, true);
+  } else if (tvWasHaftaSonu74 === null) {
+    tvWasHaftaSonu74 = nowHs;
+  }
+};
+
+// ============================================================================
+// PART 2: DERS DEVAM EDİYOR — 15 REAL SANTRI POSTERS (ROTATING PER CLASS SESSION!)
+// ============================================================================
+function resolveActiveDersSantriPoster74(bdt) {
+  const media = tvConfig.hsAiMedia || DEFAULT_TV_CONFIG.hsAiMedia;
+  const uploaded = (media.dersSlots || [])
+    .map((sl, idx) => ({ slotNum: idx + 1, url: String(sl?.url || "").trim(), names: Array.isArray(sl?.names) ? sl.names.filter(Boolean) : [] }))
+    .filter(x => Boolean(x.url));
+  if (!uploaded.length) return null;
+
+  // Deterministic session index across days: 8 sessions/day -> 15 posters rotate evenly every ~2 active days!
+  const daySeed = Math.floor(Date.UTC(bdt.y, bdt.m, bdt.d) / 86400000);
+  const st = computeDersScheduleState58(bdt);
+  const slotIdx = (st.activeSlot && Number(st.activeSlot.slotIdx)) ? (Number(st.activeSlot.slotIdx) - 1) : 0;
+  const pickIdx = ((daySeed * 8 + slotIdx) % uploaded.length + uploaded.length) % uploaded.length;
+  return { ...uploaded[pickIdx], pos: pickIdx + 1, totalUploaded: uploaded.length };
+}
+
+function applyDersSantriPosterBg74(bdt) {
+  const thKey = document.body.getAttribute("data-ders-theme") || "";
+  const isDers = document.body.getAttribute("data-slide-mode") === "ders";
+  const poster = (isDers && thKey === "santri") ? resolveActiveDersSantriPoster74(bdt) : null;
+  if (poster) {
+    document.body.style.setProperty("--tv-ders-custom-poster-74", `url("${poster.url}")`);
+    document.body.classList.add("has-ders-custom-poster-74");
+    const pill = $("tvDersThemePill58");
+    if (pill) {
+      const lbl = poster.names.length
+        ? `🕌 ${poster.names.join(" • ")} (${poster.pos}/${poster.totalUploaded})`
+        : `🕌 SANTRİ POSTERİ ${poster.pos}/${poster.totalUploaded}`;
+      setTextIfChanged73("tvDersThemePill58", lbl);
+    }
+  } else {
+    document.body.classList.remove("has-ders-custom-poster-74");
+    document.body.style.removeProperty("--tv-ders-custom-poster-74");
+  }
+}
+
+const _origRenderDers74 = renderDersActiveSlide58;
+renderDersActiveSlide58 = function (an) {
+  const out = _origRenderDers74(an);
+  setTimeout(() => applyDersSantriPosterBg74(an.bdt || getBdtNow()), 30);
+  return out;
+};
+
+const _origTickDers74 = tickDersStageInPlace58;
+tickDersStageInPlace58 = function () {
+  _origTickDers74();
+  applyDersSantriPosterBg74(getBdtNow());
+};
+
+// Include hsConfig & hsAiMedia in config signature so Realtime updates from Yönetici reflect instantly!
+const _origGetSig74 = getTvConfigSig54;
+getTvConfigSig54 = function () {
+  return _origGetSig74() + "|" + JSON.stringify(tvConfig.hsConfig || {}) + "|" + JSON.stringify((tvConfig.hsAiMedia && tvConfig.hsAiMedia.dersSlots) || []);
+};
+
+// Demo Bar Controls for 🏆 Hafta Sonu + Language Preview
+if (IS_DEMO_MODE) {
+  $("demoHaftaSonuBtn74")?.addEventListener("click", () => {
+    tvDemoForceHaftaSonu74 = !tvDemoForceHaftaSonu74;
+    tvDemoForceDers58 = false;
+    tvDemoForceHoliday62 = false;
+    tvDemoForceMorning50 = false;
+    $("demoHaftaSonuBtn74")?.classList.toggle("is-on", tvDemoForceHaftaSonu74);
+    $("demoDersBtn")?.classList.remove("is-on");
+    $("demoHolidayBtn")?.classList.remove("is-on");
+    $("demoMorningBtn")?.classList.remove("is-on");
+    tvSlideIdx = 0;
+    showCurrentSlide(true, true);
+  });
+  $("demoHsLangSel74")?.addEventListener("change", (e) => {
+    tvDemoHsLangPref74 = e.target.value || "auto";
+    if (tvDemoForceHaftaSonu74) showCurrentSlide(false, false);
+  });
+}

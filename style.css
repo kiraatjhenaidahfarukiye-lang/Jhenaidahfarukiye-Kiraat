@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist63)
+   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist64)
    ========================================================================== */
 :root,
 body[data-theme="iznik"] {
@@ -7536,7 +7536,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist63 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
+   v=ist64 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
    ========================================================================== */
 .tv-rem-ders-box {
   padding: 12px 13px;
@@ -7610,13 +7610,13 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   color: #fffdf7;
 }
 
-/* v=ist63: Pazar / Tatil Remote Box Subtle Accent */
+/* v=ist64: Pazar / Tatil Remote Box Subtle Accent */
 .tv-rem-ders-box.is-hol-62 {
   background: linear-gradient(145deg, rgba(14, 42, 52, 0.88), rgba(6, 20, 34, 0.94));
   border-color: rgba(52, 211, 153, 0.45);
 }
 
-/* v=ist63: Vocab 3D Concept Remote Box */
+/* v=ist64: Vocab 3D Concept Remote Box */
 .tv-rem-ders-box.is-vocab-63 {
   background: linear-gradient(145deg, rgba(12, 34, 68, 0.88), rgba(6, 16, 36, 0.94));
   border-color: rgba(56, 189, 248, 0.45);
@@ -7624,7 +7624,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist63 / ist64 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
+   v=ist64 / ist64 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
    ========================================================================== */
 .wa-caption-box-64 {
   margin: 8px 0 4px;
@@ -7742,7 +7742,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist63 / ist65 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
+   v=ist64 / ist65 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
    ========================================================================== */
 .subpage-head { position: relative; z-index: 4; }
 .acc-btn.is-daimi-feat-65 {
@@ -8122,7 +8122,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist63 / ist66 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
+   v=ist64 / ist66 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
    ========================================================================== */
 .sig66-block {
   background: #fffdf7;
@@ -8221,7 +8221,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist63 / ist67 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
+   v=ist64 / ist67 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
    ========================================================================== */
 .yon-sub-pills.hidden,
 #yonSubSwitchPills.hidden,
@@ -8282,7 +8282,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist63 / ist68 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
+   v=ist64 / ist68 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
    ========================================================================== */
 /* Ensure ← Ana Sayfa is NEVER obscured by top-right sun/cloud seasonal ornaments */
 .subpage-head { position: relative; z-index: 12 !important; }
@@ -8727,7 +8727,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 
 
 /* ==========================================================================
-   v=ist63 / ist69 PAZAR & TATİL ERİŞİM KAPATMA KARTI + GRAFİK MADİNG BUTONU
+   v=ist64 / ist69 PAZAR & TATİL ERİŞİM KAPATMA KARTI + GRAFİK MADİNG BUTONU
    ========================================================================== */
 .dash69-mading-cta-row {
   margin: -4px 0 13px;
@@ -8849,7 +8849,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 
 
 /* ==========================================================================
-   v=ist63 / ist70 İŞLEMLER REORGANIZATION + 20:00 REMINDER + QUEUE PILL
+   v=ist64 / ist70 İŞLEMLER REORGANIZATION + 20:00 REMINDER + QUEUE PILL
    ========================================================================== */
 .isl70-queue-strip {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -8923,7 +8923,7 @@ body[data-season="gunesli"] #pageHome .btn-pdf-mading::after {
 
 
 /* ==========================================================================
-   v=ist63 / ist73 COMPREHENSIVE LAYERING & DOCK CENTERING FIX
+   v=ist64 / ist74 COMPREHENSIVE LAYERING & DOCK CENTERING FIX
    1) .home-bottom-dock: Reset left:50% & translateX(-50%) so sticky dock is
       100% centered and aligned on Desktop, Tablet, and Mobile (zero shift, zero overlap!)
    2) ALL 10 Seasonal Themes (kis, yagmur, yaz, gece, seher, deniz, ayaz,
@@ -9003,4 +9003,207 @@ body[data-season] .subpage-shell::before,
 body[data-season] .subpage-shell::after {
   z-index: 0 !important;
   opacity: 0.22 !important;
+}
+
+
+/* ==========================================================================
+   v=ist64 / ist74 HAFTA SONU AI GALERİ & 15 DERS POSTERİ YÖNETİM STÜDYOSU
+   ========================================================================== */
+#yoneticiTabTv[data-tv-sub="hs_ai"] .tv-sec-content:not(.tv-sub-hs_ai) { display: none !important; }
+#yoneticiTabTv[data-tv-sub="hs_ai"] #saveTvConfigBtn { margin-top: 8px; }
+
+.hs74-subtabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  background: #ece5d2;
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+.hs74-subtab {
+  border: none;
+  border-radius: 9px;
+  padding: 7px 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #334155;
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hs74-subtab.active {
+  background: linear-gradient(135deg, #0a2640, #12436b);
+  color: #fde68a;
+  box-shadow: 0 3px 10px rgba(10, 38, 64, 0.24);
+}
+.hs74-prog-strip {
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #0a2640, #133c61);
+  color: #fde68a;
+  font-size: 0.77rem;
+  font-weight: 800;
+  margin-bottom: 9px;
+  text-align: center;
+}
+.hs74-batch-box,
+.hs74-vid-box {
+  background: #fffdf7;
+  border: 1.5px solid #d9c593;
+  border-radius: 14px;
+  padding: 10px 11px;
+  margin-bottom: 10px;
+}
+.hs74-batch-head {
+  font-size: 0.78rem;
+  color: #0a2640;
+  margin-bottom: 7px;
+}
+.hs74-batch-controls {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.hs74-batch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+.hs74-batch-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #ffffff;
+  border: 1.3px solid #dfd1ad;
+  border-radius: 12px;
+  padding: 7px 9px;
+}
+.hs74-batch-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1.5px solid #c7993b;
+  flex-shrink: 0;
+  background: #0f172a;
+}
+.hs74-filter-row {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.hs74-fbtn {
+  border: 1.3px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  border-radius: 99px;
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.hs74-fbtn.active {
+  background: #0a2640;
+  color: #fde68a;
+  border-color: #c7993b;
+}
+.hs74-st-list,
+.hs74-hoca-list,
+.hs74-ders15-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.hs74-st-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #ffffff;
+  border: 1.3px solid #e5d8b8;
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+.hs74-st-row.is-both-ok {
+  border-color: #86efac;
+  background: #f7fef9;
+}
+.hs74-st-info { min-width: 0; flex: 1; }
+.hs74-st-name { font-size: 0.82rem; font-weight: 900; color: #0a2640; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hs74-st-grp { font-size: 0.68rem; font-weight: 700; color: #64748b; }
+.hs74-slot-pair { display: flex; gap: 6px; flex-shrink: 0; }
+.hs74-mini-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 9px;
+  border: 1.3px solid #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.69rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.hs74-mini-slot.is-ok {
+  background: #ecfdf5;
+  border-color: #34d399;
+  color: #065f46;
+}
+.hs74-mini-slot img {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.hs74-poster-card {
+  background: #ffffff;
+  border: 1.4px solid #dfd1ad;
+  border-radius: 14px;
+  padding: 10px;
+}
+.hs74-poster-card.is-ready {
+  border-color: #34d399;
+  background: #f8fffb;
+}
+.hs74-poster-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.hs74-poster-thumb {
+  width: 96px;
+  height: 54px;
+  border-radius: 9px;
+  object-fit: cover;
+  border: 1.5px solid #c7993b;
+  background: #0a2640;
+  color: #fde68a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.hs74-poster-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.hs74-pick3-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.hs74-pick3-row select {
+  font-size: 0.72rem;
+  padding: 5px 4px;
+  border-radius: 8px;
 }

@@ -2276,8 +2276,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist73 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist73";
+      ? `Jhenaidah Farukiye • v.ist74 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist74";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10792,7 +10792,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist73", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist74", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12948,7 +12948,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist73): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist74): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13205,7 +13205,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist73)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist74)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13271,7 +13271,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist73) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist74) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13405,7 +13405,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist73)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist74)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -15794,7 +15794,7 @@ openYoneticiBentoSection50 = function (secKey) {
     setYoneticiTab("tv");
     if (pills) {
       pills.classList.remove("hidden");
-      pills.innerHTML = `<button type="button" class="yon-sub-pill-btn active" data-tvsub="hadis">📜 Hadis</button><button type="button" class="yon-sub-pill-btn" data-tvsub="vocab">🔤 Kelime</button><button type="button" class="yon-sub-pill-btn" data-tvsub="gal">📸 Galeri</button><button type="button" class="yon-sub-pill-btn" data-tvsub="video">🎬 Video</button>`;
+      pills.innerHTML = `<button type="button" class="yon-sub-pill-btn active" data-tvsub="hadis">📜 Hadis</button><button type="button" class="yon-sub-pill-btn" data-tvsub="vocab">🔤 Kelime</button><button type="button" class="yon-sub-pill-btn" data-tvsub="gal">📸 Galeri</button><button type="button" class="yon-sub-pill-btn" data-tvsub="video">🎬 Video</button><button type="button" class="yon-sub-pill-btn" data-tvsub="hs_ai">🌟 Hafta Sonu AI</button>`;
     }
   } else if (secKey === "groups_holiday") {
     setYoneticiTab("gruplar");
@@ -17365,7 +17365,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist73</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist74</span>
       </div>
     </div>
   </div>`;
@@ -22029,5 +22029,646 @@ if ($("hafizlikOzetPosterBtn70")) {
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = "🖼️ Özet Foto & WA (4:5)"; }
     }
+  });
+}
+
+
+// ============================================================================
+// v=ist74 HAFTA SONU AI GALERİ (44 SANTRİ + HOCA + 15 DERS POSTERİ + ÖZEL VİDEO)
+// - Supabase Storage `tv-media` direct upload (auto-compressed crisp JPEG)
+// - Cara 2 Batch Face-to-Name Matcher (Zero file renaming, zero duplicates!)
+// - Auto-detection of uploaded vs missing photos per student, Hoca, & 15 Ders Slots
+// - Dedicated Hafta Sonu Video + 10-min TV Live Preview Override
+// ============================================================================
+let hs74ActiveSubTab = "ai_st";
+let hs74FilterMode = "all";
+let hs74BatchItems = []; // [{ uid, file, thumbUrl, studentId }]
+
+function getAllActiveStudentsForHs74() {
+  const out = [];
+  const hafGrps = getHafizlikGroups();
+  hafGrps.forEach(g => {
+    getStudentsByGroup(g.id).forEach(s => {
+      out.push({ id: String(s.id), name: String(s.name || ""), groupId: g.id, groupTitle: g.title || g.id, isHz: false, photoUrl: s.photoUrl || "" });
+    });
+  });
+  const hzGrps = getHazirlikGroups().length ? getHazirlikGroups() : [{ id: "HAZIRLIK", title: "Hazırlık" }];
+  hazirlikStudents.forEach(h => {
+    const gid = getHazirlikEffectiveGroupIdForStudent(h) || hzGrps[0].id;
+    const g = hzGrps.find(x => x.id === gid) || hzGrps[0];
+    out.push({ id: String(h.id), name: String(h.name || ""), groupId: gid, groupTitle: (g && g.title) || "Hazırlık", isHz: true, photoUrl: h.photoUrl || "" });
+  });
+  return out;
+}
+
+function getHsMediaStore74() {
+  ensureTvMetaHydrated45();
+  const meta = tvAdminConfig.enabled_slides._meta;
+  if (!meta.hs_ai_media || typeof meta.hs_ai_media !== "object") {
+    meta.hs_ai_media = { hero: {}, sad: {}, hoca: {}, dersSlots: [] };
+  }
+  const st = meta.hs_ai_media;
+  if (!st.hero || typeof st.hero !== "object") st.hero = {};
+  if (!st.sad || typeof st.sad !== "object") st.sad = {};
+  if (!st.hoca || typeof st.hoca !== "object") st.hoca = {};
+  if (!Array.isArray(st.dersSlots)) st.dersSlots = [];
+  while (st.dersSlots.length < 15) {
+    st.dersSlots.push({ url: "", studentIds: ["", "", ""], names: [] });
+  }
+  return st;
+}
+
+function getHsConfigStore74() {
+  ensureTvMetaHydrated45();
+  const meta = tvAdminConfig.enabled_slides._meta;
+  if (!meta.hs_config || typeof meta.hs_config !== "object") {
+    meta.hs_config = {
+      enabled: true,
+      startTime: "14:00",
+      videoEnabled: false,
+      videoTitle: "🏆 Haftanın Büyük Finali • Özel Video",
+      videoUrl: "",
+      videoMuted: false,
+      previewUntil: 0
+    };
+  }
+  return meta.hs_config;
+}
+
+function compressImageFileToJpegBlob74(file, maxW = 900, maxH = 900, quality = 0.86) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Dosya okunamadı"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Görsel çözümlenemedi"));
+      img.onload = () => {
+        try {
+          const nw = img.naturalWidth || 800, nh = img.naturalHeight || 800;
+          const ratio = Math.min(1, maxW / nw, maxH / nh);
+          const w = Math.max(40, Math.round(nw * ratio));
+          const h = Math.max(40, Math.round(nh * ratio));
+          const cv = document.createElement("canvas");
+          cv.width = w; cv.height = h;
+          const ctx = cv.getContext("2d");
+          ctx.fillStyle = "#0a192f";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          cv.toBlob(blob => {
+            if (blob) resolve(blob);
+            else reject(new Error("JPEG oluşturulamadı"));
+          }, "image/jpeg", quality);
+        } catch (err) { reject(err); }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadBlobToTvMediaBucket74(objPath, blob, contentType = "image/jpeg") {
+  if (!isSupabaseConfigured()) throw new Error("Supabase ayarlanmamış");
+  const baseRoot = SUPABASE_URL.replace(/\/+$/, "").replace(/\/rest\/v1\/?$/, "");
+  const cleanPath = String(objPath || "").replace(/^\/+/, "");
+  const upUrl = `${baseRoot}/storage/v1/object/tv-media/${cleanPath}`;
+  const resp = await fetch(upUrl, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      "Content-Type": contentType,
+      "x-upsert": "true"
+    },
+    body: blob
+  });
+  if (!resp.ok) {
+    throw new Error(`tv-media yükleme hatası (HTTP ${resp.status}). Önce supabase_patch_tv_media_bucket.sql dosyasını çalıştırın.`);
+  }
+  return `${baseRoot}/storage/v1/object/public/tv-media/${cleanPath}?v=${Date.now()}`;
+}
+
+async function persistHsMeta74(okMsg) {
+  if (typeof persistTvConfigSafe45 === "function" && isSupabaseConfigured()) {
+    await persistTvConfigSafe45(tvAdminConfig);
+    if (okMsg) showToast(okMsg);
+  }
+}
+
+function safeIdSlug74(raw) {
+  return String(raw || "item").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 48);
+}
+
+// --- RENDER TAB 1: AI SANTRİ CHECKLIST + CARA 2 BATCH FACE MATCHER ---
+function renderHs74BatchMatcher() {
+  const wrap = $("hs74BatchQueueWrap");
+  const box = $("hs74BatchCardsBox");
+  if (!wrap || !box) return;
+  if (!hs74BatchItems.length) {
+    wrap.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+  wrap.classList.remove("hidden");
+  const kind = ($("hs74BatchKindSel")?.value === "sad") ? "sad" : "hero";
+  const media = getHsMediaStore74();
+  const allSt = getAllActiveStudentsForHs74();
+  const pickedIds = new Set(hs74BatchItems.map(x => x.studentId).filter(Boolean));
+
+  // Group students by groupTitle for fast selection
+  const grpOrder = [];
+  const byGrp = new Map();
+  allSt.forEach(s => {
+    if (!byGrp.has(s.groupTitle)) { byGrp.set(s.groupTitle, []); grpOrder.push(s.groupTitle); }
+    byGrp.get(s.groupTitle).push(s);
+  });
+
+  box.innerHTML = hs74BatchItems.map((it, idx) => {
+    const optsHtml = `<option value="">-- Yüzün Sahibini Seçin --</option>` + grpOrder.map(gt => {
+      const members = byGrp.get(gt).filter(s => s.id === it.studentId || !pickedIds.has(s.id));
+      if (!members.length) return "";
+      return `<optgroup label="${escHtml(gt)}">` + members.map(s => {
+        const hasAlready = Boolean(media[kind][s.id]);
+        return `<option value="${escHtml(s.id)}" ${it.studentId === s.id ? "selected" : ""}>${escHtml(s.name)}${hasAlready ? " (Güncelle)" : " (Eksik)"}</option>`;
+      }).join("") + `</optgroup>`;
+    }).join("");
+
+    return `<div class="hs74-batch-row">
+      <img src="${it.thumbUrl}" alt="" class="hs74-batch-thumb" />
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:0.68rem;font-weight:700;color:#64748b;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">#${idx + 1} • ${escHtml(it.file.name)}</div>
+        <select data-hs74-batch-sel="${escHtml(it.uid)}" style="width:100%;font-size:0.78rem;padding:5px 7px;">${optsHtml}</select>
+      </div>
+      <button type="button" class="hadis-mini-btn" data-hs74-batch-del="${escHtml(it.uid)}" title="Kaldır">✕</button>
+    </div>`;
+  }).join("");
+
+  const readyCnt = hs74BatchItems.filter(x => Boolean(x.studentId)).length;
+  if ($("hs74BatchUploadBtn")) {
+    $("hs74BatchUploadBtn").textContent = `⬆️ Eşleştirilenleri Yükle (${readyCnt}/${hs74BatchItems.length})`;
+  }
+}
+
+function renderHs74StudentChecklist() {
+  const box = $("hs74StudentChecklist");
+  const prog = $("hs74AiProgressBar");
+  if (!box) return;
+  const media = getHsMediaStore74();
+  const allSt = getAllActiveStudentsForHs74();
+  const heroCnt = allSt.filter(s => Boolean(media.hero[s.id])).length;
+  const sadCnt = allSt.filter(s => Boolean(media.sad[s.id])).length;
+  if (prog) {
+    prog.textContent = `🌟 AI Heroik: ${heroCnt}/${allSt.length}  •  🌧️ AI Reflektif: ${sadCnt}/${allSt.length}`;
+  }
+  if ($("hs74GlobalBadge")) {
+    $("hs74GlobalBadge").textContent = `🌟 ${heroCnt}/${allSt.length} • 🌧️ ${sadCnt}/${allSt.length}`;
+  }
+
+  const q = normName($("hs74SearchInp")?.value || "");
+  const filtered = allSt.filter(s => {
+    const hOk = Boolean(media.hero[s.id]);
+    const sOk = Boolean(media.sad[s.id]);
+    if (hs74FilterMode === "missing" && hOk && sOk) return false;
+    if (hs74FilterMode === "done" && !(hOk && sOk)) return false;
+    if (q && !normName(s.name).includes(q) && !normName(s.groupTitle).includes(q)) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    box.innerHTML = `<div class="privacy-mini-note" style="text-align:center;padding:14px;">Bu filtrede talebe bulunamadı.</div>`;
+    return;
+  }
+
+  box.innerHTML = filtered.map(s => {
+    const hUrl = media.hero[s.id] || "";
+    const sUrl = media.sad[s.id] || "";
+    return `<div class="hs74-st-row ${hUrl && sUrl ? "is-both-ok" : ""}">
+      <div class="hs74-st-info">
+        <div class="hs74-st-name">${escHtml(s.name)}</div>
+        <div class="hs74-st-grp">${escHtml(s.groupTitle)}</div>
+      </div>
+      <div class="hs74-slot-pair">
+        <button type="button" class="hs74-mini-slot ${hUrl ? "is-ok" : ""}" data-hs74-one-up="hero" data-hs74-sid="${escHtml(s.id)}" title="AI Heroik yükle/değiştir">
+          ${hUrl ? `<img src="${escHtml(hUrl)}" alt="" />✅` : "❌"} Heroik
+        </button>
+        <button type="button" class="hs74-mini-slot ${sUrl ? "is-ok" : ""}" data-hs74-one-up="sad" data-hs74-sid="${escHtml(s.id)}" title="AI Reflektif yükle/değiştir">
+          ${sUrl ? `<img src="${escHtml(sUrl)}" alt="" />✅` : "❌"} Reflektif
+        </button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// --- RENDER TAB 2: HOCA PHOTOS ---
+function renderHs74HocaList() {
+  const box = $("hs74HocaList");
+  if (!box) return;
+  const media = getHsMediaStore74();
+  const allGrps = [...getHafizlikGroups(), ...getHazirlikGroups()];
+  if (!allGrps.length) {
+    box.innerHTML = `<div class="privacy-mini-note">Henüz grup tanımlanmamış.</div>`;
+    return;
+  }
+  box.innerHTML = allGrps.map(g => {
+    const url = media.hoca[g.id] || "";
+    return `<div class="hs74-st-row ${url ? "is-both-ok" : ""}">
+      <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+        ${url
+          ? `<img src="${escHtml(url)}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #c7993b;flex-shrink:0;" />`
+          : `<div style="width:44px;height:44px;border-radius:50%;background:#0a2640;color:#fde68a;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0;">👨‍🏫</div>`}
+        <div style="min-width:0;">
+          <div class="hs74-st-name">${escHtml(g.title || g.id)}</div>
+          <div class="hs74-st-grp">Hoca: ${escHtml(g.leader || "-")} • ${url ? "✅ Fotoğraf Yüklü" : "❌ Eksik"}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:5px;flex-shrink:0;">
+        <button type="button" class="st-btn" data-hs74-hoca-up="${escHtml(g.id)}" style="padding:5px 9px;font-size:0.74rem;">📷 ${url ? "Değiştir" : "Yükle"}</button>
+        ${url ? `<button type="button" class="hadis-mini-btn" data-hs74-hoca-del="${escHtml(g.id)}">🗑️</button>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// --- RENDER TAB 3: 15 POSTER DERS (3 SANTRİ TAP PICKER) ---
+function renderHs74Ders15Grid() {
+  const box = $("hs74Ders15Grid");
+  const sum = $("hs74Ders15Summary");
+  if (!box) return;
+  const media = getHsMediaStore74();
+  const allSt = getAllActiveStudentsForHs74();
+  const stById = new Map(allSt.map(s => [s.id, s]));
+
+  const assignedElsewhere = new Map(); // sid -> slotIdx (0..14)
+  media.dersSlots.forEach((sl, idx) => {
+    (sl.studentIds || []).forEach(sid => {
+      if (sid) assignedElsewhere.set(sid, idx);
+    });
+  });
+
+  const uploadedCnt = media.dersSlots.filter(sl => Boolean(sl && sl.url)).length;
+  if (sum) {
+    sum.textContent = `🕌 Poster: ${uploadedCnt}/15 Yüklü  •  👥 Atanan Talebe: ${assignedElsewhere.size}/${allSt.length}`;
+  }
+
+  box.innerHTML = media.dersSlots.map((sl, idx) => {
+    const sids = Array.isArray(sl.studentIds) ? [sl.studentIds[0] || "", sl.studentIds[1] || "", sl.studentIds[2] || ""] : ["", "", ""];
+    const renderSel = (pos) => {
+      const curId = sids[pos];
+      return `<select data-hs74-slot-pick="${idx}" data-hs74-slot-pos="${pos}">
+        <option value="">Santri ${pos + 1}</option>
+        ${allSt.map(s => {
+          const usedAt = assignedElsewhere.has(s.id) && assignedElsewhere.get(s.id) !== idx;
+          return `<option value="${escHtml(s.id)}" ${curId === s.id ? "selected" : ""}>${usedAt ? "✓ " : ""}${escHtml(s.name)} (${escHtml(s.groupTitle)})</option>`;
+        }).join("")}
+      </select>`;
+    };
+    const namesPreview = sids.map(id => (stById.get(id) && stById.get(id).name) || "").filter(Boolean).join(" • ");
+
+    return `<div class="hs74-poster-card ${sl.url ? "is-ready" : ""}">
+      <div class="hs74-poster-top">
+        <div class="hs74-poster-thumb">${sl.url ? `<img src="${escHtml(sl.url)}" alt="" />` : `Slot ${idx + 1}`}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:0.84rem;font-weight:900;color:#0a2640;">🕌 Slot ${idx + 1} ${sl.url ? "✅ Yüklü" : "⏳ Boş"}</div>
+          <div style="font-size:0.69rem;font-weight:700;color:#64748b;margin-top:2px;">${namesPreview ? escHtml(namesPreview) : "3 talebe seçin (TV köşesinde gösterilir)"}</div>
+        </div>
+        <div style="display:flex;gap:5px;flex-shrink:0;">
+          <button type="button" class="st-btn" data-hs74-poster-up="${idx}" style="padding:5px 9px;font-size:0.73rem;">📷 ${sl.url ? "Değiştir" : "Yükle"}</button>
+          ${sl.url ? `<button type="button" class="hadis-mini-btn" data-hs74-poster-del="${idx}">🗑️</button>` : ""}
+        </div>
+      </div>
+      <div class="hs74-pick3-row">
+        ${renderSel(0)}
+        ${renderSel(1)}
+        ${renderSel(2)}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// --- RENDER TAB 4: HAFTA SONU CONFIG & DEDICATED VIDEO ---
+function populateHs74ConfigFields() {
+  const cfg = getHsConfigStore74();
+  if ($("hs74EnabledChk")) $("hs74EnabledChk").checked = cfg.enabled !== false;
+  if ($("hs74StartTimeInp")) $("hs74StartTimeInp").value = cfg.startTime || "14:00";
+  if ($("hs74VideoEnabledChk")) $("hs74VideoEnabledChk").checked = Boolean(cfg.videoEnabled);
+  if ($("hs74VideoTitleInp")) $("hs74VideoTitleInp").value = cfg.videoTitle || "🏆 Haftanın Büyük Finali • Özel Video";
+  if ($("hs74VideoUrlInp")) $("hs74VideoUrlInp").value = cfg.videoUrl || "";
+  if ($("hs74VideoMutedChk")) $("hs74VideoMutedChk").checked = Boolean(cfg.videoMuted);
+}
+
+function renderHs74StudioAll() {
+  renderHs74StudentChecklist();
+  renderHs74BatchMatcher();
+  renderHs74HocaList();
+  renderHs74Ders15Grid();
+  populateHs74ConfigFields();
+}
+
+// Hook into Yönetici TV sub-pill switch so opening 🌟 Hafta Sonu AI immediately hydrates!
+if ($("yonSubSwitchPills")) {
+  $("yonSubSwitchPills").addEventListener("click", (e) => {
+    const btn = e.target.closest('[data-tvsub="hs_ai"]');
+    if (btn) renderHs74StudioAll();
+  });
+}
+
+// Sub-tab switcher inside 🌟 Hafta Sonu AI
+document.addEventListener("click", (e) => {
+  const stTab = e.target.closest("[data-hs74-tab]");
+  if (stTab) {
+    hs74ActiveSubTab = stTab.getAttribute("data-hs74-tab") || "ai_st";
+    document.querySelectorAll("[data-hs74-tab]").forEach(b => b.classList.toggle("active", b === stTab));
+    if ($("hs74PaneAiSt")) $("hs74PaneAiSt").classList.toggle("hidden", hs74ActiveSubTab !== "ai_st");
+    if ($("hs74PaneHoca")) $("hs74PaneHoca").classList.toggle("hidden", hs74ActiveSubTab !== "hoca");
+    if ($("hs74PaneDers15")) $("hs74PaneDers15").classList.toggle("hidden", hs74ActiveSubTab !== "ders15");
+    if ($("hs74PaneVideoCfg")) $("hs74PaneVideoCfg").classList.toggle("hidden", hs74ActiveSubTab !== "video_cfg");
+    renderHs74StudioAll();
+    return;
+  }
+  const fBtn = e.target.closest("[data-hs74-filter]");
+  if (fBtn) {
+    hs74FilterMode = fBtn.getAttribute("data-hs74-filter") || "all";
+    document.querySelectorAll("[data-hs74-filter]").forEach(b => b.classList.toggle("active", b === fBtn));
+    renderHs74StudentChecklist();
+    return;
+  }
+});
+
+if ($("hs74SearchInp")) $("hs74SearchInp").addEventListener("input", renderHs74StudentChecklist);
+if ($("hs74BatchKindSel")) $("hs74BatchKindSel").addEventListener("change", renderHs74BatchMatcher);
+
+// Cara 2: Multi-file select -> preview faces + auto-match if filename happens to contain name!
+if ($("hs74BatchFileInp")) {
+  $("hs74BatchFileInp").addEventListener("change", (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const allSt = getAllActiveStudentsForHs74();
+    const used = new Set(hs74BatchItems.map(x => x.studentId).filter(Boolean));
+    files.forEach((file, i) => {
+      const fnNorm = normName(file.name.replace(/\.[^.]+$/, ""));
+      let autoId = "";
+      if (fnNorm.length >= 3) {
+        const hit = allSt.find(s => !used.has(s.id) && (fnNorm.includes(normName(s.name)) || normName(s.name).split(" ").some(w => w.length >= 4 && fnNorm.includes(w))));
+        if (hit) { autoId = hit.id; used.add(hit.id); }
+      }
+      hs74BatchItems.push({
+        uid: "b74_" + Date.now() + "_" + i,
+        file,
+        thumbUrl: URL.createObjectURL(file),
+        studentId: autoId
+      });
+    });
+    renderHs74BatchMatcher();
+    e.target.value = "";
+  });
+}
+
+if ($("hs74BatchCardsBox")) {
+  $("hs74BatchCardsBox").addEventListener("change", (e) => {
+    const sel = e.target.closest("[data-hs74-batch-sel]");
+    if (!sel) return;
+    const uid = sel.getAttribute("data-hs74-batch-sel");
+    const it = hs74BatchItems.find(x => x.uid === uid);
+    if (it) {
+      it.studentId = sel.value || "";
+      renderHs74BatchMatcher();
+    }
+  });
+  $("hs74BatchCardsBox").addEventListener("click", (e) => {
+    const del = e.target.closest("[data-hs74-batch-del]");
+    if (!del) return;
+    const uid = del.getAttribute("data-hs74-batch-del");
+    const idx = hs74BatchItems.findIndex(x => x.uid === uid);
+    if (idx >= 0) {
+      try { URL.revokeObjectURL(hs74BatchItems[idx].thumbUrl); } catch (_) {}
+      hs74BatchItems.splice(idx, 1);
+      renderHs74BatchMatcher();
+    }
+  });
+}
+
+if ($("hs74BatchCancelBtn")) {
+  $("hs74BatchCancelBtn").addEventListener("click", () => {
+    hs74BatchItems.forEach(x => { try { URL.revokeObjectURL(x.thumbUrl); } catch (_) {} });
+    hs74BatchItems = [];
+    renderHs74BatchMatcher();
+  });
+}
+
+if ($("hs74BatchUploadBtn")) {
+  $("hs74BatchUploadBtn").addEventListener("click", async () => {
+    const ready = hs74BatchItems.filter(x => Boolean(x.studentId));
+    if (!ready.length) { showToast("⚠️ Önce en az bir fotoğraf için talebe ismi seçin."); return; }
+    const kind = ($("hs74BatchKindSel")?.value === "sad") ? "sad" : "hero";
+    const folder = kind === "sad" ? "ai-sad" : "ai-hero";
+    const btn = $("hs74BatchUploadBtn");
+    if (btn) btn.disabled = true;
+    const media = getHsMediaStore74();
+    let okCount = 0;
+
+    try {
+      for (let i = 0; i < ready.length; i++) {
+        const it = ready[i];
+        if (btn) btn.textContent = `⏳ Yükleniyor ${i + 1}/${ready.length}...`;
+        const blob = await compressImageFileToJpegBlob74(it.file, 800, 960, 0.86);
+        const pubUrl = await uploadBlobToTvMediaBucket74(`${folder}/${safeIdSlug74(it.studentId)}.jpg`, blob, "image/jpeg");
+        media[kind][it.studentId] = pubUrl;
+        okCount++;
+      }
+      await persistHsMeta74(`✅ ${okCount} adet AI ${kind === "sad" ? "Reflektif" : "Heroik"} fotoğraf yüklendi!`);
+      // Keep only unmatched items if any remain
+      const doneUids = new Set(ready.map(x => x.uid));
+      hs74BatchItems = hs74BatchItems.filter(x => {
+        if (doneUids.has(x.uid)) { try { URL.revokeObjectURL(x.thumbUrl); } catch (_) {} return false; }
+        return true;
+      });
+      renderHs74StudioAll();
+    } catch (err) {
+      showToast("⚠️ Yükleme hatası: " + (err.message || err));
+    } finally {
+      if (btn) btn.disabled = false;
+      renderHs74BatchMatcher();
+    }
+  });
+}
+
+// Hidden single-file picker reused for 1-tap Student AI, Hoca, & 15 Ders Posters
+let _hs74SinglePickCb = null;
+function triggerHs74ImagePick(cb) {
+  let inp = $("hs74HiddenImgPick");
+  if (!inp) {
+    inp = document.createElement("input");
+    inp.id = "hs74HiddenImgPick";
+    inp.type = "file";
+    inp.accept = "image/*";
+    inp.style.display = "none";
+    document.body.appendChild(inp);
+    inp.addEventListener("change", () => {
+      const f = inp.files && inp.files[0];
+      inp.value = "";
+      if (f && typeof _hs74SinglePickCb === "function") void _hs74SinglePickCb(f);
+    });
+  }
+  _hs74SinglePickCb = cb;
+  inp.click();
+}
+
+// 1-tap individual student AI photo replace
+if ($("hs74StudentChecklist")) {
+  $("hs74StudentChecklist").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-hs74-one-up]");
+    if (!btn) return;
+    const kind = btn.getAttribute("data-hs74-one-up") === "sad" ? "sad" : "hero";
+    const sid = btn.getAttribute("data-hs74-sid");
+    if (!sid) return;
+    triggerHs74ImagePick(async (file) => {
+      showToast("⏳ AI fotoğrafı sıkıştırılıp yükleniyor...");
+      try {
+        const blob = await compressImageFileToJpegBlob74(file, 800, 960, 0.86);
+        const folder = kind === "sad" ? "ai-sad" : "ai-hero";
+        const pubUrl = await uploadBlobToTvMediaBucket74(`${folder}/${safeIdSlug74(sid)}.jpg`, blob, "image/jpeg");
+        const media = getHsMediaStore74();
+        media[kind][sid] = pubUrl;
+        await persistHsMeta74(`✅ AI ${kind === "sad" ? "Reflektif" : "Heroik"} fotoğraf kaydedildi!`);
+        renderHs74StudentChecklist();
+      } catch (err) { showToast("⚠️ " + (err.message || err)); }
+    });
+  });
+}
+
+// Hoca photo upload & delete
+if ($("hs74HocaList")) {
+  $("hs74HocaList").addEventListener("click", (e) => {
+    const upBtn = e.target.closest("[data-hs74-hoca-up]");
+    if (upBtn) {
+      const gid = upBtn.getAttribute("data-hs74-hoca-up");
+      triggerHs74ImagePick(async (file) => {
+        showToast("⏳ Hoca fotoğrafı yükleniyor...");
+        try {
+          const blob = await compressImageFileToJpegBlob74(file, 720, 720, 0.86);
+          const pubUrl = await uploadBlobToTvMediaBucket74(`hoca/${safeIdSlug74(gid)}.jpg`, blob, "image/jpeg");
+          getHsMediaStore74().hoca[gid] = pubUrl;
+          await persistHsMeta74("✅ Hoca fotoğrafı kaydedildi!");
+          renderHs74HocaList();
+        } catch (err) { showToast("⚠️ " + (err.message || err)); }
+      });
+      return;
+    }
+    const delBtn = e.target.closest("[data-hs74-hoca-del]");
+    if (delBtn) {
+      const gid = delBtn.getAttribute("data-hs74-hoca-del");
+      delete getHsMediaStore74().hoca[gid];
+      void persistHsMeta74("🗑️ Hoca fotoğrafı kaldırıldı");
+      renderHs74HocaList();
+    }
+  });
+}
+
+// 15 Ders Poster slots: upload, delete & 3-student picker
+if ($("hs74Ders15Grid")) {
+  $("hs74Ders15Grid").addEventListener("click", (e) => {
+    const upBtn = e.target.closest("[data-hs74-poster-up]");
+    if (upBtn) {
+      const idx = Number(upBtn.getAttribute("data-hs74-poster-up"));
+      triggerHs74ImagePick(async (file) => {
+        showToast(`⏳ Slot ${idx + 1} HD poster yükleniyor...`);
+        try {
+          const blob = await compressImageFileToJpegBlob74(file, 1920, 1080, 0.88);
+          const slotTag = String(idx + 1).padStart(2, "0");
+          const pubUrl = await uploadBlobToTvMediaBucket74(`ders-santri/slot-${slotTag}.jpg`, blob, "image/jpeg");
+          const media = getHsMediaStore74();
+          media.dersSlots[idx].url = pubUrl;
+          await persistHsMeta74(`✅ Slot ${idx + 1} Ders posteri yüklendi!`);
+          renderHs74Ders15Grid();
+        } catch (err) { showToast("⚠️ " + (err.message || err)); }
+      });
+      return;
+    }
+    const delBtn = e.target.closest("[data-hs74-poster-del]");
+    if (delBtn) {
+      const idx = Number(delBtn.getAttribute("data-hs74-poster-del"));
+      getHsMediaStore74().dersSlots[idx].url = "";
+      void persistHsMeta74(`🗑️ Slot ${idx + 1} posteri kaldırıldı`);
+      renderHs74Ders15Grid();
+    }
+  });
+
+  $("hs74Ders15Grid").addEventListener("change", (e) => {
+    const sel = e.target.closest("[data-hs74-slot-pick]");
+    if (!sel) return;
+    const idx = Number(sel.getAttribute("data-hs74-slot-pick"));
+    const pos = Number(sel.getAttribute("data-hs74-slot-pos"));
+    const media = getHsMediaStore74();
+    const sl = media.dersSlots[idx];
+    if (!sl) return;
+    if (!Array.isArray(sl.studentIds)) sl.studentIds = ["", "", ""];
+    sl.studentIds[pos] = sel.value || "";
+    const allSt = getAllActiveStudentsForHs74();
+    const byId = new Map(allSt.map(s => [s.id, s.name]));
+    sl.names = sl.studentIds.map(id => byId.get(id) || "").filter(Boolean);
+    void persistHsMeta74(`✅ Slot ${idx + 1} talebeleri güncellendi`);
+    renderHs74Ders15Grid();
+  });
+}
+
+// Dedicated Hafta Sonu Video Upload + Config Save + 10-min Live TV Preview
+if ($("hs74VideoFileInp")) {
+  $("hs74VideoFileInp").addEventListener("change", async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const hint = $("hs74VideoHint");
+    if (hint) hint.textContent = "⏳ Hafta Sonu videosu tv-media bulutuna yükleniyor...";
+    try {
+      const ext = (f.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+      const pubUrl = await uploadBlobToTvMediaBucket74(`hafta-sonu/hs_video_${Date.now()}.${ext}`, f, f.type || "video/mp4");
+      if ($("hs74VideoUrlInp")) $("hs74VideoUrlInp").value = pubUrl;
+      if ($("hs74VideoEnabledChk")) $("hs74VideoEnabledChk").checked = true;
+      const cfg = getHsConfigStore74();
+      cfg.videoUrl = pubUrl;
+      cfg.videoEnabled = true;
+      await persistHsMeta74("✅ Hafta Sonu özel videosu yüklendi ve aktif edildi!");
+      if (hint) hint.textContent = "✅ Video başarıyla yüklendi (tv-media/hafta-sonu).";
+    } catch (err) {
+      if (hint) hint.textContent = "⚠️ " + (err.message || err);
+      showToast("⚠️ Video yüklenemedi: " + (err.message || err));
+    } finally { e.target.value = ""; }
+  });
+}
+
+if ($("hs74SaveCfgBtn")) {
+  $("hs74SaveCfgBtn").addEventListener("click", async () => {
+    const cfg = getHsConfigStore74();
+    cfg.enabled = $("hs74EnabledChk") ? Boolean($("hs74EnabledChk").checked) : true;
+    cfg.startTime = ($("hs74StartTimeInp")?.value || "14:00").trim();
+    cfg.videoEnabled = $("hs74VideoEnabledChk") ? Boolean($("hs74VideoEnabledChk").checked) : false;
+    cfg.videoTitle = ($("hs74VideoTitleInp")?.value || "🏆 Haftanın Büyük Finali • Özel Video").trim();
+    cfg.videoUrl = ($("hs74VideoUrlInp")?.value || "").trim();
+    cfg.videoMuted = $("hs74VideoMutedChk") ? Boolean($("hs74VideoMutedChk").checked) : false;
+    await persistHsMeta74("💾 Hafta Sonu ayarları ve video tercihi kaydedildi!");
+  });
+}
+
+if ($("hs74ClearVideoBtn")) {
+  $("hs74ClearVideoBtn").addEventListener("click", async () => {
+    const cfg = getHsConfigStore74();
+    cfg.videoUrl = "";
+    cfg.videoEnabled = false;
+    populateHs74ConfigFields();
+    await persistHsMeta74("🗑️ Hafta Sonu videosu kaldırıldı");
+  });
+}
+
+if ($("hs74PreviewTvBtn")) {
+  $("hs74PreviewTvBtn").addEventListener("click", async () => {
+    const cfg = getHsConfigStore74();
+    cfg.previewUntil = Date.now() + 10 * 60 * 1000;
+    await persistHsMeta74("📺 Hafta Sonu Finali 10 dakikalığına TV'de açıldı!");
+  });
+}
+
+if ($("hs74StopPreviewTvBtn")) {
+  $("hs74StopPreviewTvBtn").addEventListener("click", async () => {
+    const cfg = getHsConfigStore74();
+    cfg.previewUntil = 0;
+    await persistHsMeta74("↩ TV normal moda döndürüldü");
   });
 }

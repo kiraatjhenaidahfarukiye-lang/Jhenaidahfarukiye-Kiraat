@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist63">
+  <link rel="stylesheet" href="style.css?v=ist64">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -721,7 +721,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist73</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist74</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -2144,6 +2144,127 @@
           </div>
         </div>
 
+
+        <!-- HAFTA SONU (CUMARTESİ FİNALİ) + AI GALERİ & 15 DERS POSTERİ STÜDYOSU (v=ist74) -->
+        <div class="student-card import-card-box tv-sec-content tv-sub-hs_ai" style="margin-bottom:10px;">
+          <div class="student-top">
+            <span class="student-name">🌟 Hafta Sonu AI Galeri &amp; 15 Ders Posteri</span>
+            <span id="hs74GlobalBadge" class="privacy-badge">☁️ tv-media</span>
+          </div>
+          <div class="privacy-mini-note" style="margin-bottom:9px;">
+            Cumartesi <strong>14:00 – Yatsı</strong> özel <strong>Hafta Sonu Finali</strong> (3 dil: TR/BN/EN) ve <strong>Ders Devam Ediyor</strong> gerçek santri posterleri buradan yönetilir. Fotoğraflar otomatik sıkıştırılıp <code>tv-media</code> bulutuna yüklenir.
+          </div>
+
+          <div class="hs74-subtabs" role="tablist">
+            <button type="button" class="hs74-subtab active" data-hs74-tab="ai_st">🌟 AI Santri</button>
+            <button type="button" class="hs74-subtab" data-hs74-tab="hoca">👨‍🏫 Hoca Foto</button>
+            <button type="button" class="hs74-subtab" data-hs74-tab="ders15">🕌 15 Poster</button>
+            <button type="button" class="hs74-subtab" data-hs74-tab="video_cfg">🎬 Video &amp; Ayar</button>
+          </div>
+
+          <!-- TAB 1: AI SANTRİ (CARA 2: TOPLU YÜZ EŞLEŞTİRME + DURUM TAKİBİ) -->
+          <div id="hs74PaneAiSt" class="hs74-pane">
+            <div id="hs74AiProgressBar" class="hs74-prog-strip">Heroik: 0/0 • Reflektif: 0/0</div>
+
+            <div class="hs74-batch-box">
+              <div class="hs74-batch-head">
+                <strong>⚡ Toplu Yükle (Dosya Adı Değiştirmeden — Fotoğrafı Gör &amp; İsim Seç)</strong>
+              </div>
+              <div class="hs74-batch-controls">
+                <select id="hs74BatchKindSel" style="flex:1;min-width:140px;">
+                  <option value="hero">🌟 AI Heroik (Babak 3 • %100 Yıldız)</option>
+                  <option value="sad">🌧️ AI Reflektif (Babak 4 • Muhasebe)</option>
+                </select>
+                <label class="btn btn-primary btn-sm" style="cursor:pointer;text-align:center;">
+                  📂 Fotoğrafları Seç (Çoklu)
+                  <input id="hs74BatchFileInp" type="file" accept="image/*" multiple style="display:none;" />
+                </label>
+              </div>
+              <div id="hs74BatchQueueWrap" class="hidden" style="margin-top:9px;">
+                <div id="hs74BatchCardsBox" class="hs74-batch-list"></div>
+                <div style="display:flex;gap:7px;margin-top:8px;">
+                  <button id="hs74BatchCancelBtn" type="button" class="st-btn">İptal</button>
+                  <button id="hs74BatchUploadBtn" type="button" class="btn btn-primary btn-sm" style="flex:1;">⬆️ Eşleştirilenleri Yükle</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="hs74-filter-row">
+              <button type="button" class="hs74-fbtn active" data-hs74-filter="all">Tümü</button>
+              <button type="button" class="hs74-fbtn" data-hs74-filter="missing">⚠️ Eksik Olanlar</button>
+              <button type="button" class="hs74-fbtn" data-hs74-filter="done">✅ Tamamlananlar</button>
+              <input id="hs74SearchInp" type="search" placeholder="🔍 İsim ara..." style="flex:1;min-width:110px;" />
+            </div>
+            <div id="hs74StudentChecklist" class="hs74-st-list"></div>
+          </div>
+
+          <!-- TAB 2: HOCA FOTOĞRAFLARI (BABAK 2 PODİUM) -->
+          <div id="hs74PaneHoca" class="hs74-pane hidden">
+            <div class="privacy-mini-note" style="margin-bottom:8px;">
+              Cumartesi Finali Babak 2 (Grup Şampiyonu &amp; Podyum) ekranında her grubun hocasının fotoğrafı gösterilir.
+            </div>
+            <div id="hs74HocaList" class="hs74-hoca-list"></div>
+          </div>
+
+          <!-- TAB 3: 15 POSTER DERS DEVAM EDİYOR (3 SANTRİ / OTURUM ROTASYONU) -->
+          <div id="hs74PaneDers15" class="hs74-pane hidden">
+            <div id="hs74Ders15Summary" class="hs74-prog-strip">Poster: 0/15 Yüklü • Atanan Talebe: 0/44</div>
+            <div class="privacy-mini-note" style="margin-bottom:8px;">
+              Her oturumda sıradaki poster otomatik döner (15 poster ≈ 2 günde tüm 44 talebe). İsim yazmaya gerek yok: her slotta 3 talebeyi dokunarak seçin.
+            </div>
+            <div id="hs74Ders15Grid" class="hs74-ders15-grid"></div>
+          </div>
+
+          <!-- TAB 4: HAFTA SONU AYARI & ÖZEL HAFTA SONU VİDEOSU -->
+          <div id="hs74PaneVideoCfg" class="hs74-pane hidden">
+            <label class="donem-chk-item" style="margin-bottom:8px;">
+              <input type="checkbox" id="hs74EnabledChk" checked />
+              <span>🏆 <strong>Hafta Sonu Modunu Aktif Et</strong> (Cumartesi 14:00 – Yerel Yatsı • Sonrasında otomatik Uyku/İstirahat)</span>
+            </label>
+            <div class="special-sched-row" style="margin-bottom:10px;">
+              <div>
+                <span class="field-lbl">⏰ Başlangıç Saati (Cumartesi)</span>
+                <input id="hs74StartTimeInp" type="time" value="14:00" style="width:100%;" />
+              </div>
+              <div>
+                <span class="field-lbl">🌙 Bitiş Saati</span>
+                <input type="text" value="Otomatik Yerel Yatsı → Uyku" disabled style="width:100%;opacity:0.8;" />
+              </div>
+            </div>
+
+            <div class="hs74-vid-box">
+              <div style="font-size:0.84rem;font-weight:900;color:#0a2640;margin-bottom:6px;">🎬 Hafta Sonu Özel Kapanış Videosu (Slayt Sonu)</div>
+              <label class="donem-chk-item" style="margin-bottom:7px;">
+                <input type="checkbox" id="hs74VideoEnabledChk" />
+                <span>▶️ Hafta Sonu turunun sonunda özel video oynat</span>
+              </label>
+              <div style="margin-bottom:6px;">
+                <span class="field-lbl">Video Başlığı</span>
+                <input id="hs74VideoTitleInp" type="text" placeholder="🏆 Haftanın Büyük Finali • Özel Video" style="width:100%;" />
+              </div>
+              <div style="margin-bottom:6px;">
+                <span class="field-lbl">MP4 Yükle (tv-media/hafta-sonu) veya URL Yapıştır</span>
+                <input id="hs74VideoFileInp" type="file" accept="video/mp4,video/webm,video/*" style="width:100%;margin-bottom:5px;" />
+                <input id="hs74VideoUrlInp" type="url" placeholder="https://.../hafta_sonu.mp4" style="width:100%;" />
+                <div id="hs74VideoHint" class="privacy-mini-note" style="margin-top:3px;">Video bitince otomatik sonraki dil turuna (TR → BN → EN) geçer.</div>
+              </div>
+              <label class="donem-chk-item" style="margin-bottom:8px;">
+                <input type="checkbox" id="hs74VideoMutedChk" />
+                <span>🔇 Hafta Sonu videosunu sessiz oynat</span>
+              </label>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                <button id="hs74SaveCfgBtn" type="button" class="btn btn-primary btn-sm" style="flex:1;">💾 Hafta Sonu Ayarlarını Kaydet</button>
+                <button id="hs74ClearVideoBtn" type="button" class="st-btn">🗑️ Videoyu Kaldır</button>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;">
+              <button id="hs74PreviewTvBtn" type="button" class="st-btn" style="flex:1;background:linear-gradient(135deg,#0f2b46,#1e40af);color:#fde047;border-color:#f0c257;">📺 TV'de Hafta Sonu Önizle (10 dk)</button>
+              <button id="hs74StopPreviewTvBtn" type="button" class="st-btn">↩ Normal Moda Dön</button>
+            </div>
+          </div>
+        </div>
+
         <button id="saveTvConfigBtn" class="btn btn-primary" type="button" style="width:100%;">💾 TV Panosu Ayarlarını Sunucuya Kaydet</button>
         <div id="tvConfigStatus" class="notif-hint-line hidden" style="margin-top:8px;"></div>
       </div>
@@ -2709,8 +2830,8 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="karne-assets.js?v=ist73" defer></script>
-  <script src="app.js?v=ist73" defer></script>
+  <script src="karne-assets.js?v=ist74" defer></script>
+  <script src="app.js?v=ist74" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

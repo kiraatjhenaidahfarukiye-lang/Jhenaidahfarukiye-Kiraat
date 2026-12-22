@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist78)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist79)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -329,7 +329,7 @@ function startAmbientCanvasLoop() {
     ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
     ctx.clearRect(0, 0, 1920, 1080);
     const _sm75 = document.body.getAttribute("data-slide-mode") || "";
-    if (tvConfig.animMode === "sabit" || _sm75 === "ders" || _sm75 === "hafta_sonu" || _sm75 === "holiday" || _sm75 === "vocab" || _sm75 === "vocab_quiz" || _sm75 === "dense") return;
+    if ((typeof isTvScreenSuspended79 === "function" && isTvScreenSuspended79()) || tvConfig.animMode === "sabit" || _sm75 === "ders" || _sm75 === "hafta_sonu" || _sm75 === "holiday" || _sm75 === "vocab" || _sm75 === "vocab_quiz" || _sm75 === "dense") return;
 
     if (fx.redzone) {
       const c = fx.concept;
@@ -537,7 +537,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist78", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist79", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -680,7 +680,7 @@ async function fetchLiveTvData() {
   const prev2Start = `${prev2Mo.getUTCFullYear()}-${String(prev2Mo.getUTCMonth() + 1).padStart(2, "0")}-01`;
   const streakStart = (bdt.d <= 7) ? prev2Start : addDaysISO(bdt.iso, -36);
   const [cfgRows, grpRows, stRows, hzRows, holRows, logRows, hzLogRows, manPlans, manCfg, hadRows] = await Promise.all([
-    tvSbFetch("/tv_config?id=eq.main&select=*").catch(() => []),
+    tvSbFetch(`/tv_config?id=eq.main&id=neq._${Date.now()}&select=*`).catch(() => []),
     tvSbFetch("/groups?select=id,title,leader,flower,nevi&order=sort_order.asc,id.asc").catch(() => []),
     tvSbFetch("/students?select=id,name,group_id,juz,tur,ders_mode,photo_url&order=id.asc").catch(() => tvSbFetch("/students?select=id,name,group_id,juz,tur,ders_mode&order=id.asc").catch(() => [])),
     tvSbFetch("/hazirlik_students?select=id,name,group_id,photo_url&order=id.asc").catch(() => tvSbFetch("/hazirlik_students?select=id,name,group_id&order=id.asc").catch(() => [])),
@@ -691,7 +691,7 @@ async function fetchLiveTvData() {
     tvSbFetch("/manevi_program_config?id=eq.main&select=sali_hocas,burde_hocas,sali_offset,burde_offset,cuma_offset").catch(() => []),
     tvSbFetch(`/hadith_schedules?month_ym=eq.${bdt.ym}&select=month_ym,week_no,hadith_text&order=week_no.asc`).catch(() => [])
   ]);
-  if (Array.isArray(cfgRows) && cfgRows[0]) tvConfig = normalizeTvConfig(cfgRows[0]);
+  if (Array.isArray(cfgRows) && cfgRows[0]) { tvConfig = normalizeTvConfig(cfgRows[0]); window._tvServerConfigLoaded79 = true; }
   tvGroups = (grpRows || []).map(g => ({ id: String(g.id).trim(), title: String(g.title || g.id).trim(), leader: String(g.leader || "").trim(), nevi: normalizeNevi(g.nevi) }));
   tvStudents = (stRows || []).map(s => ({ id: String(s.id).trim(), name: String(s.name || "").trim(), group: String(s.group_id || "").trim(), juz: Number(s.juz) || 1, dersMode: String(s.ders_mode || "YENI").toUpperCase(), photoUrl: String(s.photo_url || "").trim() })).filter(s => s.name);
   tvHzStudents = (hzRows || []).map(h => ({ id: String(h.id).trim(), name: String(h.name || "").trim(), group: String(h.group_id || "").trim(), photoUrl: String(h.photo_url || "").trim() })).filter(h => h.name);
@@ -1361,7 +1361,7 @@ async function refreshLoop(isFirst = false, checkBreaking = false) {
     else { applyThemeAttributes(); updateHeaderClockAndTicker(an); }
   } catch (err) {
     if (badge) { badge.innerHTML = '<i class="tv-live-dot"></i> BEKLENİYOR'; badge.classList.add("is-offline"); }
-    if (isFirst && $("tvStage")) { $("tvStage").innerHTML = `<div class="tv-center-state"><div class="tv-center-title">Bağlantı Bekleniyor</div><div class="tv-center-desc">${esc(err.message || err)}</div></div>`; setTimeout(() => void refreshLoop(true), 15000); }
+    if (isFirst && $("tvStage")) { $("tvStage").innerHTML = `<div class="tv-center-state"><div class="tv-center-title">Bağlantı Bekleniyor</div><div class="tv-center-desc">${esc(err.message || err)}</div></div>`; setTimeout(() => void refreshLoop(true), 7000); }
   }
 }
 
@@ -1762,7 +1762,7 @@ function updateIst50OverlaysAndModes() {
     }
   }
 
-  // 3. Namaz Vakti Huşu Ekranı (v=ist78 single-pass custom weekday + astronomical weekend + override!)
+  // 3. Namaz Vakti Huşu Ekranı (v=ist79 single-pass custom weekday + astronomical weekend + override!)
   const namazOv = $("tvNamazOverlay");
   const isWeekend = bdt.dow === 0 || (bdt.dow === 6 && bdt.mins >= 780);
   const durSec78 = (Number(tvConfig.namazDurMin) || 15) * 60;
@@ -1853,6 +1853,7 @@ refreshLoop = async function (isFirst = false, checkBreaking = false) {
     else if (rts > tvLastRemoteTs50) {
       tvLastRemoteTs50 = rts;
       const act = tvConfig.remoteCmd.action;
+      if (act === "hard_reload" && typeof executeRemoteHardReload79 === "function") { void executeRemoteHardReload79(); return; }
       if (act === "next") $("tvNextSlideBtn")?.click();
       else if (act === "prev") $("tvPrevSlideBtn")?.click();
       else if (act === "toggle_pause") $("tvPauseBtn")?.click();
@@ -5084,7 +5085,7 @@ function startSpecialFxCanvas58() {
     ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
     ctx.clearRect(0, 0, 1920, 1080);
     const _sm75 = document.body.getAttribute("data-slide-mode") || "";
-    if (tvConfig.animMode === "sabit" || _sm75 === "ders" || _sm75 === "hafta_sonu" || _sm75 === "holiday" || _sm75 === "vocab" || _sm75 === "vocab_quiz" || _sm75 === "dense") return;
+    if ((typeof isTvScreenSuspended79 === "function" && isTvScreenSuspended79()) || tvConfig.animMode === "sabit" || _sm75 === "ders" || _sm75 === "hafta_sonu" || _sm75 === "holiday" || _sm75 === "vocab" || _sm75 === "vocab_quiz" || _sm75 === "dense") return;
 
     const mode = document.body.getAttribute("data-slide-mode") || "normal";
 
@@ -6217,7 +6218,7 @@ const stageDust60 = Array.from({ length: 44 }, (_, i) => ({
 }));
 
 function startExtraStageFx60() {
-  return; // v=ist78 TV Bro GPU optimization: disabled redundant 3rd rAF loop
+  return; // v=ist79 TV Bro GPU optimization: disabled redundant 3rd rAF loop
   const cv = $("tvSpecialFxCanvas58");
   if (!cv) return;
   const ctx = cv.getContext("2d");
@@ -7782,7 +7783,7 @@ function startVocabQuizSequence63() {
       if (flipCard) flipCard.classList.add("is-flipped");
       const pill = document.querySelector(`[data-vq-pill="${idx}"]`);
       if (pill) pill.classList.add("is-done");
-      /* v=ist78 TV Bro smooth flip: no canvas burst */
+      /* v=ist79 TV Bro smooth flip: no canvas burst */
     }, revealAtMs));
   };
 
@@ -8012,7 +8013,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist78 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
+// v=ist79 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
 // 1) Hadis Text Size Fix: Guaranteed crisp large Arabic/TR/BN typography on Dark Mushaf Glass
 // 2) 12 Truly Distinct 3D Vocab Layouts matching previews:
 //    - 1+4 Hero-Left + 4-Other-Right (iznik, library, garden -> stack | cosmic, ocean -> 2x2)
@@ -8300,7 +8301,7 @@ startVocabSpotlight63 = function () {
 
 
 // ============================================================================
-// v=ist78 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
+// v=ist79 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
 // 1) Eliminates 1-second double-write flicker on Header & Program/Namaz Strip
 // 2) Full DUYURU Footer Ticker: Özel Duyuru + Çarşamba Sohbet + Salı Aşır +
 //    Perşembe Bürde + Cuma Aşır + Günlük Özet (Seamless continuous loop!)
@@ -8476,7 +8477,7 @@ showCurrentSlide = function (resetSub = true, useStinger = true) {
 
 // Self-Healing Slide Watchdog: ensures TV NEVER freezes even after Ders/Morning/Holiday/Video transitions
 setInterval(() => {
-  if (!tvUnlocked || tvPaused) return;
+  if (!tvUnlocked || tvPaused || (typeof isTvScreenSuspended79 === "function" && isTvScreenSuspended79())) return;
   const maxIdleMs = Math.max(24000, (tvCurrentDurationMs || 16000) + 8000);
   const elapsed = Date.now() - Math.max(tvSlideStartMs || 0, _lastSlideHeartbeat73 || 0);
   if (elapsed > maxIdleMs) {
@@ -8493,7 +8494,7 @@ setInterval(() => {
 
 
 // ============================================================================
-// v=ist78 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
+// v=ist79 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
 // + 4+1 HEYECANLI BABAK (HOCA FOTO PODİUM • AI HEROİK • AI REFLEKTİF • HS VİDEO)
 // + DERS DEVAM EDİYOR: 15 GERÇEK SANTRİ POSTERİ (3 SANTRİ / OTURUM ROTASYONU)
 // ============================================================================
@@ -9167,7 +9168,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist78 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
+// v=ist79 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
 // + CUSTOM WEEKDAY NAMAZ SCHEDULE + HAFTA SONU GALA v3 (EXACT LOCKED DEMO v3)
 // + 4 EMBEDDED 3D STAGE BACKDROPS + WEBAUDIO/MP3 AUDIO + AUTO MUHASABAH (3x+)
 // ============================================================================
@@ -9341,30 +9342,10 @@ updateProgramAndNamazStrip = function () {
   }
 };
 
-// Override Namaz Huşu overlay check to respect custom weekday times, durMin & namazOverride!
+// v=ist79 Deduplicated Overlay Hook (Namaz Huşu is already computed single-pass in base updateIst50OverlaysAndModes!)
 const _origOverlays75 = updateIst50OverlaysAndModes;
 updateIst50OverlaysAndModes = function () {
   _origOverlays75();
-  const bdt = getBdtNow();
-  const namazOv = $("tvNamazOverlay");
-  if (namazOv && !IS_DEMO_MODE) {
-    const isWeekend = bdt.dow === 0 || (bdt.dow === 6 && bdt.mins >= 780);
-    const durSec = (Number(tvConfig.namazDurMin) || 15) * 60;
-    const nList = isWeekend
-      ? calcJhenaidahWeekendPrayers(bdt.y, bdt.m + 1, bdt.d).map(n => ({ ...n, sec: parseHhMmToSec(n.time), endSec: parseHhMmToSec(n.time) + durSec }))
-      : getEffectiveWeekdayNamaz75();
-    const curN = nList.find(n => bdt.secs >= n.sec && bdt.secs < n.endSec);
-    const ov = tvConfig.namazOverride;
-    let showNamaz = tvConfig.namazScreenEnabled && Boolean(curN);
-    if (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt))) showNamaz = true;
-    else if (ov && ov.mode === "force_off" && ov.dateISO === bdt.iso) showNamaz = false;
-    namazOv.classList.toggle("hidden", !showNamaz);
-    if (showNamaz) {
-      setTextIfChanged73("tvNamazOverlayName", curN ? curN.name : "Namaz Vakti");
-      setTextIfChanged73("tvNamazOverlayClock", `${bdt.hh}:${bdt.mm}`);
-    }
-  }
-  // Automatically silence Gala audio during Namaz, Sleep, or Notice overlays!
   const blocked = ($("tvNamazOverlay") && !$("tvNamazOverlay").classList.contains("hidden"))
     || ($("tvSleepOverlay") && !$("tvSleepOverlay").classList.contains("hidden"))
     || ($("tvNoticeOverlay") && !$("tvNoticeOverlay").classList.contains("hidden"));
@@ -10148,7 +10129,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist78 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY + BUGFIXES
+// v=ist79 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY + BUGFIXES
 // 1) Rich full Mon–Sat + Previous-Week Demo Dataset so Babak 0, 1, 2, 3, 4
 //    ALL showcase live scores (+6%), Stars, & 3x+ Muhasabah in ?demo=1!
 // 2) Bulletproof Babak 0 Countdown (15s -> 0 -> auto-advance to Babak 1!)
@@ -10620,7 +10601,7 @@ if (IS_DEMO_MODE && $("demoHaftaSonuBtn74")) {
 
 
 // ============================================================================
-// v=ist78 GALA v3 CINEMA CHOREOGRAPHY UPGRADE (SMOOTH + ZERO TV BRO PENALTY)
+// v=ist79 GALA v3 CINEMA CHOREOGRAPHY UPGRADE (SMOOTH + ZERO TV BRO PENALTY)
 // Fixes awkward static pop-in after Countdown:
 // 1) Babak 0: Punchy tick pulse + shockwave on 3-2-1 + "✨ BAŞLIYOR!" climax + smooth dissolve
 // 2) Babak 1: 3-Beat Reveal: Opening Verdict Curtain -> Cards Glide + SVG Ring Sweep + Real Count-Up -> Stamp Slam!
@@ -11031,7 +11012,7 @@ showCurrentSlide = function (resetSub = true, useStinger = true) {
 
 
 // ============================================================================
-// v=ist78 SMART TV BRO RELIABILITY, REMOTE SYNC ANTI-PUTUS & SAFE SEGMENT DUYURU
+// v=ist79 SMART TV BRO RELIABILITY, REMOTE SYNC ANTI-PUTUS & SAFE SEGMENT DUYURU
 // 1) Fast Supabase Credential Cache (localStorage + 2KB Range fetch -> zero 1MB stall!)
 // 2) 10s AbortController timeout on tvSbFetch (never freezes in BEKLENİYOR!)
 // 3) WebSocket Activity Watchdog + 8s Lightweight tv_config Remote Poller
@@ -11079,7 +11060,7 @@ async function refreshCredsFromAppJs78(silent = false) {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 8000);
     // Try 2 KB Range header first (GitHub Pages supports Range -> 500x smaller than 1 MB!)
-    const r = await fetch("app.js?v=ist78", {
+    const r = await fetch("app.js?v=ist79", {
       cache: "no-store",
       headers: { Range: "bytes=0-2048" },
       signal: ctrl ? ctrl.signal : undefined
@@ -11094,7 +11075,7 @@ async function refreshCredsFromAppJs78(silent = false) {
   try {
     const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to2 = setTimeout(() => { try { ctrl2 && ctrl2.abort(); } catch (_) {} }, 12000);
-    const r2 = await fetch("app.js?v=ist78", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
+    const r2 = await fetch("app.js?v=ist79", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
     clearTimeout(to2);
     if (r2.ok) return tryParse(await r2.text());
   } catch (_) {}
@@ -11414,4 +11395,339 @@ if (typeof applyDarkGlassCanvasToHadisImg52 === "function") {
       }
     }, 600);
   };
+}
+
+
+// ============================================================================
+// v=ist79 MASTER TV BRO ENGINE:
+// 1) Streaming Credential Loader (Zero broken gzip `Range` header + fast abort!)
+// 2) Instant First-Wave `tv_config` Boot (<1s) + Decoupled `tvUnlocked`
+//    (Prevents `tvUnlocked=false` deadlock & premature 21:45 Gece Modu trap!)
+// 3) Full `sleep_override` (`force_on` / `force_off` / `auto`) + `sleepEnabled` in sig
+// 4) 100% Background Stage Freeze during Sleep & Namaz (Zero edge flicker / zero ghost screen!)
+// 5) Remote `hard_reload` Command + `sw.js?v=ist79` Registration & Auto-Update on TV Bro!
+// ============================================================================
+window._tvServerConfigLoaded79 = Boolean(IS_DEMO_MODE);
+let _tvWasSuspended79 = false;
+let _lastPreviewNonce79 = 0;
+
+DEFAULT_TV_CONFIG.sleepOverride = null;
+
+// 1) STREAMING CREDENTIAL LOADER (Gzip-safe on GitHub Pages + aborts after first ~8KB!)
+refreshCredsFromAppJs78 = async function (silent = false) {
+  const tryParse = (txt) => {
+    const u = txt.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
+    const k = txt.match(/const\s+SUPABASE_ANON_KEY\s*=\s*["']([^"']+)["']/);
+    if (u && u[1] && k && k[1]) {
+      TV_SUPABASE_URL = u[1].trim();
+      TV_SUPABASE_ANON_KEY = k[1].trim();
+      try { localStorage.setItem(_SB_CRED_CACHE_KEY_78, JSON.stringify({ url: TV_SUPABASE_URL, key: TV_SUPABASE_ANON_KEY })); } catch (_) {}
+      return true;
+    }
+    return false;
+  };
+  try {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 22000);
+    const r = await fetch(`app.js?v=ist79&_cb=${silent ? "0" : Date.now()}`, {
+      cache: "no-store",
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if (r.ok && r.body && typeof r.body.getReader === "function" && typeof TextDecoder !== "undefined") {
+      const reader = r.body.getReader();
+      const dec = new TextDecoder("utf-8");
+      let acc = "";
+      while (acc.length < 32768) {
+        const { done, value } = await reader.read();
+        if (value) acc += dec.decode(value, { stream: !done });
+        if (tryParse(acc)) {
+          clearTimeout(to);
+          try { await reader.cancel(); } catch (_) {}
+          return true;
+        }
+        if (done) break;
+      }
+      clearTimeout(to);
+      if (tryParse(acc)) return true;
+    } else if (r.ok) {
+      const fullTxt = await r.text();
+      clearTimeout(to);
+      if (tryParse(fullTxt)) return true;
+    } else {
+      clearTimeout(to);
+    }
+  } catch (_) {}
+  return Boolean(TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY);
+};
+
+// 2) NORMALIZE `sleep_override` + `previewNonce` & TRACK `sleepEnabled` IN CONFIG SIGNATURE
+const _origNormCfg79 = normalizeTvConfig;
+normalizeTvConfig = function (raw) {
+  const out = _origNormCfg79(raw);
+  const en = (raw && raw.enabled_slides && typeof raw.enabled_slides === "object") ? raw.enabled_slides : {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  out.sleepOverride = (meta.sleep_override && typeof meta.sleep_override === "object") ? meta.sleep_override : null;
+  if (meta.hs_config && typeof meta.hs_config === "object" && out.hsConfig) {
+    out.hsConfig.previewNonce = Number(meta.hs_config.previewNonce) || 0;
+  }
+  return out;
+};
+
+const _origGetSig79 = getTvConfigSig54;
+getTvConfigSig54 = function () {
+  return _origGetSig79()
+    + "|slp:" + String(Boolean(tvConfig.sleepEnabled))
+    + "|" + String(tvConfig.sleepStart || "21:45")
+    + "|" + String(tvConfig.sleepEnd || "04:45")
+    + "|" + JSON.stringify(tvConfig.sleepOverride || null);
+};
+
+// 3) SMART `isSleepWindowNow50`:
+//    - NEVER locks screen into Gece Modu before `_tvServerConfigLoaded79` is true!
+//    - Respects `sleepOverride` (`force_on` / `force_off`) & Hafta Sonu 10-min live preview!
+const _origIsSleep79 = isSleepWindowNow50;
+isSleepWindowNow50 = function (bdt) {
+  if (tvDemoForceSleep50) return true;
+  if (tvDemoForceHaftaSonu74 || IS_DEMO_MODE) return false;
+
+  // If Hafta Sonu 10-min Live Preview is active from HP, NEVER sleep!
+  const hc = tvConfig.hsConfig;
+  if (hc && hc.previewUntil && Date.now() < Number(hc.previewUntil)) return false;
+
+  // Do NOT drop black sleep curtain using hardcoded 21:45 defaults before server config is loaded!
+  if (!window._tvServerConfigLoaded79) return false;
+
+  // Respect instant Remote Sleep Override (`🌙 Şimdi Uyku` / `☀️ Uykuyu Kapat`)
+  const ov = tvConfig.sleepOverride;
+  if (ov && (ov.mode === "force_on" || ov.mode === "force_off")) {
+    if (!ov.expiresAt || Date.now() < Number(ov.expiresAt)) {
+      return ov.mode === "force_on";
+    }
+  }
+
+  if (!tvConfig.sleepEnabled) return false;
+  return _origIsSleep79(bdt);
+};
+
+// 4) COMPLETE BACKGROUND FREEZE DURING SLEEP & NAMAZ (ZERO EDGE FLICKER & ZERO GHOST SCREEN!)
+function isTvScreenSuspended79() {
+  const slp = $("tvSleepOverlay");
+  const nmz = $("tvNamazOverlay");
+  return Boolean((slp && !slp.classList.contains("hidden")) || (nmz && !nmz.classList.contains("hidden")));
+}
+
+function freezeBackgroundBroadcast79() {
+  clearTimeout(tvSlideTimer);
+  clearTimeout(tvSubPageTimer);
+  clearInterval(tvGalleryInterval);
+  clearInterval(tvPilotInterval);
+  clearInterval(tvSpotlightTimer);
+  if (window._tvProgIv75) clearInterval(window._tvProgIv75);
+  clearTimeout(_tickerTimer78);
+  _tickerRunning78 = false;
+  if (typeof clearHs75AllTimers === "function") clearHs75AllTimers();
+  if (typeof hsAudio75 !== "undefined") hsAudio75.stopAll();
+  const stOv = $("tvStingerOverlay");
+  if (stOv) stOv.classList.remove("is-playing");
+}
+
+// Suppress Stinger & Background Slide advancement while suspended
+const _origPlayStinger79 = playStinger;
+playStinger = function (label, isRed = false, onMidpoint = null) {
+  if (isTvScreenSuspended79()) {
+    if (onMidpoint) onMidpoint();
+    return;
+  }
+  return _origPlayStinger79(label, isRed, onMidpoint);
+};
+
+const _origShowSlide79 = showCurrentSlide;
+showCurrentSlide = function (resetSub = true, useStinger = true) {
+  if (isTvScreenSuspended79()) {
+    freezeBackgroundBroadcast79();
+    return;
+  }
+  return _origShowSlide79(resetSub, useStinger);
+};
+
+const _origUpdateClock79 = updateHeaderClockAndTicker;
+updateHeaderClockAndTicker = function (an) {
+  if (isTvScreenSuspended79()) return;
+  return _origUpdateClock79(an);
+};
+
+const _origOverlays79 = updateIst50OverlaysAndModes;
+updateIst50OverlaysAndModes = function () {
+  _origOverlays79();
+  const slp = $("tvSleepOverlay");
+  const nmz = $("tvNamazOverlay");
+  const showSleep = Boolean(slp && !slp.classList.contains("hidden"));
+  const showNamaz = Boolean(nmz && !nmz.classList.contains("hidden"));
+
+  document.body.classList.toggle("is-tv-sleeping-79", showSleep);
+  document.body.classList.toggle("is-tv-namaz-79", showNamaz);
+
+  if (showSleep && $("tvSleepStatusLine79")) {
+    const isOff = $("tvLiveBadge")?.classList.contains("is-offline");
+    const ov = tvConfig.sleepOverride;
+    const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
+      ? "Kumanda ile Açık"
+      : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
+    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist79 • Uyku: ${modeTxt}`;
+    setTextIfChanged73("tvSleepStatusLine79", stTxt);
+    $("tvSleepStatusLine79").classList.toggle("is-offline", Boolean(isOff));
+  }
+
+  const nowSusp = showSleep || showNamaz;
+  if (nowSusp && !_tvWasSuspended79) {
+    _tvWasSuspended79 = true;
+    freezeBackgroundBroadcast79();
+  } else if (!nowSusp && _tvWasSuspended79) {
+    _tvWasSuspended79 = false;
+    tvSlideStartMs = Date.now();
+    _lastSlideHeartbeat73 = Date.now();
+    if (tvUnlocked) {
+      updateHeaderClockAndTicker(computeAllTvAnalytics());
+      showCurrentSlide(true, false);
+    }
+  }
+};
+
+// 5) REMOTE `hard_reload` EXECUTOR + INSTANT FIRST-WAVE `tv_config` BOOT (DECOUPLED FROM `attendance_logs`!)
+async function executeRemoteHardReload79() {
+  try {
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(k => k !== "farukiye-tv-media-v1").map(k => caches.delete(k)));
+    }
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.update().catch(() => {})));
+    }
+  } catch (_) {}
+  const u = new URL(window.location.href);
+  u.searchParams.set("_r", String(Date.now()));
+  window.location.replace(u.toString());
+}
+
+// Upgrade `pollTvConfigFast78` so it NEVER deadlocks on `!tvUnlocked`, uses anti-cache URL,
+// handles `hard_reload`, and restarts Babak 0 Countdown whenever Hafta Sonu preview is triggered!
+pollTvConfigFast78 = async function () {
+  if (IS_DEMO_MODE || _fastCfgPolling78) return;
+  if (!(await resolveSupabaseCredentials())) return;
+  _fastCfgPolling78 = true;
+  try {
+    const rows = await tvSbFetch(`/tv_config?id=eq.main&id=neq._${Date.now()}&select=*`, 7500);
+    if (!Array.isArray(rows) || !rows[0]) return;
+
+    const wasLoaded = window._tvServerConfigLoaded79;
+    window._tvServerConfigLoaded79 = true;
+
+    const badge = $("tvLiveBadge");
+    if (badge) { badge.innerHTML = '<i class="tv-live-dot"></i> CANLI'; badge.classList.remove("is-offline"); }
+
+    const prevSig = getTvConfigSig54();
+    const prevRemoteTs = tvLastRemoteTs50;
+    tvConfig = normalizeTvConfig(rows[0]);
+    if (!tvUnlocked) checkAccessKeyLock();
+    const nextSig = getTvConfigSig54();
+
+    // Reset Babak 0 Countdown if user just clicked `🏆 Hafta Sonu Önizle` from HP!
+    const pNonce = Number(tvConfig.hsConfig?.previewNonce) || 0;
+    if (pNonce && pNonce !== _lastPreviewNonce79) {
+      if (_lastPreviewNonce79 !== 0) _tvHsDidCountdown75 = false;
+      _lastPreviewNonce79 = pNonce;
+    }
+
+    // Handle Remote Commands (including `hard_reload` even if locked or sleeping!)
+    if (tvConfig.remoteCmd && tvConfig.remoteCmd.ts) {
+      const rts = Number(tvConfig.remoteCmd.ts) || 0;
+      if (!wasLoaded && prevRemoteTs === 0) {
+        tvLastRemoteTs50 = rts;
+      } else if (rts > prevRemoteTs) {
+        tvLastRemoteTs50 = rts;
+        const act = tvConfig.remoteCmd.action;
+        if (act === "hard_reload") {
+          await executeRemoteHardReload79();
+          return;
+        }
+        if (tvUnlocked) {
+          if (act === "next") $("tvNextSlideBtn")?.click();
+          else if (act === "prev") $("tvPrevSlideBtn")?.click();
+          else if (act === "toggle_pause") $("tvPauseBtn")?.click();
+          else if (act === "refresh") showCurrentSlide(false, false);
+          else if (act === "jump_video" && tvConfig.specialVideoUrl) {
+            tvDemoForceMorning50 = false;
+            tvSlides = buildActiveSlidesList(computeAllTvAnalytics());
+            const vIdx = tvSlides.indexOf("video");
+            if (vIdx >= 0) { tvSlideIdx = vIdx; showCurrentSlide(true, true); }
+          }
+        }
+      }
+    }
+
+    // Always re-evaluate overlays immediately (wakes/sleeps TV right away!)
+    updateIst50OverlaysAndModes();
+
+    if (!tvUnlocked) return;
+
+    if (!wasLoaded || nextSig !== prevSig) {
+      tvConfigSig54 = nextSig;
+      invalidateTvAnalyticsCache75();
+      applyThemeAttributes();
+      if (!isTvScreenSuspended79()) {
+        updateHeaderClockAndTicker(computeAllTvAnalytics());
+        if (tvConfig.vermediStyle === "classic" || ALL_RED_CONCEPTS_52.includes(tvConfig.redConcept)) {
+          tvActiveConceptKey = getActiveConceptForTour();
+        }
+        if (RACE_MODES.includes(tvConfig.raceMode)) tvActiveRaceMode = tvConfig.raceMode;
+        const curKey = tvSlides[tvSlideIdx] || "";
+        const wantDers = isDersActiveNow58(getBdtNow());
+        const wantHs = isHaftaSonuActiveNow74(getBdtNow());
+        if (wantDers && curKey !== "ders_active") {
+          tvSlideIdx = 0; showCurrentSlide(true, false);
+        } else if (!wantDers && curKey === "ders_active") {
+          tvSlideIdx = 0; showCurrentSlide(true, false);
+        } else if (wantHs && !curKey.startsWith("hs_")) {
+          _tvHsDidCountdown75 = false;
+          tvSlideIdx = 0; showCurrentSlide(true, false);
+        } else if (!wantHs && curKey.startsWith("hs_")) {
+          tvSlideIdx = 0; showCurrentSlide(true, false);
+        } else {
+          showCurrentSlide(false, false);
+        }
+      }
+    }
+  } catch (_) {
+    // Silent retry next 8s tick
+  } finally {
+    _fastCfgPolling78 = false;
+  }
+};
+
+// Immediate First-Wave Config Boot (<1s on startup, before heavy logs finish!)
+if (!IS_DEMO_MODE) {
+  checkAccessKeyLock();
+  setTimeout(() => {
+    void pollTvConfigFast78().then(() => { connectRealtimeSocket(); });
+  }, 120);
+}
+
+// 6) REGISTER `sw.js?v=ist79` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js?v=ist79", { updateViaCache: "none" })
+      .then((reg) => {
+        setInterval(() => { reg.update().catch(() => {}); }, 5 * 60 * 1000);
+      })
+      .catch(() => {});
+  });
+  let _tvSwReloading79 = false;
+  navigator.serviceWorker.addEventListener("message", (ev) => {
+    const d = ev && ev.data;
+    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist79" && !_tvSwReloading79) {
+      _tvSwReloading79 = true;
+      setTimeout(() => window.location.reload(), 600);
+    }
+  });
 }

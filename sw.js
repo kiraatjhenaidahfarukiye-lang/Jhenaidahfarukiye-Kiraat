@@ -1,14 +1,14 @@
-// Jhenaidah Farukiye - Offline-First App Shell + TV Slow-WiFi Media Cache + Push SW (v=ist78)
-const SHELL_CACHE = "farukiye-shell-ist78";
+// Jhenaidah Farukiye - Offline-First App Shell + TV Slow-WiFi Media Cache + Push SW (v=ist79)
+const SHELL_CACHE = "farukiye-shell-ist79";
 const MEDIA_CACHE = "farukiye-tv-media-v1";
 const PRECACHE_ASSETS = [
   "./",
   "index.html",
-  "style.css?v=ist68",
-  "app.js?v=ist78",
+  "style.css?v=ist69",
+  "app.js?v=ist79",
   "tv.html",
-  "tv.css?v=ist78",
-  "tv.js?v=ist78",
+  "tv.css?v=ist79",
+  "tv.js?v=ist79",
   "manifest.json?v=3",
   "favicon-192x192.png?v=2",
   "favicon-32x32.png?v=2",
@@ -42,7 +42,7 @@ self.addEventListener("activate", (event) => {
       .then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }))
       .then((clients) => {
         clients.forEach((client) => {
-          try { client.postMessage({ type: "FARUKIYE_SW_UPDATED", version: "ist78" }); } catch (_) {}
+          try { client.postMessage({ type: "FARUKIYE_SW_UPDATED", version: "ist79" }); } catch (_) {}
         });
       })
   );
@@ -101,6 +101,9 @@ self.addEventListener("fetch", (event) => {
           || await caches.match(req, { ignoreSearch: true });
         if (cached) return cached;
         if (req.mode === "navigate") {
+          if (url.pathname.endsWith("/tv.html") || url.pathname.endsWith("tv.html")) {
+            return (await caches.match("tv.html")) || new Response("Offline", { status: 503 });
+          }
           return (await caches.match("index.html")) || (await caches.match("./"));
         }
         return new Response("Offline", { status: 503, statusText: "Offline" });

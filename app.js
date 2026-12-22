@@ -2279,8 +2279,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist78 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist78";
+      ? `Jhenaidah Farukiye • v.ist79 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist79";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10811,7 +10811,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist78", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist79", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12967,7 +12967,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist78): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist79): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13224,7 +13224,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist78)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist79)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13290,7 +13290,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist78) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist79) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13424,7 +13424,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist78)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist79)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -13550,7 +13550,7 @@ async function openAndLoadYoneticiTvTab() {
   populateYoneticiTvFields();
   if (!isSupabaseConfigured() || _tvAdminLoaded) return;
   try {
-    const rows = await sbFetch("/tv_config?id=eq.main&select=*");
+    const rows = await sbFetch(`/tv_config?id=eq.main&id=neq._${Date.now()}&select=*`);
     if (Array.isArray(rows) && rows[0]) {
       tvAdminConfig = { ...tvAdminConfig, ...rows[0] };
       if (!Array.isArray(tvAdminConfig.gallery)) tvAdminConfig.gallery = [];
@@ -14176,7 +14176,7 @@ if ($("hdSaveScheduleBtn")) {
     setManeviAdminHint("hdSaveStatus", "⏳ TV programı sunucuya gönderiliyor...", "info");
     try {
       if (!_tvAdminLoaded) {
-        const rows = await sbFetch("/tv_config?id=eq.main&select=*").catch(() => []);
+        const rows = await sbFetch(`/tv_config?id=eq.main&id=neq._${Date.now()}&select=*`).catch(() => []);
         if (Array.isArray(rows) && rows[0]) { tvAdminConfig = { ...tvAdminConfig, ...rows[0] }; _tvAdminLoaded = true; }
       }
       await persistTvConfigSafe45(tvAdminConfig);
@@ -14194,7 +14194,7 @@ async function bootLoadTvScheduleForHome45() {
   if (_tvMetaBootLoaded45 || !isSupabaseConfigured()) { renderHomeDersQuickCard(); return; }
   _tvMetaBootLoaded45 = true;
   try {
-    const rows = await sbFetch("/tv_config?id=eq.main&select=*");
+    const rows = await sbFetch(`/tv_config?id=eq.main&id=neq._${Date.now()}&select=*`);
     if (Array.isArray(rows) && rows[0]) {
       tvAdminConfig = { ...tvAdminConfig, ...rows[0] }; _tvAdminLoaded = true;
       ensureTvMetaHydrated45(); renderHomeDersQuickCard();
@@ -14669,7 +14669,7 @@ function recordMorningTapAndMilestone50(studentId, isSetor, fastestGrpObj = null
     if (!isSupabaseConfigured() || !navigator.onLine) return;
     try {
       if (!_tvAdminLoaded) {
-        const rows = await sbFetch("/tv_config?id=eq.main&select=*").catch(() => []);
+        const rows = await sbFetch(`/tv_config?id=eq.main&id=neq._${Date.now()}&select=*`).catch(() => []);
         if (Array.isArray(rows) && rows[0]) {
           const srv = rows[0];
           const srvMeta = (srv.enabled_slides && srv.enabled_slides._meta) || {};
@@ -14804,7 +14804,7 @@ async function sendTvRemotePatch50(mutatorFn, okMsg) {
   if (!isSupabaseConfigured()) { showToast("Supabase ayarlı değil."); return; }
   try {
     if (!_tvAdminLoaded) {
-      const rows = await sbFetch("/tv_config?id=eq.main&select=*").catch(() => []);
+      const rows = await sbFetch(`/tv_config?id=eq.main&id=neq._${Date.now()}&select=*`).catch(() => []);
       if (Array.isArray(rows) && rows[0]) { tvAdminConfig = { ...tvAdminConfig, ...rows[0] }; _tvAdminLoaded = true; ensureTvMetaHydrated45(); }
     }
     if (!tvAdminConfig.enabled_slides || typeof tvAdminConfig.enabled_slides !== "object") tvAdminConfig.enabled_slides = {};
@@ -14821,7 +14821,7 @@ async function openTvRemoteSheet50() {
   const ov = $("tvRemoteSheetOverlay"); if (!ov) return;
   if (!_tvAdminLoaded && isSupabaseConfigured()) {
     try {
-      const rows = await sbFetch("/tv_config?id=eq.main&select=*");
+      const rows = await sbFetch(`/tv_config?id=eq.main&id=neq._${Date.now()}&select=*`);
       if (Array.isArray(rows) && rows[0]) { tvAdminConfig = { ...tvAdminConfig, ...rows[0] }; _tvAdminLoaded = true; ensureTvMetaHydrated45(); }
     } catch (_) {}
   }
@@ -15245,7 +15245,7 @@ async function flushMorningTapsToServer54() {
 
   try {
     // ALWAYS fetch latest server tv_config so Hoca A & Hoca B NEVER overwrite each other's timestamps!
-    const rows = await sbFetch("/tv_config?id=eq.main&select=*").catch(() => []);
+    const rows = await sbFetch(`/tv_config?id=eq.main&id=neq._${Date.now()}&select=*`).catch(() => []);
     if (Array.isArray(rows) && rows[0]) {
       tvAdminConfig = { ...tvAdminConfig, ...rows[0] };
       _tvAdminLoaded = true;
@@ -15386,7 +15386,7 @@ const NOTIF_SLOT_DEFAULTS_54 = {
 async function populateNotifScheduleAdmin54() {
   if (!_tvAdminLoaded && isSupabaseConfigured()) {
     try {
-      const rows = await sbFetch("/tv_config?id=eq.main&select=*");
+      const rows = await sbFetch(`/tv_config?id=eq.main&id=neq._${Date.now()}&select=*`);
       if (Array.isArray(rows) && rows[0]) { tvAdminConfig = { ...tvAdminConfig, ...rows[0] }; _tvAdminLoaded = true; ensureTvMetaHydrated45(); }
     } catch (_) {}
   }
@@ -15578,7 +15578,7 @@ async function flushFreedTodayToServer55() {
   if (!Object.keys(adds).length && !removes.size) return;
 
   try {
-    const rows = await sbFetch("/tv_config?id=eq.main&select=*").catch(() => []);
+    const rows = await sbFetch(`/tv_config?id=eq.main&id=neq._${Date.now()}&select=*`).catch(() => []);
     if (Array.isArray(rows) && rows[0]) {
       tvAdminConfig = { ...tvAdminConfig, ...rows[0] };
       _tvAdminLoaded = true;
@@ -17397,7 +17397,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist78</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist79</span>
       </div>
     </div>
   </div>`;
@@ -22066,7 +22066,7 @@ if ($("hafizlikOzetPosterBtn70")) {
 
 
 // ============================================================================
-// v=ist78 HAFTA SONU AI GALERİ (44 SANTRİ + HOCA + 15 DERS POSTERİ + ÖZEL VİDEO)
+// v=ist79 HAFTA SONU AI GALERİ (44 SANTRİ + HOCA + 15 DERS POSTERİ + ÖZEL VİDEO)
 // - Supabase Storage `tv-media` direct upload (auto-compressed crisp JPEG)
 // - Cara 2 Batch Face-to-Name Matcher (Zero file renaming, zero duplicates!)
 // - Auto-detection of uploaded vs missing photos per student, Hoca, & 15 Ders Slots
@@ -22707,7 +22707,7 @@ if ($("hs74StopPreviewTvBtn")) {
 
 
 // ============================================================================
-// v=ist78 NAMAZ CUSTOM WEEKDAY SCHEDULE + GALA v3 AUDIO MP3 SLOTS + SETTINGS
+// v=ist79 NAMAZ CUSTOM WEEKDAY SCHEDULE + GALA v3 AUDIO MP3 SLOTS + SETTINGS
 // ============================================================================
 const DEFAULT_NAMAZ_WEEKDAY_75 = [
   { key: "sabah",  name: "Sabah",  time: "05:30" },
@@ -22891,7 +22891,7 @@ if ($("hs74SaveCfgBtn")) {
 
 
 // ============================================================================
-// v=ist78 GÜNLÜK DERS & HAZIRLIK EZBER TIMESTAMP BADGE (`🕒 HH:MM`)
+// v=ist79 GÜNLÜK DERS & HAZIRLIK EZBER TIMESTAMP BADGE (`🕒 HH:MM`)
 // Shows exact BDT time when a student was marked Verdi, Vermedi, İzin or Hasta!
 // ============================================================================
 function getBdtNowHhMm76() {
@@ -22972,7 +22972,7 @@ function updateCardTimeChipInPlace76(cardEl, hhmm, stKey) {
 
 
 // ============================================================================
-// v=ist78 CROSS-DEVICE TV_CONFIG SYNC (HP <-> LAPTOP <-> TV)
+// v=ist79 CROSS-DEVICE TV_CONFIG SYNC (HP <-> LAPTOP <-> TV)
 // + DIRECT NAMAZ SAVE BUTTON + KAYAN ALT DUYURU (TICKER) CONTROLS
 // ============================================================================
 function getTickerCfg78(metaObj) {
@@ -22991,7 +22991,7 @@ function getTickerCfg78(metaObj) {
 async function syncLatestTvConfigFromServer78(refreshUi = true) {
   if (!isSupabaseConfigured()) return false;
   try {
-    const rows = await sbFetch("/tv_config?id=eq.main&select=*");
+    const rows = await sbFetch(`/tv_config?id=eq.main&id=neq._${Date.now()}&select=*`);
     if (Array.isArray(rows) && rows[0]) {
       tvAdminConfig = { ...tvAdminConfig, ...rows[0] };
       _tvAdminLoaded = true;
@@ -23010,7 +23010,7 @@ async function syncLatestTvConfigFromServer78(refreshUi = true) {
 sendTvRemotePatch50 = async function (mutatorFn, okMsg) {
   if (!isSupabaseConfigured()) { showToast("Supabase ayarlı değil."); return; }
   try {
-    const rows = await sbFetch("/tv_config?id=eq.main&select=*").catch(() => []);
+    const rows = await sbFetch(`/tv_config?id=eq.main&id=neq._${Date.now()}&select=*`).catch(() => []);
     if (Array.isArray(rows) && rows[0]) {
       tvAdminConfig = { ...tvAdminConfig, ...rows[0] };
       _tvAdminLoaded = true;
@@ -23027,24 +23027,37 @@ sendTvRemotePatch50 = async function (mutatorFn, okMsg) {
   }
 };
 
-// Upgrade persistTvConfigSafe45 to preserve server-side _meta keys (morning_taps, hs_ai_media, etc.) & refresh Home Namaz!
+// v=ist79 Safe Cross-Device Fetch-Merge: pack first, preserve live server keys (morning_taps, freed_today, juz_milestones, hs_ai_media, etc.)
 const _origPersistTv78 = persistTvConfigSafe45;
 persistTvConfigSafe45 = async function (cfgObj) {
-  let merged = { ...cfgObj };
+  let srvMeta = null;
   if (isSupabaseConfigured()) {
     try {
-      const rows = await sbFetch("/tv_config?id=eq.main&select=enabled_slides").catch(() => []);
-      const srvMeta = (Array.isArray(rows) && rows[0] && rows[0].enabled_slides && rows[0].enabled_slides._meta) || null;
-      if (srvMeta && typeof srvMeta === "object") {
-        const localEn = { ...(merged.enabled_slides || {}) };
-        const localMeta = (localEn._meta && typeof localEn._meta === "object") ? localEn._meta : {};
-        // Merge server _meta as base so keys edited on another device (AI photos, morning_taps, etc.) are preserved!
-        localEn._meta = { ...srvMeta, ...localMeta };
-        merged.enabled_slides = localEn;
-      }
+      const rows = await sbFetch(`/tv_config?id=eq.main&id=neq._${Date.now()}&select=enabled_slides`).catch(() => []);
+      srvMeta = (Array.isArray(rows) && rows[0] && rows[0].enabled_slides && rows[0].enabled_slides._meta) || null;
     } catch (_) {}
   }
-  await _origPersistTv78(merged);
+  const packed = packTvMetaIntoConfig45(cfgObj, false);
+  if (srvMeta && typeof srvMeta === "object") {
+    const localEn = { ...(packed.enabled_slides || {}) };
+    const localMeta = (localEn._meta && typeof localEn._meta === "object") ? localEn._meta : {};
+    const mergedMeta = { ...srvMeta, ...localMeta };
+    // Always union live attendance taps & milestones so saving TV settings NEVER erases student morning taps!
+    const todayISO = getTodayISO();
+    if (srvMeta.morning_taps && srvMeta.morning_taps.dateISO === todayISO) {
+      const locEntries = (localMeta.morning_taps && localMeta.morning_taps.dateISO === todayISO && localMeta.morning_taps.entries) || {};
+      mergedMeta.morning_taps = {
+        dateISO: todayISO,
+        entries: { ...(srvMeta.morning_taps.entries || {}), ...locEntries },
+        fastestGroup: (localMeta.morning_taps && localMeta.morning_taps.fastestGroup) || srvMeta.morning_taps.fastestGroup || null
+      };
+    }
+    if (srvMeta.hs_ai_media && !localMeta.hs_ai_media) mergedMeta.hs_ai_media = srvMeta.hs_ai_media;
+    if (srvMeta.hs_config && !localMeta.hs_config) mergedMeta.hs_config = srvMeta.hs_config;
+    localEn._meta = mergedMeta;
+    packed.enabled_slides = localEn;
+  }
+  await _origPersistTv78(packed);
   if (typeof renderHomeDersQuickCard === "function") renderHomeDersQuickCard();
 };
 
@@ -23170,3 +23183,142 @@ if ($("remSaveTickerBtn78")) {
 window.addEventListener("load", () => {
   setTimeout(() => { void syncLatestTvConfigFromServer78(false); }, 2200);
 });
+
+
+// ============================================================================
+// v=ist79 REMOTE GECE UYKU OVERRIDE + KUMANDASIZ ÖNİZLEME & HARD-RELOAD
+// + DIRECT SABAH & GECE UYKU SAVE BUTTON
+// ============================================================================
+function syncRemoteSleepUi79(metaObj) {
+  const m = metaObj || ((tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {});
+  const ov = (m.sleep_override && typeof m.sleep_override === "object") ? m.sleep_override : null;
+  let activeMode = "auto";
+  if (ov && (ov.mode === "force_on" || ov.mode === "force_off")) {
+    if (!ov.expiresAt || Date.now() < Number(ov.expiresAt)) activeMode = ov.mode;
+  }
+  if ($("remSleepForceOnBtn79")) $("remSleepForceOnBtn79").classList.toggle("is-active", activeMode === "force_on");
+  if ($("remSleepAutoBtn79")) $("remSleepAutoBtn79").classList.toggle("is-active", activeMode === "auto");
+  if ($("remSleepForceOffBtn79")) $("remSleepForceOffBtn79").classList.toggle("is-active", activeMode === "force_off");
+
+  const badge = $("remSleepModeBadge79");
+  if (badge) {
+    badge.classList.remove("is-force-on", "is-force-off");
+    if (activeMode === "force_on") {
+      badge.textContent = "🌙 Şimdi Uyku";
+      badge.classList.add("is-force-on");
+    } else if (activeMode === "force_off") {
+      badge.textContent = "☀️ Uyku Kapalı";
+      badge.classList.add("is-force-off");
+    } else {
+      badge.textContent = "🤖 Otomatik";
+    }
+  }
+}
+
+const _origOpenRemote79 = openTvRemoteSheet50;
+openTvRemoteSheet50 = async function () {
+  await _origOpenRemote79();
+  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  syncRemoteSleepUi79(meta);
+};
+
+if ($("remSleepForceOnBtn79")) {
+  $("remSleepForceOnBtn79").addEventListener("click", async () => {
+    const exp = Date.now() + 10 * 3600 * 1000;
+    await sendTvRemotePatch50(m => {
+      m.sleep_override = { mode: "force_on", expiresAt: exp, ts: Date.now() };
+    }, "🌙 TV: Gece Uyku Modu şimdi açıldı!");
+    syncRemoteSleepUi79();
+  });
+}
+if ($("remSleepAutoBtn79")) {
+  $("remSleepAutoBtn79").addEventListener("click", async () => {
+    await sendTvRemotePatch50(m => {
+      m.sleep_override = { mode: "auto", expiresAt: 0, ts: Date.now() };
+    }, "🤖 TV: Gece Uyku Modu otomatik saate alındı");
+    syncRemoteSleepUi79();
+  });
+}
+if ($("remSleepForceOffBtn79")) {
+  $("remSleepForceOffBtn79").addEventListener("click", async () => {
+    const exp = Date.now() + 12 * 3600 * 1000;
+    await sendTvRemotePatch50(m => {
+      m.sleep_override = { mode: "force_off", expiresAt: exp, ts: Date.now() };
+    }, "☀️ TV: Gece Uyku Modu kapatıldı — Normal slayt yayını açıldı!");
+    syncRemoteSleepUi79();
+  });
+}
+
+// Kumandasız Hafta Sonu Gala v3 Canlı Önizleme (10 dk) & Normal Slayta Dönüş
+if ($("remHsPreviewOnBtn79")) {
+  $("remHsPreviewOnBtn79").addEventListener("click", async () => {
+    await sendTvRemotePatch50(m => {
+      if (!m.hs_config || typeof m.hs_config !== "object") m.hs_config = {};
+      m.hs_config.previewUntil = Date.now() + 10 * 60 * 1000;
+      m.hs_config.previewNonce = Date.now();
+      // Also temporarily wake TV if it was sleeping!
+      m.sleep_override = { mode: "force_off", expiresAt: Date.now() + 15 * 60 * 1000, ts: Date.now() };
+    }, "🏆 Hafta Sonu Gala (Babak 0 Geri Sayım'dan) 10 dk TV'de başlatıldı!");
+    syncRemoteSleepUi79();
+  });
+}
+if ($("remHsPreviewOffBtn79")) {
+  $("remHsPreviewOffBtn79").addEventListener("click", async () => {
+    await sendTvRemotePatch50(m => {
+      if (m.hs_config && typeof m.hs_config === "object") m.hs_config.previewUntil = 0;
+    }, "↩ TV normal slayt yayınına döndürüldü!");
+  });
+}
+
+// Kumandasız TV Hard-Reload (Clears SW shell cache & reloads tv.html remotely!)
+if ($("remHardReloadTvBtn79")) {
+  $("remHardReloadTvBtn79").addEventListener("click", async () => {
+    const btn = $("remHardReloadTvBtn79");
+    if (btn) btn.disabled = true;
+    try {
+      await sendTvRemotePatch50(m => {
+        m.remote_cmd = { action: "hard_reload", ts: Date.now() };
+      }, "🔄 TV'ye önbellek temizleme ve yeniden başlatma komutu gönderildi (~8 sn)!");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+}
+
+// Direct Save Button in Yönetici: 💾 Sabah & Gece Uyku Saatlerini Kaydet (HP & TV)
+if ($("tvSaveSleepMorningBtn79")) {
+  $("tvSaveSleepMorningBtn79").addEventListener("click", async () => {
+    const mStart = ($("tvMorningStartInp")?.value || "05:30").trim();
+    const mEnd = ($("tvMorningEndInp")?.value || "11:45").trim();
+    const sStart = ($("tvSleepStartInp")?.value || "21:45").trim();
+    const sEnd = ($("tvSleepEndInp")?.value || "04:45").trim();
+    const mOn = $("tvMorningEnabledChk") ? Boolean($("tvMorningEnabledChk").checked) : true;
+    const sOn = $("tvSleepEnabledChk") ? Boolean($("tvSleepEnabledChk").checked) : true;
+    const btn = $("tvSaveSleepMorningBtn79");
+    if (btn) btn.disabled = true;
+    try {
+      await sendTvRemotePatch50(m => {
+        m.morning_start = mStart;
+        m.morning_end = mEnd;
+        m.morning_enabled = mOn;
+        m.sleep_start = sStart;
+        m.sleep_end = sEnd;
+        m.sleep_enabled = sOn;
+        // Clear any manual sleep override so new schedule takes immediate effect!
+        m.sleep_override = { mode: "auto", expiresAt: 0, ts: Date.now() };
+      }, `🌌 Uyku (${sStart}–${sEnd}) & Sabah (${mStart}–${mEnd}) saatleri anında TV'ye gönderildi!`);
+      syncRemoteSleepUi79();
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+}
+
+// When main saveTvConfigBtn is pressed, also clear any stale force_on sleep_override so edited sleep hours apply right away!
+if ($("saveTvConfigBtn")) {
+  $("saveTvConfigBtn").addEventListener("click", () => {
+    if (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) {
+      tvAdminConfig.enabled_slides._meta.sleep_override = { mode: "auto", expiresAt: 0, ts: Date.now() };
+    }
+  }, true);
+}

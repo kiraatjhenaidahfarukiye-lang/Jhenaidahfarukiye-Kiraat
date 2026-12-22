@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist74)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist75)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -326,8 +326,10 @@ function startAmbientCanvasLoop() {
     requestAnimationFrame(loop);
     if (now - _lastAmb73 < 48) return;
     _lastAmb73 = now;
+    ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
     ctx.clearRect(0, 0, 1920, 1080);
-    if (tvConfig.animMode === "sabit") return;
+    const _sm75 = document.body.getAttribute("data-slide-mode") || "";
+    if (tvConfig.animMode === "sabit" || _sm75 === "ders" || _sm75 === "hafta_sonu" || _sm75 === "holiday") return;
 
     if (fx.redzone) {
       const c = fx.concept;
@@ -535,7 +537,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist74", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist75", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -1310,8 +1312,15 @@ function showCurrentSlide(resetSub = true, useStinger = true) {
   const dur = rendered.durMs || (tvConfig.slideSec || 16) * 1000;
   tvCurrentDurationMs = dur; tvSlideStartMs = Date.now();
   cancelAnimationFrame(tvProgressRaf);
-  const tick = () => { if (!tvPaused && $("tvProgressFill")) $("tvProgressFill").style.width = `${Math.min(100, ((Date.now() - tvSlideStartMs) / dur) * 100)}%`; tvProgressRaf = requestAnimationFrame(tick); };
-  tvProgressRaf = requestAnimationFrame(tick);
+  if (window._tvProgIv75) clearInterval(window._tvProgIv75);
+  const _pfEl75 = $("tvProgressFill");
+  if (_pfEl75) { _pfEl75.style.width = "100%"; _pfEl75.style.transformOrigin = "left center"; _pfEl75.style.transform = "scaleX(0)"; }
+  window._tvProgIv75 = setInterval(() => {
+    if (!tvPaused && $("tvProgressFill")) {
+      const ratio = Math.max(0, Math.min(1, (Date.now() - tvSlideStartMs) / dur));
+      $("tvProgressFill").style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
+  }, 150);
 
   if (!tvPaused) {
     if (rendered.totalPages > 1 && tvSubPage + 1 < rendered.totalPages) tvSubPageTimer = setTimeout(() => { tvSubPage++; showCurrentSlide(false, false); }, dur);
@@ -5064,8 +5073,10 @@ function startSpecialFxCanvas58() {
     requestAnimationFrame(step);
     if (now - _lastSp73 < 50) return;
     _lastSp73 = now;
+    ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
     ctx.clearRect(0, 0, 1920, 1080);
-    if (tvConfig.animMode === "sabit") return;
+    const _sm75 = document.body.getAttribute("data-slide-mode") || "";
+    if (tvConfig.animMode === "sabit" || _sm75 === "ders" || _sm75 === "hafta_sonu" || _sm75 === "holiday") return;
 
     const mode = document.body.getAttribute("data-slide-mode") || "normal";
 
@@ -5079,7 +5090,7 @@ function startSpecialFxCanvas58() {
         ctx.save();
         ctx.fillStyle = m.gold ? `rgba(254, 240, 138, ${alpha})` : `rgba(167, 243, 208, ${alpha})`;
         ctx.shadowColor = m.gold ? "#fde047" : "#34d399";
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = 0;
         ctx.beginPath();
         ctx.arc(m.x, p_safe(m.y), m.r, 0, Math.PI * 2);
         ctx.fill();
@@ -5107,7 +5118,7 @@ function startSpecialFxCanvas58() {
       ctx.rotate(s.rot);
       ctx.fillStyle = s.color;
       ctx.shadowColor = s.color;
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 0;
       if (s.isStar) { ctx.beginPath(); ctx.arc(0, 0, s.w * 0.62, 0, Math.PI * 2); ctx.fill(); }
       else { ctx.fillRect(-s.w / 2, -s.h / 2, s.w, s.h); }
       ctx.restore();
@@ -6223,7 +6234,7 @@ function startExtraStageFx60() {
       const col = (skey === "weekly_arena" && p.isEmber) ? "#fb923c" : "#fde047";
       ctx.fillStyle = col;
       ctx.shadowColor = col;
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 0;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fill();
@@ -6471,7 +6482,7 @@ function renderDersVfx61(ctx, now) {
       ctx.save();
       ctx.fillStyle = p.idx % 4 === 0 ? `rgba(255, 251, 235, ${al.toFixed(2)})` : `rgba(253, 224, 71, ${al.toFixed(2)})`;
       ctx.shadowColor = "#fde047";
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 0;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r * 0.82, 0, Math.PI * 2);
       ctx.fill();
@@ -6544,7 +6555,7 @@ function renderDersVfx61(ctx, now) {
       ctx.fillStyle = p.idx % 3 === 0 ? "#ffffff" : "#38bdf8";
       ctx.globalAlpha = 0.45 + 0.5 * Math.abs(Math.sin(p.phase));
       ctx.shadowColor = "#38bdf8";
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 0;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2);
       ctx.fill();
@@ -6592,7 +6603,7 @@ function renderDersVfx61(ctx, now) {
       const isLeft = p.x < 960;
       const col = isLeft ? "#fb923c" : "#c084fc";
       ctx.save(); ctx.fillStyle = col; ctx.globalAlpha = 0.4 + 0.5 * Math.abs(Math.sin(p.phase));
-      ctx.shadowColor = col; ctx.shadowBlur = 10;
+      ctx.shadowColor = col; ctx.shadowBlur = 0;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
     return;
@@ -6633,7 +6644,7 @@ function renderDersVfx61(ctx, now) {
       if (p.y < 100) { p.y = 1040; p.x = Math.random() * 1920; }
       const col = p.x < 960 ? "#f97316" : "#fde047";
       ctx.save(); ctx.fillStyle = col; ctx.globalAlpha = 0.42 + 0.52 * Math.abs(Math.sin(p.phase));
-      ctx.shadowColor = col; ctx.shadowBlur = 10;
+      ctx.shadowColor = col; ctx.shadowBlur = 0;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
     return;
@@ -6666,7 +6677,7 @@ function renderDersVfx61(ctx, now) {
         p.y += p.vy * 1.35; p.x += Math.sin(p.phase) * 1.1;
         if (p.y < 110 || p.x > 960) { p.y = 1040; p.x = 60 + Math.random() * 820; }
         ctx.save(); ctx.fillStyle = "#fb923c"; ctx.globalAlpha = 0.45 + 0.5 * Math.abs(Math.sin(p.phase));
-        ctx.shadowColor = "#f97316"; ctx.shadowBlur = 10;
+        ctx.shadowColor = "#f97316"; ctx.shadowBlur = 0;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       } else {
         // Right side drifting rotating 6-point ice crystals!
@@ -6720,7 +6731,7 @@ function renderDersVfx61(ctx, now) {
       if (p.y < 100) { p.y = 1040; p.x = Math.random() * 1920; }
       const col = p.x < 960 ? "#c084fc" : "#22d3ee";
       ctx.save(); ctx.fillStyle = col; ctx.globalAlpha = 0.38 + 0.52 * Math.abs(Math.sin(p.phase));
-      ctx.shadowColor = col; ctx.shadowBlur = 12;
+      ctx.shadowColor = col; ctx.shadowBlur = 0;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
     return;
@@ -6761,7 +6772,7 @@ function renderDersVfx61(ctx, now) {
       if (p.y < 100) { p.y = 1040; p.x = Math.random() * 1920; }
       const col = p.x < 960 ? "#fef08a" : "#34d399";
       ctx.save(); ctx.fillStyle = col; ctx.globalAlpha = 0.4 + 0.5 * Math.abs(Math.sin(p.phase));
-      ctx.shadowColor = col; ctx.shadowBlur = 10;
+      ctx.shadowColor = col; ctx.shadowBlur = 0;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
     return;
@@ -7102,7 +7113,7 @@ function renderHolidayVfx62(ctx, now) {
     ctx.save();
     ctx.fillStyle = p.idx % 3 === 0 ? `rgba(255, 251, 235, ${al.toFixed(2)})` : `rgba(253, 224, 71, ${al.toFixed(2)})`;
     ctx.shadowColor = "#fde047";
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = 0;
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2);
     ctx.fill();
@@ -7846,7 +7857,7 @@ function renderVocabVfx63(ctx, now) {
       if (p.y < 100) { p.y = 1040; p.x = 80 + Math.random() * 1760; }
       const al = 0.25 + 0.58 * Math.abs(Math.sin(p.phase));
       const col = (c === "garden" && p.idx % 2 === 0) ? "#4ade80" : "#fde047";
-      ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10;
+      ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 0;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.8, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
     return;
@@ -7866,7 +7877,7 @@ function renderVocabVfx63(ctx, now) {
       p.phase += 0.045; p.y += p.vy * 1.1;
       if (p.y < 100) { p.y = 1040; p.x = Math.random() * 1920; }
       const col = p.idx % 3 === 0 ? "#fde047" : "#38bdf8";
-      ctx.save(); ctx.globalAlpha = 0.35 + 0.55 * Math.abs(Math.sin(p.phase)); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10;
+      ctx.save(); ctx.globalAlpha = 0.35 + 0.55 * Math.abs(Math.sin(p.phase)); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 0;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.78, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
     return;
@@ -7881,7 +7892,7 @@ function renderVocabVfx63(ctx, now) {
       p.phase += 0.045; p.y += p.vy * 1.35; p.x += Math.sin(p.phase) * 1.1;
       if (p.y < 100) { p.y = 1050; p.x = Math.random() * 1920; }
       const col = c === "forge" ? (p.idx % 2 === 0 ? "#fb923c" : "#fde047") : (c === "rpg" && p.idx % 3 === 0 ? "#34d399" : "#fde047");
-      ctx.save(); ctx.globalAlpha = 0.38 + 0.55 * Math.abs(Math.sin(p.phase)); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 12;
+      ctx.save(); ctx.globalAlpha = 0.38 + 0.55 * Math.abs(Math.sin(p.phase)); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 0;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
     return;
@@ -7923,7 +7934,7 @@ function renderVocabVfx63(ctx, now) {
         p.y += p.vy * 0.45; p.x += Math.sin(p.phase) * 0.5;
         if (p.y < 100) { p.y = 1040; p.x = Math.random() * 1920; }
         ctx.save(); ctx.fillStyle = "#fde047"; ctx.globalAlpha = 0.28 + 0.5 * Math.abs(Math.sin(p.phase));
-        ctx.shadowColor = "#f59e0b"; ctx.shadowBlur = 10;
+        ctx.shadowColor = "#f59e0b"; ctx.shadowBlur = 0;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.75, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
     }
@@ -7992,7 +8003,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist74 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
+// v=ist75 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
 // 1) Hadis Text Size Fix: Guaranteed crisp large Arabic/TR/BN typography on Dark Mushaf Glass
 // 2) 12 Truly Distinct 3D Vocab Layouts matching previews:
 //    - 1+4 Hero-Left + 4-Other-Right (iznik, library, garden -> stack | cosmic, ocean -> 2x2)
@@ -8280,7 +8291,7 @@ startVocabSpotlight63 = function () {
 
 
 // ============================================================================
-// v=ist74 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
+// v=ist75 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
 // 1) Eliminates 1-second double-write flicker on Header & Program/Namaz Strip
 // 2) Full DUYURU Footer Ticker: Özel Duyuru + Çarşamba Sohbet + Salı Aşır +
 //    Perşembe Bürde + Cuma Aşır + Günlük Özet (Seamless continuous loop!)
@@ -8473,7 +8484,7 @@ setInterval(() => {
 
 
 // ============================================================================
-// v=ist74 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
+// v=ist75 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
 // + 4+1 HEYECANLI BABAK (HOCA FOTO PODİUM • AI HEROİK • AI REFLEKTİF • HS VİDEO)
 // + DERS DEVAM EDİYOR: 15 GERÇEK SANTRİ POSTERİ (3 SANTRİ / OTURUM ROTASYONU)
 // ============================================================================
@@ -9140,4 +9151,985 @@ if (IS_DEMO_MODE) {
     tvDemoHsLangPref74 = e.target.value || "auto";
     if (tvDemoForceHaftaSonu74) showCurrentSlide(false, false);
   });
+}
+
+
+// ============================================================================
+// v=ist75 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
+// + CUSTOM WEEKDAY NAMAZ SCHEDULE + HAFTA SONU GALA v3 (EXACT LOCKED DEMO v3)
+// + 4 EMBEDDED 3D STAGE BACKDROPS + WEBAUDIO/MP3 AUDIO + AUTO MUHASABAH (3x+)
+// ============================================================================
+
+// --- 1. TV BRO / ANDROID WEBVIEW MEMORY & PERFORMANCE OPTIMIZATIONS ---
+function optimizeTvCanvases75() {
+  ["tvAmbientCanvas", "tvSpecialFxCanvas58"].forEach(id => {
+    const cv = $(id);
+    if (cv && (cv.width !== 960 || cv.height !== 540)) {
+      cv.width = 960;
+      cv.height = 540;
+    }
+  });
+}
+if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", optimizeTvCanvases75);
+else optimizeTvCanvases75();
+
+// Analytics Cache: NEVER recompute full student logs inside 1-second ticks!
+let _tvAnCache75 = null;
+let _tvAnCacheTs75 = 0;
+function invalidateTvAnalyticsCache75() { _tvAnCache75 = null; _tvAnCacheTs75 = 0; }
+const _origComputeAn75 = computeAllTvAnalytics;
+computeAllTvAnalytics = function () {
+  const now = Date.now();
+  if (_tvAnCache75 && (now - _tvAnCacheTs75) < 12000) return _tvAnCache75;
+  _tvAnCache75 = _origComputeAn75();
+  _tvAnCacheTs75 = now;
+  return _tvAnCache75;
+};
+const _origFetchLive75 = fetchLiveTvData;
+fetchLiveTvData = async function () {
+  const res = await _origFetchLive75();
+  invalidateTvAnalyticsCache75();
+  preloadHs75MediaAssets();
+  return res;
+};
+
+// Silent Daily 04:40 BDT Auto-Reload (keeps TV Bro WebView RAM 100% spotless every morning!)
+setInterval(() => {
+  if (IS_DEMO_MODE) return;
+  const bdt = getBdtNow();
+  if (bdt.hh === "04" && bdt.mm === "40") {
+    const key = "farukiye_tv_daily_reload_" + bdt.iso;
+    try {
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, "1");
+        window.location.reload();
+      }
+    } catch (_) {}
+  }
+}, 20000);
+
+// Slow-WiFi Background Media Preloader (populates browser & SW `farukiye-tv-media-v1` cache silently)
+const _preloadedUrls75 = new Set();
+function preloadHs75MediaAssets() {
+  const urls = [
+    "tv-assets/tv-hs-stage-verdict.jpg",
+    "tv-assets/tv-hs-stage-podium.jpg",
+    "tv-assets/tv-hs-stage-legends.jpg",
+    "tv-assets/tv-hs-stage-muhasabah.jpg"
+  ];
+  const m = tvConfig.hsAiMedia || {};
+  Object.values(m.hoca || {}).forEach(u => { if (u) urls.push(u); });
+  (m.dersSlots || []).forEach(sl => { if (sl && sl.url) urls.push(sl.url); });
+  Object.values(m.hero || {}).slice(0, 24).forEach(u => { if (u) urls.push(u); });
+  Object.values(m.sad || {}).slice(0, 16).forEach(u => { if (u) urls.push(u); });
+
+  let idx = 0;
+  const loadNext = () => {
+    if (idx >= urls.length) return;
+    const u = urls[idx++];
+    if (!u || _preloadedUrls75.has(u)) { loadNext(); return; }
+    _preloadedUrls75.add(u);
+    const img = new Image();
+    img.onload = img.onerror = () => setTimeout(loadNext, 180);
+    img.src = u;
+  };
+  setTimeout(loadNext, 1500);
+}
+
+// --- 2. CUSTOM WEEKDAY NAMAZ SCHEDULE + DURATION + OVERRIDE (WEEKEND STAYS ASTRONOMICAL!) ---
+DEFAULT_TV_CONFIG.namazCustomSlots = null;
+DEFAULT_TV_CONFIG.namazDurMin = 15;
+DEFAULT_TV_CONFIG.namazOverride = null;
+
+const _origNormCfg75 = normalizeTvConfig;
+normalizeTvConfig = function (raw) {
+  const out = _origNormCfg75(raw);
+  const c = raw || {};
+  const en = (c.enabled_slides && typeof c.enabled_slides === "object") ? c.enabled_slides : {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+
+  out.namazCustomSlots = (Array.isArray(meta.namaz_custom_slots) && meta.namaz_custom_slots.length === 5)
+    ? meta.namaz_custom_slots.map((x, i) => ({
+        name: (WEEKDAY_MADRASAH_NAMAZ[i] && WEEKDAY_MADRASAH_NAMAZ[i].name) || (x.name + " Namazı"),
+        time: /^\d{1,2}:\d{2}$/.test(String(x.time || "")) ? String(x.time).trim() : WEEKDAY_MADRASAH_NAMAZ[i].time
+      }))
+    : null;
+  out.namazDurMin = Math.min(45, Math.max(5, Number(meta.namaz_dur_min) || 15));
+  out.namazOverride = (meta.namaz_override && typeof meta.namaz_override === "object") ? meta.namaz_override : null;
+
+  const hc = (meta.hs_config && typeof meta.hs_config === "object") ? meta.hs_config : {};
+  out.hsConfig = {
+    ...(out.hsConfig || DEFAULT_TV_CONFIG.hsConfig),
+    countdownSec: hc.countdownSec !== undefined ? Number(hc.countdownSec) : 15,
+    muhLayout: String(hc.muhLayout || "auto"),
+    audio: (hc.audio && typeof hc.audio === "object") ? hc.audio : {}
+  };
+  return out;
+};
+
+function getEffectiveWeekdayNamaz75() {
+  const durSec = (Number(tvConfig.namazDurMin) || 15) * 60;
+  const base = Array.isArray(tvConfig.namazCustomSlots) && tvConfig.namazCustomSlots.length === 5
+    ? tvConfig.namazCustomSlots
+    : WEEKDAY_MADRASAH_NAMAZ;
+  return base.map(n => {
+    const s = parseHhMmToSec(n.time);
+    return { name: n.name, time: n.time, sec: s, endSec: s + durSec };
+  });
+}
+
+// Single-pass zero-flicker strip using custom weekday Namaz & astronomical weekend Namaz
+updateProgramAndNamazStrip = function () {
+  const bdt = getBdtNow();
+  const strip = $("tvProgramStrip");
+  const st = computeDersScheduleState58(bdt);
+
+  let dersMode = "normal";
+  let dersMsg = st.isWeekend ? "Hafta Sonu • Serbest Program" : "Bugünkü ders programı tamamlandı";
+  if (st.activeSlot) {
+    dersMode = "active";
+    const remSec = Math.max(0, st.activeSlot.endSec - bdt.secs);
+    dersMsg = `DERS DEVAM EDİYOR: ${st.activeSlot.title} • Bitişe ${fmtSec(remSec)}`;
+  } else if (st.nextSlot) {
+    const rem = Math.max(0, st.nextSlot.startSec - bdt.secs);
+    if (rem <= 600) dersMode = "soon";
+    dersMsg = `SIRADAKİ DERS: ${st.nextSlot.title} • ${fmtSecHhMm(st.nextSlot.startSec)} • ${fmtSec(rem)} kaldı`;
+  }
+  setTextIfChanged73("tvDersText", dersMsg);
+  if (strip && strip.dataset.lastMode73 !== dersMode) {
+    strip.dataset.lastMode73 = dersMode;
+    strip.classList.toggle("is-soon", dersMode === "soon");
+    strip.classList.toggle("is-active", dersMode === "active");
+  }
+
+  const durSec = (Number(tvConfig.namazDurMin) || 15) * 60;
+  const namazList = st.isWeekend
+    ? calcJhenaidahWeekendPrayers(bdt.y, bdt.m + 1, bdt.d).map(n => ({ ...n, sec: parseHhMmToSec(n.time), endSec: parseHhMmToSec(n.time) + durSec }))
+    : getEffectiveWeekdayNamaz75();
+  namazList.sort((a, b) => a.sec - b.sec);
+  const curN = namazList.find(n => bdt.secs >= n.sec && bdt.secs < n.endSec);
+  const nextN = namazList.find(n => n.sec > bdt.secs) || namazList[0];
+  let namazMsg = "";
+  if (curN) {
+    namazMsg = `DEVAM EDİYOR: ${curN.name}${st.isWeekend ? " Vakti" : ""}`;
+  } else if (nextN) {
+    const diff = nextN.sec > bdt.secs ? (nextN.sec - bdt.secs) : (86400 - bdt.secs + nextN.sec);
+    namazMsg = `${st.isWeekend ? "GENEL VAKİT" : "SIRADAKİ NAMAZ"}: ${nextN.name} • ${nextN.time} • ${fmtSec(diff)} kaldı`;
+  }
+  setTextIfChanged73("tvNamazText", namazMsg);
+
+  const wantDayScrim = bdt.mins >= 660 && bdt.mins < 1080;
+  if (document.body.classList.contains("is-daytime-scrim") !== wantDayScrim) {
+    document.body.classList.toggle("is-daytime-scrim", wantDayScrim);
+  }
+  const nextTh = resolveAutoTheme(bdt);
+  if (tvConfig.theme !== nextTh) {
+    tvConfig.theme = nextTh;
+    applyThemeAttributes();
+  }
+};
+
+// Override Namaz Huşu overlay check to respect custom weekday times, durMin & namazOverride!
+const _origOverlays75 = updateIst50OverlaysAndModes;
+updateIst50OverlaysAndModes = function () {
+  _origOverlays75();
+  const bdt = getBdtNow();
+  const namazOv = $("tvNamazOverlay");
+  if (namazOv && !IS_DEMO_MODE) {
+    const isWeekend = bdt.dow === 0 || (bdt.dow === 6 && bdt.mins >= 780);
+    const durSec = (Number(tvConfig.namazDurMin) || 15) * 60;
+    const nList = isWeekend
+      ? calcJhenaidahWeekendPrayers(bdt.y, bdt.m + 1, bdt.d).map(n => ({ ...n, sec: parseHhMmToSec(n.time), endSec: parseHhMmToSec(n.time) + durSec }))
+      : getEffectiveWeekdayNamaz75();
+    const curN = nList.find(n => bdt.secs >= n.sec && bdt.secs < n.endSec);
+    const ov = tvConfig.namazOverride;
+    let showNamaz = tvConfig.namazScreenEnabled && Boolean(curN);
+    if (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt))) showNamaz = true;
+    else if (ov && ov.mode === "force_off" && ov.dateISO === bdt.iso) showNamaz = false;
+    namazOv.classList.toggle("hidden", !showNamaz);
+    if (showNamaz) {
+      setTextIfChanged73("tvNamazOverlayName", curN ? curN.name : "Namaz Vakti");
+      setTextIfChanged73("tvNamazOverlayClock", `${bdt.hh}:${bdt.mm}`);
+    }
+  }
+  // Automatically silence Gala audio during Namaz, Sleep, or Notice overlays!
+  const blocked = ($("tvNamazOverlay") && !$("tvNamazOverlay").classList.contains("hidden"))
+    || ($("tvSleepOverlay") && !$("tvSleepOverlay").classList.contains("hidden"))
+    || ($("tvNoticeOverlay") && !$("tvNoticeOverlay").classList.contains("hidden"));
+  if (blocked && typeof hsAudio75 !== "undefined") hsAudio75.stopAll();
+};
+
+// ============================================================================
+// --- 3. HAFTA SONU GALA v3 AUDIO ENGINE (CUSTOM MP3 PER BABAK + WEBAUDIO) ---
+// ============================================================================
+const hsAudio75 = {
+  ctx: null,
+  mp3El: null,
+  activeNodes: [],
+  activeTimers: [],
+  ensureCtx() {
+    if (!tvConfig.soundChime) return null;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!this.ctx) this.ctx = new Ctx();
+      if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+      return this.ctx;
+    } catch (_) { return null; }
+  },
+  stopAll() {
+    this.activeTimers.forEach(t => { clearTimeout(t); clearInterval(t); });
+    this.activeTimers = [];
+    this.activeNodes.forEach(n => { try { n.stop && n.stop(); n.disconnect && n.disconnect(); } catch (_) {} });
+    this.activeNodes = [];
+    if (this.mp3El) {
+      try { this.mp3El.pause(); this.mp3El.currentTime = 0; } catch (_) {}
+      this.mp3El = null;
+    }
+  },
+  tryPlayMp3(babakKey, loop = true) {
+    if (!tvConfig.soundChime) return false;
+    const url = (tvConfig.hsConfig && tvConfig.hsConfig.audio && tvConfig.hsConfig.audio[babakKey]) || "";
+    if (!url) return false;
+    try {
+      const a = new Audio(url);
+      a.loop = loop;
+      a.volume = 0.65;
+      this.mp3El = a;
+      const p = a.play();
+      if (p && p.catch) p.catch(() => {});
+      return true;
+    } catch (_) { return false; }
+  },
+  tone(freq, startOff, dur, type = "sine", vol = 0.08, endFreq = null) {
+    const c = this.ensureCtx();
+    if (!c) return;
+    try {
+      const t0 = c.currentTime + startOff;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + Math.min(0.06, dur * 0.25));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g); g.connect(c.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.05);
+      this.activeNodes.push(osc, g);
+    } catch (_) {}
+  },
+  playTick(urgent = false) {
+    this.tone(urgent ? 1050 : 780, 0, 0.07, "triangle", urgent ? 0.09 : 0.045);
+    this.tone(urgent ? 68 : 54, 0.02, 0.22, "sine", urgent ? 0.14 : 0.075, 36);
+  },
+  playVerdict() {
+    this.stopAll();
+    if (this.tryPlayMp3("b1", false)) return;
+    this.tone(180, 0, 1.4, "sine", 0.06, 440);
+    this.tone(270, 0.2, 1.2, "triangle", 0.04, 660);
+    this.activeTimers.push(setTimeout(() => {
+      this.tone(95, 0, 0.45, "sine", 0.16, 42);
+      [523.25, 659.25, 783.99].forEach((f, i) => this.tone(f, i * 0.04, 0.9, "triangle", 0.06));
+    }, 1550));
+  },
+  playRouletteTick(step) {
+    if (this.mp3El) return;
+    this.tone(420 + (step % 5) * 95, 0, 0.06, "triangle", 0.055);
+  },
+  playPodiumBronzeSilver(isSilver) {
+    if (this.mp3El) return;
+    const notes = isSilver ? [440, 554.37, 659.25] : [392, 493.88, 587.33];
+    notes.forEach((f, i) => this.tone(f, i * 0.1, 0.65, "triangle", 0.07));
+  },
+  playChampionFanfare() {
+    if (this.mp3El) return;
+    this.tone(92, 0, 0.55, "sine", 0.18, 46);
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(f, i * 0.08, 1.35, "triangle", 0.085));
+  },
+  playLegendsPad() {
+    this.stopAll();
+    if (this.tryPlayMp3("b3", true)) return;
+    const playChord = () => {
+      [261.63, 329.63, 392.0, 523.25, 659.25].forEach((f, i) => this.tone(f, i * 0.09, 3.4, "sine", 0.036));
+    };
+    playChord();
+    this.activeTimers.push(setInterval(playChord, 3800));
+  },
+  playMuhasabahRainNey() {
+    this.stopAll();
+    if (this.tryPlayMp3("b4", true)) return;
+    const c = this.ensureCtx();
+    if (!c) return;
+    try {
+      // Soft filtered rain noise
+      const len = c.sampleRate * 2;
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.35;
+      const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+      const flt = c.createBiquadFilter(); flt.type = "bandpass"; flt.frequency.value = 1100; flt.Q.value = 0.7;
+      const g = c.createGain(); g.gain.value = 0.032;
+      src.connect(flt); flt.connect(g); g.connect(c.destination);
+      src.start();
+      this.activeNodes.push(src, flt, g);
+    } catch (_) {}
+    // Deep contemplative Ney / Cello motif
+    const melody = [[220, 0, 2.2], [246.94, 2.1, 1.8], [196, 3.9, 2.6], [174.61, 6.4, 2.8], [164.81, 9.1, 3.2]];
+    const runMotif = () => melody.forEach(([f, st, du]) => this.tone(f, st, du, "sine", 0.045));
+    runMotif();
+    this.activeTimers.push(setInterval(runMotif, 12600));
+  },
+  playDawnChord() {
+    if (this.mp3El) return;
+    [293.66, 369.99, 440.0, 587.33, 739.99].forEach((f, i) => this.tone(f, i * 0.12, 2.8, "sine", 0.055));
+  }
+};
+
+// ============================================================================
+// --- 4. HAFTA SONU GALA v3 EXTENDED I18N (TR • BN • EN) ---
+// ============================================================================
+Object.assign(HS74_I18N.tr, {
+  b0Kicker: "HAFTA SONU ÖZEL YAYINI BAŞLIYOR",
+  b0Title: "HAFTANIN BÜYÜK FİNALİNE HAZIR MISINIZ?",
+  b0Sub: "Tüm talebelerimizi ekran başına davet ediyoruz — sonuçlar az sonra açıklanıyor!",
+  verdictRecord: "🔥 YENİ REKOR!",
+  verdictUp: "▲ YÜKSELİŞ",
+  verdictFocus: "⚠️ DAHA FAZLA GAYRET",
+  rouletteQ: "HAFTANIN ŞAMPİYONU KİM?",
+  rouletteSub: "Pazartesi – Cumartesi tüm grupların sonuçları hesaplandı...",
+  mvpCuzUp: "⭐ BU HAFTA CÜZ ATLADI!",
+  mvpStreak: "GÜN SERİ",
+  blackoutLine: "“6 gün geçti… Mushafın seni beklerken, sen neyle meşguldün?”",
+  blackoutSub: "Haftalık Muhasebe Oturumu • 3 ve Üzeri Eksik Ders",
+  tier3: "⚠️ CİDDİ UYARI",
+  tier4: "🔴 KRİTİK MUHASEBE",
+  tier6: "⛔ ACİL DİRİLİŞ",
+  missedLbl: "GÜN VERİLMEDİ",
+  dawnKicker: "🌅 PAZARTESİ YENİDEN DOĞUŞ",
+  dawnTitle: "Pazartesi yeni bir sayfa. Bu listeden çıkmak senin elinde.",
+  daysShort: ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
+});
+Object.assign(HS74_I18N.bn, {
+  b0Kicker: "সাপ্তাহিক বিশেষ পর্ব শুরু হচ্ছে",
+  b0Title: "সপ্তাহের মহা-ফাইনালের জন্য প্রস্তুত তো?",
+  b0Sub: "সকল ছাত্রদের টিভির সামনে আসার আহ্বান জানানো হচ্ছে — ফলাফল ঘোষণা হচ্ছে!",
+  verdictRecord: "🔥 নতুন রেকর্ড!",
+  verdictUp: "▲ দুর্দান্ত উন্নতি",
+  verdictFocus: "⚠️ আরও মনোযোগ প্রয়োজন",
+  rouletteQ: "এই সপ্তাহের চ্যাম্পিয়ন কারা?",
+  rouletteSub: "সোমবার থেকে শনিবার পর্যন্ত সব গ্রুপের ফলাফল প্রস্তুত...",
+  mvpCuzUp: "⭐ এই সপ্তাহে নতুন পারা!",
+  mvpStreak: "দিন টানা",
+  blackoutLine: "“৬টি দিন কেটে গেল… কুরআন তোমার অপেক্ষায় ছিল, তুমি কিসে ব্যস্ত ছিলে?”",
+  blackoutSub: "সাপ্তাহিক আত্মসমালোচনা • ৩ বা ততোধিক সবক বাকি",
+  tier3: "⚠️ গুরুতর সতর্কতা",
+  tier4: "🔴 জরুরি আত্মসমালোচনা",
+  tier6: "⛔ অবিলম্বে ঘুরে দাঁড়াও",
+  missedLbl: "দিন সবক বাকি",
+  dawnKicker: "🌅 সোমবার নতুন সূচনা",
+  dawnTitle: "সোমবার একটি নতুন অধ্যায়। এই তালিকা থেকে বেরিয়ে আসা তোমার হাতেই।",
+  daysShort: ["সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"]
+});
+Object.assign(HS74_I18N.en, {
+  b0Kicker: "WEEKEND SPECIAL BROADCAST STARTING",
+  b0Title: "ARE YOU READY FOR THE WEEKLY GRAND FINALE?",
+  b0Sub: "Calling all students to gather in front of the screen — results are moments away!",
+  verdictRecord: "🔥 NEW RECORD!",
+  verdictUp: "▲ RISING STRONG",
+  verdictFocus: "⚠️ TIME TO PUSH HARDER",
+  rouletteQ: "WHO ARE THIS WEEK'S CHAMPIONS?",
+  rouletteSub: "Monday–Saturday scores across all groups have been tallied...",
+  mvpCuzUp: "⭐ JUZ MILESTONE THIS WEEK!",
+  mvpStreak: "DAY STREAK",
+  blackoutLine: "“6 days have passed… while your Mushaf waited for you, what kept you busy?”",
+  blackoutSub: "Weekly Muhasabah Session • 3+ Missed Lessons",
+  tier3: "⚠️ SERIOUS WARNING",
+  tier4: "🔴 CRITICAL REFLECTION",
+  tier6: "⛔ URGENT COMEBACK",
+  missedLbl: "DAYS MISSED",
+  dawnKicker: "🌅 MONDAY NEW DAWN",
+  dawnTitle: "Monday is a brand-new page. Stepping off this list is in your hands.",
+  daysShort: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+});
+
+// Enrich computeHaftaSonuAnalytics74 with:
+// - Strict `muhasabah3Plus` (weeklyVermedi >= 3) + 6-day status map [Mon..Sat]
+// - Live MVP student metadata (juz, dersMode, streak, jumpedJuzThisWeek)
+const _origComputeHs75 = computeHaftaSonuAnalytics74;
+computeHaftaSonuAnalytics74 = function (an) {
+  const hs = _origComputeHs75(an);
+  const curMon = an.weekMon;
+  const days6 = [0, 1, 2, 3, 4, 5].map(i => addDaysISO(curMon, i));
+
+  const hafMap = new Map();
+  (tvLogs || []).forEach(l => { if (l.date && l.studentId) hafMap.set(`${l.date}__${l.studentId}`, l.status); });
+  const hzMap = new Map();
+  (tvHzLogs || []).forEach(l => { if (l.date && l.studentId) hzMap.set(`${l.date}__${l.studentId}`, l.status); });
+
+  const ms = computeMorningAndStreaks50(an);
+  const streakById = new Map((ms.streaks || []).map(x => [x.id, x.streak]));
+  const stObjById = new Map();
+  (tvStudents || []).forEach(s => stObjById.set(s.id, { ...s, isHz: false }));
+  (tvHzStudents || []).forEach(h => stObjById.set(h.id, { ...h, isHz: true }));
+  const mileNames = new Set((hs.weekMilestones || []).map(m => String(m.name || "").toLowerCase()));
+
+  hs.stars = (hs.stars || []).map(st => {
+    const raw = stObjById.get(st.id) || {};
+    const juzLbl = raw.isHz
+      ? "🌱 HAZIRLIK"
+      : (raw.dersMode === "HAFIZ" ? "👑 HAFIZ" : `📖 ${raw.juz || 1}. CÜZ`);
+    const jumped = mileNames.has(String(st.name || "").toLowerCase());
+    return {
+      ...st,
+      juzLbl,
+      streak: streakById.get(st.id) || st.daysVerdi || 6,
+      jumped
+    };
+  });
+
+  // STRICT FILTER: Only students with >= 3 missed lessons this week enter Muhasabah!
+  hs.muhasabah3Plus = (hs.muhasabah || [])
+    .filter(st => (Number(st.weeklyVermedi) || 0) >= 3)
+    .map(st => {
+      const raw = stObjById.get(st.id) || {};
+      const m = raw.isHz ? hzMap : hafMap;
+      const gid = raw.isHz ? (raw.group || "HAZIRLIK") : (raw.group || "Grup 1");
+      const dayStates = days6.map(dISO => {
+        if (isHolidayForGroup(gid, dISO)) return "hol";
+        const v = m.get(`${dISO}__${st.id}`) || "";
+        if (isVerdi(v)) return "ok";
+        if (isVermedi(v)) return "no";
+        return "wait";
+      });
+      return { ...st, dayStates };
+    });
+
+  return hs;
+};
+
+let _tvHsDidCountdown75 = false;
+let _tvHsExtraTimers75 = [];
+function clearHs75AllTimers() {
+  clearHs74RevealTimers();
+  _tvHsExtraTimers75.forEach(t => { clearTimeout(t); clearInterval(t); });
+  _tvHsExtraTimers75 = [];
+  document.body.classList.remove("hs75-blackout");
+}
+
+// --- ACT 0: GERİ SAYIM (CALL TO SCREEN!) ---
+function renderHsAct0Countdown75(L) {
+  const sec = Math.max(5, Number(tvConfig.hsConfig?.countdownSec) || 15);
+  return {
+    totalPages: 1,
+    durMs: (sec + 1) * 1000,
+    slideMode: "hafta_sonu",
+    confetti: false,
+    redzone: false,
+    stinger: L.modePill,
+    html: `<div class="tv-slide-wrap hs75-stage hs75-bg-verdict">
+      <div class="hs75-cd-shell">
+        <div class="hs75-cd-kicker">${esc(L.b0Kicker)}</div>
+        <div class="hs75-cd-title">${esc(L.b0Title)}</div>
+        <div class="hs75-cd-ring">
+          <div id="hs75CdNum" class="hs75-cd-num">${sec}</div>
+        </div>
+        <div class="hs75-cd-sub">${esc(L.b0Sub)}</div>
+        <span class="hs74-lang-pill" style="margin-top:8px;">${esc(L.badge)}</span>
+      </div>
+    </div>`
+  };
+}
+
+function startHs75CountdownLoop() {
+  const numEl = $("hs75CdNum");
+  if (!numEl) return;
+  let rem = Math.max(5, Number(numEl.textContent) || 15);
+  hsAudio75.stopAll();
+  const hasMp3 = hsAudio75.tryPlayMp3("b0", true);
+  if (!hasMp3) hsAudio75.playTick(rem <= 5);
+  const iv = setInterval(() => {
+    rem--;
+    if (!$("hs75CdNum")) { clearInterval(iv); return; }
+    if (rem <= 0) {
+      $("hs75CdNum").textContent = "0";
+      clearInterval(iv);
+      return;
+    }
+    $("hs75CdNum").textContent = String(rem);
+    $("hs75CdNum").classList.toggle("is-urgent", rem <= 5);
+    if (!hasMp3) hsAudio75.playTick(rem <= 5);
+  }, 1000);
+  _tvHsExtraTimers75.push(iv);
+}
+
+// --- ACT 1: THE VERDICT (3D STAGE + COUNT-UP + SLAM STAMP) ---
+renderHsAct1Score74 = function (an, hs, L) {
+  const fmtD = (d) => d === null ? "—" : `${d >= 0 ? "▲ +" : "▼ "}${d}%`;
+  const overall = Math.round(((hs.curHaf.pct || 0) + (hs.curHz.tot > 0 ? hs.curHz.pct : hs.curHaf.pct)) / 2);
+  const overallDelta = hs.hafDelta !== null ? hs.hafDelta : 0;
+  const stampText = overall >= 90 ? L.verdictRecord : (overallDelta >= 0 ? L.verdictUp : L.verdictFocus);
+  const stampCls = overall >= 90 ? "is-record" : (overallDelta >= 0 ? "is-up" : "is-warn");
+
+  const renderCard = (title, cur, prev, delta, isHz) => {
+    const circ = 2 * Math.PI * 66;
+    const off = (circ * (1 - cur.pct / 100)).toFixed(1);
+    const dCls = delta === null ? "" : (delta >= 0 ? "is-up" : "is-down");
+    return `<div class="hs75-verdict-card ${isHz ? "is-hz" : ""}">
+      <div class="hs75-vc-kicker">${isHz ? "🌱" : "🏆"} ${esc(title)}</div>
+      <div class="hs75-vc-body">
+        <div class="hs74-ring-wrap">
+          <svg viewBox="0 0 160 160" class="hs74-ring-svg">
+            <circle cx="80" cy="80" r="66" class="hs74-ring-bg"></circle>
+            <circle cx="80" cy="80" r="66" class="hs74-ring-fg ${isHz ? "is-hz" : ""}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off}"></circle>
+          </svg>
+          <div class="hs74-ring-val" data-countup="${cur.pct}" data-prefix="%">%${cur.pct}</div>
+        </div>
+        <div class="hs74-div-metrics">
+          <div class="hs74-delta-pill ${dCls}">${esc(L.vsPrev)}: <strong>${esc(fmtD(delta))}</strong> ${prev.tot > 0 ? `(%${prev.pct})` : ""}</div>
+          <div class="hs74-stat-grid">
+            <div class="hs74-stat-box is-ok"><span>${esc(L.verdi)}</span><strong data-countup="${cur.v}">${cur.v}</strong></div>
+            <div class="hs74-stat-box is-no"><span>${esc(L.vermedi)}</span><strong data-countup="${cur.n}">${cur.n}</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  };
+
+  return {
+    totalPages: 1,
+    durMs: 17000,
+    slideMode: "hafta_sonu",
+    confetti: overall >= 85,
+    redzone: false,
+    stinger: L.b1Kicker,
+    html: `<div class="tv-slide-wrap hs75-stage hs75-bg-verdict">
+      <div class="hs74-head">
+        <div>
+          <div class="hs74-kicker">${esc(L.b1Kicker)}</div>
+          <div class="hs74-title">${esc(L.b1Title)}</div>
+          <div class="hs74-sub">${esc(L.b1Sub)}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <span class="hs74-lang-pill">${esc(L.badge)}</span>
+          <span id="hs75VerdictStamp" class="hs75-verdict-stamp ${stampCls}">${esc(stampText)}</span>
+        </div>
+      </div>
+
+      <div class="hs74-act1-grid">
+        ${renderCard(L.hafLabel, hs.curHaf, hs.prevHaf, hs.hafDelta, false)}
+        ${renderCard(L.hzLabel, hs.curHz, hs.prevHz, hs.hzDelta, true)}
+      </div>
+
+      <div class="hs74-act1-footer-strip">
+        <div class="hs74-foot-chip">🌟 <strong>${hs.stars.length}</strong> ${esc(L.zeroStars)}</div>
+        <div class="hs74-foot-chip">📅 ${esc(an.weekRange || "")}</div>
+        <div class="hs74-foot-chip">🏆 ${esc(hs.grpBoard[0] ? `${hs.grpBoard[0].title} (%${hs.grpBoard[0].pct})` : "—")}</div>
+      </div>
+    </div>`
+  };
+};
+
+// --- ACT 2: BALLON D'OR CHAMPION REVEAL (4 SEQUENTIAL PHASES + HOCA PHOTOS + GRAND PODIUM) ---
+renderHsAct2Groups74 = function (an, hs, L) {
+  const board = hs.grpBoard || [];
+  const g1 = board[0] || { title: "Grup 1", leader: "Hoca", pct: 0, verdi: 0, hocaPhoto: "" };
+  const g2 = board[1] || null;
+  const g3 = board[2] || null;
+  const rest = board.slice(3);
+
+  const ordered = [];
+  if (g2) ordered.push({ g: g2, cls: "is-r2", lbl: L.rank2, step: "2" });
+  ordered.push({ g: g1, cls: "is-r1", lbl: L.rank1, step: "1" });
+  if (g3) ordered.push({ g: g3, cls: "is-r3", lbl: L.rank3, step: "3" });
+
+  const renderSoloReveal = (id, g, badgeTxt, themeCls) => !g ? "" : `
+    <div id="${id}" class="hs75-p2-phase hidden ${themeCls}">
+      <div class="hs75-solo-badge">${esc(badgeTxt)}</div>
+      <div class="hs75-solo-avatar">
+        ${g.hocaPhoto ? `<img src="${esc(g.hocaPhoto)}" alt="${esc(g.leader)}" />` : `<div class="tv-coin-avatar">${esc(getInitials(g.leader || g.title))}</div>`}
+      </div>
+      <div class="hs75-solo-grp">${esc(g.title)}</div>
+      <div class="hs75-solo-hoca">${esc(L.hocaLbl)}: ${esc(g.leader)}</div>
+      <div class="hs75-solo-pct">%${g.pct}</div>
+      <div class="hs75-solo-sub">✅ ${g.verdi} ${esc(L.verdi)}</div>
+    </div>`;
+
+  return {
+    totalPages: 1,
+    durMs: 25000,
+    slideMode: "hafta_sonu",
+    confetti: true,
+    redzone: false,
+    stinger: L.b2Kicker,
+    html: `<div class="tv-slide-wrap hs75-stage hs75-bg-podium">
+      <div class="hs74-head">
+        <div>
+          <div class="hs74-kicker">${esc(L.b2Kicker)}</div>
+          <div class="hs74-title">${esc(L.b2Title)}</div>
+        </div>
+        <span class="hs74-lang-pill">${esc(L.badge)}</span>
+      </div>
+
+      <!-- PHASE 1: SPOTLIGHT ROULETTE -->
+      <div id="hs75PhaseRoulette" class="hs75-p2-phase">
+        <div class="hs75-roulette-q">${esc(L.rouletteQ)}</div>
+        <div class="hs75-roulette-sub">${esc(L.rouletteSub)}</div>
+        <div class="hs75-roulette-chips">
+          ${board.map((g, idx) => `<div class="hs75-r-chip" data-r-idx="${idx}">${esc(g.title)} • ${esc(g.leader)}</div>`).join("")}
+        </div>
+      </div>
+
+      <!-- PHASE 2A: FULL-SCREEN #3 & PHASE 2B: FULL-SCREEN #2 -->
+      ${renderSoloReveal("hs75PhaseRank3", g3, L.rank3, "is-bronze")}
+      ${renderSoloReveal("hs75PhaseRank2", g2, L.rank2, "is-silver")}
+
+      <!-- PHASE 3: FULL-SCREEN #1 GRAND CHAMPION EXPLOSION -->
+      ${renderSoloReveal("hs75PhaseRank1", g1, L.rank1, "is-champion")}
+
+      <!-- PHASE 4: GRAND 3D PODIUM COMBINING ALL 3 HOCAS -->
+      <div id="hs75PhaseGrandPodium" class="hs75-p2-phase hidden hs75-p2-podium-wrap">
+        <div class="hs74-podium-arena" style="width:100%;">
+          ${ordered.map(({ g, cls, lbl, step }) => `
+            <div class="hs74-pod-col ${cls} is-revealed">
+              <div class="hs74-pod-badge">${esc(lbl)}</div>
+              <div class="hs74-hoca-frame">
+                ${g.hocaPhoto ? `<img src="${esc(g.hocaPhoto)}" alt="${esc(g.leader)}" />` : `<div class="tv-coin-avatar">${esc(getInitials(g.leader || g.title))}</div>`}
+              </div>
+              <div class="hs74-pod-grp">${esc(g.title)}</div>
+              <div class="hs74-pod-hoca">${esc(L.hocaLbl)}: ${esc(g.leader)}</div>
+              <div class="hs74-pod-score">%${g.pct}</div>
+              <div class="hs74-pod-sub">✅ ${g.verdi} ${esc(L.verdi)}</div>
+              <div class="hs74-pod-pedestal">${step}</div>
+            </div>`).join("")}
+        </div>
+        ${rest.length ? `<div class="hs74-other-grps" style="margin-top:8px;">
+          ${rest.map((g, i) => `<span class="hs74-other-chip">#${i + 4} <strong>${esc(g.title)}</strong> (${esc(g.leader)}) • %${g.pct}</span>`).join("")}
+        </div>` : ""}
+      </div>
+    </div>`
+  };
+};
+
+startHs74PodiumSuspenseReveal = function () {
+  clearHs75AllTimers();
+  hsAudio75.stopAll();
+  const hasMp3 = hsAudio75.tryPlayMp3("b2", true);
+
+  const showOnly = (id) => {
+    ["hs75PhaseRoulette", "hs75PhaseRank3", "hs75PhaseRank2", "hs75PhaseRank1", "hs75PhaseGrandPodium"].forEach(pid => {
+      const el = $(pid);
+      if (el) el.classList.toggle("hidden", pid !== id);
+    });
+  };
+
+  showOnly("hs75PhaseRoulette");
+  const chips = Array.from(document.querySelectorAll(".hs75-r-chip"));
+  let step = 0;
+  const rIv = setInterval(() => {
+    if (!chips.length) return;
+    chips.forEach((c, i) => c.classList.toggle("is-lit", i === (step % chips.length)));
+    if (!hasMp3) hsAudio75.playRouletteTick(step);
+    step++;
+  }, 190);
+  _tvHsExtraTimers75.push(rIv);
+
+  let cursor = 3400;
+  _tvHsExtraTimers75.push(setTimeout(() => clearInterval(rIv), cursor));
+
+  if ($("hs75PhaseRank3")) {
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      showOnly("hs75PhaseRank3");
+      hsAudio75.playPodiumBronzeSilver(false);
+    }, cursor));
+    cursor += 3600;
+  }
+  if ($("hs75PhaseRank2")) {
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      showOnly("hs75PhaseRank2");
+      hsAudio75.playPodiumBronzeSilver(true);
+    }, cursor));
+    cursor += 3800;
+  }
+  // Dramatic pause + Champion Explosion!
+  _tvHsExtraTimers75.push(setTimeout(() => {
+    showOnly("hs75PhaseRank1");
+    hsAudio75.playChampionFanfare();
+  }, cursor + 400));
+  cursor += 6400;
+
+  // Grand 3D Podium combining all 3 Hocas!
+  _tvHsExtraTimers75.push(setTimeout(() => {
+    showOnly("hs75PhaseGrandPodium");
+  }, cursor));
+};
+
+// --- ACT 3: HALL OF LEGENDS v3 — 3x1 RAKSASA TEGAK HOLOGRAPHIC MVP CARDS + DYNAMIC SPOTLIGHT WALK ---
+renderHsAct3Stars74 = function (an, hs, L, subPage) {
+  const list = hs.stars || [];
+  const perPage = 3; // Locked: 3x1 Raksasa Tegak!
+  const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+  const pageIdx = subPage % totalPages;
+  const slice = list.slice(pageIdx * perPage, (pageIdx + 1) * perPage);
+
+  return {
+    totalPages,
+    durMs: 13000,
+    slideMode: "hafta_sonu",
+    confetti: false,
+    redzone: false,
+    stinger: L.b3Kicker,
+    html: `<div class="tv-slide-wrap hs75-stage hs75-bg-legends">
+      <div class="hs74-head">
+        <div>
+          <div class="hs74-kicker">${esc(L.b3Kicker)}</div>
+          <div class="hs74-title">${esc(L.b3Title)}</div>
+          <div class="hs74-sub">${esc(L.b3Sub)}</div>
+        </div>
+        <span class="hs74-lang-pill">${esc(L.badge)}${totalPages > 1 ? ` • ${pageIdx + 1}/${totalPages}` : ""}</span>
+      </div>
+
+      ${slice.length ? `<div id="hs75LegendsRow" class="hs75-mvp-row count-${slice.length}">
+        ${slice.map((st, idx) => `<div class="hs75-mvp-card ${idx === 0 ? "is-spot" : ""}" style="--d:${idx * 140}ms;">
+          <div class="hs75-holo-sheen"></div>
+          <div class="hs75-mvp-top-badges">
+            <span class="hs75-mvp-pill-100">★ %100</span>
+            <span class="hs75-mvp-pill-juz">${esc(st.juzLbl)}</span>
+          </div>
+          <div class="hs75-mvp-portrait">
+            ${st.aiHeroUrl
+              ? `<img src="${esc(st.aiHeroUrl)}" alt="${esc(st.name)}" />`
+              : `<div class="tv-coin-avatar">${esc(getInitials(st.name))}</div>`}
+          </div>
+          <div class="hs75-mvp-bottom">
+            <div class="hs75-mvp-name">${esc(st.name)}</div>
+            <div class="hs75-mvp-grp">${esc(st.groupTitle)}</div>
+            <div class="hs75-mvp-stats">
+              <span class="hs75-mvp-streak">🔥 ${st.streak} ${esc(L.mvpStreak)}</span>
+              ${st.jumped ? `<span class="hs75-mvp-cuz-up">${esc(L.mvpCuzUp)}</span>` : ""}
+            </div>
+          </div>
+        </div>`).join("")}
+      </div>` : `<div class="tv-center-state"><div class="tv-center-title">🌟 ${esc(L.b3Empty)}</div></div>`}
+
+      ${hs.weekMilestones.length ? `<div class="hs74-mile-ribbon">
+        <strong>${esc(L.mileRibbon)}</strong>
+        ${hs.weekMilestones.map(m => `<span class="hs74-mile-chip">${esc(m.name)} • ${esc(m.label)}</span>`).join("")}
+      </div>` : ""}
+    </div>`
+  };
+};
+
+function startHs75LegendsSpotlight() {
+  hsAudio75.playLegendsPad();
+  const row = $("hs75LegendsRow");
+  if (!row) return;
+  const cards = Array.from(row.querySelectorAll(".hs75-mvp-card"));
+  if (cards.length < 2) return;
+  let active = 0;
+  const iv = setInterval(() => {
+    if (!$("hs75LegendsRow")) { clearInterval(iv); return; }
+    active = (active + 1) % cards.length;
+    cards.forEach((c, i) => {
+      c.classList.toggle("is-spot", i === active);
+      c.classList.toggle("is-dim", i !== active);
+    });
+  }, 3200);
+  _tvHsExtraTimers75.push(iv);
+}
+
+// --- ACT 4: CINEMA BLACKOUT MUHASABAH v3 (STRICTLY >= 3x MISSED • AUTO 1-FOKUS / 2-SPLIT -> FAJAR SENİN) ---
+renderHsAct4Muhasabah74 = function (an, hs, L, subPage) {
+  const list = hs.muhasabah3Plus || [];
+  if (!list.length) {
+    return {
+      totalPages: 1,
+      durMs: 11000,
+      slideMode: "hafta_sonu",
+      confetti: true,
+      redzone: false,
+      stinger: L.b4Kicker,
+      html: `<div class="tv-slide-wrap hs75-stage hs75-bg-muhasabah">
+        <div class="hs75-dawn-panel" style="opacity:1;">
+          <div class="hs75-dawn-kicker">✨ ${esc(L.b4Kicker)}</div>
+          <div class="hs75-dawn-title" style="color:#6ee7b7;">${esc(L.b4AllOk)}</div>
+          <div class="hs74-sub" style="margin-top:10px;">${esc(L.b4Quote)}</div>
+        </div>
+      </div>`
+    };
+  }
+
+  const pref = (tvConfig.hsConfig && tvConfig.hsConfig.muhLayout) || "auto";
+  const isSplit = pref === "split" || (pref === "auto" && list.length >= 4);
+  const perPage = isSplit ? 2 : 1;
+  const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+  const pageIdx = subPage % totalPages;
+  const isFirstPage = pageIdx === 0;
+  const isLastPage = pageIdx === totalPages - 1;
+  const slice = list.slice(pageIdx * perPage, (pageIdx + 1) * perPage);
+
+  const tierOf = (n) => n >= 6 ? { txt: L.tier6, cls: "is-t6" } : (n >= 4 ? { txt: L.tier4, cls: "is-t4" } : { txt: L.tier3, cls: "is-t3" });
+
+  const renderMuhPortrait = (st) => {
+    const tier = tierOf(st.weeklyVermedi);
+    return `<div class="hs75-muh-person ${isSplit ? "is-split" : "is-solo"}">
+      <div class="hs75-vignette-wrap">
+        ${st.aiSadUrl
+          ? `<img src="${esc(st.aiSadUrl)}" alt="${esc(st.name)}" />`
+          : `<div class="tv-coin-avatar is-crimson" style="font-size:84px;">${esc(getInitials(st.name))}</div>`}
+        <div class="hs75-vignette-mask"></div>
+      </div>
+      <div class="hs75-muh-copy">
+        <span class="hs75-muh-tier ${tier.cls}">${esc(tier.txt)}</span>
+        <div class="hs75-muh-pname">${esc(st.name)}</div>
+        <div class="hs75-muh-pgrp">${esc(st.groupTitle)}</div>
+        <div class="hs75-muh-bigmiss"><strong>${st.weeklyVermedi}</strong> <span>${esc(L.missedLbl)}</span></div>
+        <div class="hs75-day-lamps">
+          ${(st.dayStates || []).map((ds, i) => `<div class="hs75-lamp is-${ds}"><span>${esc((L.daysShort && L.daysShort[i]) || "")}</span><i></i></div>`).join("")}
+        </div>
+      </div>
+    </div>`;
+  };
+
+  const durMs = (isFirstPage ? 4000 : 0) + (isSplit ? 9500 : 7500) + (isLastPage ? 4500 : 0);
+
+  return {
+    totalPages,
+    durMs,
+    slideMode: "hafta_sonu",
+    confetti: false,
+    redzone: false,
+    stinger: L.b4Kicker,
+    html: `<div id="hs75MuhRoot" class="tv-slide-wrap hs75-stage hs75-bg-muhasabah" data-first="${isFirstPage ? "1" : "0"}" data-last="${isLastPage ? "1" : "0"}" data-focus-ms="${isSplit ? 9500 : 7500}">
+      <!-- PHASE 1: CINEMA BLACKOUT (ONLY ON PAGE 1) -->
+      ${isFirstPage ? `<div id="hs75MuhBlackout" class="hs75-muh-phase hs75-blackout-box">
+        <div class="hs75-bo-sub">${esc(L.blackoutSub)}</div>
+        <div class="hs75-bo-line">${esc(L.blackoutLine)}</div>
+      </div>` : ""}
+
+      <!-- PHASE 2: SEAMLESS VIGNETTE PORTRAIT FOCUS -->
+      <div id="hs75MuhFocus" class="hs75-muh-phase ${isFirstPage ? "hidden" : ""}">
+        <div class="hs75-muh-topbar">
+          <span>${esc(L.b4Kicker)}</span>
+          <span>${esc(L.badge)} • ${pageIdx + 1}/${totalPages}</span>
+        </div>
+        <div class="hs75-muh-stage-grid ${isSplit ? "is-two" : "is-one"}">
+          ${slice.map(renderMuhPortrait).join("")}
+        </div>
+      </div>
+
+      <!-- PHASE 3: FAJAR SENİN (ONLY AT END OF LAST PAGE) -->
+      ${isLastPage ? `<div id="hs75MuhDawn" class="hs75-muh-phase hs75-dawn-panel hidden">
+        <div class="hs75-dawn-kicker">${esc(L.dawnKicker)}</div>
+        <div class="hs75-dawn-title">${esc(L.dawnTitle)}</div>
+        <div class="hs75-dawn-names">
+          ${list.map(st => `<span class="hs75-dawn-chip">${esc(st.name)}</span>`).join("")}
+        </div>
+        <div class="hs75-dawn-quote">${esc(L.b4Quote)}</div>
+      </div>` : ""}
+    </div>`
+  };
+};
+
+function startHs75MuhasabahDirector() {
+  const root = $("hs75MuhRoot");
+  if (!root) return;
+  const isFirst = root.getAttribute("data-first") === "1";
+  const isLast = root.getAttribute("data-last") === "1";
+  const focusMs = Number(root.getAttribute("data-focus-ms")) || 8000;
+
+  if (isFirst) hsAudio75.playMuhasabahRainNey();
+  let tCursor = 0;
+
+  if (isFirst && $("hs75MuhBlackout")) {
+    document.body.classList.add("hs75-blackout");
+    tCursor = 3900;
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      document.body.classList.remove("hs75-blackout");
+      if ($("hs75MuhBlackout")) $("hs75MuhBlackout").classList.add("hidden");
+      if ($("hs75MuhFocus")) $("hs75MuhFocus").classList.remove("hidden");
+    }, tCursor));
+  }
+
+  if (isLast && $("hs75MuhDawn")) {
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      if ($("hs75MuhFocus")) $("hs75MuhFocus").classList.add("hidden");
+      if ($("hs75MuhDawn")) $("hs75MuhDawn").classList.remove("hidden");
+      hsAudio75.playDawnChord();
+    }, tCursor + focusMs));
+  }
+}
+
+// Wire Babak 0 Countdown + Gala v3 sequence into buildActiveSlidesList, renderSlideHtml & showCurrentSlide!
+const _origBuildSlides75 = buildActiveSlidesList;
+buildActiveSlidesList = function (an) {
+  if (getActiveHolidayInfo62(an.bdt).active) return ["holiday_day"];
+  if (isHaftaSonuActiveNow74(an.bdt)) {
+    const seq = [];
+    const cdSec = Number(tvConfig.hsConfig?.countdownSec ?? 15);
+    if (cdSec > 0 && !_tvHsDidCountdown75) seq.push("hs_countdown");
+    seq.push("hs_score", "hs_groups", "hs_stars");
+    if (!tvConfig.guestMode) seq.push("hs_muhasabah");
+    const hc = tvConfig.hsConfig || DEFAULT_TV_CONFIG.hsConfig;
+    if (hc.videoEnabled && hc.videoUrl) seq.push("hs_video");
+    return seq;
+  }
+  _tvHsDidCountdown75 = false;
+  return _origBuildSlides75(an);
+};
+
+const _origRenderSlide75 = renderSlideHtml;
+renderSlideHtml = function (key, an, subPage) {
+  if (key === "hs_countdown") {
+    const langKey = getActiveHsLang74();
+    return renderHsAct0Countdown75(HS74_I18N[langKey] || HS74_I18N.tr);
+  }
+  return _origRenderSlide75(key, an, subPage);
+};
+
+const _origShowSlide75 = showCurrentSlide;
+showCurrentSlide = function (resetSub = true, useStinger = true) {
+  clearHs75AllTimers();
+  const res = _origShowSlide75(resetSub, useStinger);
+  const key = tvSlides[tvSlideIdx];
+  const delay = (!useStinger || tvConfig.animMode === "sabit") ? 60 : 350;
+
+  if (!key || !key.startsWith("hs_")) {
+    hsAudio75.stopAll();
+    return res;
+  }
+  if (key === "hs_countdown") {
+    _tvHsDidCountdown75 = true;
+    _tvHsExtraTimers75.push(setTimeout(startHs75CountdownLoop, delay));
+  } else if (key === "hs_score") {
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      hsAudio75.playVerdict();
+      const st = $("hs75VerdictStamp");
+      if (st) st.classList.add("is-slammed");
+    }, delay));
+  } else if (key === "hs_stars") {
+    _tvHsExtraTimers75.push(setTimeout(startHs75LegendsSpotlight, delay));
+  } else if (key === "hs_muhasabah") {
+    _tvHsExtraTimers75.push(setTimeout(startHs75MuhasabahDirector, delay));
+  } else if (key === "hs_video") {
+    hsAudio75.stopAll();
+  }
+  return res;
+};
+
+// Include custom Namaz & Gala v3 audio/countdown in Realtime config signature!
+const _origGetSig75 = getTvConfigSig54;
+getTvConfigSig54 = function () {
+  return _origGetSig75()
+    + "|" + JSON.stringify(tvConfig.namazCustomSlots || null)
+    + "|" + String(tvConfig.namazDurMin || 15)
+    + "|" + JSON.stringify(tvConfig.namazOverride || null);
+};
+
+// Also reset countdown flag when Demo Hafta Sonu is toggled ON
+if (IS_DEMO_MODE) {
+  $("demoHaftaSonuBtn74")?.addEventListener("click", () => {
+    _tvHsDidCountdown75 = false;
+    invalidateTvAnalyticsCache75();
+  }, true);
 }

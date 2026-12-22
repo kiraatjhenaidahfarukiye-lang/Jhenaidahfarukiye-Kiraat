@@ -1,10 +1,10 @@
 // Jhenaidah Farukiye - Ultra-Fast Modular Engine (app.js)
 // PENTING: Tempel Project URL dan Anon/Publishable Key Supabase Anda di bawah ini
-const SUPABASE_URL = "https://wcthhbemwdnmzvmsxdwm.supabase.co/rest/v1/";
-const SUPABASE_ANON_KEY = "sb_publishable_IJEy3EKn5SSkVz73Qp3z2w_jP1-R1O4";
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
 const HADIS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzpkA4-ttXX_oVacZzaTNewWuYdjFpcV0IlZnDrjT1C2T_wJawKdOwWzMTEPO4dsBG_/exec?kurs=Jhenaidah%20Farukiye";
 // Opsional (untuk Web Push layar kunci HP): Tempel VAPID Public Key Anda (lihat PANDUAN_PASANG_PUSH_NOTIFIKASI.md)
-const VAPID_PUBLIC_KEY = "BBSYKmbJN-T8N8wWaKdlttakFeZVzBpgAZNwZmEbIp-lHrkdeDC7BTmlYAOBGPmzQ_gy7bY4o9W8lNh-YfrHT24";
+const VAPID_PUBLIC_KEY = "";
 
 let APP_PIN = "1234";
 let YONETICI_PIN = "1888";
@@ -742,7 +742,8 @@ function normalizeLogRow(l) {
     sayfa: syf,
     hafizPages: hPages,
     dersMode: mode,
-    turChoiceAction: (mode === "HAFIZ" && String(l.tur_choice_action ?? l.turChoiceAction ?? "").trim() !== "TOPLU_TAKRIR") ? "" : String(l.tur_choice_action ?? l.turChoiceAction ?? "").trim()
+    turChoiceAction: (mode === "HAFIZ" && String(l.tur_choice_action ?? l.turChoiceAction ?? "").trim() !== "TOPLU_TAKRIR") ? "" : String(l.tur_choice_action ?? l.turChoiceAction ?? "").trim(),
+    updatedAt: String(l.created_at || l.updated_at || l.updatedAt || "").trim()
   };
 }
 
@@ -758,7 +759,7 @@ async function ensureMonthLogsLoaded(ym, force = false) {
   if (!isSupabaseConfigured()) return;
   const range = getMonthRange(ym);
   const [logRows, noteRows] = await Promise.all([
-    sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,sayfa,hafiz_pages,ders_mode,tur_choice_action&order=id.asc&limit=5000`)
+    sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,sayfa,hafiz_pages,ders_mode,tur_choice_action,created_at&order=id.asc&limit=5000`)
       .catch(() => sbFetch(`/attendance_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`)),
     sbFetch(`/exam_notes?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,note_text`).catch(() => [])
   ]);
@@ -777,7 +778,8 @@ function normalizeHazirlikEzberLogRow(l) {
     groupId: String(l.group_id ?? l.groupId ?? "").trim(),
     studentId: String(l.student_id || l.studentId || "").trim(),
     studentName: String(l.student_name || l.studentName || "").trim(),
-    status: String(l.status || "").trim()
+    status: String(l.status || "").trim(),
+    updatedAt: String(l.updated_at || l.created_at || l.updatedAt || "").trim()
   };
 }
 
@@ -805,7 +807,7 @@ async function ensureHazirlikEzberMonthLoaded(ym, force = false) {
   if (!force && loadedHzEzberMonthsSet.has(ym)) return;
   if (!isSupabaseConfigured()) return;
   const range = getMonthRange(ym);
-  const rows = await sbFetch(`/hazirlik_ezber_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status&order=id.asc&limit=5000`).catch(() => []);
+  const rows = await sbFetch(`/hazirlik_ezber_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,updated_at&order=id.asc&limit=5000`).catch(() => sbFetch(`/hazirlik_ezber_logs?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status&order=id.asc&limit=5000`).catch(() => []));
   mergeHazirlikEzberLogsForMonth(ym, rows || []);
 }
 
@@ -887,13 +889,13 @@ async function fetchCoreBootData(dateStr) {
       .catch(() => sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,sayfa,hafiz_pages,ders_mode,awaiting_tur_choice&order=id.asc"))
       .catch(() => sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,ders_mode,awaiting_tur_choice&order=id.asc")),
     sbFetch("/holidays?select=id,group_id,type,start_date,end_date,note&order=start_date.asc").catch(() => []),
-    sbFetch(`/attendance_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,sayfa,hafiz_pages,ders_mode,tur_choice_action&order=id.asc&limit=5000`)
+    sbFetch(`/attendance_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,sayfa,hafiz_pages,ders_mode,tur_choice_action,created_at&order=id.asc&limit=5000`)
       .catch(() => sbFetch(`/attendance_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`)),
     sbFetch(`/exam_notes?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,note_text`).catch(() => []),
     sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note,group_id,photo_url&order=id.asc")
       .catch(() => sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note,group_id&order=id.asc"))
       .catch(() => sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note&order=id.asc").catch(() => [])),
-    sbFetch(`/hazirlik_ezber_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status&order=id.asc&limit=5000`).catch(() => []),
+    sbFetch(`/hazirlik_ezber_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,updated_at&order=id.asc&limit=5000`).catch(() => sbFetch(`/hazirlik_ezber_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status&order=id.asc&limit=5000`).catch(() => [])),
     sbFetch("/hadith_schedules?select=id,month_ym,week_no,hadith_text&order=month_ym.asc,week_no.asc").catch(() => []),
     sbFetch("/notifications_log?notif_type=neq.weekly_miss_marker&select=id,notif_type,notif_date,severity,title,body,trend_text,meta,created_at&order=created_at.desc&limit=25").catch(() => []),
     sbFetch("/manevi_sohbet_plans?select=week_no,month_label,start_date,end_date,mevzu,hoca_name&order=start_date.asc,week_no.asc").catch(() => null),
@@ -2276,8 +2278,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist74 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist74";
+      ? `Jhenaidah Farukiye • v.ist75 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist75";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10792,7 +10794,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist74", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist75", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12948,7 +12950,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist74): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist75): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13205,7 +13207,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist74)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist75)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13271,7 +13273,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist74) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist75) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13405,7 +13407,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist74)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist75)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -14038,7 +14040,7 @@ function renderHomeDersQuickCard() {
     else dersOut.textContent = isWeekend ? "Hafta Sonu Programı" : "Dersler tamamlandı";
   }
 
-  const namazSrc = isWeekend ? calcWeekendPrayersLocal46(y, m1, d) : WEEKDAY_NAMAZ_46;
+  const namazSrc = isWeekend ? calcWeekendPrayersLocal46(y, m1, d) : (typeof getCustomWeekdayNamaz75 === "function" ? getCustomWeekdayNamaz75() : WEEKDAY_NAMAZ_46);
   const nList = namazSrc.map(n => ({ ...n, m: _parseHhMm45(n.time) })).sort((a, b) => a.m - b.m);
   const nxtN = nList.find(n => n.m >= nowMin) || nList[0];
   if (namazLbl) namazLbl.textContent = isWeekend ? "GENEL NAMAZ (HAFTA SONU)" : "MEDRESE NAMAZI";
@@ -16266,6 +16268,19 @@ function renderSabahPodiumModal57() {
     } else if (typeof raw === "string" && raw) {
       timeStr = raw.slice(0, 5);
       sortSec = parseHhMmToSec57(raw);
+    } else if (l.updatedAt) {
+      try {
+        const dt = new Date(l.updatedAt);
+        if (!isNaN(dt.getTime())) {
+          const bdtDt = new Date(dt.getTime() + 6 * 3600000);
+          const hh = String(bdtDt.getUTCHours()).padStart(2, "0");
+          const mm = String(bdtDt.getUTCMinutes()).padStart(2, "0");
+          const ss = String(bdtDt.getUTCSeconds()).padStart(2, "0");
+          timeStr = `${hh}:${mm}`;
+          sortSec = parseHhMmToSec57(`${hh}:${mm}:${ss}`);
+          sortMs = dt.getTime();
+        }
+      } catch (_) {}
     }
     earlyList.push({ id: l.studentId, ...info, timeStr, sortSec, sortMs });
   };
@@ -17365,7 +17380,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist74</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist75</span>
       </div>
     </div>
   </div>`;
@@ -22034,7 +22049,7 @@ if ($("hafizlikOzetPosterBtn70")) {
 
 
 // ============================================================================
-// v=ist74 HAFTA SONU AI GALERİ (44 SANTRİ + HOCA + 15 DERS POSTERİ + ÖZEL VİDEO)
+// v=ist75 HAFTA SONU AI GALERİ (44 SANTRİ + HOCA + 15 DERS POSTERİ + ÖZEL VİDEO)
 // - Supabase Storage `tv-media` direct upload (auto-compressed crisp JPEG)
 // - Cara 2 Batch Face-to-Name Matcher (Zero file renaming, zero duplicates!)
 // - Auto-detection of uploaded vs missing photos per student, Hoca, & 15 Ders Slots
@@ -22671,4 +22686,188 @@ if ($("hs74StopPreviewTvBtn")) {
     cfg.previewUntil = 0;
     await persistHsMeta74("↩ TV normal moda döndürüldü");
   });
+}
+
+
+// ============================================================================
+// v=ist75 NAMAZ CUSTOM WEEKDAY SCHEDULE + GALA v3 AUDIO MP3 SLOTS + SETTINGS
+// ============================================================================
+const DEFAULT_NAMAZ_WEEKDAY_75 = [
+  { key: "sabah",  name: "Sabah",  time: "05:30" },
+  { key: "oglen",  name: "Öğlen",  time: "13:50" },
+  { key: "ikindi", name: "İkindi", time: "16:15" },
+  { key: "aksam",  name: "Akşam",  time: "17:35" },
+  { key: "yatsi",  name: "Yatsı",  time: "19:55" }
+];
+
+function getCustomWeekdayNamaz75() {
+  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  const arr = Array.isArray(meta.namaz_custom_slots) ? meta.namaz_custom_slots : null;
+  if (arr && arr.length === 5) {
+    return arr.map((x, idx) => ({
+      name: x.name || DEFAULT_NAMAZ_WEEKDAY_75[idx].name,
+      time: /^\d{1,2}:\d{2}$/.test(String(x.time || "")) ? String(x.time).trim() : DEFAULT_NAMAZ_WEEKDAY_75[idx].time
+    }));
+  }
+  return DEFAULT_NAMAZ_WEEKDAY_75.map(x => ({ name: x.name, time: x.time }));
+}
+
+function readNamazCustomSlotsFromDom75() {
+  const ids = ["tvNamazSabah75", "tvNamazOglen75", "tvNamazIkindi75", "tvNamazAksam75", "tvNamazYatsi75"];
+  if (!$(ids[0])) return null;
+  return DEFAULT_NAMAZ_WEEKDAY_75.map((def, i) => {
+    const val = ($(ids[i])?.value || "").trim();
+    return { name: def.name, time: /^\d{1,2}:\d{2}$/.test(val) ? val : def.time };
+  });
+}
+
+const _origPack75 = packTvMetaIntoConfig45;
+packTvMetaIntoConfig45 = function (cfg, readDom = false) {
+  const out = _origPack75(cfg, readDom);
+  const en = { ...(out.enabled_slides || {}) };
+  const prevMeta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  const domSlots = readDom ? readNamazCustomSlotsFromDom75() : null;
+  const durMin = (readDom && $("tvNamazDurSel75"))
+    ? Math.min(45, Math.max(5, Number($("tvNamazDurSel75").value) || 15))
+    : (Number(prevMeta.namaz_dur_min) || 15);
+  en._meta = {
+    ...prevMeta,
+    namaz_custom_slots: domSlots || (Array.isArray(prevMeta.namaz_custom_slots) ? prevMeta.namaz_custom_slots : null),
+    namaz_dur_min: durMin
+  };
+  out.enabled_slides = en;
+  return out;
+};
+
+const _origPop75 = populateYoneticiTvFields;
+populateYoneticiTvFields = function () {
+  _origPop75();
+  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  const slots = getCustomWeekdayNamaz75();
+  const ids = ["tvNamazSabah75", "tvNamazOglen75", "tvNamazIkindi75", "tvNamazAksam75", "tvNamazYatsi75"];
+  ids.forEach((id, i) => {
+    if ($(id) && slots[i]) $(id).value = slots[i].time;
+  });
+  if ($("tvNamazDurSel75")) $("tvNamazDurSel75").value = String(Number(meta.namaz_dur_min) || 15);
+};
+
+if ($("tvResetNamazSlotsBtn75")) {
+  $("tvResetNamazSlotsBtn75").addEventListener("click", () => {
+    const ids = ["tvNamazSabah75", "tvNamazOglen75", "tvNamazIkindi75", "tvNamazAksam75", "tvNamazYatsi75"];
+    ids.forEach((id, i) => { if ($(id)) $(id).value = DEFAULT_NAMAZ_WEEKDAY_75[i].time; });
+    if ($("tvNamazDurSel75")) $("tvNamazDurSel75").value = "15";
+    showToast("↺ Varsayılan medrese namaz vakitleri yüklendi (Kaydet'e basın)");
+  });
+}
+
+async function applyNamazOverride75(mode) {
+  const todayISO = getTodayISO();
+  const dur = Number($("tvNamazDurSel75")?.value) || 15;
+  await sendTvRemotePatch50(m => {
+    if (mode === "force_on") m.namaz_override = { mode: "force_on", expiresAt: Date.now() + dur * 60 * 1000, dateISO: todayISO };
+    else if (mode === "force_off") m.namaz_override = { mode: "force_off", dateISO: todayISO };
+    else m.namaz_override = null;
+  }, mode === "force_on" ? `🕌 Namaz Huşu ekranı ${dur} dk açıldı!` : (mode === "force_off" ? "⏭️ Bugünkü Namaz ekranı atlandı" : "↺ Namaz ekranı otomatik moda döndü"));
+}
+if ($("tvNamazForceOnBtn75")) $("tvNamazForceOnBtn75").addEventListener("click", () => void applyNamazOverride75("force_on"));
+if ($("tvNamazForceOffBtn75")) $("tvNamazForceOffBtn75").addEventListener("click", () => void applyNamazOverride75("force_off"));
+if ($("tvNamazAutoBtn75")) $("tvNamazAutoBtn75").addEventListener("click", () => void applyNamazOverride75("auto"));
+
+// --- GALA v3 AUDIO MP3 SLOTS (BABAK 0..4 -> tv-media/audio/babak-{0..4}.mp3) ---
+const HS75_AUDIO_META = [
+  { key: "b0", lbl: "⏳ Babak 0 • Geri Sayım", defDesc: "Dahili: Saat Tik-Tak + Kalp Atışı" },
+  { key: "b1", lbl: "📊 Babak 1 • The Verdict", defDesc: "Dahili: Yükselen Gerilim + Damga" },
+  { key: "b2", lbl: "👑 Babak 2 • Şampiyon Reveal", defDesc: "Dahili: Rulet + Zafer Fanfarı" },
+  { key: "b3", lbl: "🌟 Babak 3 • Hall of Legends", defDesc: "Dahili: Altın Armonik Pad" },
+  { key: "b4", lbl: "🌧️ Babak 4 • Muhasebe", defDesc: "Dahili: Yağmur + Derin Ney" }
+];
+
+function getHsAudioMap75() {
+  const cfg = getHsConfigStore74();
+  if (!cfg.audio || typeof cfg.audio !== "object") cfg.audio = {};
+  return cfg.audio;
+}
+
+function renderHs75AudioList() {
+  const box = $("hs75AudioList");
+  if (!box) return;
+  const aud = getHsAudioMap75();
+  box.innerHTML = HS75_AUDIO_META.map(item => {
+    const url = aud[item.key] || "";
+    return `<div class="hs75-audio-row ${url ? "is-mp3" : ""}">
+      <div class="hs75-audio-meta">
+        <div class="hs75-audio-title">${escHtml(item.lbl)}</div>
+        <div class="hs75-audio-stat">${url ? "✅ Özel MP3 Yüklü" : escHtml(item.defDesc)}</div>
+      </div>
+      <div style="display:flex;gap:5px;flex-shrink:0;">
+        <button type="button" class="st-btn" data-hs75-aud-up="${item.key}" style="padding:4px 8px;font-size:0.71rem;">🎵 ${url ? "Değiştir" : "MP3 Yükle"}</button>
+        ${url ? `<button type="button" class="hadis-mini-btn" data-hs75-aud-del="${item.key}" title="Sil (WebAudio'ya dön)">🗑️</button>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+let _hs75AudioPickCb = null;
+function triggerHs75AudioPick(cb) {
+  let inp = $("hs75HiddenAudPick");
+  if (!inp) {
+    inp = document.createElement("input");
+    inp.id = "hs75HiddenAudPick";
+    inp.type = "file";
+    inp.accept = "audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/*";
+    inp.style.display = "none";
+    document.body.appendChild(inp);
+    inp.addEventListener("change", () => {
+      const f = inp.files && inp.files[0];
+      inp.value = "";
+      if (f && typeof _hs75AudioPickCb === "function") void _hs75AudioPickCb(f);
+    });
+  }
+  _hs75AudioPickCb = cb;
+  inp.click();
+}
+
+if ($("hs75AudioList")) {
+  $("hs75AudioList").addEventListener("click", (e) => {
+    const up = e.target.closest("[data-hs75-aud-up]");
+    if (up) {
+      const k = up.getAttribute("data-hs75-aud-up");
+      triggerHs75AudioPick(async (file) => {
+        showToast(`⏳ ${k.toUpperCase()} MP3 yükleniyor...`);
+        try {
+          const ext = (file.name.split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp3";
+          const pubUrl = await uploadBlobToTvMediaBucket74(`audio/babak_${k}.${ext}`, file, file.type || "audio/mpeg");
+          getHsAudioMap75()[k] = pubUrl;
+          await persistHsMeta74("✅ Babak MP3 sesi yüklendi ve kaydedildi!");
+          renderHs75AudioList();
+        } catch (err) { showToast("⚠️ " + (err.message || err)); }
+      });
+      return;
+    }
+    const del = e.target.closest("[data-hs75-aud-del]");
+    if (del) {
+      const k = del.getAttribute("data-hs75-aud-del");
+      delete getHsAudioMap75()[k];
+      void persistHsMeta74("🗑️ MP3 kaldırıldı (WebAudio aktif)");
+      renderHs75AudioList();
+    }
+  });
+}
+
+// Extend populateHs74ConfigFields & hs74SaveCfgBtn for Countdown, Muhasabah Layout & Audio list
+const _origPopHsCfg75 = populateHs74ConfigFields;
+populateHs74ConfigFields = function () {
+  _origPopHsCfg75();
+  const cfg = getHsConfigStore74();
+  if ($("hs75CountdownSecSel")) $("hs75CountdownSecSel").value = String(cfg.countdownSec !== undefined ? cfg.countdownSec : 15);
+  if ($("hs75MuhLayoutSel")) $("hs75MuhLayoutSel").value = cfg.muhLayout || "auto";
+  renderHs75AudioList();
+};
+
+if ($("hs74SaveCfgBtn")) {
+  $("hs74SaveCfgBtn").addEventListener("click", () => {
+    const cfg = getHsConfigStore74();
+    cfg.countdownSec = $("hs75CountdownSecSel") ? (Number($("hs75CountdownSecSel").value) || 0) : 15;
+    cfg.muhLayout = ($("hs75MuhLayoutSel")?.value || "auto");
+  }, true); // capture phase so values are set BEFORE hs74SaveCfgBtn persists!
 }

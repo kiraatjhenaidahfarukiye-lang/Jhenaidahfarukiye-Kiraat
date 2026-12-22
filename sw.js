@@ -1,20 +1,25 @@
-// Jhenaidah Farukiye - Offline-First App Shell + Auto-Update Push SW (v=ist74)
-const SHELL_CACHE = "farukiye-shell-ist74";
+// Jhenaidah Farukiye - Offline-First App Shell + TV Slow-WiFi Media Cache + Push SW (v=ist75)
+const SHELL_CACHE = "farukiye-shell-ist75";
+const MEDIA_CACHE = "farukiye-tv-media-v1";
 const PRECACHE_ASSETS = [
   "./",
   "index.html",
-  "style.css?v=ist64",
-  "app.js?v=ist74",
+  "style.css?v=ist65",
+  "app.js?v=ist75",
   "tv.html",
-  "tv.css?v=ist74",
-  "tv.js?v=ist74",
+  "tv.css?v=ist75",
+  "tv.js?v=ist75",
   "manifest.json?v=3",
   "favicon-192x192.png?v=2",
   "favicon-32x32.png?v=2",
   "notif-badge.png?v=2",
   "notif-badge-192.png?v=2",
   "logo.png?v=2",
-  "medrese.jpg"
+  "medrese.jpg",
+  "tv-assets/tv-hs-stage-verdict.jpg",
+  "tv-assets/tv-hs-stage-podium.jpg",
+  "tv-assets/tv-hs-stage-legends.jpg",
+  "tv-assets/tv-hs-stage-muhasabah.jpg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -31,13 +36,13 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => k !== SHELL_CACHE).map((k) => caches.delete(k))
+        keys.filter((k) => k !== SHELL_CACHE && k !== MEDIA_CACHE).map((k) => caches.delete(k))
       ))
       .then(() => self.clients.claim())
       .then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }))
       .then((clients) => {
         clients.forEach((client) => {
-          try { client.postMessage({ type: "FARUKIYE_SW_UPDATED", version: "ist74" }); } catch (_) {}
+          try { client.postMessage({ type: "FARUKIYE_SW_UPDATED", version: "ist75" }); } catch (_) {}
         });
       })
   );
@@ -53,6 +58,32 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+
+  // Slow-WiFi Smart TV Protection: Cache-First for Supabase `tv-media` images/audio (NOT huge range videos) & local `tv-assets/`
+  const isRemoteTvMedia = url.pathname.includes("/storage/v1/object/public/tv-media/")
+    && !req.headers.get("range")
+    && !/\.(mp4|webm)(\?|$)/i.test(url.pathname);
+  const isLocalTvAsset = (url.origin === self.location.origin) && url.pathname.includes("/tv-assets/");
+
+  if (isRemoteTvMedia || isLocalTvAsset) {
+    event.respondWith(
+      caches.open(MEDIA_CACHE).then(async (cache) => {
+        const hit = await cache.match(req);
+        if (hit) return hit;
+        try {
+          const netResp = await fetch(req);
+          if (netResp && (netResp.ok || netResp.type === "opaque")) {
+            cache.put(req, netResp.clone()).catch(() => {});
+          }
+          return netResp;
+        } catch (_) {
+          return (await cache.match(req, { ignoreSearch: true })) || new Response("", { status: 503 });
+        }
+      })
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes("/rest/v1/") || url.pathname.includes("/functions/v1/")) return;
 

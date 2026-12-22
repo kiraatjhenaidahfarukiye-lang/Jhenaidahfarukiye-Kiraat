@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist64">
+  <link rel="stylesheet" href="style.css?v=ist65">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -721,7 +721,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist74</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist75</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -1749,6 +1749,33 @@
               <input type="time" id="nsTime_auto_vermedi" value="20:00" class="notif-time-inp" />
             </div>
           </div>
+          <div class="namaz75-cfg-box" style="margin-top:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+              <span class="field-lbl" style="margin:0;">🕌 Medrese Namaz Vakitleri (Hafta İçi • Özel Saat)</span>
+              <button id="tvResetNamazSlotsBtn75" class="st-btn" type="button" style="padding:3px 9px;font-size:0.72rem;">↺ Varsayılan</button>
+            </div>
+            <div class="namaz75-time-grid">
+              <label><span>Sabah</span><input id="tvNamazSabah75" type="time" value="05:30" /></label>
+              <label><span>Öğlen</span><input id="tvNamazOglen75" type="time" value="13:50" /></label>
+              <label><span>İkindi</span><input id="tvNamazIkindi75" type="time" value="16:15" /></label>
+              <label><span>Akşam</span><input id="tvNamazAksam75" type="time" value="17:35" /></label>
+              <label><span>Yatsı</span><input id="tvNamazYatsi75" type="time" value="19:55" /></label>
+              <label><span>Huşu Süresi</span>
+                <select id="tvNamazDurSel75">
+                  <option value="10">10 dk</option>
+                  <option value="15" selected>15 dk</option>
+                  <option value="20">20 dk</option>
+                  <option value="25">25 dk</option>
+                </select>
+              </label>
+            </div>
+            <div class="namaz75-ov-row">
+              <button id="tvNamazForceOnBtn75" class="st-btn" type="button" style="flex:1;font-size:0.73rem;">🕌 Şimdi Göster (15 dk)</button>
+              <button id="tvNamazForceOffBtn75" class="st-btn" type="button" style="flex:1;font-size:0.73rem;">⏭️ Bugün Atla</button>
+              <button id="tvNamazAutoBtn75" class="st-btn" type="button" style="font-size:0.73rem;">↺ Oto</button>
+            </div>
+            <div class="privacy-mini-note" style="margin-top:4px;">Hafta içi medrese namaz saatleri HP ve Smart TV'de anında senkronlanır. Hafta sonu (Cumartesi öğleden sonra &amp; Pazar) yerel Shailkupa/Jhenaidah astronomik vakitleri otomatik devam eder.</div>
+          </div>
           <div class="tv-slides-chk-grid" style="margin-top:8px;">
             <label class="donem-chk-item"><input type="checkbox" id="nsChk_instant_daily" checked /><span>📊 Günlük Tamamlanma Özeti (Anlık)</span></label>
             <label class="donem-chk-item"><input type="checkbox" id="nsChk_instant_weekly_miss" checked /><span>⚠️ Haftalık 2x/3x+ Vermeyen Uyarısı (Anlık)</span></label>
@@ -2145,7 +2172,7 @@
         </div>
 
 
-        <!-- HAFTA SONU (CUMARTESİ FİNALİ) + AI GALERİ & 15 DERS POSTERİ STÜDYOSU (v=ist74) -->
+        <!-- HAFTA SONU (CUMARTESİ FİNALİ) + AI GALERİ & 15 DERS POSTERİ STÜDYOSU (v=ist75) -->
         <div class="student-card import-card-box tv-sec-content tv-sub-hs_ai" style="margin-bottom:10px;">
           <div class="student-top">
             <span class="student-name">🌟 Hafta Sonu AI Galeri &amp; 15 Ders Posteri</span>
@@ -2230,6 +2257,32 @@
                 <span class="field-lbl">🌙 Bitiş Saati</span>
                 <input type="text" value="Otomatik Yerel Yatsı → Uyku" disabled style="width:100%;opacity:0.8;" />
               </div>
+            </div>
+
+            <div class="special-sched-row" style="margin-bottom:10px;">
+              <div>
+                <span class="field-lbl">⏳ Babak 0 Geri Sayım</span>
+                <select id="hs75CountdownSecSel" style="width:100%;">
+                  <option value="0">Kapalı (Doğrudan Babak 1)</option>
+                  <option value="15" selected>15 Saniye (Hızlı Çağrı)</option>
+                  <option value="30">30 Saniye (Önerilen)</option>
+                  <option value="60">60 Saniye (Toplanma Süresi)</option>
+                </select>
+              </div>
+              <div>
+                <span class="field-lbl">🌧️ Babak 4 Muhasebe Düzeni (3x+)</span>
+                <select id="hs75MuhLayoutSel" style="width:100%;">
+                  <option value="auto" selected>Otomatik (1–3: Tekli • 4+: İkili)</option>
+                  <option value="single">Her Zaman 1-Fokus Sinema</option>
+                  <option value="split">Her Zaman 2-Split Sinema</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="hs74-vid-box" style="margin-bottom:10px;">
+              <div style="font-size:0.84rem;font-weight:900;color:#0a2640;margin-bottom:4px;">🎵 Babak Enstrüman / Ses MP3 (Opsiyonel)</div>
+              <div class="privacy-mini-note" style="margin-bottom:7px;">Her babak için özel MP3 yükleyebilirsiniz (<code>tv-media/audio/</code>). Boş bırakılan babaklarda dahili sinema WebAudio enstrümanları otomatik çalar.</div>
+              <div id="hs75AudioList" class="hs75-audio-list"></div>
             </div>
 
             <div class="hs74-vid-box">
@@ -2830,8 +2883,8 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="karne-assets.js?v=ist74" defer></script>
-  <script src="app.js?v=ist74" defer></script>
+  <script src="karne-assets.js?v=ist75" defer></script>
+  <script src="app.js?v=ist75" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

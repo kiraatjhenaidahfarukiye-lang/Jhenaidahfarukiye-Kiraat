@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist64)
+   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist65)
    ========================================================================== */
 :root,
 body[data-theme="iznik"] {
@@ -7536,7 +7536,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist64 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
+   v=ist65 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
    ========================================================================== */
 .tv-rem-ders-box {
   padding: 12px 13px;
@@ -7610,13 +7610,13 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   color: #fffdf7;
 }
 
-/* v=ist64: Pazar / Tatil Remote Box Subtle Accent */
+/* v=ist65: Pazar / Tatil Remote Box Subtle Accent */
 .tv-rem-ders-box.is-hol-62 {
   background: linear-gradient(145deg, rgba(14, 42, 52, 0.88), rgba(6, 20, 34, 0.94));
   border-color: rgba(52, 211, 153, 0.45);
 }
 
-/* v=ist64: Vocab 3D Concept Remote Box */
+/* v=ist65: Vocab 3D Concept Remote Box */
 .tv-rem-ders-box.is-vocab-63 {
   background: linear-gradient(145deg, rgba(12, 34, 68, 0.88), rgba(6, 16, 36, 0.94));
   border-color: rgba(56, 189, 248, 0.45);
@@ -7624,7 +7624,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist64 / ist64 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
+   v=ist65 / ist65 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
    ========================================================================== */
 .wa-caption-box-64 {
   margin: 8px 0 4px;
@@ -7742,7 +7742,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist64 / ist65 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
+   v=ist65 / ist65 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
    ========================================================================== */
 .subpage-head { position: relative; z-index: 4; }
 .acc-btn.is-daimi-feat-65 {
@@ -8122,7 +8122,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist64 / ist66 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
+   v=ist65 / ist66 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
    ========================================================================== */
 .sig66-block {
   background: #fffdf7;
@@ -8221,7 +8221,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist64 / ist67 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
+   v=ist65 / ist67 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
    ========================================================================== */
 .yon-sub-pills.hidden,
 #yonSubSwitchPills.hidden,
@@ -8282,7 +8282,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist64 / ist68 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
+   v=ist65 / ist68 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
    ========================================================================== */
 /* Ensure ← Ana Sayfa is NEVER obscured by top-right sun/cloud seasonal ornaments */
 .subpage-head { position: relative; z-index: 12 !important; }
@@ -8727,7 +8727,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 
 
 /* ==========================================================================
-   v=ist64 / ist69 PAZAR & TATİL ERİŞİM KAPATMA KARTI + GRAFİK MADİNG BUTONU
+   v=ist65 / ist69 PAZAR & TATİL ERİŞİM KAPATMA KARTI + GRAFİK MADİNG BUTONU
    ========================================================================== */
 .dash69-mading-cta-row {
   margin: -4px 0 13px;
@@ -8849,7 +8849,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 
 
 /* ==========================================================================
-   v=ist64 / ist70 İŞLEMLER REORGANIZATION + 20:00 REMINDER + QUEUE PILL
+   v=ist65 / ist70 İŞLEMLER REORGANIZATION + 20:00 REMINDER + QUEUE PILL
    ========================================================================== */
 .isl70-queue-strip {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -8923,7 +8923,7 @@ body[data-season="gunesli"] #pageHome .btn-pdf-mading::after {
 
 
 /* ==========================================================================
-   v=ist64 / ist74 COMPREHENSIVE LAYERING & DOCK CENTERING FIX
+   v=ist65 / ist75 COMPREHENSIVE LAYERING & DOCK CENTERING FIX
    1) .home-bottom-dock: Reset left:50% & translateX(-50%) so sticky dock is
       100% centered and aligned on Desktop, Tablet, and Mobile (zero shift, zero overlap!)
    2) ALL 10 Seasonal Themes (kis, yagmur, yaz, gece, seher, deniz, ayaz,
@@ -9007,7 +9007,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist64 / ist74 HAFTA SONU AI GALERİ & 15 DERS POSTERİ YÖNETİM STÜDYOSU
+   v=ist65 / ist75 HAFTA SONU AI GALERİ & 15 DERS POSTERİ YÖNETİM STÜDYOSU
    ========================================================================== */
 #yoneticiTabTv[data-tv-sub="hs_ai"] .tv-sec-content:not(.tv-sub-hs_ai) { display: none !important; }
 #yoneticiTabTv[data-tv-sub="hs_ai"] #saveTvConfigBtn { margin-top: 8px; }
@@ -9207,3 +9207,62 @@ body[data-season] .subpage-shell::after {
   padding: 5px 4px;
   border-radius: 8px;
 }
+
+
+/* ==========================================================================
+   v=ist65 / ist75 NAMAZ CUSTOM SCHEDULE & GALA v3 AUDIO MP3 SLOTS
+   ========================================================================== */
+.namaz75-cfg-box {
+  background: #fffdf7;
+  border: 1.4px solid #d9c593;
+  border-radius: 13px;
+  padding: 10px 11px;
+}
+.namaz75-time-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 8px;
+}
+.namaz75-time-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #334155;
+}
+.namaz75-time-grid input,
+.namaz75-time-grid select {
+  width: 100%;
+  font-size: 0.78rem;
+  padding: 5px 6px;
+  border-radius: 8px;
+}
+.namaz75-ov-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.hs75-audio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hs75-audio-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1.2px solid #e2d5b5;
+}
+.hs75-audio-row.is-mp3 {
+  border-color: #34d399;
+  background: #f5fef8;
+}
+.hs75-audio-meta { min-width: 0; flex: 1; }
+.hs75-audio-title { font-size: 0.76rem; font-weight: 900; color: #0a2640; }
+.hs75-audio-stat { font-size: 0.67rem; font-weight: 700; color: #64748b; }

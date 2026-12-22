@@ -1,5 +1,5 @@
 /* ============================================================================
-   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist74)
+   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist75)
    7 Mevsim + Opsi A Header Ornameni (Kartlara 0% Temas!)
    6 Yarış Modu (Pilot Foto + Komik Balon) • 5 Vermeyen Konsepti • 4m Okunaklılık
    ============================================================================ */
@@ -4035,7 +4035,7 @@ body[data-slide-mode^="vocab"][data-vocab-concept="garden"]  { --tv-bg-img: url(
 
 
 /* ============================================================================
-   v=ist74 HADİS BÜYÜK TİPOGRAFİ FİX + 12 ÖZEL 3D KELİME MİMARİSİ
+   v=ist75 HADİS BÜYÜK TİPOGRAFİ FİX + 12 ÖZEL 3D KELİME MİMARİSİ
    ============================================================================ */
 
 /* --- 1. FOTO 1 FİX: HADİS-İ ŞERİF BÜYÜK & KESKİN TİPOGRAFİ (0% KÜÇÜK YAZI!) --- */
@@ -4524,7 +4524,7 @@ body[data-slide-mode^="vocab"][data-vocab-concept="garden"]  { --tv-bg-img: url(
 .tv-v64-fan-card.is-active .tv-v64-fan-ex { font-size: 22px; color: #ffffff; border-color: rgba(253, 224, 71, 0.45); }
 
 
-/* v=ist74 Anti-Blink Stability for TV Header & Ders Program Strip */
+/* v=ist75 Anti-Blink Stability for TV Header & Ders Program Strip */
 .tv-header,
 .tv-program-strip,
 .tv-strip-ders,
@@ -4544,7 +4544,7 @@ body[data-slide-mode^="vocab"][data-vocab-concept="garden"]  { --tv-bg-img: url(
 
 
 /* ==========================================================================
-   v=ist74 COMPREHENSIVE TV SLIDE & ORNAMENT LAYERING PROTECTION
+   v=ist75 COMPREHENSIVE TV SLIDE & ORNAMENT LAYERING PROTECTION
    - Keeps TV header, program strip & all slide content strictly ABOVE
      seasonal corner & bottom ornaments on EVERY slide mode!
    - Fixes padding-right !important override on full-width slides
@@ -4588,7 +4588,7 @@ body[data-slide-mode="hijri"] .tv-program-strip {
 
 
 /* ============================================================================
-   v=ist74 SMART TV HARDWARE ANTI-FLICKER & SEAMLESS DUYURU MARQUEE
+   v=ist75 SMART TV HARDWARE ANTI-FLICKER & SEAMLESS DUYURU MARQUEE
    ============================================================================ */
 .tv-ders-siren-pill,
 .tv-ders-theme-pill,
@@ -4647,7 +4647,7 @@ body[data-slide-mode="holiday"] .tv-photo-bg {
 
 
 /* ============================================================================
-   v=ist74 HAFTA SONU GRAND FINALE (4+1 ACTS • 3 LANGUAGES) + 15 DERS POSTERS
+   v=ist75 HAFTA SONU GRAND FINALE (4+1 ACTS • 3 LANGUAGES) + 15 DERS POSTERS
    ============================================================================ */
 body.has-ders-custom-poster-74[data-slide-mode="ders"][data-ders-theme="santri"] {
   --tv-bg-img: var(--tv-ders-custom-poster-74) !important;
@@ -5007,3 +5007,410 @@ body.has-ders-custom-poster-74[data-slide-mode="ders"][data-ders-theme="santri"]
   font-size: 20px;
   font-weight: 800;
 }
+
+
+/* ============================================================================
+   v=ist75 HAFTA SONU GALA v3 — 4 EMBEDDED 3D STAGES + HOLOGRAPHIC MVP (3x1)
+   + CINEMA BLACKOUT MUHASABAH (SEAMLESS VIGNETTE • AUTO 1-FOKUS/2-SPLIT)
+   ============================================================================ */
+body[data-slide-mode="hafta_sonu"] .tv-corner-ornament,
+body[data-slide-mode="hafta_sonu"] .tv-bottom-ornaments {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+body[data-slide-mode="hafta_sonu"] .tv-header,
+body[data-slide-mode="hafta_sonu"] .tv-program-strip {
+  padding-right: 42px !important;
+}
+body.hs75-blackout .tv-header,
+body.hs75-blackout .tv-program-strip,
+body.hs75-blackout .tv-footer {
+  opacity: 0.04 !important;
+  transition: opacity 0.7s ease;
+}
+
+.hs75-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 30px 18px;
+  border-radius: 22px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  border: 1.5px solid rgba(240, 194, 87, 0.35);
+}
+.hs75-stage > * { position: relative; z-index: 2; }
+.hs75-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(4, 10, 22, 0.74) 0%, rgba(4, 10, 22, 0.42) 50%, rgba(4, 10, 22, 0.80) 100%);
+  pointer-events: none;
+}
+.hs75-bg-verdict   { background-image: url("tv-assets/tv-hs-stage-verdict.jpg"); }
+.hs75-bg-podium    { background-image: url("tv-assets/tv-hs-stage-podium.jpg"); }
+.hs75-bg-legends   { background-image: url("tv-assets/tv-hs-stage-legends.jpg"); }
+.hs75-bg-muhasabah { background-image: url("tv-assets/tv-hs-stage-muhasabah.jpg"); }
+.hs75-bg-muhasabah::before {
+  background: linear-gradient(180deg, rgba(4, 6, 12, 0.86) 0%, rgba(5, 8, 16, 0.68) 65%, rgba(28, 18, 8, 0.55) 100%);
+}
+
+/* BABAK 0: GERİ SAYIM */
+.hs75-cd-shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+}
+.hs75-cd-kicker { font-size: 22px; font-weight: 900; letter-spacing: 3px; color: #fde047; }
+.hs75-cd-title { font-family: var(--font-serif); font-size: 50px; font-weight: 900; color: #ffffff; text-shadow: 0 6px 26px rgba(0, 0, 0, 0.8); }
+.hs75-cd-ring {
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  border: 6px solid #fde047;
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.2), rgba(5, 16, 36, 0.92));
+  box-shadow: 0 0 55px rgba(253, 224, 71, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 6px 0;
+}
+.hs75-cd-num { font-size: 118px; font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; line-height: 1; }
+.hs75-cd-num.is-urgent { color: #fde047; transform: scale(1.08); }
+.hs75-cd-sub { font-size: 24px; font-weight: 700; color: #e2e8f0; max-width: 1120px; }
+
+/* BABAK 1: VERDICT CARDS & SLAM STAMP */
+.hs75-verdict-card {
+  background: linear-gradient(155deg, rgba(8, 26, 50, 0.88), rgba(4, 13, 28, 0.94));
+  border: 2.5px solid #e2b857;
+  border-radius: 26px;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
+}
+.hs75-verdict-card.is-hz { border-color: #34d399; }
+.hs75-vc-kicker { font-size: 22px; font-weight: 900; color: #fde68a; letter-spacing: 1.5px; margin-bottom: 16px; }
+.hs75-verdict-card.is-hz .hs75-vc-kicker { color: #6ee7b7; }
+.hs75-vc-body { display: flex; align-items: center; gap: 26px; }
+.hs75-verdict-stamp {
+  padding: 7px 20px;
+  border-radius: 12px;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  opacity: 0;
+  transform: scale(1.6) rotate(-5deg);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hs75-verdict-stamp.is-slammed { opacity: 1; transform: scale(1) rotate(-2deg); }
+.hs75-verdict-stamp.is-record { background: linear-gradient(135deg, #fde047, #f59e0b); color: #1c1002; box-shadow: 0 0 26px rgba(253, 224, 71, 0.55); }
+.hs75-verdict-stamp.is-up     { background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; }
+.hs75-verdict-stamp.is-warn   { background: linear-gradient(135deg, #f97316, #b91c1c); color: #ffffff; }
+
+/* BABAK 2: BALLON D'OR 4-PHASE REVEAL */
+.hs75-p2-phase {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  animation: hs75FadePop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hs75-p2-podium-wrap { justify-content: flex-end; }
+@keyframes hs75FadePop {
+  0%   { opacity: 0; transform: scale(0.92) translateY(22px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.hs75-roulette-q { font-family: var(--font-serif); font-size: 56px; font-weight: 900; color: #fde047; text-shadow: 0 6px 28px rgba(0, 0, 0, 0.85); }
+.hs75-roulette-sub { font-size: 22px; color: #e2e8f0; margin: 8px 0 28px; }
+.hs75-roulette-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; max-width: 1440px; }
+.hs75-r-chip {
+  padding: 16px 28px;
+  border-radius: 18px;
+  background: rgba(8, 24, 48, 0.85);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  color: #94a3b8;
+  font-size: 24px;
+  font-weight: 800;
+  transition: transform 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.hs75-r-chip.is-lit {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(10, 34, 64, 0.95));
+  border-color: #fde047;
+  color: #ffffff;
+  transform: scale(1.09);
+  box-shadow: 0 0 32px rgba(253, 224, 71, 0.45);
+}
+.hs75-solo-badge {
+  padding: 9px 28px;
+  border-radius: 999px;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  margin-bottom: 16px;
+}
+.hs75-p2-phase.is-bronze .hs75-solo-badge { background: linear-gradient(135deg, #fb923c, #9a3412); color: #fff; }
+.hs75-p2-phase.is-silver .hs75-solo-badge { background: linear-gradient(135deg, #e2e8f0, #64748b); color: #0f172a; }
+.hs75-p2-phase.is-champion .hs75-solo-badge { background: linear-gradient(135deg, #fef08a, #d99b26); color: #1c1002; font-size: 28px; box-shadow: 0 0 36px rgba(253, 224, 71, 0.65); }
+.hs75-solo-avatar {
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 6px solid #cbd5e1;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.7);
+  margin-bottom: 14px;
+}
+.hs75-p2-phase.is-bronze .hs75-solo-avatar { border-color: #fb923c; }
+.hs75-p2-phase.is-champion .hs75-solo-avatar { width: 290px; height: 290px; border: 7px solid #fde047; box-shadow: 0 0 60px rgba(253, 224, 71, 0.6); }
+.hs75-solo-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.hs75-solo-grp { font-family: var(--font-serif); font-size: 52px; font-weight: 900; color: #ffffff; }
+.hs75-p2-phase.is-champion .hs75-solo-grp { font-size: 62px; color: #fef08a; }
+.hs75-solo-hoca { font-size: 26px; font-weight: 800; color: #fde68a; margin-top: 2px; }
+.hs75-solo-pct { font-size: 72px; font-weight: 900; color: #6ee7b7; line-height: 1.05; margin-top: 6px; }
+.hs75-p2-phase.is-champion .hs75-solo-pct { color: #fde047; font-size: 86px; }
+.hs75-solo-sub { font-size: 22px; font-weight: 700; color: #cbd5e1; }
+
+/* BABAK 3: HALL OF LEGENDS v3 — 3x1 RAKSASA TEGAK HOLOGRAPHIC MVP */
+.hs75-mvp-row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 28px;
+  padding: 4px 12px;
+}
+.hs75-mvp-card {
+  position: relative;
+  width: 455px;
+  max-width: 32%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  overflow: hidden;
+  background: linear-gradient(175deg, rgba(8, 34, 48, 0.94), rgba(4, 16, 28, 0.98));
+  border: 3px solid #c7993b;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, border-color 0.45s ease;
+  animation: hs75CardSlam 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes hs75CardSlam {
+  0%   { opacity: 0; transform: perspective(900px) rotateY(-14deg) scale(0.88) translateY(36px); }
+  100% { opacity: 1; transform: perspective(900px) rotateY(0deg) scale(1) translateY(0); }
+}
+.hs75-mvp-card.is-spot {
+  border-color: #fde047;
+  transform: scale(1.045) translateY(-6px);
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.78), 0 0 38px rgba(253, 224, 71, 0.42);
+  z-index: 4;
+}
+.hs75-mvp-card.is-dim { opacity: 0.76; transform: scale(0.96); }
+.hs75-holo-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(254, 240, 138, 0.18) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: hs75HoloSweep 5.5s ease-in-out infinite;
+}
+@keyframes hs75HoloSweep {
+  0%, 62% { transform: translateX(-120%); }
+  100%    { transform: translateX(130%); }
+}
+.hs75-mvp-top-badges {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hs75-mvp-pill-100 {
+  padding: 5px 13px;
+  border-radius: 99px;
+  background: rgba(6, 95, 70, 0.94);
+  border: 1.5px solid #6ee7b7;
+  color: #ecfdf5;
+  font-size: 16px;
+  font-weight: 900;
+}
+.hs75-mvp-pill-juz {
+  padding: 5px 13px;
+  border-radius: 99px;
+  background: rgba(10, 30, 56, 0.92);
+  border: 1.5px solid #fde047;
+  color: #fef08a;
+  font-size: 15px;
+  font-weight: 900;
+}
+.hs75-mvp-portrait {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: #08182d;
+}
+.hs75-mvp-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.hs75-mvp-bottom {
+  padding: 14px 18px 16px;
+  background: linear-gradient(180deg, rgba(6, 20, 36, 0.94), rgba(4, 12, 24, 0.99));
+  border-top: 2px solid rgba(253, 224, 71, 0.45);
+  text-align: center;
+}
+.hs75-mvp-name { font-size: 27px; font-weight: 900; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hs75-mvp-grp { font-size: 17px; font-weight: 700; color: #fde68a; margin-top: 2px; }
+.hs75-mvp-stats { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.hs75-mvp-streak {
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: rgba(245, 158, 11, 0.22);
+  border: 1.5px solid #fbbf24;
+  color: #fef08a;
+  font-size: 15px;
+  font-weight: 900;
+}
+.hs75-mvp-cuz-up {
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #1c1002;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+/* BABAK 4: CINEMA BLACKOUT MUHASABAH v3 (SEAMLESS VIGNETTE -> FAJAR SENİN) */
+.hs75-muh-phase { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.hs75-blackout-box {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 90px;
+  animation: hs75FadePop 0.8s ease;
+}
+.hs75-bo-sub { font-size: 20px; font-weight: 800; letter-spacing: 3px; color: #fca5a5; text-transform: uppercase; margin-bottom: 22px; }
+.hs75-bo-line { font-family: var(--font-serif); font-size: 52px; font-weight: 800; color: #f8fafc; line-height: 1.32; text-shadow: 0 6px 28px rgba(0, 0, 0, 0.9); }
+
+.hs75-muh-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 900;
+  color: #fca5a5;
+  letter-spacing: 1.5px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.hs75-muh-stage-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-items: center;
+  gap: 28px;
+  padding-top: 12px;
+}
+.hs75-muh-stage-grid.is-one { grid-template-columns: 1fr; max-width: 1320px; width: 100%; margin: 0 auto; }
+.hs75-muh-stage-grid.is-two { grid-template-columns: 1fr 1fr; }
+
+.hs75-muh-person {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  height: 100%;
+  padding: 10px 18px;
+}
+.hs75-muh-person.is-split { gap: 22px; }
+.hs75-vignette-wrap {
+  position: relative;
+  width: 410px;
+  height: 520px;
+  border-radius: 28px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #0b0d14;
+}
+.hs75-muh-person.is-split .hs75-vignette-wrap { width: 310px; height: 430px; }
+.hs75-vignette-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.hs75-vignette-mask {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(6, 9, 16, 0.92) 96%);
+  pointer-events: none;
+}
+.hs75-muh-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.hs75-muh-tier {
+  align-self: flex-start;
+  padding: 6px 18px;
+  border-radius: 99px;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.hs75-muh-tier.is-t3 { background: rgba(245, 158, 11, 0.25); border: 2px solid #fbbf24; color: #fef08a; }
+.hs75-muh-tier.is-t4 { background: rgba(220, 38, 38, 0.30); border: 2px solid #f87171; color: #fecaca; }
+.hs75-muh-tier.is-t6 { background: rgba(153, 27, 27, 0.72); border: 2px solid #fca5a5; color: #ffffff; }
+.hs75-muh-pname { font-family: var(--font-serif); font-size: 54px; font-weight: 900; color: #ffffff; line-height: 1.1; }
+.hs75-muh-person.is-split .hs75-muh-pname { font-size: 38px; }
+.hs75-muh-pgrp { font-size: 24px; font-weight: 700; color: #cbd5e1; }
+.hs75-muh-bigmiss { display: flex; align-items: baseline; gap: 12px; margin-top: 4px; }
+.hs75-muh-bigmiss strong { font-size: 68px; font-weight: 900; color: #f87171; line-height: 1; }
+.hs75-muh-person.is-split .hs75-muh-bigmiss strong { font-size: 52px; }
+.hs75-muh-bigmiss span { font-size: 22px; font-weight: 800; color: #fca5a5; letter-spacing: 1px; }
+
+.hs75-day-lamps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; max-width: 480px; }
+.hs75-lamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+}
+.hs75-lamp span { font-size: 14px; font-weight: 800; color: #cbd5e1; }
+.hs75-lamp i { width: 16px; height: 16px; border-radius: 50%; display: block; background: #475569; }
+.hs75-lamp.is-ok { border-color: rgba(52, 211, 153, 0.6); }
+.hs75-lamp.is-ok i { background: #34d399; box-shadow: 0 0 10px #34d399; }
+.hs75-lamp.is-no { border-color: rgba(248, 113, 113, 0.85); background: rgba(153, 27, 27, 0.32); }
+.hs75-lamp.is-no i { background: #ef4444; box-shadow: 0 0 12px #ef4444; }
+
+/* PHASE 3: FAJAR SENİN */
+.hs75-dawn-panel {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 18px;
+  padding: 0 60px;
+  background: radial-gradient(ellipse at 50% 100%, rgba(251, 191, 36, 0.34), transparent 72%);
+  animation: hs75FadePop 0.9s ease;
+}
+.hs75-dawn-kicker { font-size: 24px; font-weight: 900; letter-spacing: 3px; color: #fde047; }
+.hs75-dawn-title { font-family: var(--font-serif); font-size: 46px; font-weight: 900; color: #ffffff; max-width: 1280px; line-height: 1.25; }
+.hs75-dawn-names { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 1300px; }
+.hs75-dawn-chip {
+  padding: 9px 22px;
+  border-radius: 999px;
+  background: rgba(12, 28, 52, 0.88);
+  border: 1.5px solid #fde047;
+  color: #fef08a;
+  font-size: 22px;
+  font-weight: 800;
+}
+.hs75-dawn-quote { font-size: 22px; font-weight: 700; color: #fde68a; max-width: 1200px; margin-top: 6px; }

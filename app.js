@@ -1670,6 +1670,10 @@ function applyOptimisticAttendance(dateStr, records, groupId) {
       ? Math.min(20, Math.max(1, Number(r.sayfa) || 1))
       : (mode === "HASLAMA" ? snapHaslamaSayfa(r.sayfa, hPages) : 1);
 
+    const _prevLog81 = _logByDateSid.get(`${dateStr}__${sid}`);
+    const _keepTs81 = (_prevLog81 && _prevLog81.status === r.status && _prevLog81.updatedAt)
+      ? _prevLog81.updatedAt
+      : (r.updatedAt || new Date().toISOString());
     updatedMap.set(`${dateStr}__${sid}`, {
       date: dateStr,
       group: groupId,
@@ -1682,7 +1686,7 @@ function applyOptimisticAttendance(dateStr, records, groupId) {
       hafizPages: hPages,
       dersMode: mode,
       turChoiceAction: (mode === "HAFIZ" && r.turChoice !== "TOPLU_TAKRIR") ? "" : (r.turChoice || ""),
-      updatedAt: r.updatedAt || new Date().toISOString()
+      updatedAt: _keepTs81
     });
 
     const maxDt = _maxLogDateByStudent.get(sid) || "";
@@ -2279,8 +2283,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist80 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist80";
+      ? `Jhenaidah Farukiye • v.ist81 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist81";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -3511,8 +3515,12 @@ function renderGunlukDetailPage() {
         btn.textContent = opt.label;
         btn.dataset.statusKey = opt.key;
         btn.addEventListener("click", () => {
+          const _prevSt81 = entry.status;
           entry.status = opt.key;
-          entry.loggedTime = getBdtNowHhMm76();
+          if (_prevSt81 !== opt.key || !entry.loggedTime) {
+            entry.loggedTime = resolveStudentStatusTime76(st.id, currentDate, opt.key, false, _prevSt81 === opt.key ? entry : null) || getBdtNowHhMm76();
+            if (_prevSt81 !== opt.key) entry.loggedTime = getBdtNowHhMm76();
+          }
           entry.turChoice = "TOPLU_TAKRIR";
           updateCardTimeChipInPlace76(card, entry.loggedTime, opt.key);
           if (!holidayToday) {
@@ -3684,8 +3692,13 @@ function renderGunlukDetailPage() {
       btn.textContent = opt.label;
       btn.dataset.statusKey = opt.key;
       btn.addEventListener("click", () => {
+        const _prevSt81 = entry.status;
         entry.status = opt.key;
-        entry.loggedTime = getBdtNowHhMm76();
+        if (_prevSt81 !== opt.key || !entry.loggedTime) {
+          entry.loggedTime = (_prevSt81 === opt.key)
+            ? (resolveStudentStatusTime76(st.id, currentDate, opt.key, false, entry) || getBdtNowHhMm76())
+            : getBdtNowHhMm76();
+        }
         applyStatusTimeChipStyle76(timeChipEl76, entry.loggedTime, opt.key);
         if (entry.turChoice === "TOPLU_TAKRIR") entry.turChoice = "";
         if (entry.backfillAnchor) {
@@ -5458,13 +5471,18 @@ function collectHazirlikEzberRecords() {
 function applyOptimisticHazirlikEzber(dateStr, records) {
   const updatedMap = new Map();
   records.forEach(r => {
-    updatedMap.set(`${dateStr}__${r.id}`, {
+    const _sid81 = String(r.id).trim();
+    const _prevHz81 = _hzEzberLogByDateSid.get(`${dateStr}__${_sid81}`);
+    const _keepHzTs81 = (_prevHz81 && _prevHz81.status === (r.status || "") && _prevHz81.updatedAt)
+      ? _prevHz81.updatedAt
+      : (r.updatedAt || new Date().toISOString());
+    updatedMap.set(`${dateStr}__${_sid81}`, {
       date: dateStr,
       groupId: r.groupId || "",
-      studentId: String(r.id).trim(),
+      studentId: _sid81,
       studentName: r.name || "",
       status: r.status || "",
-      updatedAt: r.updatedAt || new Date().toISOString()
+      updatedAt: _keepHzTs81
     });
   });
   const nextLogs = allHazirlikEzberLogs.filter(l => !updatedMap.has(`${l.date}__${l.studentId}`));
@@ -5479,8 +5497,23 @@ async function executeHazirlikEzberSave(records, totalCount, showBlessing = true
   const hash = `${saveDate}|${selectedEzberGroupFilter}|${JSON.stringify(records)}`;
   const backupLogs = JSON.stringify(allHazirlikEzberLogs);
 
+  // v=ist81 DELTA SAVE for Hazırlık Ezber: only send newly-marked or status-changed students!
+  const deltaRecords = records.filter(r => {
+    const prev = _hzEzberLogByDateSid.get(`${saveDate}__${String(r.id).trim()}`);
+    if (!prev) return true;
+    return prev.status !== (r.status || "") || String(prev.groupId || "") !== String(r.groupId || "");
+  });
+
   lastSavedHzEzberHash = hash;
-  applyOptimisticHazirlikEzber(saveDate, records);
+  if (!deltaRecords.length) {
+    if (showBlessing) {
+      playAllahRaziOlsun();
+      showToast(`✅ Kayıtlar güncel (${records.length}/${totalCount})`);
+    }
+    return;
+  }
+
+  applyOptimisticHazirlikEzber(saveDate, deltaRecords);
   if (!pageHazirlik.classList.contains("hidden") && hazirlikActiveView === "takibat-detail" && selectedHazirlikSubjectKey === "ezber") {
     renderHazirlikTakibatDetail();
   }
@@ -5497,7 +5530,7 @@ async function executeHazirlikEzberSave(records, totalCount, showBlessing = true
   if (!navigator.onLine) {
     scheduleSaveBootSnapshot();
     syncDailyEzberToDaimi(saveDate);
-    enqueueOfflineWrite({ type: "hazirlik_ezber", date: saveDate, groupId: selectedEzberGroupFilter || "ALL", records });
+    enqueueOfflineWrite({ type: "hazirlik_ezber", date: saveDate, groupId: selectedEzberGroupFilter || "ALL", records: deltaRecords });
     showToast("📡 İnternet yok — ezber kaydı telefona alındı, bağlantı gelince otomatik gönderilecek!");
     return;
   }
@@ -5506,11 +5539,11 @@ async function executeHazirlikEzberSave(records, totalCount, showBlessing = true
   try {
     let data = null;
     try {
-      data = await sbRpc("save_hazirlik_ezber_batch", { p_date: saveDate, p_records: records });
+      data = await sbRpc("save_hazirlik_ezber_batch", { p_date: saveDate, p_records: deltaRecords });
       if (!data || !data.ok) throw new Error((data && data.error) || "RPC hatası");
     } catch (rpcErr) {
       if (isLikelyNetworkError(rpcErr)) throw rpcErr;
-      const restRows = records.map(r => ({
+      const restRows = deltaRecords.map(r => ({
         log_date: saveDate,
         group_id: r.groupId || "",
         student_id: r.id,
@@ -5552,7 +5585,7 @@ async function executeHazirlikEzberSave(records, totalCount, showBlessing = true
     if (isLikelyNetworkError(err)) {
       scheduleSaveBootSnapshot();
       syncDailyEzberToDaimi(saveDate);
-      enqueueOfflineWrite({ type: "hazirlik_ezber", date: saveDate, groupId: selectedEzberGroupFilter || "ALL", records });
+      enqueueOfflineWrite({ type: "hazirlik_ezber", date: saveDate, groupId: selectedEzberGroupFilter || "ALL", records: deltaRecords });
       showToast("📡 Bağlantı koptu — ezber kaydı telefonda güvende, internet gelince otomatik gönderilecek!");
     } else {
       lastSavedHzEzberHash = "";
@@ -5916,8 +5949,13 @@ function renderHazirlikTakibatDetail() {
         btn.textContent = opt.label;
         btn.dataset.statusKey = opt.key;
         btn.addEventListener("click", () => {
+          const _prevSt81 = ezEntry.status;
           ezEntry.status = opt.key;
-          ezEntry.loggedTime = getBdtNowHhMm76();
+          if (_prevSt81 !== opt.key || !ezEntry.loggedTime) {
+            ezEntry.loggedTime = (_prevSt81 === opt.key)
+              ? (resolveStudentStatusTime76(hs.id, dateStr, opt.key, true, ezEntry) || getBdtNowHhMm76())
+              : getBdtNowHhMm76();
+          }
           updateCardTimeChipInPlace76(card, ezEntry.loggedTime, opt.key);
           if (!holidayToday) {
             btnRefs.forEach(b => {
@@ -7595,8 +7633,37 @@ async function executeGunlukSave(records, totalCount, showBlessing = true) {
   const backupStudents = JSON.stringify(students);
   const backupLogs = JSON.stringify(allLogs);
 
+  // v=ist81 DELTA SAVE: Only send newly-marked or modified students so untouched students NEVER lose their original timestamp!
+  const deltaRecords = records.filter(r => {
+    const prev = _logByDateSid.get(`${saveDate}__${String(r.id).trim()}`);
+    if (!prev) return true;
+    const mode = normalizeDersMode(r.dersMode);
+    const hPages = mode === "HAFIZ"
+      ? normalizeHafizPages(r.hafizPages, 5)
+      : (mode === "HASLAMA" ? normalizeHaslamaPages(r.hafizPages, 20) : 20);
+    const syf = mode === "HAFIZ"
+      ? Math.min(20, Math.max(1, Number(r.sayfa) || 1))
+      : (mode === "HASLAMA" ? snapHaslamaSayfa(r.sayfa, hPages) : 1);
+    const tcAct = (mode === "HAFIZ" && r.turChoice !== "TOPLU_TAKRIR") ? "" : String(r.turChoice || "");
+    return prev.status !== r.status
+      || Number(prev.juz) !== Number(r.juz)
+      || Number(prev.tur) !== Number(r.tur)
+      || Number(prev.sayfa || 1) !== Number(syf)
+      || Number(prev.hafizPages || 20) !== Number(hPages)
+      || normalizeDersMode(prev.dersMode) !== mode
+      || String(prev.turChoiceAction || "") !== tcAct;
+  });
+
   lastSavedGunlukHash = hash;
-  applyOptimisticAttendance(saveDate, records, saveGroup);
+  if (!deltaRecords.length) {
+    if (showBlessing) {
+      playAllahRaziOlsun();
+      showToast(`✅ Kayıtlar güncel (${records.length}/${totalCount})`);
+    }
+    return;
+  }
+
+  applyOptimisticAttendance(saveDate, deltaRecords, saveGroup);
   renderGunlukDetailPage();
   if (showBlessing) {
     playAllahRaziOlsun();
@@ -7605,17 +7672,17 @@ async function executeGunlukSave(records, totalCount, showBlessing = true) {
 
   if (!navigator.onLine) {
     scheduleSaveBootSnapshot();
-    enqueueOfflineWrite({ type: "hafizlik", date: saveDate, groupId: saveGroup, records });
+    enqueueOfflineWrite({ type: "hafizlik", date: saveDate, groupId: saveGroup, records: deltaRecords });
     showToast("📡 İnternet yok — kayıt telefona alındı, bağlantı gelince otomatik gönderilecek!");
     return;
   }
 
   inFlightWrites++;
   try {
-    const data = await sbRpc("save_attendance_batch", { p_date: saveDate, p_group_id: saveGroup, p_records: records });
+    const data = await sbRpc("save_attendance_batch", { p_date: saveDate, p_group_id: saveGroup, p_records: deltaRecords });
     if (!data || !data.ok) throw new Error((data && data.error) || "Kaydedilemedi.");
     historyLoaded = false;
-    applySavePayload({ ym: data.ym || saveDate.slice(0, 7), students: data.students || students, monthLogs: data.monthLogs }, saveDate, records, saveGroup);
+    applySavePayload({ ym: data.ym || saveDate.slice(0, 7), students: data.students || students, monthLogs: data.monthLogs }, saveDate, deltaRecords, saveGroup);
     if (!pageGunlukDetail.classList.contains("hidden") && selectedGunlukGroupId === saveGroup && currentDate === saveDate) {
       renderGunlukDetailPage();
     }
@@ -7627,7 +7694,7 @@ async function executeGunlukSave(records, totalCount, showBlessing = true) {
   } catch (err) {
     if (isLikelyNetworkError(err)) {
       scheduleSaveBootSnapshot();
-      enqueueOfflineWrite({ type: "hafizlik", date: saveDate, groupId: saveGroup, records });
+      enqueueOfflineWrite({ type: "hafizlik", date: saveDate, groupId: saveGroup, records: deltaRecords });
       showToast("📡 Bağlantı koptu — kayıt telefonda güvende, internet gelince otomatik gönderilecek!");
     } else {
       lastSavedGunlukHash = "";
@@ -10811,7 +10878,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist80", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist81", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -12967,7 +13034,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist80): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist81): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13224,7 +13291,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist80)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist81)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13290,7 +13357,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist80) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist81) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13424,7 +13491,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist80)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist81)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -17397,7 +17464,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist80</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist81</span>
       </div>
     </div>
   </div>`;
@@ -22066,7 +22133,7 @@ if ($("hafizlikOzetPosterBtn70")) {
 
 
 // ============================================================================
-// v=ist80 HAFTA SONU AI GALERİ (44 SANTRİ + HOCA + 15 DERS POSTERİ + ÖZEL VİDEO)
+// v=ist81 HAFTA SONU AI GALERİ (44 SANTRİ + HOCA + 15 DERS POSTERİ + ÖZEL VİDEO)
 // - Supabase Storage `tv-media` direct upload (auto-compressed crisp JPEG)
 // - Cara 2 Batch Face-to-Name Matcher (Zero file renaming, zero duplicates!)
 // - Auto-detection of uploaded vs missing photos per student, Hoca, & 15 Ders Slots
@@ -22707,7 +22774,7 @@ if ($("hs74StopPreviewTvBtn")) {
 
 
 // ============================================================================
-// v=ist80 NAMAZ CUSTOM WEEKDAY SCHEDULE + GALA v3 AUDIO MP3 SLOTS + SETTINGS
+// v=ist81 NAMAZ CUSTOM WEEKDAY SCHEDULE + GALA v3 AUDIO MP3 SLOTS + SETTINGS
 // ============================================================================
 const DEFAULT_NAMAZ_WEEKDAY_75 = [
   { key: "sabah",  name: "Sabah",  time: "05:30" },
@@ -22891,7 +22958,7 @@ if ($("hs74SaveCfgBtn")) {
 
 
 // ============================================================================
-// v=ist80 GÜNLÜK DERS & HAZIRLIK EZBER TIMESTAMP BADGE (`🕒 HH:MM`)
+// v=ist81 GÜNLÜK DERS & HAZIRLIK EZBER TIMESTAMP BADGE (`🕒 HH:MM`)
 // Shows exact BDT time when a student was marked Verdi, Vermedi, İzin or Hasta!
 // ============================================================================
 function getBdtNowHhMm76() {
@@ -22972,7 +23039,7 @@ function updateCardTimeChipInPlace76(cardEl, hhmm, stKey) {
 
 
 // ============================================================================
-// v=ist80 CROSS-DEVICE TV_CONFIG SYNC (HP <-> LAPTOP <-> TV)
+// v=ist81 CROSS-DEVICE TV_CONFIG SYNC (HP <-> LAPTOP <-> TV)
 // + DIRECT NAMAZ SAVE BUTTON + KAYAN ALT DUYURU (TICKER) CONTROLS
 // ============================================================================
 function getTickerCfg78(metaObj) {
@@ -23027,7 +23094,7 @@ sendTvRemotePatch50 = async function (mutatorFn, okMsg) {
   }
 };
 
-// v=ist80 Safe Cross-Device Fetch-Merge: pack first, preserve live server keys (morning_taps, freed_today, juz_milestones, hs_ai_media, etc.)
+// v=ist81 Safe Cross-Device Fetch-Merge: pack first, preserve live server keys (morning_taps, freed_today, juz_milestones, hs_ai_media, etc.)
 const _origPersistTv78 = persistTvConfigSafe45;
 persistTvConfigSafe45 = async function (cfgObj) {
   let srvMeta = null;
@@ -23186,7 +23253,7 @@ window.addEventListener("load", () => {
 
 
 // ============================================================================
-// v=ist80 REMOTE GECE UYKU OVERRIDE + KUMANDASIZ ÖNİZLEME & HARD-RELOAD
+// v=ist81 REMOTE GECE UYKU OVERRIDE + KUMANDASIZ ÖNİZLEME & HARD-RELOAD
 // + DIRECT SABAH & GECE UYKU SAVE BUTTON
 // ============================================================================
 function syncRemoteSleepUi79(metaObj) {
@@ -23325,7 +23392,7 @@ if ($("saveTvConfigBtn")) {
 
 
 // ============================================================================
-// v=ist80 ULTRA-FAST 3KB REMOTE TV PATCH + GALLERY VERSION STAMP
+// v=ist81 ULTRA-FAST 3KB REMOTE TV PATCH + GALLERY VERSION STAMP
 // Eliminates 1MB gallery upload on every Remote TV button press so TV Bro
 // receives every Remote command in <1-6s even on slow madrasah Wi-Fi!
 // ============================================================================
@@ -23376,4 +23443,135 @@ if ($("saveTvConfigBtn")) {
     if (!tvAdminConfig.enabled_slides._meta || typeof tvAdminConfig.enabled_slides._meta !== "object") tvAdminConfig.enabled_slides._meta = {};
     tvAdminConfig.enabled_slides._meta.gallery_ver = Date.now();
   }, true);
+}
+
+
+// ============================================================================
+// v=ist81 OPTION B: ⚡ GÜNÜN EN HIZLI GRUBU (RATA-RATA JAM SETOR TERCEPAT)
+// Criteria: Among completed groups with 100% present students `Verdi` (`0 Vermedi`,
+// `İzin`/`Hasta`/`3 Aylık Kontrol` tolerated, >=1 `Verdi`), winner has the
+// LOWEST average submission time (`Ort. HH:MM`). Fair for big & small groups!
+// ============================================================================
+function fmtSecToHhMm81(totalSec) {
+  const s = ((Math.round(totalSec) % 86400) + 86400) % 86400;
+  const hh = Math.floor(s / 3600);
+  const mm = Math.floor((s % 3600) / 60);
+  return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+}
+
+function computeFastestGroupOptionBApp81(todayISO, earlyList) {
+  const earlySecMap = new Map();
+  (earlyList || []).forEach(it => {
+    if (it && it.id && Number.isFinite(it.sortSec) && it.sortSec >= 0 && it.sortSec < 86400) {
+      earlySecMap.set(it.id, it.sortSec);
+    }
+  });
+
+  const candidates = [];
+  const evalGroup = (gid, title, stList, isHz) => {
+    if (!stList || !stList.length) return;
+    let verdi = 0, vermedi = 0, waiting = 0, sumSec = 0, timeCnt = 0, maxSec = 0;
+    for (let i = 0; i < stList.length; i++) {
+      const st = stList[i];
+      const sched = isHz
+        ? (typeof getScheduleMatchForHazirlikStudentOnDate === "function" ? getScheduleMatchForHazirlikStudentOnDate(st, todayISO) : null)
+        : (typeof getScheduleMatchForStudentOnDate === "function" ? getScheduleMatchForStudentOnDate(st, todayISO) : null);
+      if (sched && sched.type !== "KONTROL_3AY") return; // Group is on holiday today
+      const log = isHz
+        ? _hzEzberLogByDateSid.get(`${todayISO}__${st.id}`)
+        : _logByDateSid.get(`${todayISO}__${st.id}`);
+      const status = (sched && sched.type === "KONTROL_3AY") ? "Izin" : String(log && log.status ? log.status : "").trim();
+      if (!status) {
+        waiting++;
+      } else if (status === "Setor" || status === "Verdi") {
+        verdi++;
+        const sec = earlySecMap.get(st.id);
+        if (Number.isFinite(sec)) {
+          sumSec += sec;
+          timeCnt++;
+          if (sec > maxSec) maxSec = sec;
+        }
+      } else if (status === "Tidak Setor" || status === "Vermedi" || status === "Vermeyen") {
+        vermedi++;
+      }
+      // Izin / Sakit (Hasta) / KONTROL_3AY are tolerated and do NOT disqualify the group!
+    }
+
+    if (waiting === 0 && vermedi === 0 && verdi > 0 && timeCnt > 0) {
+      const avgSec = Math.round(sumSec / timeCnt);
+      candidates.push({
+        id: gid,
+        title,
+        avgSec,
+        maxSec,
+        verdi,
+        time: `Ort. ${fmtSecToHhMm81(avgSec)}`
+      });
+    }
+  };
+
+  const hafGroups = (groups || []).filter(g => normalizeGroupNevi(g.nevi) !== "HAZIRLIK");
+  hafGroups.forEach(g => {
+    evalGroup(g.id, g.title || g.id, (students || []).filter(s => s.group === g.id), false);
+  });
+
+  const hzGroups = (typeof getHazirlikGroups === "function") ? getHazirlikGroups() : [];
+  const effHz = hzGroups.length ? hzGroups : ((hazirlikStudents || []).length ? [{ id: "HAZIRLIK", title: "Hazırlık" }] : []);
+  effHz.forEach(g => {
+    const list = hzGroups.length
+      ? (hazirlikStudents || []).filter(h => getHazirlikEffectiveGroupIdForStudent(h) === g.id)
+      : (hazirlikStudents || []);
+    evalGroup(g.id, g.title || "Hazırlık", list, true);
+  });
+
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => (a.avgSec - b.avgSec) || (b.verdi - a.verdi) || (a.maxSec - b.maxSec));
+  return candidates[0];
+}
+
+// Upgrade HP Sabahın İlkleri Podium banner to display Option B Fastest Average Group!
+if (typeof renderSabahPodiumModal57 === "function") {
+  const _origRenderSabah57_81 = renderSabahPodiumModal57;
+  renderSabahPodiumModal57 = function () {
+    _origRenderSabah57_81();
+    try {
+      const todayISO = getTodayISO();
+      const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+      const mt = (meta.morning_taps && meta.morning_taps.dateISO === todayISO) ? meta.morning_taps : null;
+      const tapMap = (mt && mt.entries) || {};
+      const earlyList = [];
+      const seen = new Set();
+      const collect = (l) => {
+        if (!l || l.date !== todayISO) return;
+        if (l.status !== "Setor" && l.status !== "Verdi") return;
+        if (seen.has(l.studentId)) return;
+        seen.add(l.studentId);
+        const raw = tapMap[l.studentId];
+        let sortSec = 999999;
+        if (raw && typeof raw === "object" && raw.t) sortSec = parseHhMmToSec57(raw.t);
+        else if (typeof raw === "string" && raw) sortSec = parseHhMmToSec57(raw);
+        else if (l.updatedAt) {
+          const dt = new Date(l.updatedAt);
+          if (!isNaN(dt.getTime())) {
+            const bdtDt = new Date(dt.getTime() + 6 * 3600000);
+            sortSec = bdtDt.getUTCHours() * 3600 + bdtDt.getUTCMinutes() * 60 + bdtDt.getUTCSeconds();
+          }
+        }
+        earlyList.push({ id: l.studentId, sortSec });
+      };
+      (allLogs || []).forEach(collect);
+      (allHazirlikEzberLogs || []).forEach(collect);
+
+      const best = computeFastestGroupOptionBApp81(todayISO, earlyList);
+      const fBan = $("sabahPodiumFastestBanner");
+      if (fBan) {
+        if (best && best.title) {
+          fBan.textContent = `⚡ GÜNÜN EN HIZLI GRUBU: ${best.title} • ${best.time}`;
+          fBan.classList.remove("hidden");
+        } else {
+          fBan.classList.add("hidden");
+        }
+      }
+    } catch (_) {}
+  };
 }

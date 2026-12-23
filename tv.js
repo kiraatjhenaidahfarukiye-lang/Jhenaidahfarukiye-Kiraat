@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist80)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist81)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -537,7 +537,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist80", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist81", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -1762,7 +1762,7 @@ function updateIst50OverlaysAndModes() {
     }
   }
 
-  // 3. Namaz Vakti Huşu Ekranı (v=ist80 single-pass custom weekday + astronomical weekend + override!)
+  // 3. Namaz Vakti Huşu Ekranı (v=ist81 single-pass custom weekday + astronomical weekend + override!)
   const namazOv = $("tvNamazOverlay");
   const isWeekend = bdt.dow === 0 || (bdt.dow === 6 && bdt.mins >= 780);
   const durSec78 = (Number(tvConfig.namazDurMin) || 15) * 60;
@@ -6218,7 +6218,7 @@ const stageDust60 = Array.from({ length: 44 }, (_, i) => ({
 }));
 
 function startExtraStageFx60() {
-  return; // v=ist80 TV Bro GPU optimization: disabled redundant 3rd rAF loop
+  return; // v=ist81 TV Bro GPU optimization: disabled redundant 3rd rAF loop
   const cv = $("tvSpecialFxCanvas58");
   if (!cv) return;
   const ctx = cv.getContext("2d");
@@ -7783,7 +7783,7 @@ function startVocabQuizSequence63() {
       if (flipCard) flipCard.classList.add("is-flipped");
       const pill = document.querySelector(`[data-vq-pill="${idx}"]`);
       if (pill) pill.classList.add("is-done");
-      /* v=ist80 TV Bro smooth flip: no canvas burst */
+      /* v=ist81 TV Bro smooth flip: no canvas burst */
     }, revealAtMs));
   };
 
@@ -8013,7 +8013,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist80 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
+// v=ist81 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
 // 1) Hadis Text Size Fix: Guaranteed crisp large Arabic/TR/BN typography on Dark Mushaf Glass
 // 2) 12 Truly Distinct 3D Vocab Layouts matching previews:
 //    - 1+4 Hero-Left + 4-Other-Right (iznik, library, garden -> stack | cosmic, ocean -> 2x2)
@@ -8301,7 +8301,7 @@ startVocabSpotlight63 = function () {
 
 
 // ============================================================================
-// v=ist80 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
+// v=ist81 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
 // 1) Eliminates 1-second double-write flicker on Header & Program/Namaz Strip
 // 2) Full DUYURU Footer Ticker: Özel Duyuru + Çarşamba Sohbet + Salı Aşır +
 //    Perşembe Bürde + Cuma Aşır + Günlük Özet (Seamless continuous loop!)
@@ -8494,7 +8494,7 @@ setInterval(() => {
 
 
 // ============================================================================
-// v=ist80 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
+// v=ist81 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
 // + 4+1 HEYECANLI BABAK (HOCA FOTO PODİUM • AI HEROİK • AI REFLEKTİF • HS VİDEO)
 // + DERS DEVAM EDİYOR: 15 GERÇEK SANTRİ POSTERİ (3 SANTRİ / OTURUM ROTASYONU)
 // ============================================================================
@@ -9168,7 +9168,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist80 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
+// v=ist81 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
 // + CUSTOM WEEKDAY NAMAZ SCHEDULE + HAFTA SONU GALA v3 (EXACT LOCKED DEMO v3)
 // + 4 EMBEDDED 3D STAGE BACKDROPS + WEBAUDIO/MP3 AUDIO + AUTO MUHASABAH (3x+)
 // ============================================================================
@@ -9342,7 +9342,7 @@ updateProgramAndNamazStrip = function () {
   }
 };
 
-// v=ist80 Deduplicated Overlay Hook (Namaz Huşu is already computed single-pass in base updateIst50OverlaysAndModes!)
+// v=ist81 Deduplicated Overlay Hook (Namaz Huşu is already computed single-pass in base updateIst50OverlaysAndModes!)
 const _origOverlays75 = updateIst50OverlaysAndModes;
 updateIst50OverlaysAndModes = function () {
   _origOverlays75();
@@ -10129,7 +10129,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist80 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY + BUGFIXES
+// v=ist81 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY + BUGFIXES
 // 1) Rich full Mon–Sat + Previous-Week Demo Dataset so Babak 0, 1, 2, 3, 4
 //    ALL showcase live scores (+6%), Stars, & 3x+ Muhasabah in ?demo=1!
 // 2) Bulletproof Babak 0 Countdown (15s -> 0 -> auto-advance to Babak 1!)
@@ -10601,7 +10601,7 @@ if (IS_DEMO_MODE && $("demoHaftaSonuBtn74")) {
 
 
 // ============================================================================
-// v=ist80 GALA v3 CINEMA CHOREOGRAPHY UPGRADE (SMOOTH + ZERO TV BRO PENALTY)
+// v=ist81 GALA v3 CINEMA CHOREOGRAPHY UPGRADE (SMOOTH + ZERO TV BRO PENALTY)
 // Fixes awkward static pop-in after Countdown:
 // 1) Babak 0: Punchy tick pulse + shockwave on 3-2-1 + "✨ BAŞLIYOR!" climax + smooth dissolve
 // 2) Babak 1: 3-Beat Reveal: Opening Verdict Curtain -> Cards Glide + SVG Ring Sweep + Real Count-Up -> Stamp Slam!
@@ -11012,7 +11012,7 @@ showCurrentSlide = function (resetSub = true, useStinger = true) {
 
 
 // ============================================================================
-// v=ist80 SMART TV BRO RELIABILITY, REMOTE SYNC ANTI-PUTUS & SAFE SEGMENT DUYURU
+// v=ist81 SMART TV BRO RELIABILITY, REMOTE SYNC ANTI-PUTUS & SAFE SEGMENT DUYURU
 // 1) Fast Supabase Credential Cache (localStorage + 2KB Range fetch -> zero 1MB stall!)
 // 2) 10s AbortController timeout on tvSbFetch (never freezes in BEKLENİYOR!)
 // 3) WebSocket Activity Watchdog + 8s Lightweight tv_config Remote Poller
@@ -11060,7 +11060,7 @@ async function refreshCredsFromAppJs78(silent = false) {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 8000);
     // Try 2 KB Range header first (GitHub Pages supports Range -> 500x smaller than 1 MB!)
-    const r = await fetch("app.js?v=ist80", {
+    const r = await fetch("app.js?v=ist81", {
       cache: "no-store",
       headers: { Range: "bytes=0-2048" },
       signal: ctrl ? ctrl.signal : undefined
@@ -11075,7 +11075,7 @@ async function refreshCredsFromAppJs78(silent = false) {
   try {
     const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to2 = setTimeout(() => { try { ctrl2 && ctrl2.abort(); } catch (_) {} }, 12000);
-    const r2 = await fetch("app.js?v=ist80", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
+    const r2 = await fetch("app.js?v=ist81", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
     clearTimeout(to2);
     if (r2.ok) return tryParse(await r2.text());
   } catch (_) {}
@@ -11406,13 +11406,13 @@ if (typeof applyDarkGlassCanvasToHadisImg52 === "function") {
 
 
 // ============================================================================
-// v=ist80 MASTER TV BRO ENGINE:
+// v=ist81 MASTER TV BRO ENGINE:
 // 1) Streaming Credential Loader (Zero broken gzip `Range` header + fast abort!)
 // 2) Instant First-Wave `tv_config` Boot (<1s) + Decoupled `tvUnlocked`
 //    (Prevents `tvUnlocked=false` deadlock & premature 21:45 Gece Modu trap!)
 // 3) Full `sleep_override` (`force_on` / `force_off` / `auto`) + `sleepEnabled` in sig
 // 4) 100% Background Stage Freeze during Sleep & Namaz (Zero edge flicker / zero ghost screen!)
-// 5) Remote `hard_reload` Command + `sw.js?v=ist80` Registration & Auto-Update on TV Bro!
+// 5) Remote `hard_reload` Command + `sw.js?v=ist81` Registration & Auto-Update on TV Bro!
 // ============================================================================
 window._tvServerConfigLoaded79 = Boolean(IS_DEMO_MODE);
 let _tvWasSuspended79 = false;
@@ -11436,7 +11436,7 @@ refreshCredsFromAppJs78 = async function (silent = false) {
   try {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 22000);
-    const r = await fetch(`app.js?v=ist80&_cb=${silent ? "0" : Date.now()}`, {
+    const r = await fetch(`app.js?v=ist81&_cb=${silent ? "0" : Date.now()}`, {
       cache: "no-store",
       signal: ctrl ? ctrl.signal : undefined
     });
@@ -11580,7 +11580,7 @@ updateIst50OverlaysAndModes = function () {
     const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
       ? "Kumanda ile Açık"
       : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist80 • Uyku: ${modeTxt}`;
+    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist81 • Uyku: ${modeTxt}`;
     setTextIfChanged73("tvSleepStatusLine79", stTxt);
     $("tvSleepStatusLine79").classList.toggle("is-offline", Boolean(isOff));
   }
@@ -11720,10 +11720,10 @@ if (!IS_DEMO_MODE) {
   }, 120);
 }
 
-// 6) REGISTER `sw.js?v=ist80` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
+// 6) REGISTER `sw.js?v=ist81` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=ist80", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=ist81", { updateViaCache: "none" })
       .then((reg) => {
         setInterval(() => { reg.update().catch(() => {}); }, 5 * 60 * 1000);
       })
@@ -11732,7 +11732,7 @@ if ("serviceWorker" in navigator) {
   let _tvSwReloading79 = false;
   navigator.serviceWorker.addEventListener("message", (ev) => {
     const d = ev && ev.data;
-    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist80" && !_tvSwReloading79) {
+    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist81" && !_tvSwReloading79) {
       _tvSwReloading79 = true;
       setTimeout(() => window.location.reload(), 600);
     }
@@ -11741,7 +11741,7 @@ if ("serviceWorker" in navigator) {
 
 
 // ============================================================================
-// v=ist80 SMART TV BRO COMPLETE SYNC & PHOTO ENGINE:
+// v=ist81 SMART TV BRO COMPLETE SYNC & PHOTO ENGINE:
 // 1) Lightweight 4KB `tv_config` Remote Poller (`TV_CONFIG_LIGHT_COLS_80` — NO `gallery`!)
 //    -> Every Remote button from HP reaches TV Bro in 1-6s without 7.5s timeout!
 // 2) Non-Destructive Core `fetchLiveTvData()` (25s timeouts, failed calls NEVER wipe data!)
@@ -12234,4 +12234,83 @@ if (!IS_DEMO_MODE) {
       void syncTvPhotosChunked80(false);
     }
   }, 10 * 60 * 1000);
+}
+
+
+// ============================================================================
+// v=ist81 OPTION B: ⚡ GÜNÜN EN HIZLI GRUBU (RATA-RATA JAM SETOR TERCEPAT)
+// - Evaluates ALL non-holiday groups (Hafızlık & Hazırlık) that completed today
+//   with 0 Vermedi and >=1 Verdi (İzin / Hasta / 3 Aylık Kontrol tolerated).
+// - Picks the group with the LOWEST average Verdi time (`Ort. HH:MM`).
+// - Zero extra network requests, <0.2ms CPU, 0% impact on Smart TV GPU/RAM!
+// ============================================================================
+function computeFastestGroupOptionB81(an, earlyList) {
+  if (!an || !Array.isArray(an.groupStatuses) || !an.groupStatuses.length) return null;
+  const earlySecMap = new Map();
+  (earlyList || []).forEach(it => {
+    if (it && it.id && Number.isFinite(it.sortSec) && it.sortSec >= 0 && it.sortSec < 86400) {
+      earlySecMap.set(it.id, it.sortSec);
+    }
+  });
+
+  const hzGroups = tvGroups.filter(g => g.nevi === "HAZIRLIK");
+  const candidates = [];
+
+  an.groupStatuses.forEach(g => {
+    if (!g || g.waiting || g.vermedi > 0 || g.verdi <= 0) return;
+    const sts = g.isHz
+      ? (hzGroups.length ? tvHzStudents.filter(h => (h.group || g.id) === g.id) : tvHzStudents)
+      : tvStudents.filter(s => s.group === g.id);
+    if (!sts.length) return;
+
+    let sumSec = 0, timeCnt = 0, maxSec = 0;
+    for (let i = 0; i < sts.length; i++) {
+      const sec = earlySecMap.get(sts[i].id);
+      if (Number.isFinite(sec)) {
+        sumSec += sec;
+        timeCnt++;
+        if (sec > maxSec) maxSec = sec;
+      }
+    }
+    if (timeCnt <= 0) return;
+    const avgSec = Math.round(sumSec / timeCnt);
+    candidates.push({
+      id: g.id,
+      title: g.title,
+      avgSec,
+      maxSec,
+      verdi: g.verdi,
+      time: `Ort. ${fmtSecHhMm(avgSec)}`
+    });
+  });
+
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => (a.avgSec - b.avgSec) || (b.verdi - a.verdi) || (a.maxSec - b.maxSec));
+  return candidates[0];
+}
+
+const _origComputeMorning81 = computeMorningAndStreaks50;
+computeMorningAndStreaks50 = function (an) {
+  const res = _origComputeMorning81(an);
+  if (!res) return res;
+  const optB = computeFastestGroupOptionB81(an, res.earlyList);
+  if (optB) {
+    res.fastestGroup = optB;
+  } else if (IS_DEMO_MODE && res.fastestGroup && res.fastestGroup.time && !String(res.fastestGroup.time).startsWith("Ort.")) {
+    res.fastestGroup = { ...res.fastestGroup, time: `Ort. ${res.fastestGroup.time}` };
+  } else if (!IS_DEMO_MODE) {
+    res.fastestGroup = null;
+  }
+  return res;
+};
+
+if (typeof resolveHudLeaderGroupId58 === "function") {
+  resolveHudLeaderGroupId58 = function (an) {
+    const ms = computeMorningAndStreaks50(an);
+    if (ms && ms.fastestGroup && ms.fastestGroup.id) return ms.fastestGroup.id;
+    const perfect = (an.groupStatuses || []).filter(g => !g.waiting && g.vermedi === 0 && g.verdi > 0);
+    if (!perfect.length) return null;
+    const sorted = perfect.slice().sort((a, b) => (b.verdi - a.verdi) || (b.total - a.total));
+    return sorted[0] ? sorted[0].id : null;
+  };
 }

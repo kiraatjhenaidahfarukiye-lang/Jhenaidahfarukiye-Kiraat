@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist70)
+   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist71)
    ========================================================================== */
 :root,
 body[data-theme="iznik"] {
@@ -7536,7 +7536,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist70 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
+   v=ist71 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
    ========================================================================== */
 .tv-rem-ders-box {
   padding: 12px 13px;
@@ -7610,13 +7610,13 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   color: #fffdf7;
 }
 
-/* v=ist70: Pazar / Tatil Remote Box Subtle Accent */
+/* v=ist71: Pazar / Tatil Remote Box Subtle Accent */
 .tv-rem-ders-box.is-hol-62 {
   background: linear-gradient(145deg, rgba(14, 42, 52, 0.88), rgba(6, 20, 34, 0.94));
   border-color: rgba(52, 211, 153, 0.45);
 }
 
-/* v=ist70: Vocab 3D Concept Remote Box */
+/* v=ist71: Vocab 3D Concept Remote Box */
 .tv-rem-ders-box.is-vocab-63 {
   background: linear-gradient(145deg, rgba(12, 34, 68, 0.88), rgba(6, 16, 36, 0.94));
   border-color: rgba(56, 189, 248, 0.45);
@@ -7624,7 +7624,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist70 / ist70 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
+   v=ist71 / ist71 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
    ========================================================================== */
 .wa-caption-box-64 {
   margin: 8px 0 4px;
@@ -7742,7 +7742,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist70 / ist70 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
+   v=ist71 / ist71 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
    ========================================================================== */
 .subpage-head { position: relative; z-index: 4; }
 .acc-btn.is-daimi-feat-65 {
@@ -8122,7 +8122,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist70 / ist70 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
+   v=ist71 / ist71 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
    ========================================================================== */
 .sig66-block {
   background: #fffdf7;
@@ -8221,7 +8221,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist70 / ist70 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
+   v=ist71 / ist71 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
    ========================================================================== */
 .yon-sub-pills.hidden,
 #yonSubSwitchPills.hidden,
@@ -8282,7 +8282,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist70 / ist70 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
+   v=ist71 / ist71 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
    ========================================================================== */
 /* Ensure ← Ana Sayfa is NEVER obscured by top-right sun/cloud seasonal ornaments */
 .subpage-head { position: relative; z-index: 12 !important; }
@@ -8727,7 +8727,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 
 
 /* ==========================================================================
-   v=ist70 / ist70 PAZAR & TATİL ERİŞİM KAPATMA KARTI + GRAFİK MADİNG BUTONU
+   v=ist71 / ist71 PAZAR & TATİL ERİŞİM KAPATMA KARTI + GRAFİK MADİNG BUTONU
    ========================================================================== */
 .dash69-mading-cta-row {
   margin: -4px 0 13px;
@@ -8849,7 +8849,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 
 
 /* ==========================================================================
-   v=ist70 / ist70 İŞLEMLER REORGANIZATION + 20:00 REMINDER + QUEUE PILL
+   v=ist71 / ist71 İŞLEMLER REORGANIZATION + 20:00 REMINDER + QUEUE PILL
    ========================================================================== */
 .isl70-queue-strip {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -8923,7 +8923,7 @@ body[data-season="gunesli"] #pageHome .btn-pdf-mading::after {
 
 
 /* ==========================================================================
-   v=ist70 / ist80 COMPREHENSIVE LAYERING & DOCK CENTERING FIX
+   v=ist71 / ist81 COMPREHENSIVE LAYERING & DOCK CENTERING FIX
    1) .home-bottom-dock: Reset left:50% & translateX(-50%) so sticky dock is
       100% centered and aligned on Desktop, Tablet, and Mobile (zero shift, zero overlap!)
    2) ALL 10 Seasonal Themes (kis, yagmur, yaz, gece, seher, deniz, ayaz,
@@ -9007,7 +9007,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist70 / ist80 HAFTA SONU AI GALERİ & 15 DERS POSTERİ YÖNETİM STÜDYOSU
+   v=ist71 / ist81 HAFTA SONU AI GALERİ & 15 DERS POSTERİ YÖNETİM STÜDYOSU
    ========================================================================== */
 #yoneticiTabTv[data-tv-sub="hs_ai"] .tv-sec-content:not(.tv-sub-hs_ai) { display: none !important; }
 #yoneticiTabTv[data-tv-sub="hs_ai"] #saveTvConfigBtn { margin-top: 8px; }
@@ -9210,7 +9210,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist70 / ist80 NAMAZ CUSTOM SCHEDULE & GALA v3 AUDIO MP3 SLOTS
+   v=ist71 / ist81 NAMAZ CUSTOM SCHEDULE & GALA v3 AUDIO MP3 SLOTS
    ========================================================================== */
 .namaz75-cfg-box {
   background: #fffdf7;
@@ -9269,7 +9269,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist70 / ist80 GÜNLÜK DERS & HAZIRLIK EZBER STATUS TIMESTAMP BADGE
+   v=ist71 / ist81 GÜNLÜK DERS & HAZIRLIK EZBER STATUS TIMESTAMP BADGE
    ========================================================================== */
 .ders-time-chip-76 {
   display: inline-flex;
@@ -9292,7 +9292,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist70 / ist80 KAYAN ALT DUYURU AYARLARI
+   v=ist71 / ist81 KAYAN ALT DUYURU AYARLARI
    ========================================================================== */
 .duyuru78-grid {
   display: grid;
@@ -9306,7 +9306,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist70 / ist80 TV REMOTE SLEEP & MAINTENANCE CONTROLS
+   v=ist71 / ist81 TV REMOTE SLEEP & MAINTENANCE CONTROLS
    ========================================================================== */
 .tv-rem-ders-box.is-sleep-79 {
   border-color: rgba(167, 139, 250, 0.45);

@@ -2283,8 +2283,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist82 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist82";
+      ? `Jhenaidah Farukiye • v.ist83 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist83";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -5497,7 +5497,7 @@ async function executeHazirlikEzberSave(records, totalCount, showBlessing = true
   const hash = `${saveDate}|${selectedEzberGroupFilter}|${JSON.stringify(records)}`;
   const backupLogs = JSON.stringify(allHazirlikEzberLogs);
 
-  // v=ist82 DELTA SAVE for Hazırlık Ezber: only send newly-marked or status-changed students!
+  // v=ist83 DELTA SAVE for Hazırlık Ezber: only send newly-marked or status-changed students!
   const deltaRecords = records.filter(r => {
     const prev = _hzEzberLogByDateSid.get(`${saveDate}__${String(r.id).trim()}`);
     if (!prev) return true;
@@ -7633,7 +7633,7 @@ async function executeGunlukSave(records, totalCount, showBlessing = true) {
   const backupStudents = JSON.stringify(students);
   const backupLogs = JSON.stringify(allLogs);
 
-  // v=ist82 DELTA SAVE: Only send newly-marked or modified students so untouched students NEVER lose their original timestamp!
+  // v=ist83 DELTA SAVE: Only send newly-marked or modified students so untouched students NEVER lose their original timestamp!
   const deltaRecords = records.filter(r => {
     const prev = _logByDateSid.get(`${saveDate}__${String(r.id).trim()}`);
     if (!prev) return true;
@@ -10878,7 +10878,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist82", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist83", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -13034,7 +13034,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist82): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist83): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13291,7 +13291,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist82)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist83)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13357,7 +13357,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist82) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist83) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13491,7 +13491,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist82)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist83)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -17468,7 +17468,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist82</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist83</span>
       </div>
     </div>
   </div>`;
@@ -22137,7 +22137,7 @@ if ($("hafizlikOzetPosterBtn70")) {
 
 
 // ============================================================================
-// v=ist82 HAFTA SONU AI GALERİ (44 SANTRİ + HOCA + 15 DERS POSTERİ + ÖZEL VİDEO)
+// v=ist83 HAFTA SONU AI GALERİ (44 SANTRİ + HOCA + 15 DERS POSTERİ + ÖZEL VİDEO)
 // - Supabase Storage `tv-media` direct upload (auto-compressed crisp JPEG)
 // - Cara 2 Batch Face-to-Name Matcher (Zero file renaming, zero duplicates!)
 // - Auto-detection of uploaded vs missing photos per student, Hoca, & 15 Ders Slots
@@ -22778,7 +22778,7 @@ if ($("hs74StopPreviewTvBtn")) {
 
 
 // ============================================================================
-// v=ist82 NAMAZ CUSTOM WEEKDAY SCHEDULE + GALA v3 AUDIO MP3 SLOTS + SETTINGS
+// v=ist83 NAMAZ CUSTOM WEEKDAY SCHEDULE + GALA v3 AUDIO MP3 SLOTS + SETTINGS
 // ============================================================================
 const DEFAULT_NAMAZ_WEEKDAY_75 = [
   { key: "sabah",  name: "Sabah",  time: "05:30" },
@@ -22962,7 +22962,7 @@ if ($("hs74SaveCfgBtn")) {
 
 
 // ============================================================================
-// v=ist82 GÜNLÜK DERS & HAZIRLIK EZBER TIMESTAMP BADGE (`🕒 HH:MM`)
+// v=ist83 GÜNLÜK DERS & HAZIRLIK EZBER TIMESTAMP BADGE (`🕒 HH:MM`)
 // Shows exact BDT time when a student was marked Verdi, Vermedi, İzin or Hasta!
 // ============================================================================
 function getBdtNowHhMm76() {
@@ -23043,7 +23043,7 @@ function updateCardTimeChipInPlace76(cardEl, hhmm, stKey) {
 
 
 // ============================================================================
-// v=ist82 CROSS-DEVICE TV_CONFIG SYNC (HP <-> LAPTOP <-> TV)
+// v=ist83 CROSS-DEVICE TV_CONFIG SYNC (HP <-> LAPTOP <-> TV)
 // + DIRECT NAMAZ SAVE BUTTON + KAYAN ALT DUYURU (TICKER) CONTROLS
 // ============================================================================
 function getTickerCfg78(metaObj) {
@@ -23098,7 +23098,7 @@ sendTvRemotePatch50 = async function (mutatorFn, okMsg) {
   }
 };
 
-// v=ist82 Safe Cross-Device Fetch-Merge: pack first, preserve live server keys (morning_taps, freed_today, juz_milestones, hs_ai_media, etc.)
+// v=ist83 Safe Cross-Device Fetch-Merge: pack first, preserve live server keys (morning_taps, freed_today, juz_milestones, hs_ai_media, etc.)
 const _origPersistTv78 = persistTvConfigSafe45;
 persistTvConfigSafe45 = async function (cfgObj) {
   let srvMeta = null;
@@ -23271,7 +23271,7 @@ window.addEventListener("load", () => {
 
 
 // ============================================================================
-// v=ist82 REMOTE GECE UYKU OVERRIDE + KUMANDASIZ ÖNİZLEME & HARD-RELOAD
+// v=ist83 REMOTE GECE UYKU OVERRIDE + KUMANDASIZ ÖNİZLEME & HARD-RELOAD
 // + DIRECT SABAH & GECE UYKU SAVE BUTTON
 // ============================================================================
 function syncRemoteSleepUi79(metaObj) {
@@ -23410,7 +23410,7 @@ if ($("saveTvConfigBtn")) {
 
 
 // ============================================================================
-// v=ist82 ULTRA-FAST 3KB REMOTE TV PATCH + GALLERY VERSION STAMP
+// v=ist83 ULTRA-FAST 3KB REMOTE TV PATCH + GALLERY VERSION STAMP
 // Eliminates 1MB gallery upload on every Remote TV button press so TV Bro
 // receives every Remote command in <1-6s even on slow madrasah Wi-Fi!
 // ============================================================================
@@ -23465,7 +23465,7 @@ if ($("saveTvConfigBtn")) {
 
 
 // ============================================================================
-// v=ist82 OPTION B: ⚡ GÜNÜN EN HIZLI GRUBU (RATA-RATA JAM SETOR TERCEPAT)
+// v=ist83 OPTION B: ⚡ GÜNÜN EN HIZLI GRUBU (RATA-RATA JAM SETOR TERCEPAT)
 // Criteria: Among completed groups with 100% present students `Verdi` (`0 Vermedi`,
 // `İzin`/`Hasta`/`3 Aylık Kontrol` tolerated, >=1 `Verdi`), winner has the
 // LOWEST average submission time (`Ort. HH:MM`). Fair for big & small groups!
@@ -23596,7 +23596,7 @@ if (typeof renderSabahPodiumModal57 === "function") {
 
 
 // ============================================================================
-// v=ist82 ATOMIC 3KB KURTULDU (`freed_today`) & MORNING_TAPS SYNC ENGINE
+// v=ist83 ATOMIC 3KB KURTULDU (`freed_today`) & MORNING_TAPS SYNC ENGINE
 // - Serializes background `_meta` patches via `_metaPatchQueue82` so `morning_taps`
 //   (1.8s) and `freed_today` (1.1s) NEVER race or overwrite the 2nd freed student!
 // - Uses 3KB `select=enabled_slides` + `PATCH` (zero 1MB gallery download/upload!)
@@ -23740,4 +23740,156 @@ flushMorningTapsToServer54 = async function () {
       setTimeout(() => { void flushMorningTapsToServer54(); }, 300);
     }
   }
+};
+
+
+// ============================================================================
+// v=ist83 ZERO-RELOAD LIVE MEDIA, PHOTO, GALLERY, HADIS & VOCAB AUTO-SYNC
+// Sends lightweight ~3KB version stamps to tv_config._meta whenever any image,
+// student photo, gallery item, AI portrait, PDF hadith, vocab or roster is saved.
+// ============================================================================
+const _origPack83 = packTvMetaIntoConfig45;
+packTvMetaIntoConfig45 = function (cfg, readDom = false) {
+  const out = _origPack83(cfg, readDom);
+  const items = Array.isArray(tvVocabItems45) ? tvVocabItems45.slice(0, 240) : [];
+  if (items.length) {
+    out.vocab_items = items;
+    if (out.enabled_slides && out.enabled_slides._meta) {
+      out.enabled_slides._meta.vocab_items = items;
+    }
+  }
+  return out;
+};
+
+// Fast ~3KB atomic save for Hafta Sonu AI Studio (Hero, Sad, Hoca, 15 Ders, Video, MP3)
+persistHsMeta74 = async function (okMsg) {
+  if (!isSupabaseConfigured()) return;
+  const curMeta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  const localMedia = curMeta.hs_ai_media || null;
+  const localCfg = curMeta.hs_config || null;
+  await enqueueAtomicTvMetaPatch82((meta) => {
+    if (localMedia && typeof localMedia === "object") {
+      const prevM = (meta.hs_ai_media && typeof meta.hs_ai_media === "object") ? meta.hs_ai_media : {};
+      meta.hs_ai_media = {
+        hero: { ...(prevM.hero || {}), ...(localMedia.hero || {}) },
+        sad: { ...(prevM.sad || {}), ...(localMedia.sad || {}) },
+        hoca: localMedia.hoca ? { ...localMedia.hoca } : { ...(prevM.hoca || {}) },
+        dersSlots: Array.isArray(localMedia.dersSlots) ? localMedia.dersSlots : (prevM.dersSlots || [])
+      };
+    }
+    if (localCfg && typeof localCfg === "object") {
+      const prevC = (meta.hs_config && typeof meta.hs_config === "object") ? meta.hs_config : {};
+      meta.hs_config = {
+        ...prevC,
+        ...localCfg,
+        audio: localCfg.audio ? { ...localCfg.audio } : (prevC.audio || {})
+      };
+    }
+    meta.ai_media_ver = Date.now();
+  });
+  if (okMsg) showToast(okMsg);
+};
+
+// Instant background save when Gallery photos are added or deleted
+let _galSyncingPop83 = false;
+let _lastGalSig83 = "";
+function getLocalGalSig83() {
+  return ((tvAdminConfig && tvAdminConfig.gallery) || []).map(g => g && g.id).filter(Boolean).join(",");
+}
+
+const _origPop83 = populateYoneticiTvFields;
+populateYoneticiTvFields = function () {
+  _galSyncingPop83 = true;
+  try {
+    _origPop83();
+    _lastGalSig83 = getLocalGalSig83();
+  } finally {
+    _galSyncingPop83 = false;
+  }
+};
+
+async function persistGalleryImmediate83() {
+  if (!isSupabaseConfigured() || !navigator.onLine) return;
+  const galSnap = Array.isArray(tvAdminConfig.gallery) ? tvAdminConfig.gallery.slice(0, 8) : [];
+  try {
+    await enqueueAtomicTvMetaPatch82((meta) => {
+      meta.gallery_ver = Date.now();
+    });
+    await sbFetch("/tv_config?id=eq.main", {
+      method: "PATCH",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        gallery: galSnap,
+        enabled_slides: tvAdminConfig.enabled_slides,
+        updated_at: new Date().toISOString()
+      })
+    }, 35000);
+    showToast("📸 Galeri güncellendi ve TV'ye gönderildi!");
+  } catch (_) {}
+}
+
+if (typeof renderTvGalleryAdminList === "function") {
+  const _origRenderGal83 = renderTvGalleryAdminList;
+  renderTvGalleryAdminList = function () {
+    _origRenderGal83();
+    if (_galSyncingPop83) return;
+    const nextSig = getLocalGalSig83();
+    if (nextSig !== _lastGalSig83) {
+      _lastGalSig83 = nextSig;
+      void persistGalleryImmediate83();
+    }
+  };
+}
+
+// Instant background save when 5 Kelime Excel/CSV is uploaded
+if ($("tvVocabFileInput")) {
+  $("tvVocabFileInput").addEventListener("change", () => {
+    setTimeout(() => {
+      if (!isSupabaseConfigured() || !Array.isArray(tvVocabItems45) || !tvVocabItems45.length) return;
+      const items = tvVocabItems45.slice(0, 240);
+      const vMonth = tvVocabMonth45 || getTodayISO().slice(0, 7);
+      void enqueueAtomicTvMetaPatch82((meta) => {
+        meta.vocab_month = vMonth;
+        meta.vocab_items = items;
+        meta.vocab_ver = Date.now();
+      }).then(() => showToast("📚 Kelimeler otomatik TV'ye gönderildi!")).catch(() => {});
+    }, 450);
+  });
+}
+
+// Debounced automatic version stamps whenever student photos, roster, hadith PDF, or manevi tables are saved
+const _pendingStamps83 = new Set();
+let _stampTimer83 = null;
+
+function scheduleTvSyncStamp83(...keys) {
+  keys.forEach(k => { if (k) _pendingStamps83.add(k); });
+  clearTimeout(_stampTimer83);
+  _stampTimer83 = setTimeout(() => {
+    if (!isSupabaseConfigured() || !navigator.onLine || !_pendingStamps83.size) return;
+    const toApply = Array.from(_pendingStamps83);
+    _pendingStamps83.clear();
+    const nowTs = Date.now();
+    void enqueueAtomicTvMetaPatch82((meta) => {
+      toApply.forEach(k => { meta[k] = nowTs; });
+    }).catch(() => {});
+  }, 650);
+}
+
+const _origSbFetch83 = sbFetch;
+sbFetch = async function (path, options = {}, timeoutMs = 15000) {
+  const res = await _origSbFetch83(path, options, timeoutMs);
+  const method = String((options && options.method) || "GET").toUpperCase();
+  if (method !== "GET") {
+    const p = String(path || "");
+    if (p.includes("save_config_and_students") || p.includes("save_hazirlik_students") || p.startsWith("/students") || p.startsWith("/hazirlik_students")) {
+      scheduleTvSyncStamp83("photos_ver", "roster_ver");
+    } else if (p.startsWith("/groups") || p.startsWith("/holidays")) {
+      scheduleTvSyncStamp83("roster_ver");
+    } else if (p.startsWith("/hadith_schedules")) {
+      scheduleTvSyncStamp83("hadis_ver");
+    } else if (p.includes("manevi_sohbet_plans") || p.includes("manevi_program_config")) {
+      scheduleTvSyncStamp83("manevi_ver");
+    }
+  }
+  return res;
 };

@@ -2283,8 +2283,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist81 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist81";
+      ? `Jhenaidah Farukiye • v.ist82 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist82";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -5497,7 +5497,7 @@ async function executeHazirlikEzberSave(records, totalCount, showBlessing = true
   const hash = `${saveDate}|${selectedEzberGroupFilter}|${JSON.stringify(records)}`;
   const backupLogs = JSON.stringify(allHazirlikEzberLogs);
 
-  // v=ist81 DELTA SAVE for Hazırlık Ezber: only send newly-marked or status-changed students!
+  // v=ist82 DELTA SAVE for Hazırlık Ezber: only send newly-marked or status-changed students!
   const deltaRecords = records.filter(r => {
     const prev = _hzEzberLogByDateSid.get(`${saveDate}__${String(r.id).trim()}`);
     if (!prev) return true;
@@ -7633,7 +7633,7 @@ async function executeGunlukSave(records, totalCount, showBlessing = true) {
   const backupStudents = JSON.stringify(students);
   const backupLogs = JSON.stringify(allLogs);
 
-  // v=ist81 DELTA SAVE: Only send newly-marked or modified students so untouched students NEVER lose their original timestamp!
+  // v=ist82 DELTA SAVE: Only send newly-marked or modified students so untouched students NEVER lose their original timestamp!
   const deltaRecords = records.filter(r => {
     const prev = _logByDateSid.get(`${saveDate}__${String(r.id).trim()}`);
     if (!prev) return true;
@@ -10878,7 +10878,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist81", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist82", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -13034,7 +13034,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
     // Yalnızca aktif haftanın kayıtları için anlık uyarı gönder
     if (weekMon !== curWeekMon) return;
 
-    // DÜZELTME (v=ist81): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
+    // DÜZELTME (v=ist82): Gerçek durum anahtarı "Tidak Setor" (eski sürümler için "Vermedi"/"Vermeyen" de desteklenir)
     const vermeyenRecs = records.filter(r => r && isStatusVermedi(r.status));
     if (!vermeyenRecs.length) return;
 
@@ -13291,7 +13291,7 @@ async function maybeTriggerWeeklyMissNotification(section, saveDate, groupId, re
 }
 
 // ============================================================================
-// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist81)
+// ÖN PLAN KAYAN BİLDİRİM BANNERI & TEK DOKUNUŞ SW YENİLEYİCİ (v=ist82)
 // ============================================================================
 let _pfbHideTimer = null;
 
@@ -13357,7 +13357,7 @@ if ($("refreshSwBtn")) {
       const reg = await ensurePushServiceWorker(true);
       const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
       if (sub) await syncPushSubscriptionToServer(sub, false);
-      setPushInlineStatus("✅ Bildirim motoru (v=ist81) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
+      setPushInlineStatus("✅ Bildirim motoru (v=ist82) ve DAİMİ ikonu yenilendi! Şimdi 🧪 Test butonuna basabilirsiniz.", "ok");
       showToast("✅ Bildirim motoru yenilendi!");
     } catch (err) {
       setPushInlineStatus("⚠️ Yenileme hatası: " + (err.message || err), "err");
@@ -13491,7 +13491,7 @@ if ($("testManeviPushBtn")) {
 
 
 // ============================================================================
-// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist81)
+// %100 YEREL FOTOĞRAF SIKIŞTIRICI & YÖNETİCİ 📺 TV PANOSU KONTROL MOTORU (v=ist82)
 // Profil fotoğraflarını 240x240 kare (~18 KB), TV galeri fotoğraflarını 960px (~55 KB)
 // olarak telefonun tarayıcısında sıkıştırır; dış sunucuya asla göndermez.
 // ============================================================================
@@ -15584,8 +15584,12 @@ function getMondayIsoLocal55(iso) {
   return dt.toISOString().slice(0, 10);
 }
 function isGroupHolLocal55(gid, iso) {
+  try {
+    if (new Date(`${String(iso || "").slice(0, 10)}T00:00:00Z`).getUTCDay() === 0) return true;
+  } catch (_) {}
   if (!Array.isArray(holidays)) return false;
   return holidays.some(h => {
+    if (String(h.type || "").trim() === "KONTROL_3AY") return false;
     const hg = String(h.groupId || h.group || "ALL").trim();
     const s = String(h.start || h.startDate || "").slice(0, 10);
     const e = String(h.end || h.endDate || s).slice(0, 10);
@@ -15684,7 +15688,7 @@ function queueFreedDiffCheck55(saveDate, records, isHz, beforeMap) {
       _pendingFreedRemoves55.delete(sid);
       _pendingFreedAdds55[sid] = {
         id: sid, name: prev.name, groupTitle: prev.groupTitle, neviLabel: prev.neviLabel,
-        photoUrl: prev.photoUrl || "", prevVermedi: prev.wVermedi, nowVermedi: after.wVermedi,
+        photoUrl: (prev.photoUrl && !String(prev.photoUrl).startsWith("data:")) ? prev.photoUrl : "", prevVermedi: prev.wVermedi, nowVermedi: after.wVermedi,
         prevStreak: prev.activeStreak, label, ts: Date.now()
       };
       changed = true;
@@ -17464,7 +17468,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist81</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist82</span>
       </div>
     </div>
   </div>`;
@@ -22133,7 +22137,7 @@ if ($("hafizlikOzetPosterBtn70")) {
 
 
 // ============================================================================
-// v=ist81 HAFTA SONU AI GALERİ (44 SANTRİ + HOCA + 15 DERS POSTERİ + ÖZEL VİDEO)
+// v=ist82 HAFTA SONU AI GALERİ (44 SANTRİ + HOCA + 15 DERS POSTERİ + ÖZEL VİDEO)
 // - Supabase Storage `tv-media` direct upload (auto-compressed crisp JPEG)
 // - Cara 2 Batch Face-to-Name Matcher (Zero file renaming, zero duplicates!)
 // - Auto-detection of uploaded vs missing photos per student, Hoca, & 15 Ders Slots
@@ -22774,7 +22778,7 @@ if ($("hs74StopPreviewTvBtn")) {
 
 
 // ============================================================================
-// v=ist81 NAMAZ CUSTOM WEEKDAY SCHEDULE + GALA v3 AUDIO MP3 SLOTS + SETTINGS
+// v=ist82 NAMAZ CUSTOM WEEKDAY SCHEDULE + GALA v3 AUDIO MP3 SLOTS + SETTINGS
 // ============================================================================
 const DEFAULT_NAMAZ_WEEKDAY_75 = [
   { key: "sabah",  name: "Sabah",  time: "05:30" },
@@ -22958,7 +22962,7 @@ if ($("hs74SaveCfgBtn")) {
 
 
 // ============================================================================
-// v=ist81 GÜNLÜK DERS & HAZIRLIK EZBER TIMESTAMP BADGE (`🕒 HH:MM`)
+// v=ist82 GÜNLÜK DERS & HAZIRLIK EZBER TIMESTAMP BADGE (`🕒 HH:MM`)
 // Shows exact BDT time when a student was marked Verdi, Vermedi, İzin or Hasta!
 // ============================================================================
 function getBdtNowHhMm76() {
@@ -23039,7 +23043,7 @@ function updateCardTimeChipInPlace76(cardEl, hhmm, stKey) {
 
 
 // ============================================================================
-// v=ist81 CROSS-DEVICE TV_CONFIG SYNC (HP <-> LAPTOP <-> TV)
+// v=ist82 CROSS-DEVICE TV_CONFIG SYNC (HP <-> LAPTOP <-> TV)
 // + DIRECT NAMAZ SAVE BUTTON + KAYAN ALT DUYURU (TICKER) CONTROLS
 // ============================================================================
 function getTickerCfg78(metaObj) {
@@ -23094,7 +23098,7 @@ sendTvRemotePatch50 = async function (mutatorFn, okMsg) {
   }
 };
 
-// v=ist81 Safe Cross-Device Fetch-Merge: pack first, preserve live server keys (morning_taps, freed_today, juz_milestones, hs_ai_media, etc.)
+// v=ist82 Safe Cross-Device Fetch-Merge: pack first, preserve live server keys (morning_taps, freed_today, juz_milestones, hs_ai_media, etc.)
 const _origPersistTv78 = persistTvConfigSafe45;
 persistTvConfigSafe45 = async function (cfgObj) {
   let srvMeta = null;
@@ -23118,6 +23122,20 @@ persistTvConfigSafe45 = async function (cfgObj) {
         entries: { ...(srvMeta.morning_taps.entries || {}), ...locEntries },
         fastestGroup: (localMeta.morning_taps && localMeta.morning_taps.fastestGroup) || srvMeta.morning_taps.fastestGroup || null
       };
+    }
+    if (srvMeta.freed_today && srvMeta.freed_today.dateISO === todayISO && Array.isArray(srvMeta.freed_today.entries)) {
+      const locFreed = (localMeta.freed_today && localMeta.freed_today.dateISO === todayISO && Array.isArray(localMeta.freed_today.entries))
+        ? localMeta.freed_today.entries : [];
+      const fById = new Map();
+      srvMeta.freed_today.entries.forEach(e => { if (e && e.id) fById.set(e.id, e); });
+      locFreed.forEach(e => { if (e && e.id) fById.set(e.id, e); });
+      mergedMeta.freed_today = { dateISO: todayISO, entries: Array.from(fById.values()).slice(-15) };
+    }
+    if (Array.isArray(srvMeta.juz_milestones) && srvMeta.juz_milestones.length) {
+      const locM = Array.isArray(localMeta.juz_milestones) ? localMeta.juz_milestones : [];
+      mergedMeta.juz_milestones = srvMeta.juz_milestones.concat(locM)
+        .filter((v, i, a) => v && a.findIndex(x => x && x.ts === v.ts) === i)
+        .slice(-15);
     }
     if (srvMeta.hs_ai_media && !localMeta.hs_ai_media) mergedMeta.hs_ai_media = srvMeta.hs_ai_media;
     if (srvMeta.hs_config && !localMeta.hs_config) mergedMeta.hs_config = srvMeta.hs_config;
@@ -23253,7 +23271,7 @@ window.addEventListener("load", () => {
 
 
 // ============================================================================
-// v=ist81 REMOTE GECE UYKU OVERRIDE + KUMANDASIZ ÖNİZLEME & HARD-RELOAD
+// v=ist82 REMOTE GECE UYKU OVERRIDE + KUMANDASIZ ÖNİZLEME & HARD-RELOAD
 // + DIRECT SABAH & GECE UYKU SAVE BUTTON
 // ============================================================================
 function syncRemoteSleepUi79(metaObj) {
@@ -23392,7 +23410,7 @@ if ($("saveTvConfigBtn")) {
 
 
 // ============================================================================
-// v=ist81 ULTRA-FAST 3KB REMOTE TV PATCH + GALLERY VERSION STAMP
+// v=ist82 ULTRA-FAST 3KB REMOTE TV PATCH + GALLERY VERSION STAMP
 // Eliminates 1MB gallery upload on every Remote TV button press so TV Bro
 // receives every Remote command in <1-6s even on slow madrasah Wi-Fi!
 // ============================================================================
@@ -23447,7 +23465,7 @@ if ($("saveTvConfigBtn")) {
 
 
 // ============================================================================
-// v=ist81 OPTION B: ⚡ GÜNÜN EN HIZLI GRUBU (RATA-RATA JAM SETOR TERCEPAT)
+// v=ist82 OPTION B: ⚡ GÜNÜN EN HIZLI GRUBU (RATA-RATA JAM SETOR TERCEPAT)
 // Criteria: Among completed groups with 100% present students `Verdi` (`0 Vermedi`,
 // `İzin`/`Hasta`/`3 Aylık Kontrol` tolerated, >=1 `Verdi`), winner has the
 // LOWEST average submission time (`Ort. HH:MM`). Fair for big & small groups!
@@ -23575,3 +23593,151 @@ if (typeof renderSabahPodiumModal57 === "function") {
     } catch (_) {}
   };
 }
+
+
+// ============================================================================
+// v=ist82 ATOMIC 3KB KURTULDU (`freed_today`) & MORNING_TAPS SYNC ENGINE
+// - Serializes background `_meta` patches via `_metaPatchQueue82` so `morning_taps`
+//   (1.8s) and `freed_today` (1.1s) NEVER race or overwrite the 2nd freed student!
+// - Uses 3KB `select=enabled_slides` + `PATCH` (zero 1MB gallery download/upload!)
+// - Re-queues automatically on transient Wi-Fi drop!
+// ============================================================================
+let _metaPatchChain82 = Promise.resolve();
+
+function enqueueAtomicTvMetaPatch82(mutatorFn) {
+  const run = async () => {
+    if (!isSupabaseConfigured() || !navigator.onLine) throw new Error("Offline");
+    const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=enabled_slides`, {}, 14000);
+    const srvEn = (Array.isArray(rows) && rows[0] && rows[0].enabled_slides && typeof rows[0].enabled_slides === "object")
+      ? rows[0].enabled_slides
+      : ((tvAdminConfig && tvAdminConfig.enabled_slides && typeof tvAdminConfig.enabled_slides === "object") ? tvAdminConfig.enabled_slides : {});
+    const nextEn = { ...srvEn };
+    const nextMeta = (nextEn._meta && typeof nextEn._meta === "object") ? { ...nextEn._meta } : {};
+    mutatorFn(nextMeta);
+    nextEn._meta = nextMeta;
+
+    if (!tvAdminConfig || typeof tvAdminConfig !== "object") tvAdminConfig = {};
+    tvAdminConfig.enabled_slides = nextEn;
+    _tvAdminLoaded = true;
+
+    await sbFetch("/tv_config?id=eq.main", {
+      method: "PATCH",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        enabled_slides: nextEn,
+        updated_at: new Date().toISOString()
+      })
+    }, 15000);
+  };
+  const nextP = _metaPatchChain82.then(run, run);
+  _metaPatchChain82 = nextP.catch(() => {});
+  return nextP;
+}
+
+let _freedFlushInFlight82 = false, _freedNeedsReflush82 = false;
+flushFreedTodayToServer55 = async function () {
+  if (!isSupabaseConfigured() || !navigator.onLine) return;
+  if (_freedFlushInFlight82) { _freedNeedsReflush82 = true; return; }
+  const todayISO = getTodayISO();
+  const adds = { ..._pendingFreedAdds55 };
+  const removes = new Set(_pendingFreedRemoves55);
+  if (!Object.keys(adds).length && !removes.size) return;
+  _pendingFreedAdds55 = {};
+  _pendingFreedRemoves55.clear();
+  _freedFlushInFlight82 = true;
+
+  try {
+    await enqueueAtomicTvMetaPatch82((meta) => {
+      const prev = (meta.freed_today && meta.freed_today.dateISO === todayISO && Array.isArray(meta.freed_today.entries))
+        ? meta.freed_today.entries : [];
+      const byId = new Map();
+      prev.forEach(e => {
+        if (e && e.id && !removes.has(e.id)) {
+          const cleanPh = (e.photoUrl && !String(e.photoUrl).startsWith("data:")) ? e.photoUrl : "";
+          byId.set(e.id, { ...e, photoUrl: cleanPh });
+        }
+      });
+      Object.values(adds).forEach(e => {
+        if (e && e.id) {
+          const cleanPh = (e.photoUrl && !String(e.photoUrl).startsWith("data:")) ? e.photoUrl : "";
+          byId.set(e.id, { ...e, photoUrl: cleanPh });
+        }
+      });
+      meta.freed_today = { dateISO: todayISO, entries: Array.from(byId.values()).slice(-15) };
+    });
+  } catch (_) {
+    // Re-queue so 2nd/3rd freed student is NEVER lost on transient Wi-Fi drop!
+    Object.assign(_pendingFreedAdds55, adds);
+    removes.forEach(r => _pendingFreedRemoves55.add(r));
+    clearTimeout(_freedFlushTimer55);
+    _freedFlushTimer55 = setTimeout(() => { void flushFreedTodayToServer55(); }, 2500);
+  } finally {
+    _freedFlushInFlight82 = false;
+    if (_freedNeedsReflush82) {
+      _freedNeedsReflush82 = false;
+      setTimeout(() => { void flushFreedTodayToServer55(); }, 250);
+    }
+  }
+};
+
+// Also route `flushMorningTapsToServer54` through the same serialized 3KB atomic queue!
+flushMorningTapsToServer54 = async function () {
+  if (!isSupabaseConfigured() || !navigator.onLine) return;
+  if (_tapFlushInFlight54) { _tapNeedsReflush54 = true; return; }
+  const todayISO = getTodayISO();
+  const adds = { ..._pendingTapAdds54 };
+  const removes = new Set(_pendingTapRemoves54);
+  const fastGrp = _pendingFastGrp54;
+  const miles = _pendingMilestones54.slice();
+  if (!Object.keys(adds).length && !removes.size && !fastGrp && !miles.length) return;
+
+  _pendingTapAdds54 = {};
+  _pendingTapRemoves54.clear();
+  _pendingFastGrp54 = null;
+  _pendingMilestones54 = [];
+  _tapFlushInFlight54 = true;
+
+  try {
+    await enqueueAtomicTvMetaPatch82((meta) => {
+      const srvTaps = (meta.morning_taps && meta.morning_taps.dateISO === todayISO)
+        ? { dateISO: todayISO, entries: { ...(meta.morning_taps.entries || {}) }, fastestGroup: meta.morning_taps.fastestGroup || null }
+        : { dateISO: todayISO, entries: {}, fastestGroup: null };
+
+      removes.forEach(sid => { delete srvTaps.entries[sid]; });
+
+      Object.keys(adds).forEach(sid => {
+        const incoming = adds[sid];
+        const existing = srvTaps.entries[sid];
+        if (!existing) {
+          srvTaps.entries[sid] = incoming;
+        } else {
+          const exMs = (typeof existing === "object" && Number(existing.ms) > 0) ? Number(existing.ms) : Number.MAX_SAFE_INTEGER;
+          const inMs = (typeof incoming === "object" && Number(incoming.ms) > 0) ? Number(incoming.ms) : Number.MAX_SAFE_INTEGER;
+          if (inMs < exMs) srvTaps.entries[sid] = incoming;
+        }
+      });
+
+      if (fastGrp && !srvTaps.fastestGroup) srvTaps.fastestGroup = fastGrp;
+      meta.morning_taps = srvTaps;
+
+      if (miles.length) {
+        const prevM = Array.isArray(meta.juz_milestones) ? meta.juz_milestones : [];
+        meta.juz_milestones = prevM.concat(miles)
+          .filter(v => v && (!v.photoUrl || !String(v.photoUrl).startsWith("data:")) ? true : (v.photoUrl = "", true))
+          .filter((v, i, a) => a.findIndex(x => x.ts === v.ts) === i)
+          .slice(-15);
+      }
+    });
+  } catch (_) {
+    Object.assign(_pendingTapAdds54, adds);
+    removes.forEach(r => _pendingTapRemoves54.add(r));
+    if (fastGrp && !_pendingFastGrp54) _pendingFastGrp54 = fastGrp;
+    if (miles.length) _pendingMilestones54 = miles.concat(_pendingMilestones54);
+  } finally {
+    _tapFlushInFlight54 = false;
+    if (_tapNeedsReflush54) {
+      _tapNeedsReflush54 = false;
+      setTimeout(() => { void flushMorningTapsToServer54(); }, 300);
+    }
+  }
+};

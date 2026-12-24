@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist75)
+   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist76)
    ========================================================================== */
 :root,
 body[data-theme="iznik"] {
@@ -7536,7 +7536,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist75 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
+   v=ist76 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
    ========================================================================== */
 .tv-rem-ders-box {
   padding: 12px 13px;
@@ -7610,13 +7610,13 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   color: #fffdf7;
 }
 
-/* v=ist75: Pazar / Tatil Remote Box Subtle Accent */
+/* v=ist76: Pazar / Tatil Remote Box Subtle Accent */
 .tv-rem-ders-box.is-hol-62 {
   background: linear-gradient(145deg, rgba(14, 42, 52, 0.88), rgba(6, 20, 34, 0.94));
   border-color: rgba(52, 211, 153, 0.45);
 }
 
-/* v=ist75: Vocab 3D Concept Remote Box */
+/* v=ist76: Vocab 3D Concept Remote Box */
 .tv-rem-ders-box.is-vocab-63 {
   background: linear-gradient(145deg, rgba(12, 34, 68, 0.88), rgba(6, 16, 36, 0.94));
   border-color: rgba(56, 189, 248, 0.45);
@@ -7624,7 +7624,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist75 / ist75 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
+   v=ist76 / ist76 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
    ========================================================================== */
 .wa-caption-box-64 {
   margin: 8px 0 4px;
@@ -7742,7 +7742,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist75 / ist75 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
+   v=ist76 / ist76 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
    ========================================================================== */
 .subpage-head { position: relative; z-index: 4; }
 .acc-btn.is-daimi-feat-65 {
@@ -8122,7 +8122,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist75 / ist75 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
+   v=ist76 / ist76 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
    ========================================================================== */
 .sig66-block {
   background: #fffdf7;
@@ -8221,7 +8221,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist75 / ist75 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
+   v=ist76 / ist76 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
    ========================================================================== */
 .yon-sub-pills.hidden,
 #yonSubSwitchPills.hidden,
@@ -8282,7 +8282,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist75 / ist75 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
+   v=ist76 / ist76 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
    ========================================================================== */
 /* Ensure ← Ana Sayfa is NEVER obscured by top-right sun/cloud seasonal ornaments */
 .subpage-head { position: relative; z-index: 12 !important; }
@@ -8727,7 +8727,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 
 
 /* ==========================================================================
-   v=ist75 / ist75 PAZAR & TATİL ERİŞİM KAPATMA KARTI + GRAFİK MADİNG BUTONU
+   v=ist76 / ist76 PAZAR & TATİL ERİŞİM KAPATMA KARTI + GRAFİK MADİNG BUTONU
    ========================================================================== */
 .dash69-mading-cta-row {
   margin: -4px 0 13px;
@@ -8849,7 +8849,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 
 
 /* ==========================================================================
-   v=ist75 / ist75 İŞLEMLER REORGANIZATION + 20:00 REMINDER + QUEUE PILL
+   v=ist76 / ist76 İŞLEMLER REORGANIZATION + 20:00 REMINDER + QUEUE PILL
    ========================================================================== */
 .isl70-queue-strip {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -8873,7 +8873,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 #islemlerSheetOverlay .sheet-grp-daimi .sheet-group-head { border-left: 4px solid #0a2640; padding-left: 10px; }
 
 
-/* v=ist75 Mobile Home Safe-Area Dock, Segmented Tabs & Weather Ornament Z-Index Fix */
+/* v=ist76 Mobile Home Safe-Area Dock, Segmented Tabs & Weather Ornament Z-Index Fix */
 #pageHome {
   padding-bottom: 92px !important;
 }
@@ -8923,7 +8923,7 @@ body[data-season="gunesli"] #pageHome .btn-pdf-mading::after {
 
 
 /* ==========================================================================
-   v=ist75 / ist85 COMPREHENSIVE LAYERING & DOCK CENTERING FIX
+   v=ist76 / ist86 COMPREHENSIVE LAYERING & DOCK CENTERING FIX
    1) .home-bottom-dock: Reset left:50% & translateX(-50%) so sticky dock is
       100% centered and aligned on Desktop, Tablet, and Mobile (zero shift, zero overlap!)
    2) ALL 10 Seasonal Themes (kis, yagmur, yaz, gece, seher, deniz, ayaz,
@@ -9007,7 +9007,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist75 / ist85 HAFTA SONU AI GALERİ & 15 DERS POSTERİ YÖNETİM STÜDYOSU
+   v=ist76 / ist86 HAFTA SONU AI GALERİ & 15 DERS POSTERİ YÖNETİM STÜDYOSU
    ========================================================================== */
 #yoneticiTabTv[data-tv-sub="hs_ai"] .tv-sec-content:not(.tv-sub-hs_ai) { display: none !important; }
 #yoneticiTabTv[data-tv-sub="hs_ai"] #saveTvConfigBtn { margin-top: 8px; }
@@ -9210,7 +9210,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist75 / ist85 NAMAZ CUSTOM SCHEDULE & GALA v3 AUDIO MP3 SLOTS
+   v=ist76 / ist86 NAMAZ CUSTOM SCHEDULE & GALA v3 AUDIO MP3 SLOTS
    ========================================================================== */
 .namaz75-cfg-box {
   background: #fffdf7;
@@ -9269,7 +9269,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist75 / ist85 GÜNLÜK DERS & HAZIRLIK EZBER STATUS TIMESTAMP BADGE
+   v=ist76 / ist86 GÜNLÜK DERS & HAZIRLIK EZBER STATUS TIMESTAMP BADGE
    ========================================================================== */
 .ders-time-chip-76 {
   display: inline-flex;
@@ -9292,7 +9292,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist75 / ist85 KAYAN ALT DUYURU AYARLARI
+   v=ist76 / ist86 KAYAN ALT DUYURU AYARLARI
    ========================================================================== */
 .duyuru78-grid {
   display: grid;
@@ -9306,7 +9306,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist75 / ist85 TV REMOTE SLEEP & MAINTENANCE CONTROLS
+   v=ist76 / ist86 TV REMOTE SLEEP & MAINTENANCE CONTROLS
    ========================================================================== */
 .tv-rem-ders-box.is-sleep-79 {
   border-color: rgba(167, 139, 250, 0.45);
@@ -9315,4 +9315,102 @@ body[data-season] .subpage-shell::after {
 .tv-rem-ders-box.is-maint-79 {
   border-color: rgba(56, 189, 248, 0.42);
   background: rgba(8, 25, 44, 0.68);
+}
+
+
+/* ============================================================================
+   v=ist76 / ist86 SABAH İLK 5 SLOTU & YENİ AY SUPABASE STORAGE TEMİZLİK PANELİ
+   ============================================================================ */
+.hs86-monthly-clear-box {
+  background: #fff8f6;
+  border: 1.4px dashed #f87171;
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin-bottom: 9px;
+}
+.hs86-mc-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #991b1b;
+  margin-bottom: 6px;
+}
+.hs86-mc-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hs86-clear-btn {
+  border: 1.3px solid #fca5a5;
+  background: #ffffff;
+  color: #b91c1c;
+  border-radius: 9px;
+  padding: 5px 9px;
+  font-size: 0.70rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.hs86-clear-btn:hover {
+  background: #fee2e2;
+}
+.hs86-clear-btn:active {
+  transform: scale(0.97);
+}
+.hs86-clear-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.hs74-st-row.is-hs86-row {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.hs74-st-row.is-hs86-row .hs74-st-info {
+  min-width: 135px;
+}
+.hs74-slot-pair.is-hs86-triple {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: flex-end;
+}
+.hs86-slot-group {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1.3px solid #cbd5e1;
+  background: #f8fafc;
+}
+.hs86-slot-group.is-ok {
+  border-color: #34d399;
+  background: #ecfdf5;
+}
+.hs86-slot-group.is-morn.is-ok {
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+.hs86-slot-group .hs74-mini-slot {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 4px 7px;
+}
+.hs86-slot-group.is-morn.is-ok .hs74-mini-slot {
+  color: #92400e;
+}
+.hs86-slot-del {
+  border: none;
+  border-left: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(239, 68, 68, 0.10);
+  color: #b91c1c;
+  font-size: 0.68rem;
+  font-weight: 900;
+  padding: 0 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hs86-slot-del:hover {
+  background: #fecaca;
 }

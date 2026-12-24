@@ -1,14 +1,14 @@
-// Jhenaidah Farukiye - Offline-First App Shell + TV Slow-WiFi Media Cache + Push SW (v=ist85)
-const SHELL_CACHE = "farukiye-shell-ist85";
+// Jhenaidah Farukiye - Offline-First App Shell + TV Slow-WiFi Media Cache + Push SW (v=ist86)
+const SHELL_CACHE = "farukiye-shell-ist86";
 const MEDIA_CACHE = "farukiye-tv-media-v1";
 const PRECACHE_ASSETS = [
   "./",
   "index.html",
-  "style.css?v=ist75",
-  "app.js?v=ist85",
+  "style.css?v=ist76",
+  "app.js?v=ist86",
   "tv.html",
-  "tv.css?v=ist85",
-  "tv.js?v=ist85",
+  "tv.css?v=ist86",
+  "tv.js?v=ist86",
   "manifest.json?v=3",
   "favicon-192x192.png?v=2",
   "favicon-32x32.png?v=2",
@@ -42,7 +42,7 @@ self.addEventListener("activate", (event) => {
       .then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }))
       .then((clients) => {
         clients.forEach((client) => {
-          try { client.postMessage({ type: "FARUKIYE_SW_UPDATED", version: "ist85" }); } catch (_) {}
+          try { client.postMessage({ type: "FARUKIYE_SW_UPDATED", version: "ist86" }); } catch (_) {}
         });
       })
   );

@@ -1,5 +1,5 @@
 /* ============================================================================
-   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist83)
+   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist84)
    7 Mevsim + Opsi A Header Ornameni (Kartlara 0% Temas!)
    6 Yarış Modu (Pilot Foto + Komik Balon) • 5 Vermeyen Konsepti • 4m Okunaklılık
    ============================================================================ */
@@ -4003,7 +4003,7 @@ body[data-slide-mode^="vocab"][data-vocab-concept="garden"]  { --tv-bg-img: url(
 
 
 /* ============================================================================
-   v=ist83 HADİS BÜYÜK TİPOGRAFİ FİX + 12 ÖZEL 3D KELİME MİMARİSİ
+   v=ist84 HADİS BÜYÜK TİPOGRAFİ FİX + 12 ÖZEL 3D KELİME MİMARİSİ
    ============================================================================ */
 
 /* --- 1. FOTO 1 FİX: HADİS-İ ŞERİF BÜYÜK & KESKİN TİPOGRAFİ (0% KÜÇÜK YAZI!) --- */
@@ -4490,7 +4490,7 @@ body[data-slide-mode^="vocab"][data-vocab-concept="garden"]  { --tv-bg-img: url(
 .tv-v64-fan-card.is-active .tv-v64-fan-ex { font-size: 22px; color: #ffffff; border-color: rgba(253, 224, 71, 0.45); }
 
 
-/* v=ist83 Anti-Blink Stability for TV Header & Ders Program Strip */
+/* v=ist84 Anti-Blink Stability for TV Header & Ders Program Strip */
 .tv-header,
 .tv-program-strip,
 .tv-strip-ders,
@@ -4510,7 +4510,7 @@ body[data-slide-mode^="vocab"][data-vocab-concept="garden"]  { --tv-bg-img: url(
 
 
 /* ==========================================================================
-   v=ist83 COMPREHENSIVE TV SLIDE & ORNAMENT LAYERING PROTECTION
+   v=ist84 COMPREHENSIVE TV SLIDE & ORNAMENT LAYERING PROTECTION
    - Keeps TV header, program strip & all slide content strictly ABOVE
      seasonal corner & bottom ornaments on EVERY slide mode!
    - Fixes padding-right !important override on full-width slides
@@ -4554,7 +4554,7 @@ body[data-slide-mode="hijri"] .tv-program-strip {
 
 
 /* ============================================================================
-   v=ist83 SMART TV HARDWARE ANTI-FLICKER & SEAMLESS DUYURU MARQUEE
+   v=ist84 SMART TV HARDWARE ANTI-FLICKER & SEAMLESS DUYURU MARQUEE
    ============================================================================ */
 .tv-ders-siren-pill,
 .tv-ders-theme-pill,
@@ -4606,7 +4606,7 @@ body[data-slide-mode="holiday"] .tv-photo-bg {
 
 
 /* ============================================================================
-   v=ist83 HAFTA SONU GRAND FINALE (4+1 ACTS • 3 LANGUAGES) + 15 DERS POSTERS
+   v=ist84 HAFTA SONU GRAND FINALE (4+1 ACTS • 3 LANGUAGES) + 15 DERS POSTERS
    ============================================================================ */
 body.has-ders-custom-poster-74[data-slide-mode="ders"][data-ders-theme="santri"] {
   --tv-bg-img: var(--tv-ders-custom-poster-74) !important;
@@ -4969,7 +4969,7 @@ body.has-ders-custom-poster-74[data-slide-mode="ders"][data-ders-theme="santri"]
 
 
 /* ============================================================================
-   v=ist83 HAFTA SONU GALA v3 — 4 EMBEDDED 3D STAGES + HOLOGRAPHIC MVP (3x1)
+   v=ist84 HAFTA SONU GALA v3 — 4 EMBEDDED 3D STAGES + HOLOGRAPHIC MVP (3x1)
    + CINEMA BLACKOUT MUHASABAH (SEAMLESS VIGNETTE • AUTO 1-FOKUS/2-SPLIT)
    ============================================================================ */
 body[data-slide-mode="hafta_sonu"] .tv-corner-ornament,
@@ -5376,7 +5376,7 @@ body.hs75-blackout .tv-footer {
 
 
 /* ============================================================================
-   v=ist83 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY
+   v=ist84 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY
    - Full-bleed theater stage (no cramped inner frame!)
    - Luxury Studio Crest Medallion fallback (eliminates giant stretched circles!)
    - Ornamental gold corner brackets, sunburst rays, 3D crown & metallic podiums
@@ -5768,7 +5768,7 @@ body.is-demo-mode .hs76-full-stage {
 
 
 /* ============================================================================
-   v=ist83 GALA v3 CINEMA CHOREOGRAPHY — 100% PURE GPU (TRANSFORM + OPACITY)
+   v=ist84 GALA v3 CINEMA CHOREOGRAPHY — 100% PURE GPU (TRANSFORM + OPACITY)
    Zero filter:drop-shadow, zero backdrop-filter, zero layout reflow on TV Bro!
    ============================================================================ */
 
@@ -5959,7 +5959,7 @@ body.is-demo-mode .hs76-full-stage {
 
 
 /* ============================================================================
-   v=ist83 SMART TV BRO ANTI-MACET & ANTI-KEDIP MASTER LAYER
+   v=ist84 SMART TV BRO ANTI-MACET & ANTI-KEDIP MASTER LAYER
    1) Slide `Tahmin` (`vocab_quiz`) & `5 Kelime` (`vocab`):
       - Zero `preserve-3d`, zero `perspective`, zero `rotateY(180deg)`, zero `width`/`max-height` reflow!
       - Smooth pure-GPU `scaleX + opacity` card flip reveal!
@@ -6128,7 +6128,7 @@ body.hs75-blackout .tv-footer {
 
 
 /* ============================================================================
-   v=ist83 ZERO EDGE FLICKER + FULL-VIEWPORT SLEEP/NAMAZ + BACKGROUND FREEZE
+   v=ist84 ZERO EDGE FLICKER + FULL-VIEWPORT SLEEP/NAMAZ + BACKGROUND FREEZE
    1) Pure #000000 root & viewport + zero outer shadow + zero -24px bg zoom shimmer!
    2) `#tvSleepOverlay` & `#tvNamazOverlay` live at `position: fixed; inset: 0`
       directly on `<body>` (100% edge-to-edge physical TV pixels, 0 sub-pixel bleed!)

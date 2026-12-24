@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#040b17" />
-  <title>Jhenaidah Farukiye • Canlı TV Panosu</title>
+  <title>Jhenaidah Farukiye • Live TV Board</title>
   <link rel="icon" href="favicon.ico?v=2" sizes="any" />
   <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" />
-  <link rel="stylesheet" href="tv.css?v=ist86" />
+  <link rel="stylesheet" href="tv.css?v=ist88" />
 </head>
 <body data-tv-theme="gece" data-tv-anim="acik" data-slide-mode="normal" data-red-concept="storm" data-red-session="1" data-race-mode="f1" data-ders-theme="cyber" data-vocab-concept="iznik">
 
@@ -18,11 +18,11 @@
   <div id="tvLockOverlay" class="tv-lock-overlay hidden">
     <div class="tv-lock-card">
       <img src="logo.png?v=2" alt="Logo" class="tv-lock-logo" />
-      <h1>Jhenaidah Farukiye • TV Panosu</h1>
-      <p>Bu ekranı görüntülemek için TV erişim anahtarını girin.</p>
+      <h1 id="tvLockTitle87">Jhenaidah Farukiye • Live TV Board</h1>
+      <p id="tvLockDesc87">Enter the TV access key to open the live broadcast board. • টিভি অ্যাক্সেস কী লিখুন।</p>
       <div class="tv-lock-form">
-        <input id="tvKeyInput" type="password" placeholder="Erişim Anahtarı..." autocomplete="off" />
-        <button id="tvKeySubmitBtn" type="button">Aç</button>
+        <input id="tvKeyInput" type="password" placeholder="Access Key / অ্যাক্সেস কী..." autocomplete="off" />
+        <button id="tvKeySubmitBtn" type="button">Open</button>
       </div>
       <div id="tvLockError" class="tv-lock-error hidden"></div>
     </div>
@@ -83,7 +83,7 @@
       <!-- Demo Kontrol Çubuğu (?demo=1) -->
       <div id="tvDemoBar" class="tv-demo-bar hidden">
         <button id="demoBarHideBtn" class="tv-demo-x-btn" type="button" title="Demo Çubuğunu Gizle">✕</button>
-        <span class="tv-demo-pill">DEMO • ist86</span>
+        <span class="tv-demo-pill">DEMO • ist88</span>
         <select id="demoThemeSel" title="7 Sinema 3D Tema">
           <option value="gece">🌙 Gece / Kandil</option>
           <option value="kis">❄️ Kış / Kar</option>
@@ -124,7 +124,7 @@
         <button id="demoDersBtn" type="button" title="🚨 Ders Devam Ediyor Modu">🚨 Ders Modu</button>
         <button id="demoHolidayBtn" type="button" title="🏖️ Pazar &amp; Resmi Tatil Ekranı">🏖️ Tatil</button>
         <button id="demoHaftaSonuBtn74" type="button" title="Cumartesi 14:00-Yatsı Büyük Final Önizleme">🏆 Hafta Sonu</button>
-        <select id="demoHsLangSel74" title="Hafta Sonu Dil Önizleme"><option value="auto">🌐 Oto (TR→BN→EN)</option><option value="tr">🇹🇷 Türkçe</option><option value="bn">🇧🇩 বাংলা</option><option value="en">🇬🇧 English</option></select>
+        <select id="demoHsLangSel74" title="Hafta Sonu Dil Önizleme"><option value="auto">🌐 Auto (EN ↔ BN)</option><option value="en">🇬🇧 English</option><option value="bn">🇧🇩 বাংলা</option></select>
         <button id="demoHudBtn" type="button" title="Slayt 1 Futuristik HUD / Klasik">🤖 HUD</button>
         <button id="demoArenaBtn" type="button">⚡ Gelişim</button>
         <button id="demoMonthlyBtn" type="button">🏆 Ay Özeti</button>
@@ -173,27 +173,27 @@
         <header class="tv-header">
           <div class="tv-brand">
             <div class="tv-logo-ring">
-              <img src="logo.png?v=2" alt="DAİMİ" class="tv-logo-img" onerror="this.style.display='none';" />
+              <img src="logo.png?v=2" alt="Jhenaidah Farukiye" class="tv-logo-img" onerror="this.style.display='none';" />
             </div>
             <div class="tv-brand-text">
-              <div class="tv-brand-title">JHENAİDAH FARUKİYE <span>• CANLI TAKİP PANOSU</span></div>
-              <div id="tvSubMeta" class="tv-brand-sub">Hafızlık • Hafızlık B • Hazırlık Ezber • Türkçe Köşesi • v.ist86</div>
+              <div id="tvBrandTitle87" class="tv-brand-title">JHENAIDAH FARUKIYE <span>• LIVE TRACKING BOARD</span></div>
+              <div id="tvSubMeta" class="tv-brand-sub">Hifz • Hifz B • Nazera • Turkish Corner • v.ist88</div>
             </div>
           </div>
 
           <div class="tv-header-right">
-            <div id="tvGuestWelcomeBadge" class="tv-guest-welcome hidden">🎓 Medresemize Hoş Geldiniz</div>
+            <div id="tvGuestWelcomeBadge" class="tv-guest-welcome hidden">🎓 Welcome to Our Madrasah</div>
             <div class="tv-date-wrap">
               <div id="tvDateDisplay" class="tv-date-main">...</div>
-              <div id="tvThemeTag" class="tv-date-sub">Gece / Kandil</div>
+              <div id="tvThemeTag" class="tv-date-sub">Night / Lantern</div>
             </div>
             <div class="tv-clock-wrap">
               <div id="tvClockDisplay" class="tv-clock">00:00</div>
               <div class="tv-live-row">
-                <span id="tvLiveBadge" class="tv-live-pill"><i class="tv-live-dot"></i> CANLI</span>
-                <button id="tvSoundBtn" class="tv-ctrl-mini" type="button" title="Zil Sesi Aç/Kapat">🔔</button>
-                <button id="tvFsBtn" class="tv-ctrl-mini" type="button" title="Tam Ekran (F)">⛶</button>
-                <button id="tvPauseBtn" class="tv-ctrl-mini" type="button" title="Duraklat / Devam (Space)">⏸</button>
+                <span id="tvLiveBadge" class="tv-live-pill"><i class="tv-live-dot"></i> LIVE</span>
+                <button id="tvSoundBtn" class="tv-ctrl-mini" type="button" title="Chime Sound On/Off">🔔</button>
+                <button id="tvFsBtn" class="tv-ctrl-mini" type="button" title="Fullscreen (F)">⛶</button>
+                <button id="tvPauseBtn" class="tv-ctrl-mini" type="button" title="Pause / Resume (Space)">⏸</button>
               </div>
             </div>
           </div>
@@ -202,36 +202,36 @@
         <!-- İnce Program / Ders & Namaz Geri Sayım Şeridi -->
         <div id="tvProgramStrip" class="tv-program-strip" aria-live="polite">
           <div id="tvDersCountdown" class="tv-strip-cell tv-strip-ders">
-            <span class="tv-strip-tag">DERS</span>
-            <span id="tvDersText">Bugünkü ders programı bekleniyor</span>
+            <span id="tvStripDersTag87" class="tv-strip-tag">CLASS</span>
+            <span id="tvDersText">Preparing today's class schedule...</span>
           </div>
           <div class="tv-strip-divider"></div>
           <div id="tvNamazCountdown" class="tv-strip-cell tv-strip-namaz">
-            <span class="tv-strip-tag">NAMAZ</span>
-            <span id="tvNamazText">Namaz programı bekleniyor</span>
+            <span id="tvStripNamazTag87" class="tv-strip-tag">PRAYER</span>
+            <span id="tvNamazText">Preparing prayer schedule...</span>
           </div>
         </div>
 
         <main id="tvStage" class="tv-stage" aria-live="polite">
           <div class="tv-boot-loader">
             <div class="tv-spinner"></div>
-            <div>Canlı yayın panosu hazırlanıyor...</div>
+            <div id="tvBootLoaderTxt87">Preparing live broadcast board... • লাইভ বোর্ড প্রস্তুত হচ্ছে...</div>
           </div>
         </main>
 
         <footer class="tv-footer">
           <div class="tv-ticker-badge">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18 3a1 1 0 0 1 1 1v16a1 1 0 0 1-1.555.832L11.797 17H6a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3h5.797l5.648-3.832A1 1 0 0 1 18 3Z"/></svg>
-            <span>DUYURU</span>
+            <span id="tvFooterTickerLbl87">NOTICE</span>
           </div>
           <div class="tv-ticker-viewport">
-            <div id="tvTickerTrack" class="tv-ticker-track">Jhenaidah Farukiye Canlı Takip Panosu başlatılıyor...</div>
+            <div id="tvTickerTrack" class="tv-ticker-track">Jhenaidah Farukiye Live Tracking Board is starting...</div>
           </div>
           <div class="tv-slide-nav">
-            <button id="tvPrevSlideBtn" class="tv-nav-arrow" type="button" aria-label="Önceki Slayt">‹</button>
+            <button id="tvPrevSlideBtn" class="tv-nav-arrow" type="button" aria-label="Previous Slide">‹</button>
             <span id="tvSlideCounter" class="tv-slide-counter">1/10</span>
             <div id="tvSlideDots" class="tv-slide-dots"></div>
-            <button id="tvNextSlideBtn" class="tv-nav-arrow" type="button" aria-label="Sonraki Slayt">›</button>
+            <button id="tvNextSlideBtn" class="tv-nav-arrow" type="button" aria-label="Next Slide">›</button>
           </div>
           <div class="tv-progress-rail"><div id="tvProgressFill" class="tv-progress-fill"></div></div>
         </footer>
@@ -242,21 +242,21 @@
         <div class="tv-stinger-bar"></div>
         <div class="tv-stinger-center">
           <img src="logo.png?v=2" alt="" class="tv-stinger-logo" />
-          <div id="tvStingerLabel" class="tv-stinger-label">DAİMİ • YAYIN</div>
+          <div id="tvStingerLabel" class="tv-stinger-label">JHENAIDAH FARUKIYE • LIVE</div>
         </div>
       </div>
 
       <!-- Katman 6: Supabase Realtime Breaking News & Sabah Podyum Flaş Bandı -->
       <div id="tvBreakingBanner" class="tv-breaking-banner hidden" aria-live="assertive">
-        <span id="tvBreakingPill" class="tv-breaking-pill">CANLI KAYIT</span>
+        <span id="tvBreakingPill" class="tv-breaking-pill">LIVE UPDATE</span>
         <span id="tvBreakingText" class="tv-breaking-text"></span>
       </div>
 
       <!-- Katman 7: Özel Tam Ekran Duyuru (Yalnızca Aktif Duyuru Varsa Görünür!) -->
       <div id="tvNoticeOverlay" class="tv-notice-overlay hidden" aria-live="assertive">
         <div class="tv-notice-card">
-          <div class="tv-notice-kicker">📢 ÖZEL DUYURU • JHENAİDAH FARUKİYE</div>
-          <div id="tvNoticeTitle" class="tv-notice-title">Duyuru</div>
+          <div id="tvNoticeKicker87" class="tv-notice-kicker">📢 SPECIAL ANNOUNCEMENT • JHENAIDAH FARUKIYE</div>
+          <div id="tvNoticeTitle" class="tv-notice-title">Announcement</div>
           <div id="tvNoticeBody" class="tv-notice-body"></div>
           <div id="tvNoticeTimer" class="tv-notice-timer"></div>
         </div>
@@ -269,10 +269,10 @@
   <div id="tvNamazOverlay" class="tv-namaz-overlay tv-fixed-full-79 hidden" aria-live="polite">
     <div class="tv-namaz-card">
       <div class="tv-namaz-crescent">☪</div>
-      <div class="tv-namaz-kicker">NAMAZ VAKTİ • HAYDİ CEMAATE</div>
-      <div id="tvNamazOverlayName" class="tv-namaz-title">İkindi Namazı</div>
+      <div id="tvNamazKicker87" class="tv-namaz-kicker">PRAYER TIME • JOIN CONGREGATION</div>
+      <div id="tvNamazOverlayName" class="tv-namaz-title">Asr Prayer</div>
       <div id="tvNamazOverlayClock" class="tv-namaz-clock">16:15</div>
-      <div class="tv-namaz-sub">Namaz, müminin miracıdır • Lütfen sessizce saf tutalım</div>
+      <div id="tvNamazSub87" class="tv-namaz-sub">Prayer is the believer's ascension • Please line up quietly for congregation</div>
     </div>
   </div>
 
@@ -280,12 +280,12 @@
   <div id="tvSleepOverlay" class="tv-sleep-overlay tv-fixed-full-79 hidden" aria-hidden="true">
     <div id="tvSleepFloater" class="tv-sleep-floater">
       <div id="tvSleepClock" class="tv-sleep-clock">22:30</div>
-      <div id="tvSleepDate" class="tv-sleep-date">18 Aralık 2026 • 8 Receb 1448</div>
-      <div class="tv-sleep-sub">Jhenaidah Farukiye • Gece Uyku Modu (Anti Burn-in)</div>
+      <div id="tvSleepDate" class="tv-sleep-date">24 December 2026 • 14 Rajab 1448</div>
+      <div id="tvSleepSub87" class="tv-sleep-sub">Jhenaidah Farukiye • Night Rest Mode (Anti Burn-in)</div>
     </div>
-    <div id="tvSleepStatusLine79" class="tv-sleep-status-79">● CANLI • v.ist86</div>
+    <div id="tvSleepStatusLine79" class="tv-sleep-status-79">● LIVE • v.ist88</div>
   </div>
 
-  <script src="tv.js?v=ist86" defer></script>
+  <script src="tv.js?v=ist88" defer></script>
 </body>
 </html>

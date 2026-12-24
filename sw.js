@@ -1,14 +1,14 @@
-// Jhenaidah Farukiye - Offline-First App Shell + TV Slow-WiFi Media Cache + Push SW (v=ist86)
-const SHELL_CACHE = "farukiye-shell-ist86";
+// Jhenaidah Farukiye - Offline-First App Shell + TV Slow-WiFi Media Cache + Push SW (v=ist88)
+const SHELL_CACHE = "farukiye-shell-ist88";
 const MEDIA_CACHE = "farukiye-tv-media-v1";
 const PRECACHE_ASSETS = [
   "./",
   "index.html",
-  "style.css?v=ist76",
-  "app.js?v=ist86",
+  "style.css?v=ist78",
+  "app.js?v=ist88",
   "tv.html",
-  "tv.css?v=ist86",
-  "tv.js?v=ist86",
+  "tv.css?v=ist88",
+  "tv.js?v=ist88",
   "manifest.json?v=3",
   "favicon-192x192.png?v=2",
   "favicon-32x32.png?v=2",
@@ -42,7 +42,7 @@ self.addEventListener("activate", (event) => {
       .then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true }))
       .then((clients) => {
         clients.forEach((client) => {
-          try { client.postMessage({ type: "FARUKIYE_SW_UPDATED", version: "ist86" }); } catch (_) {}
+          try { client.postMessage({ type: "FARUKIYE_SW_UPDATED", version: "ist88" }); } catch (_) {}
         });
       })
   );
@@ -73,6 +73,18 @@ self.addEventListener("fetch", (event) => {
         try {
           const netResp = await fetch(req);
           if (netResp && (netResp.ok || netResp.type === "opaque")) {
+            if (isRemoteTvMedia) {
+              cache.keys().then((keys) => {
+                keys.forEach((k) => {
+                  try {
+                    const ku = new URL(k.url);
+                    if (ku.pathname === url.pathname && k.url !== req.url) {
+                      cache.delete(k).catch(() => {});
+                    }
+                  } catch (_) {}
+                });
+              }).catch(() => {});
+            }
             cache.put(req, netResp.clone()).catch(() => {});
           }
           return netResp;

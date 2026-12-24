@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist86)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist88)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -462,7 +462,7 @@ function showBreakingNews(msg, isConfetti = false) {
 function playStinger(label, isRed = false, onMidpoint = null) {
   const ov = $("tvStingerOverlay"), lbl = $("tvStingerLabel");
   if (!ov || tvConfig.animMode === "sabit") { if (onMidpoint) onMidpoint(); return; }
-  if (lbl) lbl.textContent = label || "DAİMİ • YAYIN";
+  if (lbl) lbl.textContent = label || ((typeof isBn87 === "function" && isBn87()) ? "ঝিনাইদহ ফারুকিয়া • লাইভ" : "JHENAIDAH FARUKIYE • LIVE");
   ov.classList.toggle("is-red", Boolean(isRed));
   ov.classList.remove("is-playing"); void ov.offsetWidth; ov.classList.add("is-playing");
   setTimeout(() => { if (onMidpoint) onMidpoint(); }, 280);
@@ -537,7 +537,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist86", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist88", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -1351,7 +1351,7 @@ async function refreshLoop(isFirst = false, checkBreaking = false) {
   const badge = $("tvLiveBadge");
   try {
     await fetchLiveTvData();
-    if (badge) { badge.innerHTML = IS_DEMO_MODE ? '<i class="tv-live-dot"></i> DEMO' : '<i class="tv-live-dot"></i> CANLI'; badge.classList.remove("is-offline"); }
+    if (badge) { badge.innerHTML = IS_DEMO_MODE ? '<i class="tv-live-dot"></i> DEMO' : `<i class="tv-live-dot"></i> ${(typeof isBn87 === 'function' && isBn87()) ? 'লাইভ' : 'LIVE'}`; badge.classList.remove("is-offline"); }
     if (!checkAccessKeyLock()) return;
     const an = computeAllTvAnalytics();
     const nowDone = new Set(an.groupStatuses.filter(g => !g.waiting).map(g => g.id));
@@ -1360,8 +1360,8 @@ async function refreshLoop(isFirst = false, checkBreaking = false) {
     if (isFirst) { tvActiveConceptKey = getActiveConceptForTour(); tvActiveRaceMode = getActiveRaceModeForTour(); showCurrentSlide(true, false); connectRealtimeSocket(); }
     else { applyThemeAttributes(); updateHeaderClockAndTicker(an); }
   } catch (err) {
-    if (badge) { badge.innerHTML = '<i class="tv-live-dot"></i> BEKLENİYOR'; badge.classList.add("is-offline"); }
-    if (isFirst && $("tvStage")) { $("tvStage").innerHTML = `<div class="tv-center-state"><div class="tv-center-title">Bağlantı Bekleniyor</div><div class="tv-center-desc">${esc(err.message || err)}</div></div>`; setTimeout(() => void refreshLoop(true), 7000); }
+    if (badge) { badge.innerHTML = `<i class="tv-live-dot"></i> ${(typeof isBn87 === 'function' && isBn87()) ? 'অপেক্ষমাণ' : 'WAITING'}`; badge.classList.add("is-offline"); }
+    if (isFirst && $("tvStage")) { const _bn = (typeof isBn87 === "function" && isBn87()); $("tvStage").innerHTML = `<div class="tv-center-state"><div class="tv-center-title">${_bn ? "সংযোগের অপেক্ষায়..." : "Waiting for Connection..."}</div><div class="tv-center-desc">${esc(err.message || err)}</div></div>`; setTimeout(() => void refreshLoop(true), 7000); }
   }
 }
 
@@ -1387,7 +1387,7 @@ $("tvPrevSlideBtn")?.addEventListener("click", () => { tvSlideIdx = (tvSlideIdx 
 $("tvNextSlideBtn")?.addEventListener("click", () => { tvSlideIdx = (tvSlideIdx + 1) % tvSlides.length; showCurrentSlide(true, true); });
 $("tvPauseBtn")?.addEventListener("click", () => { tvPaused = !tvPaused; if ($("tvPauseBtn")) $("tvPauseBtn").textContent = tvPaused ? "▶" : "⏸"; if (!tvPaused) showCurrentSlide(false, false); });
 $("tvFsBtn")?.addEventListener("click", () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (_) {} });
-$("tvKeySubmitBtn")?.addEventListener("click", () => { const v = ($("tvKeyInput")?.value || "").trim(); if (v === tvConfig.accessKey) { try { localStorage.setItem("farukiye_tv_key_v1", v); } catch (_) {} tvUnlocked = true; $("tvLockOverlay")?.classList.add("hidden"); showCurrentSlide(true, false); } else if ($("tvLockError")) { $("tvLockError").textContent = "Hatalı erişim anahtarı!"; $("tvLockError").classList.remove("hidden"); } });
+$("tvKeySubmitBtn")?.addEventListener("click", () => { const v = ($("tvKeyInput")?.value || "").trim(); if (v === tvConfig.accessKey) { try { localStorage.setItem("farukiye_tv_key_v1", v); } catch (_) {} tvUnlocked = true; $("tvLockOverlay")?.classList.add("hidden"); showCurrentSlide(true, false); } else if ($("tvLockError")) { $("tvLockError").textContent = (typeof isBn87 === "function" && isBn87()) ? "ভুল অ্যাক্সেস কী!" : "Invalid access key!"; $("tvLockError").classList.remove("hidden"); } });
 document.addEventListener("keydown", e => { if (!tvUnlocked) return; if (e.key === "ArrowRight") $("tvNextSlideBtn")?.click(); else if (e.key === "ArrowLeft") $("tvPrevSlideBtn")?.click(); else if (e.key === " ") { e.preventDefault(); $("tvPauseBtn")?.click(); } });
 
 setInterval(() => updateHeaderClockAndTicker(null), 1000);
@@ -1762,7 +1762,7 @@ function updateIst50OverlaysAndModes() {
     }
   }
 
-  // 3. Namaz Vakti Huşu Ekranı (v=ist86 single-pass custom weekday + astronomical weekend + override!)
+  // 3. Namaz Vakti Huşu Ekranı (v=ist88 single-pass custom weekday + astronomical weekend + override!)
   const namazOv = $("tvNamazOverlay");
   const isWeekend = bdt.dow === 0 || (bdt.dow === 6 && bdt.mins >= 780);
   const durSec78 = (Number(tvConfig.namazDurMin) || 15) * 60;
@@ -2189,7 +2189,7 @@ function attachCinemaVideoController52() {
     }
     const txt = `${fmtVideoMmSs52(cur)} / ${dur > 0 ? fmtVideoMmSs52(dur) : "--:--"}`;
     if ($("tvVideoTimeLbl")) $("tvVideoTimeLbl").textContent = txt;
-    if ($("tvVideoLivePill")) $("tvVideoLivePill").textContent = `🎬 VİDEO OYNATILIYOR • ${txt}`;
+    if ($("tvVideoLivePill")) $("tvVideoLivePill").textContent = `🎬 ${(typeof getActiveTvLang87 === "function" && getActiveTvLang87() === "bn") ? "ভিডিও চলছে" : "VIDEO PLAYING"} • ${txt}`;
   });
 
   vid.addEventListener("ended", () => {
@@ -6229,7 +6229,7 @@ const stageDust60 = Array.from({ length: 44 }, (_, i) => ({
 }));
 
 function startExtraStageFx60() {
-  return; // v=ist86 TV Bro GPU optimization: disabled redundant 3rd rAF loop
+  return; // v=ist88 TV Bro GPU optimization: disabled redundant 3rd rAF loop
   const cv = $("tvSpecialFxCanvas58");
   if (!cv) return;
   const ctx = cv.getContext("2d");
@@ -7794,7 +7794,7 @@ function startVocabQuizSequence63() {
       if (flipCard) flipCard.classList.add("is-flipped");
       const pill = document.querySelector(`[data-vq-pill="${idx}"]`);
       if (pill) pill.classList.add("is-done");
-      /* v=ist86 TV Bro smooth flip: no canvas burst */
+      /* v=ist88 TV Bro smooth flip: no canvas burst */
     }, revealAtMs));
   };
 
@@ -8024,7 +8024,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist86 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
+// v=ist88 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
 // 1) Hadis Text Size Fix: Guaranteed crisp large Arabic/TR/BN typography on Dark Mushaf Glass
 // 2) 12 Truly Distinct 3D Vocab Layouts matching previews:
 //    - 1+4 Hero-Left + 4-Other-Right (iznik, library, garden -> stack | cosmic, ocean -> 2x2)
@@ -8312,7 +8312,7 @@ startVocabSpotlight63 = function () {
 
 
 // ============================================================================
-// v=ist86 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
+// v=ist88 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
 // 1) Eliminates 1-second double-write flicker on Header & Program/Namaz Strip
 // 2) Full DUYURU Footer Ticker: Özel Duyuru + Çarşamba Sohbet + Salı Aşır +
 //    Perşembe Bürde + Cuma Aşır + Günlük Özet (Seamless continuous loop!)
@@ -8505,7 +8505,7 @@ setInterval(() => {
 
 
 // ============================================================================
-// v=ist86 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
+// v=ist88 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
 // + 4+1 HEYECANLI BABAK (HOCA FOTO PODİUM • AI HEROİK • AI REFLEKTİF • HS VİDEO)
 // + DERS DEVAM EDİYOR: 15 GERÇEK SANTRİ POSTERİ (3 SANTRİ / OTURUM ROTASYONU)
 // ============================================================================
@@ -9179,7 +9179,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist86 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
+// v=ist88 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
 // + CUSTOM WEEKDAY NAMAZ SCHEDULE + HAFTA SONU GALA v3 (EXACT LOCKED DEMO v3)
 // + 4 EMBEDDED 3D STAGE BACKDROPS + WEBAUDIO/MP3 AUDIO + AUTO MUHASABAH (3x+)
 // ============================================================================
@@ -9353,7 +9353,7 @@ updateProgramAndNamazStrip = function () {
   }
 };
 
-// v=ist86 Deduplicated Overlay Hook (Namaz Huşu is already computed single-pass in base updateIst50OverlaysAndModes!)
+// v=ist88 Deduplicated Overlay Hook (Namaz Huşu is already computed single-pass in base updateIst50OverlaysAndModes!)
 const _origOverlays75 = updateIst50OverlaysAndModes;
 updateIst50OverlaysAndModes = function () {
   _origOverlays75();
@@ -10140,7 +10140,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist86 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY + BUGFIXES
+// v=ist88 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY + BUGFIXES
 // 1) Rich full Mon–Sat + Previous-Week Demo Dataset so Babak 0, 1, 2, 3, 4
 //    ALL showcase live scores (+6%), Stars, & 3x+ Muhasabah in ?demo=1!
 // 2) Bulletproof Babak 0 Countdown (15s -> 0 -> auto-advance to Babak 1!)
@@ -10612,7 +10612,7 @@ if (IS_DEMO_MODE && $("demoHaftaSonuBtn74")) {
 
 
 // ============================================================================
-// v=ist86 GALA v3 CINEMA CHOREOGRAPHY UPGRADE (SMOOTH + ZERO TV BRO PENALTY)
+// v=ist88 GALA v3 CINEMA CHOREOGRAPHY UPGRADE (SMOOTH + ZERO TV BRO PENALTY)
 // Fixes awkward static pop-in after Countdown:
 // 1) Babak 0: Punchy tick pulse + shockwave on 3-2-1 + "✨ BAŞLIYOR!" climax + smooth dissolve
 // 2) Babak 1: 3-Beat Reveal: Opening Verdict Curtain -> Cards Glide + SVG Ring Sweep + Real Count-Up -> Stamp Slam!
@@ -11023,7 +11023,7 @@ showCurrentSlide = function (resetSub = true, useStinger = true) {
 
 
 // ============================================================================
-// v=ist86 SMART TV BRO RELIABILITY, REMOTE SYNC ANTI-PUTUS & SAFE SEGMENT DUYURU
+// v=ist88 SMART TV BRO RELIABILITY, REMOTE SYNC ANTI-PUTUS & SAFE SEGMENT DUYURU
 // 1) Fast Supabase Credential Cache (localStorage + 2KB Range fetch -> zero 1MB stall!)
 // 2) 10s AbortController timeout on tvSbFetch (never freezes in BEKLENİYOR!)
 // 3) WebSocket Activity Watchdog + 8s Lightweight tv_config Remote Poller
@@ -11071,7 +11071,7 @@ async function refreshCredsFromAppJs78(silent = false) {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 8000);
     // Try 2 KB Range header first (GitHub Pages supports Range -> 500x smaller than 1 MB!)
-    const r = await fetch("app.js?v=ist86", {
+    const r = await fetch("app.js?v=ist88", {
       cache: "no-store",
       headers: { Range: "bytes=0-2048" },
       signal: ctrl ? ctrl.signal : undefined
@@ -11086,7 +11086,7 @@ async function refreshCredsFromAppJs78(silent = false) {
   try {
     const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to2 = setTimeout(() => { try { ctrl2 && ctrl2.abort(); } catch (_) {} }, 12000);
-    const r2 = await fetch("app.js?v=ist86", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
+    const r2 = await fetch("app.js?v=ist88", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
     clearTimeout(to2);
     if (r2.ok) return tryParse(await r2.text());
   } catch (_) {}
@@ -11204,7 +11204,7 @@ async function pollTvConfigFast78() {
     const rows = await tvSbFetch("/tv_config?id=eq.main&select=*", 6500);
     if (!Array.isArray(rows) || !rows[0]) return;
     const badge = $("tvLiveBadge");
-    if (badge) { badge.innerHTML = '<i class="tv-live-dot"></i> CANLI'; badge.classList.remove("is-offline"); }
+    if (badge) { badge.innerHTML = `<i class="tv-live-dot"></i> ${(typeof getActiveTvLang87 === "function" && getActiveTvLang87() === "bn") ? "লাইভ" : "LIVE"}`; badge.classList.remove("is-offline"); }
 
     const prevSig = getTvConfigSig54();
     const prevRemoteTs = tvLastRemoteTs50;
@@ -11417,13 +11417,13 @@ if (typeof applyDarkGlassCanvasToHadisImg52 === "function") {
 
 
 // ============================================================================
-// v=ist86 MASTER TV BRO ENGINE:
+// v=ist88 MASTER TV BRO ENGINE:
 // 1) Streaming Credential Loader (Zero broken gzip `Range` header + fast abort!)
 // 2) Instant First-Wave `tv_config` Boot (<1s) + Decoupled `tvUnlocked`
 //    (Prevents `tvUnlocked=false` deadlock & premature 21:45 Gece Modu trap!)
 // 3) Full `sleep_override` (`force_on` / `force_off` / `auto`) + `sleepEnabled` in sig
 // 4) 100% Background Stage Freeze during Sleep & Namaz (Zero edge flicker / zero ghost screen!)
-// 5) Remote `hard_reload` Command + `sw.js?v=ist86` Registration & Auto-Update on TV Bro!
+// 5) Remote `hard_reload` Command + `sw.js?v=ist88` Registration & Auto-Update on TV Bro!
 // ============================================================================
 window._tvServerConfigLoaded79 = Boolean(IS_DEMO_MODE);
 let _tvWasSuspended79 = false;
@@ -11447,7 +11447,7 @@ refreshCredsFromAppJs78 = async function (silent = false) {
   try {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 22000);
-    const r = await fetch(`app.js?v=ist86&_cb=${silent ? "0" : Date.now()}`, {
+    const r = await fetch(`app.js?v=ist88&_cb=${silent ? "0" : Date.now()}`, {
       cache: "no-store",
       signal: ctrl ? ctrl.signal : undefined
     });
@@ -11591,7 +11591,7 @@ updateIst50OverlaysAndModes = function () {
     const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
       ? "Kumanda ile Açık"
       : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist86 • Uyku: ${modeTxt}`;
+    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist88 • Uyku: ${modeTxt}`;
     setTextIfChanged73("tvSleepStatusLine79", stTxt);
     $("tvSleepStatusLine79").classList.toggle("is-offline", Boolean(isOff));
   }
@@ -11642,7 +11642,7 @@ pollTvConfigFast78 = async function () {
     window._tvServerConfigLoaded79 = true;
 
     const badge = $("tvLiveBadge");
-    if (badge) { badge.innerHTML = '<i class="tv-live-dot"></i> CANLI'; badge.classList.remove("is-offline"); }
+    if (badge) { badge.innerHTML = `<i class="tv-live-dot"></i> ${(typeof getActiveTvLang87 === "function" && getActiveTvLang87() === "bn") ? "লাইভ" : "LIVE"}`; badge.classList.remove("is-offline"); }
 
     const prevSig = getTvConfigSig54();
     const prevRemoteTs = tvLastRemoteTs50;
@@ -11731,10 +11731,10 @@ if (!IS_DEMO_MODE) {
   }, 120);
 }
 
-// 6) REGISTER `sw.js?v=ist86` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
+// 6) REGISTER `sw.js?v=ist88` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=ist86", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=ist88", { updateViaCache: "none" })
       .then((reg) => {
         setInterval(() => { reg.update().catch(() => {}); }, 5 * 60 * 1000);
       })
@@ -11743,7 +11743,7 @@ if ("serviceWorker" in navigator) {
   let _tvSwReloading79 = false;
   navigator.serviceWorker.addEventListener("message", (ev) => {
     const d = ev && ev.data;
-    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist86" && !_tvSwReloading79) {
+    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist88" && !_tvSwReloading79) {
       _tvSwReloading79 = true;
       setTimeout(() => window.location.reload(), 600);
     }
@@ -11752,7 +11752,7 @@ if ("serviceWorker" in navigator) {
 
 
 // ============================================================================
-// v=ist86 SMART TV BRO COMPLETE SYNC & PHOTO ENGINE:
+// v=ist88 SMART TV BRO COMPLETE SYNC & PHOTO ENGINE:
 // 1) Lightweight 4KB `tv_config` Remote Poller (`TV_CONFIG_LIGHT_COLS_80` — NO `gallery`!)
 //    -> Every Remote button from HP reaches TV Bro in 1-6s without 7.5s timeout!
 // 2) Non-Destructive Core `fetchLiveTvData()` (25s timeouts, failed calls NEVER wipe data!)
@@ -12056,7 +12056,7 @@ fetchLiveTvData = async function () {
 
   // Only throw on initial boot if ALL core tables failed completely
   if (!window._tvCoreDataLoaded80 && !Array.isArray(grpRows) && !Array.isArray(stRows) && !Array.isArray(cfgRows)) {
-    throw new Error("Sunucuya ulaşılamadı, tekrar deneniyor...");
+    throw new Error((typeof isBn87 === "function" && isBn87()) ? "সার্ভারের সাথে সংযোগ স্থাপন করা যাচ্ছে না, পুনরায় চেষ্টা করা হচ্ছে..." : "Unable to reach server, retrying automatically...");
   }
 
   if (Array.isArray(cfgRows) && cfgRows[0]) {
@@ -12139,7 +12139,7 @@ pollTvConfigFast78 = async function () {
     applyLightTvConfigRow80(rows[0]);
 
     const badge = $("tvLiveBadge");
-    if (badge) { badge.innerHTML = '<i class="tv-live-dot"></i> CANLI'; badge.classList.remove("is-offline"); }
+    if (badge) { badge.innerHTML = `<i class="tv-live-dot"></i> ${(typeof getActiveTvLang87 === "function" && getActiveTvLang87() === "bn") ? "লাইভ" : "LIVE"}`; badge.classList.remove("is-offline"); }
 
     if (!tvUnlocked) checkAccessKeyLock();
     const nextSig = getTvConfigSig54();
@@ -12249,7 +12249,7 @@ if (!IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist86 OPTION B: ⚡ GÜNÜN EN HIZLI GRUBU (RATA-RATA JAM SETOR TERCEPAT)
+// v=ist88 OPTION B: ⚡ GÜNÜN EN HIZLI GRUBU (RATA-RATA JAM SETOR TERCEPAT)
 // - Evaluates ALL non-holiday groups (Hafızlık & Hazırlık) that completed today
 //   with 0 Vermedi and >=1 Verdi (İzin / Hasta / 3 Aylık Kontrol tolerated).
 // - Picks the group with the LOWEST average Verdi time (`Ort. HH:MM`).
@@ -12328,7 +12328,7 @@ if (typeof resolveHudLeaderGroupId58 === "function") {
 
 
 // ============================================================================
-// v=ist86 DETERMINISTIC CROSS-DEVICE `KURTULDU` SYNC (HP === LAPTOP === TV BRO)
+// v=ist88 DETERMINISTIC CROSS-DEVICE `KURTULDU` SYNC (HP === LAPTOP === TV BRO)
 // 1) Derives today's freed students directly from attendance logs (`tvLogs` / `tvHzLogs`):
 //    Any student who entered today with an active >=2 consecutive `Vermedi` streak,
 //    gave `Verdi` today, and now has <3 weekly `Vermedi` (out of RedZone) is ALWAYS
@@ -12518,7 +12518,7 @@ getTvConfigSig54 = function () {
 
 
 // ============================================================================
-// v=ist86 ZERO-RELOAD LIVE MEDIA, PHOTO, GALLERY, HADIS & ROSTER WATCHER
+// v=ist88 ZERO-RELOAD LIVE MEDIA, PHOTO, GALLERY, HADIS & ROSTER WATCHER
 // Piggybacks on the existing 6-second 4KB poller (0 extra timers, 0 GPU load!)
 // ============================================================================
 let _tvInitialPhotoSyncDone83 = false;
@@ -12641,7 +12641,7 @@ applyLightTvConfigRow80 = function (row) {
   }
 };
 
-// v=ist86 FIX: Preserve server `rawTheme` separately from runtime Auto-Theme (`tvConfig.theme`)
+// v=ist88 FIX: Preserve server `rawTheme` separately from runtime Auto-Theme (`tvConfig.theme`)
 // so the 1-second clock resolver NEVER causes a false config-signature mismatch on the 6-second poller!
 DEFAULT_TV_CONFIG.rawTheme = DEFAULT_TV_CONFIG.theme;
 
@@ -12696,7 +12696,7 @@ getTvConfigSig54 = function () {
 
 
 // ============================================================================
-// v=ist86 HAFTA SONU GALA MASTER UPGRADE:
+// v=ist88 HAFTA SONU GALA MASTER UPGRADE:
 // 1) All 8 reliability fixes across HP, Laptop & TV Bro (Babak 0-5 + Audio + Video >5m + Ders Priority)
 // 2) Revisi 1: Dynamic 3-Column Broadcast Championship Scoreboard for Babak 1
 // 3) Revisi 2: Deluxe Nominee Plaques (with Hoca Portraits) + Live Scanner HUD + Decelerating Roulette
@@ -13152,7 +13152,7 @@ startHs74PodiumSuspenseReveal = function () {
       if (c.classList.contains("is-lit")) c.classList.add("is-locked");
     });
     if (scanTargetEl && scanPill) {
-      scanTargetEl.textContent = scanPill.getAttribute("data-lock-lbl") || "SONUÇ HAZIR!";
+      scanTargetEl.textContent = scanPill.getAttribute("data-lock-lbl") || ((typeof isBn87 === "function" && isBn87()) ? "ফলাফল প্রস্তুত!" : "LOCKED IN!");
     }
   }, lockMs));
 
@@ -13214,7 +13214,7 @@ showCurrentSlide = function (resetSub = true, useStinger = true) {
 
 
 // ============================================================================
-// v=ist86 SABAHIN İLKLERİ • EN HIZLI İLK 5 (POST-MORNING ROTATION + 2s GPU FLIP)
+// v=ist88 SABAHIN İLKLERİ • EN HIZLI İLK 5 (POST-MORNING ROTATION + 2s GPU FLIP)
 // 1) Appears in regular slide rotation IMMEDIATELY AFTER `morning` once the
 //    Sabahın İlkleri window has ended AND >= 5 students have given `Verdi` today!
 // 2) Ordered #1 -> #5 left-to-right with Gold/Crown (#1), Silver (#2), Bronze (#3)
@@ -13479,3 +13479,2763 @@ if (IS_DEMO_MODE) {
     demoJumpToSlide51("morning_top5");
   });
 }
+
+
+// ============================================================================
+// v=ist88 MASTER BILINGUAL TV ENGINE (ALTERNATING ENGLISH <-> BANGLA • ZERO TURKISH)
+// + SUB-SECOND REMOTE HP -> TV WEBSOCKET BROADCAST RECEIVER + ANTI-DROP POLLER
+// - Alternates 100% English <-> 100% Bangla per full tour (and every 45s in
+//   locked single-screen modes: Morning Live, Class in Session, Holiday, Prayer, Sleep).
+// - Exception honored: `5 Kelime` (`vocab`) & `Tahmin` (`vocab_quiz`) preserve
+//   Turkish words + Turkish example sentences + Bengali meanings for Turkish learning!
+// - 100% TV Bro GPU Safe (0 backdrop-filter: blur, 0 filter: blur, 0 drop-shadow).
+// ============================================================================
+
+// Remove Turkish from Hafta Sonu rotation -> strictly English <-> Bangla!
+HS74_LANG_ORDER.splice(0, HS74_LANG_ORDER.length, "en", "bn");
+DEFAULT_TV_CONFIG.tvLangMode = "auto";
+if (!TV_CONFIG_LIGHT_COLS_80.includes("enabled_slides")) {
+  // Already included in TV_CONFIG_LIGHT_COLS_80, safe guard
+}
+
+const MONTHS_EN_87 = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTHS_BN_87 = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+const DAYS_EN_87 = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const DAYS_BN_87 = ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"];
+const SHORT_DAYS_EN_87 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const SHORT_DAYS_BN_87 = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"];
+
+const HIJRI_MONTHS_EN_87 = ["Muharram", "Safar", "Rabi' al-Awwal", "Rabi' al-Thani", "Jumada al-Ula", "Jumada al-Akhirah", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhul Qa'dah", "Dhul Hijjah"];
+const HIJRI_MONTHS_BN_87 = ["মহররম", "সফর", "রবিউল আউয়াল", "রবিউস সানি", "জমাদিউল আউয়াল", "জমাদিউস সানি", "রজব", "শাবান", "রমজান", "শাওয়াল", "জিলকদ", "জিলহজ"];
+
+const THEME_LABELS_87 = {
+  en: {
+    gece: "Night / Lantern", kis: "Winter / Snow", yayla: "Misty Highlands",
+    yaz: "Summer & Plane Tree", gunesli: "Sunny Day", ilkbahar: "Spring Blossom", cuma: "Blessed Jumu'ah"
+  },
+  bn: {
+    gece: "রাতের ফানুস", kis: "শীত ও তুষার", yayla: "কুয়াশাচ্ছন্ন উপত্যকা",
+    yaz: "গ্রীষ্ম ও চিনার পাতা", gunesli: "রৌদ্রোজ্জ্বল দিন", ilkbahar: "বসন্তের ছোঁয়া", cuma: "জুমুআ মোবারক"
+  }
+};
+
+const TR_MONTH_LOOKUP_87 = {
+  "OCAK": 0, "ŞUBAT": 1, "SUBAT": 1, "MART": 2, "NİSAN": 3, "NISAN": 3,
+  "MAYIS": 4, "HAZİRAN": 5, "HAZIRAN": 5, "TEMMUZ": 6, "AĞUSTOS": 7, "AGUSTOS": 7,
+  "EYLÜL": 8, "EYLUL": 8, "EKİM": 9, "EKIM": 9, "KASIM": 10, "ARALIK": 11
+};
+const TR_SHORT_DAY_MAP_87 = {
+  "Paz": 0, "Pzt": 1, "Sal": 2, "Çar": 3, "Prş": 4, "Cum": 5, "Cmt": 6
+};
+
+const _origNormCfg87 = normalizeTvConfig;
+normalizeTvConfig = function (raw) {
+  const out = _origNormCfg87(raw);
+  const c = raw || {};
+  const en = (c.enabled_slides && typeof c.enabled_slides === "object") ? c.enabled_slides : {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  const lm = String(meta.tv_lang_mode || "auto").trim().toLowerCase();
+  out.tvLangMode = (lm === "en" || lm === "bn") ? lm : "auto";
+  return out;
+};
+
+const _origGetSig87 = getTvConfigSig54;
+getTvConfigSig54 = function () {
+  return _origGetSig87() + "|lang87:" + String(tvConfig.tvLangMode || "auto");
+};
+
+function isSingleLockedModeNow87() {
+  if (typeof isTvScreenSuspended79 === "function" && isTvScreenSuspended79()) return true;
+  const bdt = _origGetBdtNow87();
+  if (typeof isMorningWindowNow50 === "function" && isMorningWindowNow50(bdt)) return true;
+  if (typeof isDersActiveNow58 === "function" && isDersActiveNow58(bdt)) return true;
+  const k0 = (tvSlides && tvSlides[0]) || "";
+  if (tvSlides && tvSlides.length === 1 && (k0 === "holiday_day" || k0 === "ders_active" || k0 === "morning")) return true;
+  return false;
+}
+
+function getActiveTvLang87() {
+  if (IS_DEMO_MODE && (tvDemoHsLangPref74 === "en" || tvDemoHsLangPref74 === "bn")) {
+    return tvDemoHsLangPref74;
+  }
+  if (tvConfig && (tvConfig.tvLangMode === "en" || tvConfig.tvLangMode === "bn")) {
+    return tvConfig.tvLangMode;
+  }
+  const curFirst = (tvSlides && tvSlides[0]) || "";
+  if (curFirst.startsWith("hs_") && typeof getActiveHsLang74 === "function") {
+    const hl = getActiveHsLang74();
+    return hl === "bn" ? "bn" : "en";
+  }
+  if (isSingleLockedModeNow87()) {
+    return (Math.floor(Date.now() / 45000) % 2 === 0) ? "en" : "bn";
+  }
+  return (tvTourCount % 2 === 0) ? "en" : "bn";
+}
+
+function isBn87() { return getActiveTvLang87() === "bn"; }
+
+function trNevi87(neviLabel, lang) {
+  const bn = (lang || getActiveTvLang87()) === "bn";
+  const s = String(neviLabel || "").trim();
+  if (s === "Hafızlık B") return bn ? "হিফয বি" : "Hifz B";
+  if (s === "Hazırlık") return bn ? "নাযেরা (হাযিরলিক)" : "Nazera";
+  return bn ? "হিফয" : "Hifz";
+}
+
+function trStarMeta87(metaStr, lang) {
+  const bn = (lang || getActiveTvLang87()) === "bn";
+  return String(metaStr || "")
+    .replace(/\bHafız\b/g, bn ? "হাফেজ" : "Hafiz")
+    .replace(/(\d+)\.\s*Cüz/g, (_, n) => bn ? `${n} পারা` : `Juz ${n}`);
+}
+
+function trMonthNameUpper87(trUpper, lang) {
+  const bn = (lang || getActiveTvLang87()) === "bn";
+  const key = String(trUpper || "").trim().toUpperCase();
+  const idx = TR_MONTH_LOOKUP_87[key];
+  if (idx === undefined) return trUpper || "";
+  return bn ? MONTHS_BN_87[idx] : MONTHS_EN_87[idx].toUpperCase();
+}
+
+function trMissedDays87(arr, lang) {
+  const bn = (lang || getActiveTvLang87()) === "bn";
+  return (arr || []).map(d => {
+    const idx = TR_SHORT_DAY_MAP_87[d];
+    if (idx === undefined) return d;
+    return bn ? SHORT_DAYS_BN_87[idx] : SHORT_DAYS_EN_87[idx];
+  });
+}
+
+function trPrayerName87(rawName, lang) {
+  const bn = (lang || getActiveTvLang87()) === "bn";
+  const s = String(rawName || "").trim();
+  if (/Sabah/i.test(s)) return bn ? "ফজর নামাজ" : "Fajr Prayer";
+  if (/Öğlen|Oglen/i.test(s)) return bn ? "যোহর নামাজ" : "Dhuhr Prayer";
+  if (/İkindi|Ikindi/i.test(s)) return bn ? "আসর নামাজ" : "Asr Prayer";
+  if (/Akşam|Aksam/i.test(s)) return bn ? "মাগরিব নামাজ" : "Maghrib Prayer";
+  if (/Yatsı|Yatsi/i.test(s)) return bn ? "এশা নামাজ" : "Isha Prayer";
+  return bn ? "নামাজের সময়" : "Prayer Time";
+}
+
+function trClassTitle87(rawTitle, lang) {
+  const bn = (lang || getActiveTvLang87()) === "bn";
+  const s = String(rawTitle || "").trim();
+  const m = s.match(/^(\d+)\.\s*Ders Oturumu$/i);
+  if (m) return bn ? `${m[1]}নং দরস অধিবেশন` : `Class Session ${m[1]}`;
+  if (/^Türkçe Dersi$/i.test(s)) return bn ? "তুর্কি ভাষা ক্লাস" : "Turkish Language Class";
+  if (/^İlmihal Dersi$/i.test(s)) return bn ? "ইলমিহাল ও ফিকহ ক্লাস" : "Islamic Studies (Ilmihal)";
+  if (/^Kıraat Dersi$/i.test(s)) return bn ? "কিরাআত ও তাজবীদ ক্লাস" : "Qira'at & Tajweed Class";
+  if (/^Hafta Sonu Dersi$/i.test(s)) return bn ? "সাপ্তাহিক বিশেষ দরস" : "Weekend Special Class";
+  return s;
+}
+
+function trFastestTime87(rawTime, lang) {
+  const bn = (lang || getActiveTvLang87()) === "bn";
+  return String(rawTime || "").replace(/\bOrt\.\s*/gi, bn ? "গড় " : "Avg. ");
+}
+
+// Localize `getBdtNow().dateText` & `formatShortDateRange` dynamically
+let _inBdtLangResolve88 = false;
+const _origGetBdtNow87 = getBdtNow;
+getBdtNow = function () {
+  const b = _origGetBdtNow87();
+  let bn = (document.body?.getAttribute("data-tv-lang") === "bn");
+  if (!_inBdtLangResolve88 && typeof getActiveTvLang87 === "function") {
+    _inBdtLangResolve88 = true;
+    try { bn = (getActiveTvLang87() === "bn"); } catch (_) {}
+    _inBdtLangResolve88 = false;
+  }
+  b.dateText = bn
+    ? `${b.d} ${MONTHS_BN_87[b.m]} ${b.y} • ${DAYS_BN_87[b.dow]}`
+    : `${b.d} ${MONTHS_EN_87[b.m]} ${b.y} • ${DAYS_EN_87[b.dow]}`;
+  return b;
+};
+
+formatShortDateRange = function (s, e) {
+  const d1 = parseISO(s), d2 = parseISO(e);
+  const mArr = isBn87() ? MONTHS_BN_87 : MONTHS_EN_87;
+  return d1.getUTCMonth() === d2.getUTCMonth()
+    ? `${d1.getUTCDate()}–${d2.getUTCDate()} ${mArr[d1.getUTCMonth()]}`
+    : `${d1.getUTCDate()} ${mArr[d1.getUTCMonth()]} – ${d2.getUTCDate()} ${mArr[d2.getUTCMonth()]}`;
+};
+
+// Keep Static Shell Chrome (`tv.html`) synchronized with active `EN` or `BN`
+let _lastShellLang87 = "";
+function syncStaticTvShellLang87(force = false) {
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  if (document.body.getAttribute("data-tv-lang") !== lang) {
+    document.body.setAttribute("data-tv-lang", lang);
+    document.documentElement.lang = lang;
+  }
+  const th = normalizeSignatureTheme(tvConfig.theme);
+  const thMap = THEME_LABELS_87[lang] || THEME_LABELS_87.en;
+  if ($("tvThemeTag")) $("tvThemeTag").textContent = thMap[th] || thMap.gece;
+
+  const badge = $("tvLiveBadge");
+  if (badge) {
+    const isOff = badge.classList.contains("is-offline");
+    const wantTxt = isOff ? (bn ? "অপেক্ষমাণ" : "WAITING") : (bn ? "লাইভ" : "LIVE");
+    if (!badge.textContent.includes(wantTxt)) {
+      badge.innerHTML = `<i class="tv-live-dot"></i> ${wantTxt}`;
+    }
+  }
+
+  if (!force && _lastShellLang87 === lang) return;
+  _lastShellLang87 = lang;
+
+  if ($("tvBrandTitle87")) {
+    $("tvBrandTitle87").innerHTML = bn
+      ? `ঝিনাইদহ ফারুকিয়া <span>• লাইভ ট্র্যাকিং বোর্ড</span>`
+      : `JHENAIDAH FARUKIYE <span>• LIVE TRACKING BOARD</span>`;
+  }
+  setTextIfChanged73("tvSubMeta", bn
+    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist88"
+    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist88");
+  setTextIfChanged73("tvGuestWelcomeBadge", bn
+    ? "🎓 আমাদের মাদ্রাসায় স্বাগতম"
+    : "🎓 Welcome to Our Madrasah");
+  setTextIfChanged73("tvStripDersTag87", bn ? "দরস" : "CLASS");
+  setTextIfChanged73("tvStripNamazTag87", bn ? "নামাজ" : "PRAYER");
+  setTextIfChanged73("tvFooterTickerLbl87", bn ? "ঘোষণা" : "NOTICE");
+  setTextIfChanged73("tvBreakingPill", bn ? "লাইভ আপডেট" : "LIVE UPDATE");
+  setTextIfChanged73("tvNoticeKicker87", bn
+    ? "📢 বিশেষ ঘোষণা • ঝিনাইদহ ফারুকিয়া"
+    : "📢 SPECIAL ANNOUNCEMENT • JHENAIDAH FARUKIYE");
+  setTextIfChanged73("tvNamazKicker87", bn
+    ? "নামাজের সময় • জামাতে শরিক হোন"
+    : "PRAYER TIME • JOIN CONGREGATION");
+  setTextIfChanged73("tvNamazSub87", bn
+    ? "নামাজ মুমিনের মেরাজ • অনুগ্রহপূর্বক নীরবে কাতারবদ্ধ হোন"
+    : "Prayer is the believer's ascension • Please line up quietly for congregation");
+  setTextIfChanged73("tvSleepSub87", bn
+    ? "ঝিনাইদহ ফারুকিয়া • রাতের বিশ্রাম মোড (স্ক্রিন সুরক্ষা)"
+    : "Jhenaidah Farukiye • Night Rest Mode (Anti Burn-in)");
+}
+
+const _origApplyTheme87 = applyThemeAttributes;
+applyThemeAttributes = function () {
+  _origApplyTheme87();
+  syncStaticTvShellLang87(false);
+};
+
+// Localize Top Program & Prayer Strip (`updateProgramAndNamazStrip`)
+updateProgramAndNamazStrip = function () {
+  syncStaticTvShellLang87(false);
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const bdt = getBdtNow();
+  const strip = $("tvProgramStrip");
+  const st = computeDersScheduleState58(bdt);
+
+  let dersMode = "normal";
+  let dersMsg = st.isWeekend
+    ? (bn ? "সাপ্তাহিক বিরতি • উন্মুক্ত সময়সূচি" : "Weekend • Open Schedule")
+    : (bn ? "আজকের নির্ধারিত দরস সম্পন্ন হয়েছে" : "Today's scheduled classes completed");
+  if (st.activeSlot) {
+    dersMode = "active";
+    const remSec = Math.max(0, st.activeSlot.endSec - bdt.secs);
+    const cTitle = trClassTitle87(st.activeSlot.title, lang);
+    dersMsg = bn
+      ? `দরস চলছে: ${cTitle} • বিরতির বাকি ${fmtSec(remSec)}`
+      : `CLASS IN SESSION: ${cTitle} • Ends in ${fmtSec(remSec)}`;
+  } else if (st.nextSlot) {
+    const rem = Math.max(0, st.nextSlot.startSec - bdt.secs);
+    if (rem <= 600) dersMode = "soon";
+    const cTitle = trClassTitle87(st.nextSlot.title, lang);
+    dersMsg = bn
+      ? `পরবর্তী দরস: ${cTitle} • ${fmtSecHhMm(st.nextSlot.startSec)} • বাকি ${fmtSec(rem)}`
+      : `NEXT CLASS: ${cTitle} • ${fmtSecHhMm(st.nextSlot.startSec)} • in ${fmtSec(rem)}`;
+  }
+  setTextIfChanged73("tvDersText", dersMsg);
+  if (strip && strip.dataset.lastMode73 !== dersMode) {
+    strip.dataset.lastMode73 = dersMode;
+    strip.classList.toggle("is-soon", dersMode === "soon");
+    strip.classList.toggle("is-active", dersMode === "active");
+  }
+
+  const durSec = (Number(tvConfig.namazDurMin) || 15) * 60;
+  const namazList = st.isWeekend
+    ? calcJhenaidahWeekendPrayers(bdt.y, bdt.m + 1, bdt.d).map(n => ({ ...n, sec: parseHhMmToSec(n.time), endSec: parseHhMmToSec(n.time) + durSec }))
+    : getEffectiveWeekdayNamaz75();
+  namazList.sort((a, b) => a.sec - b.sec);
+  const curN = namazList.find(n => bdt.secs >= n.sec && bdt.secs < n.endSec);
+  const nextN = namazList.find(n => n.sec > bdt.secs) || namazList[0];
+  let namazMsg = "";
+  if (curN) {
+    const pName = trPrayerName87(curN.name, lang);
+    namazMsg = bn ? `জামাত চলছে: ${pName}` : `IN PROGRESS: ${pName}`;
+  } else if (nextN) {
+    const diff = nextN.sec > bdt.secs ? (nextN.sec - bdt.secs) : (86400 - bdt.secs + nextN.sec);
+    const pName = trPrayerName87(nextN.name, lang);
+    namazMsg = bn
+      ? `পরবর্তী নামাজ: ${pName} • ${nextN.time} • বাকি ${fmtSec(diff)}`
+      : `NEXT PRAYER: ${pName} • ${nextN.time} • in ${fmtSec(diff)}`;
+  }
+  setTextIfChanged73("tvNamazText", namazMsg);
+
+  const wantDayScrim = bdt.mins >= 660 && bdt.mins < 1080;
+  if (document.body.classList.contains("is-daytime-scrim") !== wantDayScrim) {
+    document.body.classList.toggle("is-daytime-scrim", wantDayScrim);
+  }
+  const nextTh = resolveAutoTheme(bdt);
+  if (tvConfig.theme !== nextTh) {
+    tvConfig.theme = nextTh;
+    applyThemeAttributes();
+  }
+};
+
+// Localize Footer Ticker Segments (`buildDuyuruSegments78`)
+buildDuyuruSegments78 = function (an) {
+  const tc = tvConfig.tickerCfg || DEFAULT_TV_CONFIG.tickerCfg;
+  if (tc.enabled === false) return [];
+  const bn = isBn87();
+  const items = [];
+  const sn = tvConfig.specialNotice;
+  if (sn && sn.active && String(sn.message || "").trim() && (!sn.expiresAt || Date.now() < Number(sn.expiresAt))) {
+    items.push(`📢 ${sn.title ? `${sn.title}: ` : ""}${String(sn.message).trim()}`);
+  }
+  if (tvConfig.tickerText && String(tvConfig.tickerText).trim()) {
+    String(tvConfig.tickerText).split(/\r?\n|\s*\|\s*/).map(s => s.trim()).filter(Boolean).forEach(s => {
+      items.push(`✨ ${s}`);
+    });
+  }
+  if (tc.includeManevi !== false && an && an.manevi) {
+    const m = an.manevi;
+    const rawMevzu = (m.mevzu === "Haftalık Manevi Sohbet" || m.mevzu === "İtaat, Teslimiyet ve Büyüklere Muhabbetin Ehemmiyeti")
+      ? (m.mevzu === "Haftalık Manevi Sohbet"
+          ? (bn ? "সাপ্তাহিক তরবিয়তি বয়ান" : "Weekly Spiritual Discourse")
+          : (bn ? "আনুগত্য, আত্মসমর্পণ ও বড়দের প্রতি শ্রদ্ধার গুরুত্ব" : "Obedience, Sincerity & Reverence for Elders"))
+      : m.mevzu;
+    if (rawMevzu) items.push(bn ? `🎙️ বুধবারের তরবিয়তি বয়ান: ${rawMevzu} (${m.sohbetHoca || "উস্তায"})` : `🎙️ Wednesday Spiritual Talk: ${rawMevzu} (${m.sohbetHoca || "Ustadz"})`);
+    if (m.saliHoca) items.push(bn ? `📖 মঙ্গলবার কুরআন তিলাওয়াত: ${m.saliHoca}` : `📖 Tuesday Qur'an Recitation: ${m.saliHoca}`);
+    if (m.burdeHoca) items.push(bn ? `🕌 বৃহস্পতিবার কাসিদাতুল বুরদাহ: ${m.burdeHoca}` : `🕌 Thursday Qasidah Burdah: ${m.burdeHoca}`);
+    if (m.cumaStudent) {
+      const cName = m.cumaStudent === "Görevli Talebe" ? (bn ? "মনোনীত ছাত্র" : "Assigned Student") : m.cumaStudent;
+      items.push(bn ? `🌙 শুক্রবার কুরআন তিলাওয়াত: ${cName}` : `🌙 Friday Qur'an Recitation: ${cName}`);
+    }
+  }
+  if (tc.includeDaily !== false && an) {
+    const hafV = Number(an.haf?.verdi) || 0;
+    const hafT = Number(an.haf?.activeTarget ?? an.haf?.total) || (tvStudents || []).length;
+    const hzV = Number(an.hz?.verdi) || 0;
+    const hzT = Number(an.hz?.activeTarget ?? an.hz?.total) || (tvHzStudents || []).length;
+    if (hafT > 0 || hzT > 0) {
+      items.push(bn
+        ? `📊 আজকের অগ্রগতি — হিফয: ${hafV}/${hafT}${hzT > 0 ? ` • নাযেরা: ${hzV}/${hzT}` : ""}`
+        : `📊 Today's Progress — Hifz: ${hafV}/${hafT}${hzT > 0 ? ` • Nazera: ${hzV}/${hzT}` : ""}`);
+    }
+  }
+  if (!items.length) items.push(bn ? "✨ ঝিনাইদহ ফারুকিয়া • লাইভ ট্র্যাকিং বোর্ড" : "✨ Jhenaidah Farukiye • Live Tracking Board");
+  return items;
+};
+
+// Localize Breaking News Flashes (`showBreakingNews`)
+const _origShowBreaking87 = showBreakingNews;
+showBreakingNews = function (msg, isConfetti = false, pillText = "") {
+  const bn = isBn87();
+  let m = String(msg || "");
+  let p = String(pillText || "");
+
+  m = m
+    .replace(/Grubu yoklamasını kaydetti/g, bn ? "গ্রুপের হাজিরা সম্পন্ন হয়েছে" : "Group attendance recorded")
+    .replace(/Tam Kadro!/g, bn ? "শতভাগ উপস্থিত!" : "100% Complete!")
+    .replace(/(\d+)\s*Vermedi/g, (_, n) => bn ? `${n} জন বাকি` : `${n} Pending`)
+    .replace(/Maşallah!\s*(.+?)\s*#(\d+)\s*olarak dersini verdi/g, (_, nm, rk) => bn ? `মাশাআল্লাহ! ${nm} #${rk} হিসেবে সবক সম্পন্ন করেছে` : `MashaAllah! ${nm} completed recitation at #${rk}`)
+    .replace(/Maşallah!/g, bn ? "মাশাআল্লাহ!" : "MashaAllah!")
+    .replace(/(\d+)\.\s*Cüz'e Geçti!/g, (_, j) => bn ? `${j} নং পারায় উন্নীত হয়েছে!` : `Advanced to Juz ${j}!`);
+
+  if (!p || /CANLI KAYIT/i.test(p)) p = bn ? "লাইভ আপডেট" : "LIVE UPDATE";
+  else if (/SABAH PODYUMU/i.test(p)) p = bn ? "🌅 ভোরের পডিয়াম" : "🌅 EARLY BIRDS";
+  else if (/CÜZ|KUTLAMA/i.test(p)) p = bn ? "🎉 পারা উদযাপন" : "🎉 JUZ MILESTONE";
+
+  return _origShowBreaking87(m, isConfetti, p);
+};
+
+// Localize Hijri Bundle (`getHijriBundle50`) + Overlays (`updateIst50OverlaysAndModes`)
+getHijriBundle50 = function (bdt) {
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const hMonths = bn ? HIJRI_MONTHS_BN_87 : HIJRI_MONTHS_EN_87;
+  const gMonths = bn ? MONTHS_BN_87 : MONTHS_EN_87;
+
+  const off = Number(tvConfig.hijriOffset) || 0;
+  const todayJd = gregToJd50(bdt.y, bdt.m + 1, bdt.d) + off;
+  const { hy, hm, hd } = jdToHijri50(todayJd);
+
+  const jdToLocGreg = (jd) => {
+    const z = jd;
+    const alpha = Math.floor((z - 1867216.25) / 36524.25);
+    const A = z + 1 + alpha - Math.floor(alpha / 4);
+    const B = A + 1524;
+    const C = Math.floor((B - 122.1) / 365.25);
+    const D = Math.floor(365.25 * C);
+    const E = Math.floor((B - D) / 30.6001);
+    const day = B - D - Math.floor(30.6001 * E);
+    const month = E < 14 ? E - 1 : E - 13;
+    const year = month > 2 ? C - 4716 : C - 4715;
+    return `${day} ${gMonths[Math.max(0, Math.min(11, month - 1))]} ${year}`;
+  };
+
+  function nextHijriEvent(titleEn, titleBn, targetM, targetD) {
+    let ty = hy;
+    let tjd = hijriToJd50(ty, targetM, targetD);
+    if (tjd < todayJd) { ty++; tjd = hijriToJd50(ty, targetM, targetD); }
+    const days = Math.max(0, tjd - todayJd);
+    return {
+      title: bn ? titleBn : titleEn,
+      days,
+      hijriLabel: `${targetD} ${hMonths[targetM - 1]} ${ty}`,
+      gregLabel: jdToLocGreg(tjd - off)
+    };
+  }
+
+  const ramazan = hm === 9
+    ? {
+        title: bn ? "পবিত্র মাহে রমজান" : "HOLY RAMADAN",
+        days: 0,
+        inMonth: true,
+        hijriLabel: bn ? `${hd}তম দিন • বরকতময় মাস` : `Day ${hd} • Blessed Month`,
+        gregLabel: bn ? `ঈদের বাকি ${Math.max(0, 30 - hd)} দিন` : `${Math.max(0, 30 - hd)} days to Eid`
+      }
+    : nextHijriEvent("HOLY RAMADAN", "পবিত্র মাহে রমজান", 9, 1);
+
+  const kandils = [
+    nextHijriEvent("LAYLAT AL-RAGHAIB", "লাইলাতুল রাগাইব", 7, 4),
+    nextHijriEvent("SHAB-E-MIRAJ", "পবিত্র শবে মেরাজ", 7, 27),
+    nextHijriEvent("SHAB-E-BARAT", "পবিত্র শবে বরাত", 8, 15),
+    nextHijriEvent("LAYLAT AL-QADR", "পবিত্র লাইলাতুল কদর", 9, 27),
+    nextHijriEvent("EID-E-MILADUNNABI", "পবিত্র ঈদে মিলাদুন্নবী", 3, 12)
+  ].sort((a, b) => a.days - b.days);
+
+  const kurban = nextHijriEvent("EID-UL-ADHA", "পবিত্র ঈদুল আযহা", 12, 10);
+
+  return {
+    hy, hm, hd,
+    trText: `${hd} ${hMonths[hm - 1] || ""} ${hy}`,
+    arText: `${toArNum50(hd)} ${HIJRI_MONTHS_AR[hm - 1] || ""} ${toArNum50(hy)}`,
+    monthName: hMonths[hm - 1] || "",
+    ramazan, kandil: kandils[0], kurban
+  };
+};
+
+// Localize Overlays & 45-second single-screen language auto-alternation!
+let _lastSingleModeLang87 = "";
+const _origOverlays87 = updateIst50OverlaysAndModes;
+updateIst50OverlaysAndModes = function () {
+  syncStaticTvShellLang87(false);
+  _origOverlays87();
+
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const bdt = getBdtNow();
+
+  // Translate Namaz Overlay dynamic prayer name
+  const nmzOv = $("tvNamazOverlay");
+  if (nmzOv && !nmzOv.classList.contains("hidden") && $("tvNamazOverlayName")) {
+    const curRaw = $("tvNamazOverlayName").textContent || "";
+    $("tvNamazOverlayName").textContent = trPrayerName87(curRaw, lang);
+  }
+
+  // Translate Notice Overlay fallback title & auto-close timer
+  const notOv = $("tvNoticeOverlay");
+  if (notOv && !notOv.classList.contains("hidden")) {
+    const sn = tvConfig.specialNotice;
+    if ($("tvNoticeTitle") && (!sn || !sn.title)) {
+      $("tvNoticeTitle").textContent = bn ? "বিশেষ ঘোষণা" : "Important Announcement";
+    }
+    if ($("tvNoticeBody") && tvDemoForceNotice50 && (!sn || !sn.message)) {
+      $("tvNoticeBody").textContent = bn
+        ? "আজ বিকাল ৩:০০টায় সাধারণ পরিচ্ছন্নতা ও পরিদর্শন অনুষ্ঠিত হবে।"
+        : "General inspection and cleanliness check will take place today at 15:00.";
+    }
+    if ($("tvNoticeTimer") && sn && sn.expiresAt) {
+      const remM = Math.max(1, Math.ceil((Number(sn.expiresAt) - Date.now()) / 60000));
+      $("tvNoticeTimer").textContent = bn ? `স্বয়ংক্রিয়ভাবে বন্ধ হবে ~${remM} মিনিটে` : `Auto-closes in ~${remM} min`;
+    }
+  }
+
+  // Translate Sleep Overlay date & status line
+  const slpOv = $("tvSleepOverlay");
+  if (slpOv && !slpOv.classList.contains("hidden")) {
+    const hb = getHijriBundle50(bdt);
+    if ($("tvSleepDate")) $("tvSleepDate").textContent = `${bdt.dateText} • ${hb.trText}`;
+    if ($("tvSleepStatusLine79")) {
+      const isOff = $("tvLiveBadge")?.classList.contains("is-offline");
+      const ov = tvConfig.sleepOverride;
+      const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
+        ? (bn ? "রিমোট লক" : "Remote Active")
+        : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
+      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist88 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
+    }
+  }
+
+  // Smooth 45-second EN <-> BN refresh when locked on a single active slide (Morning / Ders / Holiday)
+  if (tvUnlocked && !isTvScreenSuspended79() && isSingleLockedModeNow87()) {
+    if (_lastSingleModeLang87 && _lastSingleModeLang87 !== lang) {
+      _lastSingleModeLang87 = lang;
+      syncStaticTvShellLang87(true);
+      showCurrentSlide(false, false);
+    } else {
+      _lastSingleModeLang87 = lang;
+    }
+  } else {
+    _lastSingleModeLang87 = lang;
+  }
+};
+
+
+// --- BILINGUAL BADGE, RACE, REDZONE & DERS DICTIONARIES ---
+getBadge = function (item, isWeekly = false) {
+  const bn = isBn87();
+  if (item.streak >= 4) return { cls: "sev-emg", emg: true, text: bn ? `জরুরি • টানা ${item.streak} দিন` : `URGENT • ${item.streak} DAYS` };
+  if (item.weeklyVermedi >= 4) return { cls: "sev-emg", emg: true, text: bn ? `জরুরি • সপ্তাহে ${item.weeklyVermedi} বার` : `URGENT • ${item.weeklyVermedi}x WEEK` };
+  if (item.streak === 3) return { cls: "sev-high", emg: false, text: bn ? "টানা ৩ দিন বাকি" : "3 DAYS IN A ROW" };
+  if (item.weeklyVermedi === 3) return { cls: "sev-high", emg: false, text: bn ? "এই সপ্তাহে ৩ বার" : "THIS WEEK 3x" };
+  if (item.streak === 2) return { cls: "sev-high", emg: false, text: bn ? "টানা ২ দিন বাকি" : "2 DAYS IN A ROW" };
+  if (item.weeklyVermedi === 2) return { cls: "sev-med", emg: false, text: bn ? "এই সপ্তাহে ২ বার" : "THIS WEEK 2x" };
+  if (isWeekly) return { cls: "sev-med", emg: false, text: bn ? "এই সপ্তাহে ১ বার" : "THIS WEEK 1x" };
+  return { cls: "sev-med", emg: false, text: bn ? "আজ বাকি" : "PENDING TODAY" };
+};
+
+getComicBubbleForRacer = function (racers, i) {
+  const bn = isBn87();
+  const r = racers[i];
+  if (i === 0) return { cls: "is-leader", text: r.pct >= 100 ? (bn ? "🏆 চ্যাম্পিয়ন!" : "🏆 CHAMPION!") : (bn ? "👑 শীর্ষে" : "👑 LEADER"), turbo: false };
+  const gapAbove = Math.max(0, racers[i - 1].pct - r.pct);
+  if (gapAbove <= 3 && r.pct > 0) return { cls: "is-fire", text: bn ? "🔥 দারুণ গতি!" : "🔥 CLOSING IN!", turbo: true };
+  if (i === racers.length - 1 && racers.length >= 3 && r.pct < 90) return { cls: "is-funny", text: bn ? "😅 এগিয়ে চলো!" : "😅 KEEP PUSHING!", turbo: false };
+  return { cls: "", text: i % 2 === 1 ? (bn ? "🚀 ধাওয়া করছে" : "🚀 CHASING") : (bn ? "💨 পূর্ণ গতিতে" : "💨 FULL SPEED"), turbo: false };
+};
+
+const RACE_META_87 = {
+  en: {
+    f1:     { title: "WEEKLY GROUP RACE • FORMULA 1",    stinger: "FORMULA 1 • CIRCUIT", finish: "100% FINISH",  vehCls: "" },
+    motogp: { title: "WEEKLY GROUP RACE • MOTOGP",       stinger: "MOTOGP • CIRCUIT",    finish: "100% FINISH",  vehCls: "is-moto" },
+    rocket: { title: "WEEKLY GROUP RACE • SPACE RACE",   stinger: "SPACE RACE",          finish: "100% LUNAR GATE", vehCls: "is-rocket" },
+    train:  { title: "WEEKLY GROUP RACE • BULLET TRAIN", stinger: "EXPRESS TRAIN",       finish: "100% STATION", vehCls: "is-train" },
+    horse:  { title: "WEEKLY GROUP RACE • CAVALRY",      stinger: "ROYAL CAVALRY",       finish: "100% VICTORY", vehCls: "is-horse" },
+    boat:   { title: "WEEKLY GROUP RACE • REGATTA",      stinger: "BOSPHORUS REGATTA",   finish: "100% HARBOR",  vehCls: "is-boat" }
+  },
+  bn: {
+    f1:     { title: "সাপ্তাহিক গ্রুপ রেস • ফর্মুলা ওয়ান", stinger: "ফর্মুলা ওয়ান • ট্র্যাক", finish: "১০০% ফিনিশ", vehCls: "" },
+    motogp: { title: "সাপ্তাহিক গ্রুপ রেস • মোটোজিপি",     stinger: "মোটোজিপি • ট্র্যাক",    finish: "১০০% ফিনিশ", vehCls: "is-moto" },
+    rocket: { title: "সাপ্তাহিক গ্রুপ রেস • মহাকাশ অভিযান", stinger: "মহাকাশ রেস",           finish: "১০০% গন্তব্য", vehCls: "is-rocket" },
+    train:  { title: "সাপ্তাহিক গ্রুপ রেস • বুলেট ট্রেন",   stinger: "দ্রুতগামী ট্রেন",       finish: "১০০% স্টেশন", vehCls: "is-train" },
+    horse:  { title: "সাপ্তাহিক গ্রুপ রেস • অশ্বারোহী দল",  stinger: "অশ্বারোহী রেস",         finish: "১০০% বিজয়",  vehCls: "is-horse" },
+    boat:   { title: "সাপ্তাহিক গ্রুপ রেস • নৌকা বাইচ",     stinger: "নৌকা বাইচ",            finish: "১০০% বন্দর",  vehCls: "is-boat" }
+  }
+};
+
+const RED_CONCEPT_META_87 = {
+  en: {
+    storm:   { s1Title: "RED ZONE • PRIORITY ALERT",   s1Stamp: "ALERT",       s2Title: "RED ZONE • HIGH PRIORITY",    s2Stamp: "PRIORITY",      stinger1: "ALERT • RED ZONE",       stinger2: "RED ZONE • PRIORITY" },
+    radar:   { s1Title: "CODE RED • RADAR LOCK",       s1Stamp: "ON RADAR",    s2Title: "CODE RED • ACTIVE TRACKING",  s2Stamp: "TRACKED",       stinger1: "RADAR TRACKING",         stinger2: "CODE RED • RADAR" },
+    dossier: { s1Title: "SPECIAL FOLLOW-UP FILE",      s1Stamp: "CASE OPEN",   s2Title: "PRIORITY CASE • FOLLOW-UP",   s2Stamp: "URGENT FILE",   stinger1: "FOLLOW-UP DOSSIER",      stinger2: "PRIORITY CASE" },
+    lava:    { s1Title: "CRITICAL LINE",               s1Stamp: "CRITICAL",    s2Title: "DANGER ZONE • HOT SEAT",      s2Stamp: "HOT SEAT",      stinger1: "CRITICAL LINE",          stinger2: "HOT SEAT ALERT" },
+    pitstop: { s1Title: "PIT STOP • MAKE-UP NEEDED",   s1Stamp: "PIT STOP",    s2Title: "RECOVERY LANE • CATCH UP",    s2Stamp: "CATCH UP",      stinger1: "PIT STOP • RECOVERY",    stinger2: "RECOVERY LANE" },
+    classic: { s1Title: "PENDING RECITATIONS TODAY",   s1Stamp: "",            s2Title: "DAILY FOLLOW-UP ROSTER",      s2Stamp: "",              stinger1: "DAILY FOLLOW-UP",        stinger2: "DAILY FOLLOW-UP" }
+  },
+  bn: {
+    storm:   { s1Title: "রেড জোন • বিশেষ সতর্কতা",      s1Stamp: "সতর্কতা",      s2Title: "রেড জোন • জরুরি তদারকি",      s2Stamp: "জরুরি",        stinger1: "সতর্কতা • রেড জোন",      stinger2: "রেড জোন • তদারকি" },
+    radar:   { s1Title: "কোড রেড • রাডার পর্যবেক্ষণ",    s1Stamp: "রাডারে",       s2Title: "কোড রেড • সক্রিয় তদারকি",     s2Stamp: "পর্যবেক্ষণে",   stinger1: "রাডার পর্যবেক্ষণ",       stinger2: "কোড রেড • রাডার" },
+    dossier: { s1Title: "বিশেষ তদারকি নথি",             s1Stamp: "নথিভুক্ত",     s2Title: "অগ্রাধিকার ফলো-আপ তালিকা",    s2Stamp: "বিশেষ নথি",    stinger1: "তদারকি নথি",             stinger2: "বিশেষ ফলো-আপ" },
+    lava:    { s1Title: "জরুরি সতর্ক সীমা",             s1Stamp: "গুরুতর",       s2Title: "সতর্ক জোন • বিশেষ মনোযোগ",    s2Stamp: "সতর্কতা",      stinger1: "জরুরি সতর্ক সীমা",       stinger2: "বিশেষ সতর্কতা" },
+    pitstop: { s1Title: "পিট স্টপ • ঘাটতি পূরণ",         s1Stamp: "পিট স্টপ",    s2Title: "ঘাটতি পূরণ ও প্রত্যাবর্তন",     s2Stamp: "প্রত্যাবর্তন",  stinger1: "পিট স্টপ • প্রস্তুতি",   stinger2: "ঘাটতি পূরণ" },
+    classic: { s1Title: "আজ যাদের সবক বাকি রয়েছে",      s1Stamp: "",            s2Title: "দৈনিক ফলো-আপ তালিকা",          s2Stamp: "",             stinger1: "দৈনিক ফলো-আপ",          stinger2: "দৈনিক ফলো-আপ" }
+  }
+};
+
+const DERS_THEME_META_87 = {
+  en: {
+    santri:    { label: "🕌 MADRASAH SCHOLARS • FOCUS MODE",   motto: "Let us preserve calmness • Every verse memorized with sincerity illuminates the heart." },
+    cyber:     { label: "🤖 CYBER GUARDIAN • DEEP FOCUS",      motto: "Please maintain silence • Full concentration for Hifz and revision!" },
+    goku:      { label: "⚡ MAXIMUM ENERGY • STUDY FOCUS",      motto: "Steady effort reaches every goal • Please focus quietly on your lesson." },
+    gojo:      { label: "🔮 INFINITE CONCENTRATION",            motto: "Gather your focus and engrave every verse in your heart • Class is in session." },
+    natsu:     { label: "🔥 PASSION & CALM DETERMINATION",      motto: "Work with warm dedication and memorize with a clear, peaceful mind." },
+    naruto:    { label: "🦊 NEVER GIVE UP • STEADY REVISION",   motto: "Patience and daily repetition are the keys to strong Hifz." },
+    spongebob: { label: "🧽 JOYFUL LEARNING SESSION",           motto: "Open your Mushaf and read attentively • Blessed study time in progress!" },
+    tanjiro:   { label: "⚔️ FULL BREATH CONCENTRATION",         motto: "Take a calm breath and immerse yourself in recitation • Class in full swing." },
+    luffy:     { label: "🏴‍☠️ JOURNEY TO EXCELLENCE",            motto: "High goals require daily discipline • Let us continue our lesson quietly." }
+  },
+  bn: {
+    santri:    { label: "🕌 মাদ্রাসা শিক্ষার্থী • একাগ্রতা মোড", motto: "নীরবতা বজায় রাখুন • ইখলাসের সাথে মুখস্থ করা প্রতিটি আয়াত হৃদয় আলোকিত করে।" },
+    cyber:     { label: "🤖 সাইবার গার্ডিয়ান • পূর্ণ মনোযোগ",   motto: "অনুগ্রহপূর্বক নীরবতা বজায় রাখুন • পূর্ণ মনোযোগে হিফয ও দোহর করার সময়!" },
+    goku:      { label: "⚡ সর্বোচ্চ উদ্যম • দরসে মনোযোগ",       motto: "নিয়মিত পরিশ্রমেই সাফল্য আসে • শান্তভাবে নিজের সবকে মনোযোগ দিন।" },
+    gojo:      { label: "🔮 গভীর একাগ্রতা ও মনোযোগ",            motto: "মনোযোগ স্থির রাখুন, প্রতিটি আয়াত হৃদয়ে গেঁথে নিন • দরস চলছে।" },
+    natsu:     { label: "🔥 অদম্য উৎসাহ ও স্থির মস্তিষ্ক",       motto: "উদ্যমের সাথে চেষ্টা করুন এবং প্রশান্ত মনে সবক মুখস্থ করুন।" },
+    naruto:    { label: "🦊 ধৈর্য ও নিয়মিত তিলাওয়াত",           motto: "ধৈর্য এবং বারবার দোহর করাই মজবুত হিফযের মূল চাবিকাঠি।" },
+    spongebob: { label: "🧽 আনন্দময় ইলম শিক্ষার প্রহর",         motto: "কিতাব খুলুন এবং মনোযোগ দিয়ে পড়ুন • এখন ফলপ্রসূ দরস ও মুখস্থের সময়!" },
+    tanjiro:   { label: "⚔️ প্রশান্ত শ্বাস ও পূর্ণ মনোযোগ",       motto: "স্থির মনে নিজ তিলাওয়াত ও হিফযে মগ্ন হোন • দরস পুরোদমে চলছে।" },
+    luffy:     { label: "🏴‍☠️ সাফল্যের পথে অবিচল যাত্রা",          motto: "বড় লক্ষ্য অর্জনে চাই নিয়মিত শৃঙ্খলা • নীরবে দরস চালিয়ে যান।" }
+  }
+};
+
+
+// --- BILINGUAL OVERRIDES FOR ALL 18 SLIDES ---
+
+// 1) SLIDE 1: 3D TELEMETRY HUD (`renderTodayHudSlide56`)
+renderTodayHudSlide56 = function (an, subPage) {
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const baseDur = (tvConfig.slideSec || 16) * 1000;
+  const totalGrps = an.groupStatuses.length;
+  const totalPages = totalGrps <= 6 ? 1 : Math.ceil(totalGrps / 6);
+  const perPage = totalPages === 1 ? Math.max(1, totalGrps) : Math.ceil(totalGrps / totalPages);
+  const curPage = subPage % totalPages;
+  const slice = an.groupStatuses.slice(curPage * perPage, (curPage + 1) * perPage);
+  const restFooter = an.groupStatuses.filter(g => !slice.includes(g));
+  const isDense56 = slice.length >= 5;
+  const leaderGroupId = resolveHudLeaderGroupId58(an);
+
+  let hafAV = 0, hafAT = 0, hafBV = 0, hafBT = 0;
+  an.groupStatuses.forEach(g => {
+    if (g.isHz) return;
+    if (g.neviLabel === "Hafızlık B") { hafBV += g.verdi; hafBT += g.total; }
+    else { hafAV += g.verdi; hafAT += g.total; }
+  });
+  const hafTotAct = an.haf.verdi + an.haf.vermedi;
+  const hzTotAct = an.hz.verdi + an.hz.vermedi;
+  const hafAPct = hafAT > 0 ? Math.round((hafAV / hafAT) * 100) : 0;
+  const hafBPct = hafBT > 0 ? Math.round((hafBV / hafBT) * 100) : 0;
+  const hafMissPct = hafTotAct > 0 ? Math.round((an.haf.vermedi / hafTotAct) * 100) : 0;
+  const hzVerdiPct = hzTotAct > 0 ? Math.round((an.hz.verdi / hzTotAct) * 100) : 0;
+  const hzMissPct = hzTotAct > 0 ? Math.round((an.hz.vermedi / hzTotAct) * 100) : 0;
+  const hzIzinPct = (hzTotAct + an.hz.izin) > 0 ? Math.round((an.hz.izin / (hzTotAct + an.hz.izin)) * 100) : 0;
+  const gearSvg = `<svg class="tv-hud-gear" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z"/></svg>`;
+
+  const sigText = an.isWeekendFallback
+    ? (bn ? `সাপ্তাহিক সারসংক্ষেপ • সর্বশেষ কার্যদিবস (${totalGrps}টি গ্রুপ)` : `WEEKEND SUMMARY • LATEST CLASS DAY (${totalGrps} GROUPS)`)
+    : (an.allGroupsDone
+        ? (bn ? `সকল হাজিরা সম্পন্ন • ${totalGrps}টি গ্রুপ` : `ALL ATTENDANCE COMPLETE • ${totalGrps} GROUPS`)
+        : (bn ? `লাইভ সিগন্যাল • ${an.waitingGroups.length}টি গ্রুপ অপেক্ষমাণ` : `SIGNAL ACTIVE • ${an.waitingGroups.length} GROUPS PENDING`));
+
+  const verdiCenterLbl = bn ? "সম্পন্ন" : "DONE";
+
+  return {
+    totalPages, durMs: baseDur, slideMode: "normal", confetti: false, redzone: false,
+    stinger: bn ? "লাইভ টেলিমেট্রি" : "LIVE 3D TELEMETRY",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-hud-head">
+        <div class="tv-hud-title-box">
+          ${gearSvg}
+          <div>
+            <div class="tv-hud-title-main">${bn ? "আজকের লাইভ সবক পরিস্থিতি" : "TODAY'S LIVE RECITATION STATUS"} <span>• ${bn ? `স্লাইড ${tvSlideIdx + 1}/${tvSlides.length || 1}` : `SLIDE ${tvSlideIdx + 1}/${tvSlides.length || 1}`}</span></div>
+            <div class="tv-hud-title-sub">${bn ? "মাদ্রাসার সার্বিক অগ্রগতি • রিয়েল-টাইম ৩ডি টেলিমেট্রি" : "MADRASAH OVERVIEW • REAL-TIME 3D TELEMETRY STREAM"}</div>
+          </div>
+        </div>
+        <div class="tv-hud-sig-pill">
+          <span class="tv-hud-sig-dot"></span>
+          <span>${esc(sigText)}</span>
+        </div>
+      </div>
+
+      <div class="tv-hud-grid is-59">
+        <div class="tv-hud-left">
+          <div class="tv-hud-panel is-59 tv-stagger" style="--d:0ms;">
+            <span class="tv-hud-scanline" aria-hidden="true"></span>
+            <span class="tv-hud-brk tl"></span><span class="tv-hud-brk tr"></span><span class="tv-hud-brk bl"></span><span class="tv-hud-brk br"></span>
+            <div class="tv-hud-panel-bar">
+              <div class="tv-hud-panel-title">${bn ? "হিফয ও হিফয বি বিভাগ" : "HIFZ &amp; HIFZ B DEPARTMENT"} <span>• %${an.haf.pct}</span></div>
+              <span class="tv-hud-panel-tag">${bn ? "টেলিমেট্রি // হিফয" : "TELEMETRY // HIFZ"}</span>
+            </div>
+            <div class="tv-hud-gauge-body">
+              ${buildGyro3dHtml57(an.haf.pct, "hudHafGrad59", "#fef08a", "#eab308", verdiCenterLbl, `${an.haf.verdi}/${hafTotAct || 0}`, false)}
+              <div class="tv-hud-metrics">
+                ${buildHudMetricRow59(bn ? "হিফয" : "Hifz", `${hafAV}/${hafAT} (%${hafAPct})`, hafAPct, "is-ok")}
+                ${buildHudMetricRow59(bn ? "হিফয বি" : "Hifz B", `${hafBV}/${hafBT} (%${hafBPct})`, hafBPct, "is-gold")}
+                ${buildHudMetricRow59(bn ? "বাকি / ছুটি" : "Pending / Leave", `${an.haf.vermedi} / ${an.haf.izin}`, Math.max(an.haf.vermedi > 0 ? 18 : 0, hafMissPct), an.haf.vermedi > 0 ? "is-bad" : "is-ok")}
+              </div>
+            </div>
+          </div>
+
+          <div class="tv-hud-panel is-59 tv-stagger" style="--d:120ms;">
+            <span class="tv-hud-scanline" aria-hidden="true"></span>
+            <span class="tv-hud-brk tl"></span><span class="tv-hud-brk tr"></span><span class="tv-hud-brk bl"></span><span class="tv-hud-brk br"></span>
+            <div class="tv-hud-panel-bar">
+              <div class="tv-hud-panel-title">${bn ? "নাযেরা (হাযিরলিক) বিভাগ" : "NAZERA (PREP) RECITATION"} <span>• %${an.hz.pct}</span></div>
+              <span class="tv-hud-panel-tag">${bn ? "টেলিমেট্রি // নাযেরা" : "TELEMETRY // NAZERA"}</span>
+            </div>
+            <div class="tv-hud-gauge-body">
+              ${buildGyro3dHtml57(an.hz.pct, "hudHzGrad59", "#a7f3d0", "#10b981", verdiCenterLbl, `${an.hz.verdi}/${hzTotAct || 0}`, true)}
+              <div class="tv-hud-metrics">
+                ${buildHudMetricRow59(bn ? "সম্পন্ন" : "Completed", bn ? `${an.hz.verdi} জন (%${hzVerdiPct})` : `${an.hz.verdi} Students (%${hzVerdiPct})`, hzVerdiPct, "is-ok")}
+                ${buildHudMetricRow59(bn ? "বাকি" : "Pending", bn ? `${an.hz.vermedi} জন` : `${an.hz.vermedi} Students`, Math.max(an.hz.vermedi > 0 ? 20 : 0, hzMissPct), an.hz.vermedi > 0 ? "is-bad" : "is-ok")}
+                ${buildHudMetricRow59(bn ? "ছুটি / অসুস্থ" : "Leave / Sick", bn ? `${an.hz.izin} জন` : `${an.hz.izin} Students`, hzIzinPct, "is-gold")}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tv-hud-panel is-59 tv-stagger" style="--d:180ms;">
+          <span class="tv-hud-scanline" aria-hidden="true"></span>
+          <span class="tv-hud-brk tl"></span><span class="tv-hud-brk tr"></span><span class="tv-hud-brk bl"></span><span class="tv-hud-brk br"></span>
+          <div class="tv-hud-panel-bar">
+            <div class="tv-hud-panel-title">${ICONS.chart} <span>${bn ? "গ্রুপভিত্তিক হাজিরা টেলিমেট্রি" : "GROUP ATTENDANCE TELEMETRY"}</span></div>
+            <span class="tv-hud-panel-tag">${bn ? `পৃষ্ঠা ${curPage + 1}/${totalPages} • ${totalGrps}টি গ্রুপ` : `PAGE ${curPage + 1}/${totalPages} • ${totalGrps} GROUPS`}</span>
+          </div>
+          <div class="tv-hud-grp-body">
+            <div class="tv-hud-grp-list ${isDense56 ? "is-dense-56" : ""}">
+              ${slice.length ? slice.map((g, idx) => {
+                const stCls = g.waiting ? "is-wait" : (g.vermedi === 0 ? "is-ok" : "is-bad");
+                const isLeader = leaderGroupId && g.id === leaderGroupId;
+                const gPct = (g.verdi + g.vermedi) > 0 ? Math.round((g.verdi / (g.verdi + g.vermedi)) * 100) : 0;
+                const pillTxt = g.waiting
+                  ? (bn ? "⏳ হাজিরা অপেক্ষমাণ" : "⏳ AWAITING ATTENDANCE")
+                  : (g.vermedi === 0
+                      ? (bn ? "✅ শতভাগ সম্পন্ন • %100" : "✅ 100% COMPLETE • ZERO MISS")
+                      : (bn ? `⚠️ ${g.vermedi} জন বাকি • %${gPct}` : `⚠️ ${g.vermedi} PENDING • %${gPct}`));
+                return `<div class="tv-hud-grp-mod is-59 ${stCls} ${isLeader ? "is-leader" : ""} tv-stagger-left" style="--d:${idx * 85}ms;">
+                  <div class="tv-hud-gm-top">
+                    <div class="tv-hud-gm-name">
+                      <span>${esc(g.title)}</span>
+                      <span class="tv-hud-gm-nevi">${esc(trNevi87(g.neviLabel, lang))}</span>
+                      ${isLeader ? `<span class="tv-hud-leader-badge">${bn ? "🏆 শীর্ষ" : "🏆 LEADER"}</span>` : ""}
+                    </div>
+                    <span class="tv-hud-gm-pill ${stCls}">${pillTxt}</span>
+                  </div>
+                  <div class="tv-hud-gm-bot">
+                    ${buildLedBarHtml56(g)}
+                    <div class="tv-hud-radar-wrap ${stCls}">
+                      <span class="tv-hud-radar-pulse"></span>
+                      <img src="tv-assets/tv-hud-radar-3d.png?v=59" alt="" class="tv-hud-radar-3d ${stCls}" />
+                    </div>
+                    <div class="tv-hud-gm-count"><strong>${g.verdi}/${g.total}</strong><span>${bn ? "ছাত্র" : "STUDENTS"}</span></div>
+                  </div>
+                </div>`;
+              }).join("") : `<div class="tv-center-state"><div class="tv-center-title">${bn ? "ছুটির দিন" : "Holiday / Rest Day"}</div><div class="tv-center-desc">${bn ? "নতুন কার্যদিবস শুরু হলে গ্রুপ টেলিমেট্রি চালু হবে।" : "Live group telemetry will resume on the next class day."}</div></div>`}
+            </div>
+            <div class="tv-hud-foot-strip">
+              <span>${restFooter.length
+                ? restFooter.map(g => `${esc(g.title)}: <strong>${g.waiting ? (bn ? "অপেক্ষমাণ" : "Pending") : `${g.verdi}/${g.total}`}</strong>`).join(" &nbsp;•&nbsp; ")
+                : (bn ? "⚡ রিয়েল-টাইম আপডেট সক্রিয় • উস্তাযগণ হাজিরা দিলেই তাৎক্ষণিক আপডেট হয়" : "⚡ Live Realtime Telemetry Active • Updates the moment teachers submit attendance")}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+// 2) SLIDE 2: EARLY BIRDS (`morning` & `morning_top5`)
+buildMorning3dSlotHtml58 = function (rank, st, isNew) {
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const isFirst = rank === 1;
+  const rankTitle = rank === 1
+    ? (bn ? "১ম অগ্রগামী" : "1ST EARLY BIRD")
+    : (rank === 2 ? (bn ? "২য় অগ্রগামী" : "2ND EARLY BIRD") : (bn ? "৩য় অগ্রগামী" : "3RD EARLY BIRD"));
+  return `<div class="tv-mp-trophy-stage-59 is-rank-${rank} ${isNew ? "is-live-enter" : ""}" data-morn-rank="${rank}" data-morn-id="${esc(st.id)}">
+    ${isFirst ? `<div class="tv-mp-dawn-rays-59" aria-hidden="true"></div>` : ""}
+    <div class="tv-mp-emblem-head">
+      ${isFirst ? `<img src="tv-assets/tv-3d-crown-flame.png?v=59" alt="" class="tv-mp-crown-59" />` : ""}
+      <div class="tv-mp-ring-59 is-rank-${rank}">
+        <div class="tv-mp-av-59">${st.photoUrl ? `<img src="${esc(st.photoUrl)}" />` : `<div class="tv-coin-avatar">${esc(getInitials(st.name))}</div>`}</div>
+        ${isFirst ? `<img src="tv-assets/tv-frame-gold.png?v=59" alt="" class="tv-mp-wreath-59" />` : `<span class="tv-mp-metal-ring-59"></span>`}
+        <img src="${getMorningMedalAsset58(rank)}" alt="" class="tv-mp-medal-pin-59" />
+      </div>
+    </div>
+    <div class="tv-mp-plaque-59 is-rank-${rank}">
+      <div class="tv-mp-sheen" aria-hidden="true"></div>
+      <div class="tv-mp-rank-tag-59">${rankTitle}</div>
+      <div class="tv-mp-name-59">${esc(st.name)}</div>
+      <div class="tv-mp-sub-row-59">
+        <span class="tv-mp-grp-59">${esc(st.groupTitle)} • ${esc(trNevi87(st.neviLabel, lang))}</span>
+        <span class="tv-mp-time-59">${SVG_ICO_54.clock}<span>${esc(st.timeStr)}</span></span>
+      </div>
+    </div>
+    <div class="tv-mp-pedestal-base-59">
+      <img src="${getMorningPedestalAsset58(rank)}" alt="" class="tv-mp-pedestal-59" />
+    </div>
+  </div>`;
+};
+
+renderMorningSlide50 = function (an, subPage) {
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const ms = computeMorningAndStreaks50(an);
+  const list = ms.earlyList;
+  const top3 = list.slice(0, 3);
+  const rest = list.slice(3);
+  const totalPages = Math.max(1, Math.ceil(rest.length / 6));
+  const curPage = subPage % totalPages;
+  const restSlice = rest.slice(curPage * 6, (curPage + 1) * 6);
+  const gridCls = restSlice.length <= 3
+    ? `is-single-row ${restSlice.length <= 2 ? "is-count-12" : ""}`
+    : "is-two-rows";
+  const orderedTop = [];
+  if (top3[1]) orderedTop.push({ rank: 2, st: top3[1] });
+  if (top3[0]) orderedTop.push({ rank: 1, st: top3[0] });
+  if (top3[2]) orderedTop.push({ rank: 3, st: top3[2] });
+
+  tvRenderedMorningIds55 = new Set(list.map(x => x.id));
+  tvRenderedMorningTop55 = top3.map(x => x.id);
+  tvRenderedMorningCount55 = list.length;
+
+  const pillTxt = bn
+    ? `${list.length} জন সম্পন্ন${totalPages > 1 ? ` • পৃষ্ঠা ${curPage + 1}/${totalPages}` : " • লাইভ ক্রম"}`
+    : `${list.length} Completed${totalPages > 1 ? ` • Page ${curPage + 1}/${totalPages}` : " • Live Ranking"}`;
+
+  const fastTxt = ms.fastestGroup
+    ? (bn
+        ? `⚡ আজকের দ্রুততম গ্রুপ: ${esc(ms.fastestGroup.title)} • ${esc(trFastestTime87(ms.fastestGroup.time, lang))}`
+        : `⚡ FASTEST GROUP TODAY: ${esc(ms.fastestGroup.title)} • ${esc(trFastestTime87(ms.fastestGroup.time, lang))}`)
+    : "";
+
+  return {
+    totalPages, durMs: 12000, slideMode: "morning", confetti: false, redzone: false,
+    stinger: bn ? "ভোরের অগ্রগামী" : "EARLY BIRDS",
+    html: `<div class="tv-slide-wrap"><div id="tvMorningStageRoot" class="tv-morning-stage is-3d-58">
+      <div class="tv-slide-head tv-morning-head-safe">
+        <div class="tv-slide-title"><span class="tv-title-ico">${SVG_ICO_54.dawn}</span><span>${bn ? "ভোরের অগ্রগামী • সর্বপ্রথম সবকদাতা" : "EARLY BIRDS • FIRST RECITATIONS TODAY"}</span></div>
+        <span id="tvMorningPill" class="tv-slide-pill">${esc(pillTxt)}</span>
+      </div>
+      <div id="tvMorningFastestBanner" class="tv-fastest-banner ${ms.fastestGroup ? "" : "hidden"}">${fastTxt}</div>
+      ${list.length ? `
+        <div id="tvMorningPodium" class="tv-morning-podium is-3d-58">${orderedTop.map(({ rank, st }) => buildMorning3dSlotHtml58(rank, st, false)).join("")}</div>
+        <div id="tvMorningGrid" class="tv-morning-grid ${gridCls} ${restSlice.length ? "" : "hidden"}">${restSlice.map((st, idx) => buildMorningGridRowHtml55(curPage * 6 + idx + 4, st, false)).join("")}</div>
+      ` : `<div class="tv-center-state"><div class="tv-center-title">${bn ? "🌅 শুভ সকাল • আজকের প্রথম সবকদাতাদের অপেক্ষায়!" : "🌅 Good Morning • Waiting for Today's First Recitations!"}</div><div class="tv-center-desc">${bn ? "সর্বপ্রথম সবক প্রদানকারী ছাত্ররা তাৎক্ষণিকভাবে স্বর্ণ, রৌপ্য ও ব্রোঞ্জ পডিয়ামে স্থান পাবে।" : "Students who complete their recitation earliest will appear live on the 3D gold, silver, and bronze podium."}</div></div>`}
+    </div></div>`
+  };
+};
+
+const _origPatchMorn87 = patchMorningStageInPlace55;
+patchMorningStageInPlace55 = function (an) {
+  _origPatchMorn87(an);
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const ms = computeMorningAndStreaks50(an);
+  const list = ms.earlyList;
+  const rest = list.slice(3);
+  const totalPages = Math.max(1, Math.ceil(rest.length / 6));
+  const targetPage = tvSubPage % totalPages;
+  if ($("tvMorningPill")) {
+    $("tvMorningPill").textContent = bn
+      ? `${list.length} জন সম্পন্ন${totalPages > 1 ? ` • পৃষ্ঠা ${targetPage + 1}/${totalPages}` : " • লাইভ ক্রম"}`
+      : `${list.length} Completed${totalPages > 1 ? ` • Page ${targetPage + 1}/${totalPages}` : " • Live Ranking"}`;
+  }
+  if ($("tvMorningFastestBanner") && ms.fastestGroup) {
+    $("tvMorningFastestBanner").textContent = bn
+      ? `⚡ আজকের দ্রুততম গ্রুপ: ${ms.fastestGroup.title} • ${trFastestTime87(ms.fastestGroup.time, lang)}`
+      : `⚡ FASTEST GROUP TODAY: ${ms.fastestGroup.title} • ${trFastestTime87(ms.fastestGroup.time, lang)}`;
+  }
+};
+
+// Localize `morning_top5` (`renderMorningTop5Slide86`)
+renderMorningTop5Slide86 = function (an) {
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const ms = computeMorningAndStreaks50(an);
+  const top5 = (ms.earlyList || []).slice(0, 5);
+  if (top5.length < 5) return renderMorningSlide50(an, 0);
+
+  const firstTime = top5[0] ? top5[0].timeStr : "--:--";
+  const ordEn = ["1st", "2nd", "3rd", "4th", "5th"];
+  const ordBn = ["১ম", "২য়", "৩য়", "৪র্থ", "৫ম"];
+
+  const cardsHtml = top5.map((st, idx) => {
+    const rank = idx + 1;
+    const normPhoto = resolveLiveStudentPhoto82(st.id, st.photoUrl);
+    const heroPhoto = resolveMorningTop5HeroUrl86(st.id);
+    const rankTimeTxt = `${bn ? ordBn[idx] : ordEn[idx]} • ${st.timeStr}`;
+    const frontKicker = rank === 1
+      ? (bn ? "👑 ১ম স্থান" : "👑 RANK #1")
+      : (rank === 2
+          ? (bn ? "🥈 ২য় স্থান" : "🥈 RANK #2")
+          : (rank === 3 ? (bn ? "🥉 ৩য় স্থান" : "🥉 RANK #3") : (bn ? `⚡ ${ordBn[idx]} স্থান` : `⚡ RANK #${rank}`)));
+
+    const frontAvatarHtml = normPhoto
+      ? `<img src="${esc(normPhoto)}" alt="${esc(st.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="mtop86-norm-initials" style="display:none;">${esc(getInitials(st.name))}</span>`
+      : `<span class="mtop86-norm-initials">${esc(getInitials(st.name))}</span>`;
+
+    const backMediaHtml = heroPhoto
+      ? `<img src="${esc(heroPhoto)}" alt="${esc(st.name)}" class="mtop86-hero-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="hs76-crest-fallback is-gold" style="display:none;"><div class="hs76-crest-aura"></div><div class="hs76-crest-medallion"><span>${esc(getInitials(st.name))}</span></div></div>`
+      : (normPhoto
+          ? `<img src="${esc(normPhoto)}" alt="${esc(st.name)}" class="mtop86-hero-img" />`
+          : `<div class="hs76-crest-fallback is-gold"><div class="hs76-crest-aura"></div><div class="hs76-crest-medallion"><span>${esc(getInitials(st.name))}</span></div></div>`);
+
+    const infoHtml = `
+      <div class="mtop86-info">
+        <div class="mtop86-rank-pill">${esc(rankTimeTxt)}</div>
+        <div class="mtop86-name">${esc(st.name)}</div>
+        <div class="mtop86-grp">${esc(st.groupTitle)}</div>
+      </div>`;
+
+    return `<div class="mtop86-slot is-r${rank}" data-mtop86-slot="${idx}">
+      ${rank === 1 ? `<div class="mtop86-crown" aria-hidden="true">👑</div>` : ""}
+      <div class="mtop86-card" data-mtop86-card="${idx}">
+        <div class="mtop86-topbar"></div>
+        <div class="mtop86-face is-front">
+          <div class="mtop86-front-kicker">${esc(frontKicker)}</div>
+          <div class="mtop86-norm-ring">
+            <div class="mtop86-norm-inner">${frontAvatarHtml}</div>
+          </div>
+          ${infoHtml}
+        </div>
+        <div class="mtop86-face is-back">
+          <div class="mtop86-hero-media">${backMediaHtml}</div>
+          <div class="mtop86-scrim"></div>
+          ${infoHtml}
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+
+  return {
+    totalPages: 1,
+    durMs: 20000,
+    slideMode: "stars",
+    confetti: true,
+    redzone: false,
+    stinger: bn ? "দ্রুততম শীর্ষ ৫" : "TOP 5 EARLY BIRDS",
+    html: `<div class="tv-slide-wrap mtop86-stage-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title">
+          <span class="tv-title-ico">⚡</span>
+          <span>${bn ? "ভোরের অগ্রগামী • দ্রুততম শীর্ষ ৫" : "EARLY BIRDS • TOP 5 FASTEST HEROES"}</span>
+        </div>
+        <span class="tv-slide-pill">${bn ? `⚡ শীর্ষ ৫ পূর্ণ • ১ম সবক: ${esc(firstTime)} • মোট ${ms.earlyList.length} জন` : `⚡ Top 5 Complete • 1st Entry: ${esc(firstTime)} • Total ${ms.earlyList.length} Done`}</span>
+      </div>
+      <div id="tvMorningTop5Row86" class="mtop86-row">
+        ${cardsHtml}
+      </div>
+    </div>`
+  };
+};
+
+// 3) SLIDE 3: WEEKLY PROGRESS ARENA (`renderWeeklyArenaSlide56`)
+// Note: ZERO `filter:drop-shadow` in SVG so TV Bro stays 100% GPU safe!
+buildDuelArcSvg56 = function (pct, gradId, c1, c2, lbl, isPrev) {
+  const R = 74;
+  const circ = 2 * Math.PI * R;
+  const arcLen = circ * (240 / 360);
+  const fillLen = arcLen * (Math.max(0, Math.min(100, Number(pct) || 0)) / 100);
+  return `<div class="tv-arc-col ${isPrev ? "is-prev" : ""}">
+    <svg class="tv-arc-svg" viewBox="0 0 184 166">
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}" />
+          <stop offset="100%" stop-color="${c2}" />
+        </linearGradient>
+      </defs>
+      <circle cx="92" cy="94" r="${R}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="14" stroke-linecap="round"
+        stroke-dasharray="${arcLen.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(150 92 94)" />
+      <circle cx="92" cy="94" r="${R}" fill="none" stroke="url(#${gradId})" stroke-width="14" stroke-linecap="round"
+        stroke-dasharray="${fillLen.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(150 92 94)" />
+    </svg>
+    <div class="tv-arc-center">
+      <span class="tv-arc-lbl">${esc(lbl)}</span>
+      <span class="tv-arc-val">%${pct}</span>
+    </div>
+  </div>`;
+};
+
+renderWeeklyArenaSlide56 = function (an) {
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const ar = computeWeeklyArena56(an);
+  const baseDur = (tvConfig.slideSec || 16) * 1000;
+  const isUp = ar.totalDelta >= 0;
+  const monSatNames = bn
+    ? ["সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"]
+    : ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+  const scoreTxt = ar.hasPrev
+    ? (ar.totalDelta > 0
+        ? (bn ? `+${ar.totalDelta}% এগিয়ে` : `+${ar.totalDelta}% AHEAD`)
+        : (ar.totalDelta < 0
+            ? (bn ? `${ar.totalDelta}% পিছিয়ে` : `${ar.totalDelta}% BEHIND`)
+            : (bn ? "গত সপ্তাহের সমান" : "TIED WITH LAST WEEK")))
+    : (bn ? `এই সপ্তাহের গড় %${ar.curAvg}` : `THIS WEEK AVG %${ar.curAvg}`);
+
+  const ticksHtml = `<div class="tv-cyl-ticks" aria-hidden="true">
+    <div class="tv-cyl-tick is-major"><span>100</span></div>
+    <div class="tv-cyl-tick"><span>75</span></div>
+    <div class="tv-cyl-tick is-major"><span>50</span></div>
+    <div class="tv-cyl-tick"><span>25</span></div>
+  </div>`;
+
+  const bestDayName = ar.bestDay ? (monSatNames[ar.bestDay.idx] || ar.bestDay.name) : "";
+
+  return {
+    totalPages: 1, durMs: Math.max(baseDur, 18000), slideMode: "normal", confetti: false, redzone: false,
+    stinger: bn ? "সাপ্তাহিক অগ্রগতি এরিনা" : "WEEKLY PROGRESS ARENA",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head tv-arena-head-safe">
+        <div class="tv-slide-title"><span class="tv-title-ico">${ICONS.bolt}</span><span>${bn ? "সাপ্তাহিক অগ্রগতি এরিনা • এই সপ্তাহ বনাম গত সপ্তাহ" : "WEEKLY PROGRESS ARENA • THIS WEEK vs LAST WEEK"}</span></div>
+        <span class="tv-arena-head-pill ${!isUp ? "is-down" : ""}">⚡ ${bn ? "সাপ্তাহিক স্কোর" : "WEEKLY SCORE"}: ${esc(scoreTxt)}</span>
+      </div>
+
+      <div class="tv-arena-layout is-58">
+        <div class="tv-arena-days">
+          ${ar.days.map((d, di) => {
+            const isBest = ar.bestDay && ar.bestDay.idx === d.idx;
+            const isDownDay = d.diff !== null && d.diff < 0;
+            const litSegs = d.cPct !== null ? Math.max(1, Math.round((d.cPct / 100) * 12)) : 0;
+            const segs = Array.from({ length: 12 }, (_, si) => {
+              const on = si < litSegs;
+              return `<span class="tv-cyl-disc ${on ? "is-on" : ""} ${on && isDownDay && !isBest ? "is-down-disc" : ""}" style="--sd:${(di * 60 + si * 36)}ms;"></span>`;
+            }).join("");
+            const vsCls = d.diff === null ? "is-flat" : (d.diff > 0 ? "is-up" : (d.diff < 0 ? "is-down" : "is-flat"));
+            const diffTxt = d.isFuture
+              ? (bn ? "অপেক্ষমাণ" : "Upcoming")
+              : (d.diff === null
+                  ? (d.cPct !== null ? (bn ? "নতুন রেকর্ড" : "First Log") : "—")
+                  : (d.diff > 0 ? `▲ +${d.diff}%` : (d.diff < 0 ? `▼ ${d.diff}%` : "• 0%")));
+            const dayLbl = monSatNames[d.idx] || d.name;
+            return `<div class="tv-day-duel-card is-58 ${isBest ? "is-best-day" : ""} ${d.isFuture ? "is-future" : ""} tv-stagger" style="--d:${di * 70}ms;">
+              ${isBest ? `<div class="tv-best-day-beam" aria-hidden="true"></div>` : ""}
+              <div class="tv-day-lbl">${esc(dayLbl)}</div>
+              <div class="tv-cyl-wrap">
+                ${isBest ? `<img src="tv-assets/tv-3d-crown-flame.png?v=58" alt="" class="tv-3d-crown-img" />` : ""}
+                <div class="tv-cyl-cap is-top"></div>
+                <div class="tv-cyl-glass">${segs}</div>
+                <div class="tv-cyl-cap is-bot"></div>
+                ${ticksHtml}
+              </div>
+              ${isBest ? `<span class="tv-best-day-pill-in">${bn ? "🔥 সেরা দিন" : "🔥 BEST DAY"}</span>` : ""}
+              <div class="tv-day-pct">${d.cPct !== null ? `%${d.cPct}` : "—"}</div>
+              <div class="tv-day-vs-pill ${vsCls}">
+                <span class="tv-day-vs-prev">${d.pPct !== null ? (bn ? `গত %${d.pPct}` : `Prev %${d.pPct}`) : (bn ? "গত —" : "Prev —")}</span>
+                <span class="tv-day-vs-diff">${diffTxt}</span>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+
+        <div class="tv-arena-side">
+          <div class="tv-duel-board tv-stagger" style="--d:160ms;">
+            <div class="tv-duel-kicker">${bn ? "তুলনামূলক স্কোরবোর্ড" : "DUEL SCOREBOARD"}</div>
+            <div class="tv-duel-arcs">
+              ${buildDuelArcSvg56(ar.curAvg, "duelCur58", "#a7f3d0", "#10b981", bn ? "এই সপ্তাহ" : "THIS WEEK", false)}
+              <div class="tv-vs-wrap-60"><span class="tv-vs-aura-60"></span><img src="tv-assets/tv-3d-vs-shield.png?v=60" alt="VS" class="tv-3d-vs-img is-60" /></div>
+              ${buildDuelArcSvg56(ar.prevAvg, "duelPrev58", "#fed7aa", "#f97316", bn ? "গত সপ্তাহ" : "LAST WEEK", true)}
+            </div>
+            <div class="tv-duel-delta-hex is-60 ${!isUp ? "is-down" : ""}">${ar.totalDelta >= 0 ? "▲" : "▼"} ${esc(scoreTxt)}</div>
+          </div>
+
+          <div class="tv-arena-kpi tv-stagger" style="--d:240ms;">
+            <div class="tv-arena-kpi-ico is-3d is-flame-live-60"><img src="tv-assets/tv-3d-flame-ico.png?v=60" alt="" /></div>
+            <div style="min-width:0;">
+              <div class="tv-arena-kpi-kicker">${bn ? "সপ্তাহের সেরা দিন" : "BEST DAY OF THE WEEK"}</div>
+              <div class="tv-arena-kpi-big">${ar.bestDay ? `${esc(bestDayName)} (%${ar.bestDay.cPct})` : (bn ? "প্রস্তুত হচ্ছে" : "Preparing")}</div>
+              <div class="tv-arena-kpi-sub">${ar.bestDay ? (bn ? `${ar.bestDay.cVerdi}/${ar.bestDay.cTot} জন সবক সম্পন্ন করেছে` : `${ar.bestDay.cVerdi}/${ar.bestDay.cTot} Students Completed`) : (bn ? "এই সপ্তাহের তথ্য সংগৃহীত হচ্ছে" : "Collecting weekly attendance")}</div>
+            </div>
+          </div>
+
+          <div class="tv-arena-kpi is-rise tv-stagger" style="--d:320ms;">
+            <div class="tv-arena-kpi-ico is-3d is-rocket-live-60"><span class="tv-rocket-exhaust-60"></span><img src="tv-assets/tv-3d-rocket-ico.png?v=60" alt="" /></div>
+            <div style="min-width:0;">
+              <div class="tv-arena-kpi-kicker">${bn ? "সবচেয়ে উন্নতিশীল গ্রুপ" : "MOST IMPROVED GROUP"}</div>
+              <div class="tv-arena-kpi-big">${ar.topRiser ? `${esc(ar.topRiser.title)} (${ar.topRiser.delta >= 0 ? "+" : ""}${ar.topRiser.delta}%)` : (bn ? "প্রস্তুত হচ্ছে" : "Preparing")}</div>
+              <div class="tv-arena-kpi-sub">${ar.topRiser ? `%${ar.topRiser.pp} → %${ar.topRiser.cp} • ${esc(trNevi87(ar.topRiser.neviLabel, lang))}` : (bn ? "গ্রুপ তুলনা অপেক্ষমাণ" : "Awaiting group comparison")}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+// 4) SLIDE 4: MONTHLY RECAP (`renderMonthlyRecapSlide56`)
+buildSifirTrioHtml56 = function (list, offset, styleOverride) {
+  const bn = isBn87();
+  if (!list.length) {
+    return `<div style="font-size:24px;font-weight:800;color:#94a3b8;">${bn ? "শতভাগ উপস্থিতির তালিকা প্রস্তুত হচ্ছে..." : "Preparing zero-miss stars list..."}</div>`;
+  }
+  const effStyle = styleOverride || resolveEffectiveMonthlyStarStyle60(tvMonthlyStarTick56 || 0);
+  const n = list.length;
+  const pick = [];
+  for (let i = 0; i < Math.min(3, n); i++) {
+    const absIdx = (offset + i) % n;
+    pick.push({ rank: absIdx + 1, st: list[absIdx] });
+  }
+  const visual = pick.length === 3 ? [pick[1], pick[0], pick[2]] : pick;
+  const dayUnit = bn ? "দিন" : "Days";
+
+  return visual.map((item, vi) => {
+    const isCenter = (pick.length === 3 && vi === 1) || (pick.length === 1);
+    const tierCls = isCenter ? "is-center is-tier-1" : (vi === 0 ? "is-tier-2" : "is-tier-3");
+    const wreathAsset = isCenter
+      ? "tv-assets/tv-frame-gold.png?v=60"
+      : (vi === 0 ? "tv-assets/tv-frame-silver.png?v=60" : "tv-assets/tv-frame-bronze.png?v=60");
+    const podAsset = isCenter
+      ? "tv-assets/tv-3d-podium-gold.png?v=60"
+      : (vi === 0 ? "tv-assets/tv-3d-podium-silver.png?v=60" : "tv-assets/tv-3d-podium-bronze.png?v=60");
+
+    if (effStyle === "podium") {
+      return `<div class="tv-m-star-item is-60 is-style-podium ${tierCls}" style="--popd:${vi * 90}ms;">
+        ${isCenter ? `<img src="tv-assets/tv-3d-crown-flame.png?v=60" alt="" class="tv-m-star-crown-60" />` : ""}
+        <div class="tv-m-star-wreath is-60-pod">
+          <div class="tv-m-star-av">
+            ${item.st.photoUrl ? `<img src="${esc(item.st.photoUrl)}" />` : `<div class="tv-coin-avatar" style="font-size:${isCenter ? 42 : 34}px;">${esc(getInitials(item.st.name))}</div>`}
+          </div>
+          <img src="${wreathAsset}" alt="" class="tv-gold-frame-img" />
+          <span class="tv-m-star-rk">#${item.rank}</span>
+        </div>
+        <div class="tv-m-pod60-plaque">
+          <div class="tv-m-star-nm">${esc(item.st.name)}</div>
+          <div class="tv-m-star-meta">${esc(item.st.groupTitle)} • ${item.st.v} ${dayUnit}</div>
+        </div>
+        <div class="tv-m-pod60-base-wrap">
+          <span class="tv-m-pod60-shadow"></span>
+          <img src="${podAsset}" alt="" class="tv-m-pod60-img" />
+        </div>
+      </div>`;
+    }
+
+    return `<div class="tv-m-star-item is-60 is-style-spotlight ${tierCls}" style="--popd:${vi * 90}ms;">
+      ${isCenter ? `<img src="tv-assets/tv-3d-crown-flame.png?v=60" alt="" class="tv-m-star-crown-60" />` : ""}
+      <div class="tv-m-star-wreath is-60-spot">
+        <span class="tv-m-spot-aura"></span>
+        <div class="tv-m-star-av">
+          ${item.st.photoUrl ? `<img src="${esc(item.st.photoUrl)}" />` : `<div class="tv-coin-avatar" style="font-size:${isCenter ? 46 : 36}px;">${esc(getInitials(item.st.name))}</div>`}
+        </div>
+        <img src="${wreathAsset}" alt="" class="tv-gold-frame-img" />
+        <span class="tv-m-star-rk">#${item.rank}</span>
+      </div>
+      <div class="tv-m-star-nm">${esc(item.st.name)}</div>
+      <div class="tv-m-star-meta">${esc(item.st.groupTitle)} • ${item.st.v} ${dayUnit}</div>
+      <div class="tv-m-spot-floor" aria-hidden="true"></div>
+    </div>`;
+  }).join("");
+};
+
+startMonthlySifirRotation56 = function () {
+  clearInterval(tvMonthlyStarTimer56);
+  if (!tvLastMonthlySifir56 || !tvLastMonthlySifir56.length || tvPaused) return;
+  const n = tvLastMonthlySifir56.length;
+  const shouldRotate = n > 3 || tvConfig.monthlyStarStyle === "auto";
+  if (!shouldRotate) return;
+  tvMonthlyStarTick56 = 0;
+  tvMonthlyStarTimer56 = setInterval(() => {
+    const box = $("tvMonthlySifirTrio");
+    const cnt = $("tvMonthlySifirPage");
+    if (!box) { clearInterval(tvMonthlyStarTimer56); return; }
+    const bn = isBn87();
+    const pages = Math.max(1, Math.ceil(n / 3));
+    tvMonthlyStarTick56++;
+    const pageIdx = tvMonthlyStarTick56 % pages;
+    const offset = pageIdx * 3;
+    const effStyle = resolveEffectiveMonthlyStarStyle60(tvMonthlyStarTick56);
+    box.classList.add("is-fading");
+    setTimeout(() => {
+      if ($("tvMonthlySifirTrio")) {
+        $("tvMonthlySifirTrio").setAttribute("data-mstar-style", effStyle);
+        $("tvMonthlySifirTrio").innerHTML = buildSifirTrioHtml56(tvLastMonthlySifir56, offset, effStyle);
+        $("tvMonthlySifirTrio").classList.remove("is-fading");
+      }
+      if (cnt) {
+        const styleTag = tvConfig.monthlyStarStyle === "auto"
+          ? (effStyle === "podium" ? (bn ? " • 🏛️ পডিয়াম" : " • 🏛️ Podium") : (bn ? " • ✨ মঞ্চ" : " • ✨ Stage"))
+          : "";
+        cnt.innerHTML = `${n} ${bn ? "জন • শতভাগ উপস্থিতি" : "Students • Zero-Miss"}${pages > 1 ? ` (${pageIdx + 1}/${pages})` : ""}${styleTag}${buildMonthlyDotsHtml57(pageIdx, pages)}`;
+      }
+    }, 240);
+  }, 5000);
+};
+
+renderMonthlyRecapSlide56 = function (an) {
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const mr = computeMonthlyRecap56(an);
+  tvLastMonthlySifir56 = mr.sifirList;
+  const nSifir = mr.sifirList.length;
+  const pages = Math.max(1, Math.ceil(nSifir / 3));
+  const baseDur = (tvConfig.slideSec || 16) * 1000;
+  const durMs = nSifir > 3 ? Math.max(baseDur, Math.min(35000, pages * 5000)) : Math.max(baseDur, 18000);
+  const topStudent = mr.sifirList[0] || null;
+  const effStyle = resolveEffectiveMonthlyStarStyle60(0);
+  const champPct = mr.champGroup ? mr.champGroup.pct : 0;
+  const locMonth = trMonthNameUpper87(mr.pmName, lang);
+
+  return {
+    totalPages: 1, durMs, slideMode: "stars", confetti: true, redzone: false,
+    stinger: bn ? "মাসিক গালা সম্মাননা" : "MONTHLY GALA RECAP",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head tv-arena-head-safe">
+        <div class="tv-slide-title"><span class="tv-title-ico">🏆</span><span>${bn ? `মাসিক সারসংক্ষেপ • ${esc(locMonth)} মাসের রেকর্ড` : `MONTHLY RECAP • ${esc(locMonth)} RECORDS`}</span></div>
+        <span class="tv-slide-pill">${bn ? "🗓️ মাসের প্রথম ৭ দিন • বিশেষ সম্মাননা" : "🗓️ First 7 Days of Month • Special Gala"}</span>
+      </div>
+
+      <div class="tv-month-grid is-59 is-60">
+        <div class="tv-m-card tv-m-hero is-59 is-60 tv-stagger" style="--d:0ms;">
+          <div class="tv-mp-sheen" aria-hidden="true"></div>
+          <div class="tv-m-spot-beam" aria-hidden="true"></div>
+          <div class="tv-m-hero-head">
+            <div class="tv-m-kicker">${bn ? "🏆 মাসের সেরা চ্যাম্পিয়ন গ্রুপ" : "🏆 CHAMPION GROUP OF THE MONTH"}</div>
+            <div class="tv-m-grp-big">${mr.champGroup ? esc(mr.champGroup.title) : (bn ? "প্রস্তুত হচ্ছে" : "Preparing")}</div>
+          </div>
+          <div class="tv-m-trophy-stage-59 is-60">
+            <div class="tv-m-rays"></div>
+            <div class="tv-m-holo-ring is-60"></div>
+            <span class="tv-m-sparkle s1">✦</span><span class="tv-m-sparkle s2">✧</span><span class="tv-m-sparkle s3">✦</span>
+            <img src="tv-assets/tv-3d-trophy-podium.png?v=60" alt="" class="tv-m-trophy-img is-59 is-60" />
+            <div class="tv-m-trophy-shadow-60" aria-hidden="true"></div>
+            <img src="tv-assets/tv-3d-podium-gold.png?v=60" alt="" class="tv-m-trophy-base-59 is-60" />
+          </div>
+          <div class="tv-m-hero-stats">
+            <div class="tv-m-pct-big" data-countup-num="${champPct}" data-countup-prefix="%" data-countup-dec="0">%${champPct}</div>
+            <div class="tv-m-delta-pill">${mr.champGroup ? (mr.champGroup.delta >= 0 ? (bn ? `+${mr.champGroup.delta}% প্রবৃদ্ধি` : `+${mr.champGroup.delta}% Growth`) : (bn ? `${mr.champGroup.delta}% পরিবর্তন` : `${mr.champGroup.delta}% Change`)) : (bn ? "মাসিক চ্যাম্পিয়ন" : "Monthly Champion")}</div>
+            <div class="tv-m-hero-foot">${mr.champGroup ? (bn ? `${mr.champGroup.activeDays} কার্যদিবস • উস্তায: ${esc(mr.champGroup.leader)}` : `${mr.champGroup.activeDays} Active Days • Ustadz: ${esc(mr.champGroup.leader)}`) : (bn ? "মাস শেষে স্বয়ংক্রিয়ভাবে হিসাব হয়" : "Calculated automatically at month end")}</div>
+          </div>
+        </div>
+
+        <div class="tv-m-card tv-m-sifir is-59 is-60 tv-stagger" style="--d:110ms;">
+          <div class="tv-m-spot-beam" aria-hidden="true"></div>
+          <div class="tv-m-sifir-head-60">
+            <div class="tv-m-kicker">${bn ? "🌟 মাসের শতভাগ উপস্থিত তারকা" : "🌟 MONTHLY ZERO-MISS STARS"}</div>
+            <div class="tv-m-sub">${bn ? "পুরো মাসে একদিনও সবক কাজা করেনি (০ বাকি)" : "Zero Missed Recitations All Month"}</div>
+          </div>
+          <div id="tvMonthlySifirTrio" class="tv-m-sifir-trio is-59 is-60" data-mstar-style="${effStyle}">${buildSifirTrioHtml56(mr.sifirList, 0, effStyle)}</div>
+          <span id="tvMonthlySifirPage" class="tv-m-sifir-pill">${nSifir} ${bn ? "জন • শতভাগ উপস্থিতি" : "Students • Zero-Miss"}${pages > 1 ? ` (1/${pages})` : ""}${buildMonthlyDotsHtml57(0, pages)}</span>
+        </div>
+
+        <div class="tv-m-card tv-m-total is-59 is-60 tv-stagger" style="--d:190ms;">
+          <div class="tv-mp-sheen" aria-hidden="true"></div>
+          <div>
+            <div class="tv-m-kicker">${bn ? "📖 মাসিক মোট সম্পন্ন সবক" : "📖 TOTAL MONTHLY RECITATIONS"}</div>
+            <div class="tv-m-sub">${bn ? "পুরো মাসে রেকর্ডকৃত মোট সবক" : "Completed Recitations Logged All Month"}</div>
+          </div>
+          <div class="tv-m-book-wrap is-59 is-60">
+            <div class="tv-m-book-orbit-outer"><i class="tv-orbit-dot"></i></div>
+            <div class="tv-m-book-orbit-inner"><i class="tv-orbit-dot"></i></div>
+            <div class="tv-m-book-glow"></div>
+            <img src="tv-assets/tv-3d-book-emblem.png?v=60" alt="" class="tv-m-book-img is-59 is-60" />
+          </div>
+          <div class="tv-m-giant-num is-59 is-60" data-countup-num="${mr.totalVerdi}" data-countup-prefix="" data-countup-dec="0" data-countup-locale="1">${mr.totalVerdi.toLocaleString("en-US")}</div>
+          <div class="tv-m-total-bar-59"><i style="width:${Math.max(12, Math.min(100, mr.overallPct))}%;"></i></div>
+          <div class="tv-m-sub-pills">
+            <span class="tv-m-sub-pill">%${mr.overallPct} ${bn ? "সার্বিক সাফল্য" : "Overall Success"}</span>
+            <span class="tv-m-sub-pill is-gold">${mr.totalActiveDays} ${bn ? "কার্যদিবস" : "Class Days"}</span>
+          </div>
+        </div>
+
+        <div class="tv-m-card tv-m-bottom is-59 is-60 tv-stagger" style="--d:270ms;">
+          <div class="tv-mp-sheen" aria-hidden="true"></div>
+          <div class="tv-m-bot-half">
+            <div class="tv-m-bot-ico is-3d is-medal-live-60"><img src="tv-assets/tv-3d-sun-medal.png?v=60" alt="" /></div>
+            <div style="min-width:0;">
+              <div class="tv-m-bot-kicker">${bn ? "মাসের সেরা নিয়মিত ছাত্র" : "TOP CONSISTENCY CHAMPION"}</div>
+              <div class="tv-m-bot-val">${topStudent ? esc(topStudent.name) : (bn ? "প্রস্তুত হচ্ছে" : "Preparing")}</div>
+              <div class="tv-m-bot-sub">${topStudent ? (bn ? `${esc(topStudent.groupTitle)} • টানা ${topStudent.v} দিন (%100)` : `${esc(topStudent.groupTitle)} • ${topStudent.v} Days Unbroken (100%)`) : (bn ? "০ বাকি • ৮০%+ উপস্থিতি" : "0 Missed • 80%+ Attendance")}</div>
+            </div>
+          </div>
+          <div class="tv-m-bot-div"></div>
+          <div class="tv-m-bot-half">
+            <div class="tv-m-bot-ico is-3d is-rocket-live-60"><span class="tv-rocket-exhaust-60"></span><img src="tv-assets/tv-3d-rocket-ico.png?v=60" alt="" /></div>
+            <div style="min-width:0;">
+              <div class="tv-m-bot-kicker">${bn ? "সবচেয়ে উন্নতিশীল গ্রুপ" : "MOST IMPROVED GROUP"}</div>
+              <div class="tv-m-bot-val">${mr.riserGroup ? `${esc(mr.riserGroup.title)} (${mr.riserGroup.delta >= 0 ? "+" : ""}${mr.riserGroup.delta}%)` : (bn ? "প্রস্তুত হচ্ছে" : "Preparing")}</div>
+              <div class="tv-m-bot-sub">${mr.riserGroup ? `%${mr.riserGroup.p2Pct} → %${mr.riserGroup.pct} • ${esc(trNevi87(mr.riserGroup.neviLabel, lang))}` : (bn ? "মাসিক অগ্রগতির তুলনা" : "Month-over-month progress")}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+// 5) SLIDE 5: 3D WEEKLY GROUP RACE (`renderRaceSlide3d59`)
+renderRaceSlide3d59 = function (an) {
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const baseDur = (tvConfig.slideSec || 16) * 1000;
+  const mode = tvActiveRaceMode;
+  const rDict = RACE_META_87[lang] || RACE_META_87.en;
+  const rm = rDict[mode] || rDict.f1;
+  const racers = an.raceStandings.slice(0, 6);
+  tvLastRaceList = racers;
+  const leaderPct = racers[0] ? racers[0].pct : 0;
+  const gap = racers.length > 1 ? Math.max(0, racers[0].pct - racers[1].pct) : 0;
+  const isTrain = mode === "train";
+
+  return {
+    totalPages: 1, durMs: Math.max(baseDur, 18000), slideMode: "race", raceMode: mode, confetti: false, redzone: false, stinger: rm.stinger,
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico">${ICONS.flag}</span><span>${esc(rm.title)}</span></div>
+        <span class="tv-slide-pill">${esc(an.weekRange)} • ${bn ? "শুধু সবক সম্পন্নকারীরাই পাইলট!" : "Only Completed Students Ride as Pilots!"}</span>
+      </div>
+      <div class="tv-race-layout is-59">
+        <div class="tv-track-panel is-59 mode-${mode}">
+          <div class="tv-track-floodlights" aria-hidden="true"></div>
+          <div class="tv-kerb-track tv-kerb-top"><div class="tv-kerb-strip"></div></div>
+          <div class="tv-kerb-track tv-kerb-bot"><div class="tv-kerb-strip"></div></div>
+          <div class="tv-start-gantry is-59">
+            <span class="tv-start-bulb"></span><span class="tv-start-bulb"></span><span class="tv-start-bulb"></span>
+            <span class="tv-start-label">${bn ? `৩ডি টেলিমেট্রি • ${mode.toUpperCase()}` : `3D TELEMETRY • ${mode.toUpperCase()}`}</span>
+          </div>
+          <div class="tv-finish-line is-59"></div>
+          <div class="tv-lanes-wrap is-59">${racers.map((r, i) => {
+            const st = RACER_STYLE[i % RACER_STYLE.length];
+            const pct = Math.max(24, Math.min(100, r.pct || 24));
+            const bubble = getComicBubbleForRacer(racers, i);
+            const vehSrc = getVehicleImgForMode(mode, i);
+            const firstPilot = r.pilots && r.pilots.length ? r.pilots[0] : null;
+            const filterCss = (mode !== "f1" && mode !== "motogp" && i > 0) ? `filter:hue-rotate(${st.hue});` : "";
+            return `<div class="tv-lane is-59 ${i === 0 ? "is-leader-lane" : ""}">
+              <div class="tv-lane-num-59" style="--racer-accent:${st.accent};">0${i + 1}</div>
+              <div class="tv-lane-road-clip"><div class="tv-lane-mover"></div></div>
+              <div class="tv-lane-energy-line" style="width:${pct}%;--racer-accent:${st.accent};"></div>
+              <div class="tv-racer-carrier" style="--race-pct:${pct}%;--racer-accent:${st.accent};">
+                <div class="tv-racer-alive" style="--surge-dur:${(2.4 + i * 0.35).toFixed(2)}s;">
+                  <div class="tv-racer-head-row">
+                    <span class="tv-racer-tag is-59">#${i + 1} • ${esc(r.title)} • %${r.pct}</span>
+                    <span class="tv-comic-bubble ${bubble.cls}">${bubble.text}</span>
+                  </div>
+                  <div class="tv-racer-veh-wrap is-59 ${bubble.turbo ? "is-turbo" : ""}">
+                    <div class="tv-speed-trail is-59"></div>
+                    <img src="${vehSrc}" alt="" class="tv-racer-img is-59 ${rm.vehCls}" style="${filterCss}" />
+                    ${isTrain
+                      ? `<div class="tv-train-passengers" data-train-slot="${i}">${renderTrainWindowsHtml(r.pilots, 0)}</div>`
+                      : `<div class="tv-pilot-pod is-59" data-pilot-slot="${i}">${renderPilotInner(firstPilot, i === 0)}</div>`
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>`;
+          }).join("")}</div>
+          <div class="tv-track-scale is-59"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>${esc(rm.finish)}</span></div>
+        </div>
+
+        <div class="tv-panel tv-podium-panel is-59">
+          <div class="tv-panel-kicker"><span>${bn ? "🏆 ৩ডি লিডারবোর্ড" : "🏆 3D LEADERBOARD"}</span></div>
+          <div class="tv-race-tower-list">${racers.map((r, i) => {
+            const st = RACER_STYLE[i % RACER_STYLE.length];
+            const diff = i === 0 ? (bn ? "👑 শীর্ষে" : "👑 LEADER") : `-${Math.max(0, leaderPct - r.pct)}%`;
+            const barW = Math.max(6, Math.min(100, r.pct || 0));
+            return `<div class="tv-podium-row is-59 ${i < 3 ? `rank-${i + 1}` : ""}" style="--racer-accent:${st.accent};">
+              <div class="tv-pod59-top">
+                <div class="tv-pod59-left">
+                  <span class="tv-pod59-rk">${i === 0 ? "🥇" : (i === 1 ? "🥈" : (i === 2 ? "🥉" : `#${i + 1}`))}</span>
+                  <span class="tv-podium-name">${esc(r.title)}</span>
+                </div>
+                <div class="tv-pod59-right">
+                  <span class="tv-pod59-gap ${i === 0 ? "is-lead" : ""}">${diff}</span>
+                  <span class="tv-podium-pct">%${r.pct}</span>
+                </div>
+              </div>
+              <div class="tv-pod59-bar"><i style="width:${barW}%;"></i></div>
+            </div>`;
+          }).join("")}</div>
+          <div class="tv-telemetry-box is-59">
+            <div class="tv-tel59-row"><span>🏁 ${bn ? "শীর্ষে" : "LEADER"}: <strong>${esc(racers[0]?.title || "-")}</strong></span><span>${bn ? "ব্যবধান" : "GAP"}: <strong>+${gap}%</strong></span></div>
+            <div class="tv-tel59-sub">${bn ? "সবক সম্পন্নকারী ছাত্রদের ছবি পাইলট হিসেবে স্বয়ংক্রিয়ভাবে পরিবর্তিত হয়!" : "Pilots rotate automatically from students who completed their lesson!"}</div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+// 6) SLIDE 7: 3D HALL OF FLAME STREAKS (`renderStreakSlide50`)
+renderStreakSlide50 = function (an, subPage) {
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const ms = computeMorningAndStreaks50(an);
+  const list = ms.streaks;
+  const maxStreak = Math.max(30, list[0] ? list[0].streak : 30);
+
+  if (!list.length) {
+    return {
+      totalPages: 1, durMs: (tvConfig.slideSec || 16) * 1000, slideMode: "stars", confetti: false, redzone: false,
+      stinger: bn ? "ধারাবাহিকতার চ্যাম্পিয়ন" : "CONSISTENCY STREAKS",
+      html: `<div class="tv-slide-wrap"><div class="tv-center-state"><div class="tv-center-title">${bn ? "🔥 ধারাবাহিক সবক চ্যাম্পিয়নদের তালিকা প্রস্তুত হচ্ছে" : "🔥 Preparing Consistency Streak Champions"}</div></div></div>`
+    };
+  }
+
+  const page1Top = list.slice(0, 3);
+  const page1Bot = list.slice(3, 7);
+  const overflow = list.slice(7);
+  const totalPages = 1 + Math.ceil(overflow.length / 8);
+  const curPage = subPage % totalPages;
+
+  let bodyHtml = "";
+  if (curPage === 0) {
+    const orderedTop = [];
+    if (page1Top[1]) orderedTop.push({ rk: 2, st: page1Top[1] });
+    if (page1Top[0]) orderedTop.push({ rk: 1, st: page1Top[0] });
+    if (page1Top[2]) orderedTop.push({ rk: 3, st: page1Top[2] });
+
+    const topHtml = `<div class="tv-streak-3d-podium">${orderedTop.map(({ rk, st }) => {
+      const pct = Math.max(18, Math.min(100, Math.round((st.streak / maxStreak) * 100)));
+      const medalSrc = rk === 1 ? "tv-assets/tv-3d-sun-medal.png?v=59" : (rk === 2 ? "tv-assets/tv-3d-medal-silver.png?v=59" : "tv-assets/tv-3d-medal-bronze.png?v=59");
+      return `<div class="tv-st3d-hero is-rk-${rk} tv-stagger" style="--d:${rk === 1 ? 60 : rk * 90}ms;">
+        <div class="tv-mp-sheen" aria-hidden="true"></div>
+        ${rk === 1 ? `<div class="tv-st3d-rays" aria-hidden="true"></div><img src="tv-assets/tv-3d-crown-flame.png?v=59" alt="" class="tv-st3d-crown" />` : ""}
+        <div class="tv-st3d-top-meta">
+          <img src="${medalSrc}" alt="" class="tv-st3d-medal" />
+          <span class="tv-st3d-rk-pill">${bn ? `#${rk} ধারাবাহিক শীর্ষ` : `#${rk} STREAK LEADER`}</span>
+        </div>
+        <div class="tv-st3d-av-wrap">
+          <div class="tv-st3d-av">${st.photoUrl ? `<img src="${esc(st.photoUrl)}" />` : `<div class="tv-coin-avatar">${esc(getInitials(st.name))}</div>`}</div>
+          ${rk === 1 ? `<img src="tv-assets/tv-frame-gold.png?v=59" alt="" class="tv-gold-frame-img" />` : ""}
+        </div>
+        <div class="tv-st3d-name">${esc(st.name)}</div>
+        <div class="tv-st3d-grp">${esc(st.groupTitle)} • ${esc(trNevi87(st.neviLabel, lang))}</div>
+        <div class="tv-st3d-score-box">
+          <img src="tv-assets/tv-3d-flame-ico.png?v=59" alt="" class="tv-st3d-flame-ico" />
+          <span class="tv-st3d-days">${bn ? `${st.streak} দিন` : `${st.streak} DAYS`}</span>
+          <span class="tv-st3d-sub-lbl">${bn ? "একটানা" : "IN A ROW"}</span>
+        </div>
+        <div class="tv-st3d-bar-rail"><div class="tv-st3d-bar-fill" style="width:${pct}%;"></div></div>
+      </div>`;
+    }).join("")}</div>`;
+
+    const botHtml = page1Bot.length ? `<div class="tv-streak-3d-grid ${page1Bot.length <= 2 ? "is-2" : ""}">${page1Bot.map((st, idx) => {
+      const rk = idx + 4;
+      const pct = Math.max(15, Math.min(100, Math.round((st.streak / maxStreak) * 100)));
+      return `<div class="tv-st3d-row tv-stagger-left" style="--d:${240 + idx * 75}ms;">
+        <div class="tv-st3d-row-left">
+          <span class="tv-st3d-num">#${rk}</span>
+          <div class="tv-st3d-row-av">${st.photoUrl ? `<img src="${esc(st.photoUrl)}" />` : esc(getInitials(st.name))}</div>
+          <div style="min-width:0;flex:1;">
+            <div class="tv-st3d-row-nm">${esc(st.name)}</div>
+            <div class="tv-st3d-row-grp">${esc(st.groupTitle)} • ${esc(trNevi87(st.neviLabel, lang))}</div>
+            <div class="tv-st3d-mini-bar"><i style="width:${pct}%;"></i></div>
+          </div>
+        </div>
+        <div class="tv-st3d-row-badge">
+          <img src="tv-assets/tv-3d-flame-ico.png?v=59" alt="" />
+          <span>${bn ? `${st.streak} দিন` : `${st.streak} DAYS`}</span>
+        </div>
+      </div>`;
+    }).join("")}</div>` : "";
+
+    bodyHtml = `<div class="tv-streak-3d-stage">${topHtml}${botHtml}</div>`;
+  } else {
+    const startIdx = (curPage - 1) * 8;
+    const slice = overflow.slice(startIdx, startIdx + 8);
+    bodyHtml = `<div class="tv-streak-3d-grid is-full">${slice.map((st, idx) => {
+      const rk = 8 + startIdx + idx;
+      const pct = Math.max(15, Math.min(100, Math.round((st.streak / maxStreak) * 100)));
+      return `<div class="tv-st3d-row tv-stagger-left" style="--d:${idx * 70}ms;">
+        <div class="tv-st3d-row-left">
+          <span class="tv-st3d-num">#${rk}</span>
+          <div class="tv-st3d-row-av">${st.photoUrl ? `<img src="${esc(st.photoUrl)}" />` : esc(getInitials(st.name))}</div>
+          <div style="min-width:0;flex:1;">
+            <div class="tv-st3d-row-nm">${esc(st.name)}</div>
+            <div class="tv-st3d-row-grp">${esc(st.groupTitle)} • ${esc(trNevi87(st.neviLabel, lang))}</div>
+            <div class="tv-st3d-mini-bar"><i style="width:${pct}%;"></i></div>
+          </div>
+        </div>
+        <div class="tv-st3d-row-badge">
+          <img src="tv-assets/tv-3d-flame-ico.png?v=59" alt="" />
+          <span>${bn ? `${st.streak} দিন` : `${st.streak} DAYS`}</span>
+        </div>
+      </div>`;
+    }).join("")}</div>`;
+  }
+
+  return {
+    totalPages, durMs: Math.max((tvConfig.slideSec || 16) * 1000, 17000), slideMode: "stars", confetti: true, redzone: false,
+    stinger: bn ? "ধারাবাহিকতার চ্যাম্পিয়ন" : "HALL OF CONSISTENCY",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head tv-arena-head-safe">
+        <div class="tv-slide-title"><span class="tv-title-ico is-3d-flame-head"><img src="tv-assets/tv-3d-flame-ico.png?v=59" alt="" /></span><span>${bn ? "দীর্ঘতম ধারাবাহিকতা • নিয়মিত সবক চ্যাম্পিয়ন" : "LONGEST STREAK • CONSISTENCY CHAMPIONS"}</span></div>
+        <span class="tv-slide-pill">${bn ? `গত ৩০ দিন • একটানা ধারা${totalPages > 1 ? ` • পৃষ্ঠা ${curPage + 1}/${totalPages}` : ""}` : `Last 30 Days • Unbroken Streak${totalPages > 1 ? ` • Page ${curPage + 1}/${totalPages}` : ""}`}</span>
+      </div>
+      ${bodyHtml}
+    </div>`
+  };
+};
+
+// 7) SLIDE 8: 3D HIJRI CALENDAR (`renderHijriSlide50`)
+renderHijriSlide50 = function (bdt) {
+  const bn = isBn87();
+  const hb = getHijriBundle50(bdt);
+  const remSecToday = Math.max(0, 86400 - bdt.secs);
+  const liveRem = fmtSec(remSecToday);
+  const R = 46, C = 2 * Math.PI * R;
+  const cards = [
+    { ...hb.ramazan, pct: Math.max(8, Math.min(100, Math.round(100 - (hb.ramazan.days / 354) * 100))), extra: hb.ramazan.gregLabel, liveClock: !hb.ramazan.inMonth ? liveRem : "" },
+    { ...hb.kandil,  pct: Math.max(12, Math.min(100, Math.round(100 - (hb.kandil.days / 120) * 100))), extra: `${hb.kandil.hijriLabel} • ${hb.kandil.gregLabel}` },
+    { ...hb.kurban,  pct: Math.max(8, Math.min(100, Math.round(100 - (hb.kurban.days / 354) * 100))),  extra: `${hb.kurban.hijriLabel} • ${hb.kurban.gregLabel}` }
+  ];
+  return {
+    totalPages: 1, durMs: Math.max((tvConfig.slideSec || 16) * 1000, 18000), slideMode: "hijri", confetti: false, redzone: false,
+    stinger: bn ? "হিজরি ক্যালেন্ডার" : "HIJRI CALENDAR",
+    html: `<div class="tv-slide-wrap"><div class="tv-hijri-stage">
+      <div class="tv-hijri-hero">
+        <div class="tv-moon-box">
+          <div class="tv-moon-aura"></div>
+          <div class="tv-moon-sphere">
+            <img src="tv-assets/tv-hijri-moon-3d.png?v=59" alt="" class="tv-moon-img" />
+            ${renderMoonPhaseShadowSvg50(hb.hd)}
+          </div>
+        </div>
+        <div class="tv-hijri-date-col">
+          <div class="tv-hijri-ar">${esc(hb.arText)}</div>
+          <div class="tv-hijri-tr">${esc(hb.trText)}</div>
+          <div class="tv-hijri-greg">${esc(bdt.dateText)}</div>
+          <div class="tv-hijri-rule"></div>
+          <div class="tv-hijri-sub">${bn ? `হিজরি ক্যালেন্ডার • ${esc(hb.monthName)} মাস • ঝিনাইদহ ফারুকিয়া` : `HIJRI CALENDAR • MONTH OF ${esc(hb.monthName.toUpperCase())} • JHENAIDAH FARUKIYE`}</div>
+        </div>
+      </div>
+      <div class="tv-hijri-cards">${cards.map((c, idx) => `
+        <div class="tv-hijri-card tv-stagger" style="--d:${idx * 120}ms;">
+          <div class="tv-hijri-ring-wrap">
+            <svg class="tv-hijri-ring-svg" viewBox="0 0 112 112">
+              <defs><linearGradient id="tvHijriGold_${idx}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffbeb"/><stop offset="100%" stop-color="#eab308"/></linearGradient></defs>
+              <circle class="tv-hijri-ring-bg" cx="56" cy="56" r="${R}"/>
+              <circle class="tv-hijri-ring-fg" style="stroke:url(#tvHijriGold_${idx});" cx="56" cy="56" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - c.pct / 100)).toFixed(1)}"/>
+            </svg>
+            <div class="tv-hijri-ring-lbl">${c.days === 0 ? "★" : c.days}</div>
+          </div>
+          <div>
+            <div class="tv-hijri-card-kicker">${esc(c.title)}</div>
+            <div class="tv-hijri-card-big">${c.inMonth ? (bn ? "বরকতময় মাস" : "BLESSED MONTH") : (c.days === 0 ? (bn ? "আজ!" : "TODAY!") : (bn ? `${c.days} দিন বাকি` : `${c.days} DAYS`))}</div>
+            <div class="tv-hijri-card-meta">${c.liveClock ? `<span id="tvHijriLiveClock" style="color:#fde047;font-weight:800;">${esc(c.liveClock)}</span> • ` : ""}${esc(c.extra)}</div>
+          </div>
+        </div>`).join("")}
+      </div>
+    </div></div>`
+  };
+};
+
+// 8) SLIDE 9 & 10: HADITH OF THE WEEK & PHOTO GALLERY COLLAGE (ZERO TURKISH)
+resolveMonthlyHadithForToday = function (bdt) {
+  const bn = isBn87();
+  const mArr = bn ? MONTHS_BN_87 : MONTHS_EN_87;
+  const list = tvHadithScheds.filter(x => x.monthYm === bdt.ym && x.text).sort((a, b) => a.weekNo - b.weekNo);
+  if (list.length) {
+    const wk = Math.ceil(bdt.d / 7);
+    let picked = list[0];
+    let badge = bn ? `۞ ${mArr[bdt.m]} • সপ্তাহ ${wk} ۞` : `۞ ${mArr[bdt.m]} • Week ${wk} ۞`;
+    if (wk <= list.length) picked = list[wk - 1];
+    else {
+      const idx = (bdt.d - 1) % list.length;
+      picked = list[idx];
+      badge = bn ? `۞ ${mArr[bdt.m]} • সপ্তাহ ৫ (${idx + 1}/${list.length}) ۞` : `۞ ${mArr[bdt.m]} • Week 5 (${idx + 1}/${list.length}) ۞`;
+    }
+    return { text: picked.text, badge };
+  }
+  return { text: tvConfig.hadisAr, badge: bn ? "۞ সাপ্তাহিক হাদিস শরীফ ۞" : "۞ Hadith of the Week ۞" };
+};
+
+renderHadisFullSlide52 = function (an) {
+  const bn = isBn87();
+  const had = resolveMonthlyHadithForToday(an.bdt);
+  const isImg = Boolean(had && had.text && had.text.startsWith("img:data:image/"));
+  const style = resolveEffectiveHadisStyle52(an.bdt);
+  const isIvory = style === "ivory";
+
+  let innerHtml = "";
+  if (isImg) {
+    const rawSrc = had.text.slice(4);
+    const cacheKey = "v63_" + rawSrc;
+    const cachedSrc = (!isIvory && tvHadisDarkCache52.has(cacheKey)) ? tvHadisDarkCache52.get(cacheKey) : rawSrc;
+    innerHtml = `<img id="tvHadisFullImg" src="${esc(cachedSrc)}" data-raw-hadis="${esc(rawSrc)}" data-hadis-style="${style}" alt="Hadith" class="tv-hadis-full-img is-mushaf-63 ${!isIvory ? "is-dark-pending-63" : ""}" />`;
+  } else {
+    innerHtml = `
+      <div class="tv-hadis-ar-full">${esc((had && had.text) || tvConfig.hadisAr || "")}</div>
+      ${tvConfig.hadisBn ? `<div class="tv-hadis-sep">❖ ۞ ❖</div><div class="tv-hadis-bn-full">${esc(tvConfig.hadisBn)}</div>` : ""}
+    `;
+  }
+
+  return {
+    totalPages: 1,
+    durMs: Math.max((tvConfig.slideSec || 16) * 1000, 18000),
+    slideMode: "dense",
+    confetti: false,
+    redzone: false,
+    stinger: bn ? "সাপ্তাহিক হাদিস শরীফ" : "HADITH OF THE WEEK",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico">${ICONS.book}</span><span>${bn ? "সাপ্তাহিক হাদিস শরীফ" : "HADITH OF THE WEEK"}</span></div>
+        <span class="tv-slide-pill">${esc((had && had.badge) || (bn ? "۞ সাপ্তাহিক হাদিস ۞" : "۞ Weekly Hadith ۞"))}</span>
+      </div>
+      <div class="tv-hadis-full-stage is-63">
+        <div class="tv-hadis-sheet is-63 ${isIvory ? "is-ivory" : "is-dark-mushaf"}">
+          <span class="tv-mushaf-cor tl"></span><span class="tv-mushaf-cor tr"></span>
+          <span class="tv-mushaf-cor bl"></span><span class="tv-mushaf-cor br"></span>
+          ${innerHtml}
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+function cleanGalleryCaption87(cap) {
+  const bn = isBn87();
+  const s = String(cap || "").trim();
+  if (!s || s === "Medrese Anıları" || s === "Jhenaidah Farukiye Medresesi • Hayırlı Dersler") {
+    return bn ? "ঝিনাইদহ ফারুকিয়া মাদ্রাসা • স্মৃতির অ্যালবাম" : "Jhenaidah Farukiye Madrasah • Campus Memories";
+  }
+  return s;
+}
+
+buildGalleryCardHtml52 = function (item, slotIdx, absIdx, total, isHero) {
+  return `<div class="tv-gal-card ${isHero ? "is-hero" : ""}" data-gal-slot="${slotIdx}">
+    <img src="${esc(item.img)}" alt="" class="tv-gal-blur-bg" />
+    <img src="${esc(item.img)}" alt="" class="tv-gal-main-img" onload="if(this.naturalHeight>this.naturalWidth*1.08)this.classList.add('is-portrait');else this.classList.remove('is-portrait');" />
+    <span class="tv-gal-num-badge">${absIdx + 1}/${total}</span>
+    <div class="tv-gal-cap-bar">${esc(cleanGalleryCaption87(item.caption))}</div>
+  </div>`;
+};
+
+renderGalleryCollageSlide52 = function () {
+  const bn = isBn87();
+  const gal = getEffectiveGalleryList52();
+  const n = gal.length;
+  const baseDur = (tvConfig.slideSec || 16) * 1000;
+  const durMs = n > 1 ? Math.max(baseDur, n * 5000) : baseDur;
+  const start = tvGalleryIdx % n;
+
+  let gridHtml = "";
+  if (n >= 3) {
+    const i0 = start, i1 = (start + 1) % n, i2 = (start + 2) % n;
+    gridHtml = `<div class="tv-gal-collage-3">
+      ${buildGalleryCardHtml52(gal[i0], 0, i0, n, true)}
+      ${buildGalleryCardHtml52(gal[i1], 1, i1, n, false)}
+      ${buildGalleryCardHtml52(gal[i2], 2, i2, n, false)}
+    </div>`;
+  } else if (n === 2) {
+    const i0 = start, i1 = (start + 1) % n;
+    gridHtml = `<div class="tv-gal-collage-2">
+      ${buildGalleryCardHtml52(gal[i0], 0, i0, n, true)}
+      ${buildGalleryCardHtml52(gal[i1], 1, i1, n, false)}
+    </div>`;
+  } else {
+    gridHtml = `<div class="tv-gal-collage-1">
+      ${buildGalleryCardHtml52(gal[0], 0, 0, 1, true)}
+    </div>`;
+  }
+
+  return {
+    totalPages: 1,
+    durMs,
+    slideMode: "dense",
+    confetti: false,
+    redzone: false,
+    stinger: bn ? "মাদ্রাসার স্মৃতি" : "MADRASAH MEMORIES",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico">📸</span><span>${bn ? "মাদ্রাসার স্মৃতি • ফটো অ্যালবাম" : "MADRASAH MEMORIES • PHOTO ALBUM"}</span></div>
+        <span id="tvGallerySlidePill" class="tv-slide-pill">${bn ? `${n}টি ছবি • ${n > 1 ? "৫ সে. অটো স্লাইড" : "বিশেষ স্মৃতি"}` : `${n} Photos • ${n > 1 ? "5s Auto Showcase" : "Featured Memory"}`}</span>
+      </div>
+      <div class="tv-gal-stage">${gridHtml}</div>
+    </div>`
+  };
+};
+
+startGalleryCollageRotation52 = function () {
+  clearInterval(tvGalleryInterval);
+  const gal = getEffectiveGalleryList52();
+  if (gal.length <= 1 || tvPaused) return;
+  const n = gal.length;
+  tvGalleryInterval = setInterval(() => {
+    tvGalleryIdx = (tvGalleryIdx + 1) % n;
+    const slots = document.querySelectorAll("[data-gal-slot]");
+    slots.forEach(card => {
+      const slotIdx = Number(card.getAttribute("data-gal-slot"));
+      const itemIdx = (tvGalleryIdx + slotIdx) % n;
+      const item = gal[itemIdx];
+      if (!item) return;
+      card.classList.add("is-fading");
+      setTimeout(() => {
+        const bg = card.querySelector(".tv-gal-blur-bg");
+        const im = card.querySelector(".tv-gal-main-img");
+        const nb = card.querySelector(".tv-gal-num-badge");
+        const cp = card.querySelector(".tv-gal-cap-bar");
+        if (bg) bg.src = item.img;
+        if (im) im.src = item.img;
+        if (nb) nb.textContent = `${itemIdx + 1}/${n}`;
+        if (cp) cp.textContent = cleanGalleryCaption87(item.caption);
+        card.classList.remove("is-fading");
+      }, 220);
+    });
+  }, 5000);
+};
+
+// 9) SLIDE 11A & 11B: `5 Kelime` & `Tahmin` — PRESERVE TURKISH <-> BANGLA LEARNING CONTENT,
+//    LOCALIZE ONLY SLIDE CHROME / INSTRUCTIONS INTO EN <-> BN!
+const VOCAB_CONCEPT_NAMES_EN_87 = {
+  iznik: "IZNIK PALACE 3D", cyber: "CYBER HOLOGRAM ARENA", rpg: "RPG WORD QUEST",
+  cosmic: "COSMIC GALAXY 3D", flip: "3D FLIP-CARD STUDIO", dojo: "ANIME DOJO 3D",
+  library: "ROYAL LIBRARY 3D", stadium: "CHAMPIONS ARENA 3D", ocean: "DEEP OCEAN CRYSTAL",
+  aurora: "AURORA ICE PALACE", forge: "MOLTEN OBSIDIAN FORGE", garden: "EMERALD GARDEN 3D"
+};
+const VOCAB_CONCEPT_NAMES_BN_87 = {
+  iznik: "ইযনিক প্রাসাদ ৩ডি", cyber: "সাইবার হলোগ্রাম এরিনা", rpg: "আরপিজি শব্দ অভিযান",
+  cosmic: "মহাজাগতিক গ্যালাক্সি", flip: "৩ডি ফ্লিপ স্টুডিও", dojo: "অ্যানিমে দোজো ৩ডি",
+  library: "ঐতিহ্যবাহী গ্রন্থাগার", stadium: "চ্যাম্পিয়নস এরিনা", ocean: "গভীর সমুদ্র স্ফটিক",
+  aurora: "অরোরা বরফ প্রাসাদ", forge: "অবসিডিয়ান ফোর্জ", garden: "পান্না বাগান ৩ডি"
+};
+
+const _origBuildVocabStage64_87 = buildVocabStageInner64;
+buildVocabStageInner64 = function (items, concept, activeIdx) {
+  const bn = isBn87();
+  let html = _origBuildVocabStage64_87(items, concept, activeIdx);
+  html = html
+    .replace(/★ HAFTANIN KELİMESİ/g, bn ? "★ সপ্তাহের নির্বাচিত শব্দ" : "★ WORD OF THE WEEK")
+    .replace(/• HAFTANIN KELİMESİ/g, bn ? "• নির্বাচিত শব্দ" : "• FEATURED WORD")
+    .replace(/★ ŞAMPİYON KELİME/g, bn ? "★ সেরা শব্দ" : "★ FEATURED WORD")
+    .replace(/AKTİF KELİME/g, bn ? "সক্রিয় শব্দ" : "ACTIVE WORD")
+    .replace(/Türkçe Kelime/g, bn ? "তুর্কি শব্দ" : "Turkish Word");
+  return html;
+};
+
+renderVocabSlide63 = function (an) {
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const concept = resolveActiveVocabConcept63();
+  const cName = bn ? (VOCAB_CONCEPT_NAMES_BN_87[concept] || "তুর্কি কর্নার") : (VOCAB_CONCEPT_NAMES_EN_87[concept] || "TURKISH CORNER");
+  const bundle = getWeekly5VocabBundle63(an.bdt);
+  const items = bundle.items;
+  tvVocabLastItems63 = items;
+  tvVocabActiveIdx63 = 0;
+  const mArr = bn ? MONTHS_BN_87 : MONTHS_EN_87;
+  const mLbl = `${mArr[an.bdt.m].toUpperCase()} ${an.bdt.y}`;
+
+  return {
+    totalPages: 1,
+    durMs: 23000,
+    slideMode: "vocab",
+    vocabConcept: concept,
+    confetti: false,
+    redzone: false,
+    stinger: bn ? `তুর্কি শিক্ষা কর্নার • ${cName}` : `TURKISH CORNER • ${cName}`,
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-v64-stage is-concept-${concept}">
+        <div class="tv-v64-top-ribbon-bar">
+          <div class="tv-v64-ribbon-banner">
+            <span class="tv-v64-rb-main">${bn ? "📚 সপ্তাহের ৫টি তুর্কি শব্দ (তুর্কি – বাংলা)" : "📚 5 TURKISH WORDS OF THE WEEK (TR – BN)"}</span>
+            <span class="tv-v64-rb-sep">•</span>
+            <span class="tv-v64-rb-sub">${esc(mLbl)} • ${bn ? `সপ্তাহ ${bundle.wk}` : `WEEK ${bundle.wk}`}</span>
+          </div>
+          <span class="tv-v64-concept-chip">${esc(cName)}</span>
+        </div>
+        <div id="tvVocabDynamicStage64" class="tv-v64-stage-body">
+          ${buildVocabStageInner64(items, concept, 0)}
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+renderVocabQuizSlide63 = function (an) {
+  const bn = isBn87();
+  const concept = resolveActiveVocabConcept63();
+  const bundle = getWeekly5VocabBundle63(an.bdt);
+  const items = bundle.items;
+  tvVocabLastItems63 = items;
+  const first = items[0] || { idx: 0, num: "#01", tr: "—", bn: "—", ex: "" };
+
+  return {
+    totalPages: 1,
+    durMs: 24000,
+    slideMode: "vocab_quiz",
+    vocabConcept: concept,
+    confetti: false,
+    redzone: false,
+    stinger: bn ? "🎯 এসো অর্থ অনুমান করি!" : "🎯 LET'S GUESS THE MEANING!",
+    html: `<div class="tv-slide-wrap">
+      <div id="tvVocabQuizRoot63" class="tv-vq63-stage is-concept-${concept}">
+        <div class="tv-vq63-instr-bar tv-stagger" style="--d:0ms;">
+          <div class="tv-vq63-instr-tr">🎯 LET'S GUESS THIS TURKISH WORD &amp; SENTENCE!</div>
+          <div class="tv-vq63-instr-bn">এসো এই তুর্কি শব্দ ও বাক্যটির বাংলা অর্থ অনুমান করি!</div>
+        </div>
+
+        <div class="tv-vq63-arena">
+          <div id="tvVqPromptCard63" class="tv-vq63-prompt-card">
+            <div class="tv-mp-sheen" aria-hidden="true"></div>
+            <span class="tv-v63-cor tl"></span><span class="tv-v63-cor tr"></span>
+            <span class="tv-v63-cor bl"></span><span class="tv-v63-cor br"></span>
+            <div id="tvVqNumBadge63" class="tv-vq63-num-badge">${bn ? `প্রশ্ন ১ / ${items.length}` : `QUESTION 1 / ${items.length}`} • ${esc(first.num)}</div>
+            <div id="tvVqTrWord63" class="tv-vq63-tr-big">${esc(first.tr)}</div>
+            <div id="tvVqExBox63" class="tv-vq63-ex-box">${first.ex ? `“${highlightVocabExample63(first.ex, first.tr)}”` : (bn ? "এই তুর্কি শব্দটির বাংলা অর্থ কী?" : "What is the Bengali meaning of this Turkish word?")}</div>
+            <div class="tv-vq63-timer-rail"><div id="tvVqTimerFill63" class="tv-vq63-timer-fill"></div></div>
+          </div>
+
+          <div class="tv-vq63-flip-scene">
+            <div id="tvVqFlipCard63" class="tv-vq63-flip-card">
+              <div class="tv-vq63-face is-front">
+                <div class="tv-vq63-q-orb">?</div>
+                <div class="tv-vq63-ask-tr">WHAT IS THE MEANING?</div>
+                <div class="tv-vq63-ask-bn">এর বাংলা অর্থ কী?</div>
+                <div class="tv-vq63-ask-hint">⏳ Think &amp; Guess • ভেবে উত্তর দাও...</div>
+              </div>
+              <div class="tv-vq63-face is-back">
+                <div class="tv-mp-sheen" aria-hidden="true"></div>
+                <div class="tv-vq63-ans-kicker">✅ CORRECT ANSWER • সঠিক উত্তর</div>
+                <div id="tvVqBnAns63" class="tv-vq63-ans-bn">${esc(first.bn || "—")}</div>
+                <div id="tvVqTrEcho63" class="tv-vq63-ans-tr">${esc(first.tr)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tvVqPills63" class="tv-vq63-pills">
+          ${items.map((it, i) => `
+            <div class="tv-vq63-pill ${i === 0 ? "is-now" : ""}" data-vq-pill="${i}">
+              <span class="tv-vq63-p-num">${esc(it.num)}</span>
+              <span class="tv-vq63-p-tr">${esc(it.tr)}</span>
+              <span class="tv-vq63-p-bn">${esc(it.bn || "—")}</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+const _origStartVqSeq87 = startVocabQuizSequence63;
+startVocabQuizSequence63 = function () {
+  clearVocabTimers63();
+  const items = tvVocabLastItems63;
+  if (!items || !items.length || !$("tvVocabQuizRoot63")) return;
+  const perWordMs = 4650;
+  const revealAtMs = 2500;
+
+  const showWordStep = (idx) => {
+    const it = items[idx];
+    if (!it || !$("tvVocabQuizRoot63")) return;
+    const bn = isBn87();
+    const flipCard = $("tvVqFlipCard63");
+    const promptCard = $("tvVqPromptCard63");
+    const fill = $("tvVqTimerFill63");
+
+    if (flipCard) flipCard.classList.remove("is-flipped");
+    if ($("tvVqNumBadge63")) $("tvVqNumBadge63").textContent = `${bn ? `প্রশ্ন ${idx + 1} / ${items.length}` : `QUESTION ${idx + 1} / ${items.length}`} • ${it.num}`;
+    if ($("tvVqTrWord63")) $("tvVqTrWord63").textContent = it.tr;
+    if ($("tvVqExBox63")) $("tvVqExBox63").innerHTML = it.ex ? `“${highlightVocabExample63(it.ex, it.tr)}”` : (bn ? "এই তুর্কি শব্দটির বাংলা অর্থ কী?" : "What is the Bengali meaning of this Turkish word?");
+    if ($("tvVqBnAns63")) $("tvVqBnAns63").textContent = it.bn || "—";
+    if ($("tvVqTrEcho63")) $("tvVqTrEcho63").textContent = it.tr;
+
+    if (promptCard) { promptCard.classList.remove("is-pop-in"); void promptCard.offsetWidth; promptCard.classList.add("is-pop-in"); }
+    if (fill) { fill.classList.remove("is-running"); void fill.offsetWidth; fill.classList.add("is-running"); }
+
+    document.querySelectorAll("[data-vq-pill]").forEach(el => {
+      const pi = Number(el.getAttribute("data-vq-pill"));
+      el.classList.toggle("is-now", pi === idx);
+      if (pi < idx) el.classList.add("is-done");
+    });
+
+    tvVocabQuizTimers63.push(setTimeout(() => {
+      if (!$("tvVocabQuizRoot63")) return;
+      if (flipCard) flipCard.classList.add("is-flipped");
+      const pill = document.querySelector(`[data-vq-pill="${idx}"]`);
+      if (pill) pill.classList.add("is-done");
+      if (typeof triggerMorningGoldSparkBurst58 === "function") triggerMorningGoldSparkBurst58(false);
+    }, revealAtMs));
+  };
+
+  showWordStep(0);
+  for (let i = 1; i < items.length; i++) {
+    tvVocabQuizTimers63.push(setTimeout(() => {
+      if (!tvPaused) showWordStep(i);
+    }, i * perWordMs));
+  }
+};
+
+// 10) SLIDE 13: RED ZONE + 4-ACT `CLEARED!` SCENE (`renderRedZoneWithFreed55`)
+function trFreedReason87(rawLbl, lang) {
+  const bn = (lang || getActiveTvLang87()) === "bn";
+  const s = String(rawLbl || "").trim();
+  const m = s.match(/Telafi ile Kurtuldu\s*\((\d+)\s*→\s*(\d+)/i);
+  if (m) return bn ? `ঘাটতি পূরণের মাধ্যমে মুক্ত (${m[1]} → ${m[2]} বাকি)` : `Cleared via Make-Up (${m[1]} → ${m[2]} Missed)`;
+  if (!s || /Bugün Dersini Verdi|Kırmızı Bölgeden Çıktı|Serbest/i.test(s)) {
+    return bn ? "আজ সবক সম্পন্ন করে রেড জোন থেকে মুক্ত!" : "Completed Today's Lesson • Cleared!";
+  }
+  return s;
+}
+
+buildFreedHeroOverlayHtml55 = function (freedShow) {
+  if (!freedShow.length) return "";
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const isSingle = freedShow.length === 1;
+  return `<div id="tvFreedHeroOverlay" class="tv-freed-hero-overlay hidden" aria-live="polite">
+    <div class="tv-freed-card-shell">
+      <div class="tv-freed-top-kicker">${bn ? "✨ রেড জোন থেকে মুক্ত! ✨" : "✨ CLEARED FROM THE RED ZONE! ✨"}</div>
+      <div class="tv-freed-shield-pill">${bn ? "✅ সবক সম্পন্ন • তালিকা থেকে মুক্ত" : "✅ LESSON COMPLETED • ALL CLEAR"}</div>
+      <div class="tv-freed-roster ${isSingle ? "is-single" : ""}">
+        ${freedShow.map(st => `
+          <div class="tv-freed-person">
+            <div class="tv-freed-avatar">${st.photoUrl ? `<img src="${esc(st.photoUrl)}" />` : `<div class="tv-coin-avatar" style="background:linear-gradient(135deg,#10b981,#047857);">${esc(getInitials(st.name))}</div>`}</div>
+            <div class="tv-freed-name">${bn ? "মাশাআল্লাহ!" : "MASHA'ALLAH!"} ${esc(st.name)}</div>
+            <div class="tv-freed-meta">${esc(st.groupTitle)} • ${esc(trNevi87(st.neviLabel, lang))}</div>
+            <div class="tv-freed-reason-pill">🎉 ${esc(trFreedReason87(st._freedLabel || st.label, lang))}</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  </div>`;
+};
+
+renderRedZoneWithFreed55 = function (key, an, subPage) {
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const baseDur = (tvConfig.slideSec || 16) * 1000;
+  const isS2 = key === "redzone_2";
+  const cKey = tvActiveConceptKey;
+  const cDict = RED_CONCEPT_META_87[lang] || RED_CONCEPT_META_87.en;
+  const cm = cDict[cKey] || cDict.storm;
+
+  if (!IS_DEMO_MODE && !an.hafGroupsDone) {
+    return {
+      totalPages: 1, durMs: baseDur, slideMode: "normal", concept: cKey, confetti: false, redzone: false, isRed: false,
+      stinger: bn ? "হাজিরা অপেক্ষমাণ" : "AWAITING ATTENDANCE",
+      html: `<div class="tv-slide-wrap"><div class="tv-center-state" style="border-color:var(--tv-gold);"><div class="tv-center-title" style="color:var(--tv-gold-bright);">${bn ? "হাজিরা অপেক্ষমাণ" : "AWAITING ATTENDANCE"}</div><div class="tv-center-desc">${bn ? "হিফয ও হিফয বি গ্রুপগুলোর হাজিরা সম্পন্ন হলেই এই তালিকা স্বয়ংক্রিয়ভাবে প্রদর্শিত হবে।" : "Red Zone opens automatically once all Hifz & Hifz B groups complete today's attendance."}</div><div class="tv-wait-chips">${(an.waitingHafGroups || an.waitingGroups).map(g => `<span class="tv-status-pill is-wait">${esc(g.title)}</span>`).join("")}</div></div></div>`
+    };
+  }
+
+  const activeRed = (an.todayVermeyenler || []).slice();
+  const freedAll = getEffectiveFreedToday55(an);
+  const freedIds = new Set(freedAll.map(f => f.id));
+
+  const freedForScene = freedAll.slice(0, 4).map(f => ({
+    id: f.id, name: f.name, groupTitle: f.groupTitle, neviLabel: f.neviLabel, photoUrl: f.photoUrl || "",
+    streak: Math.max(2, Number(f.prevStreak) || 2), weeklyVermedi: Math.max(2, Number(f.prevVermedi) || 3),
+    missedDays: [], _isFreedToday: true, _freedLabel: trFreedReason87(f.label, lang)
+  }));
+  const filteredActive = activeRed.filter(x => !freedIds.has(x.id));
+  const combined = freedForScene.concat(filteredActive);
+
+  if (!combined.length) {
+    return {
+      totalPages: 1, durMs: baseDur, slideMode: "normal", concept: cKey, confetti: true, redzone: false, isRed: false,
+      stinger: bn ? "সম্পূর্ণ পরিষ্কার তালিকা" : "ALL CLEAR",
+      html: `<div class="tv-slide-wrap"><div class="tv-center-state" style="border-color:#34d399;"><div class="tv-center-title" style="color:#a7f3d0;">${bn ? "আলহামদুলিল্লাহ • রেড জোন সম্পূর্ণ ফাঁকা!" : "ALHAMDULILLAH • RED ZONE IS COMPLETELY CLEAR!"}</div></div></div>`
+    };
+  }
+
+  const totalPages = Math.max(1, Math.ceil(combined.length / 8));
+  const pageIdx = subPage % totalPages;
+  const slice = combined.slice(pageIdx * 8, (pageIdx + 1) * 8);
+  const hasFreedOnPage = pageIdx === 0 && freedForScene.length > 0;
+  const title = isS2 ? cm.s2Title : `${cm.s1Title}${cm.s1Stamp ? ` • ${cm.s1Stamp}` : ""}`;
+  const stamp = isS2 ? cm.s2Stamp : cm.s1Stamp;
+  const clearedStampTxt = bn ? "✅ মুক্ত!" : "✅ CLEARED!";
+
+  const startRank = pageIdx * 8 + 1;
+  let bodyHtml = "";
+  const makeHeroCard = (st, rank, is1) => {
+    const b = getBadge(st, false);
+    const fAttr = st._isFreedToday ? ` data-freed-id="${esc(st.id)}"` : "";
+    const rankLabel = is1 ? (bn ? "🚨 #১ সর্বোচ্চ অগ্রাধিকার" : "🚨 #1 HIGHEST PRIORITY") : `#${rank}`;
+    return `<div class="tv-podium-hero ${is1 ? "is-rank1" : ""}"${fAttr}>
+      <span class="tv-rank-badge">${rankLabel}</span>
+      ${st._isFreedToday ? `<div class="tv-kurtuldu-stamp">${clearedStampTxt}</div>` : ""}
+      <div class="tv-hero-photo">
+        ${is1 ? `<div class="tv-rank1-hazard-ring"></div>` : ""}
+        <div class="tv-hero-photo-in">${st.photoUrl ? `<img src="${esc(st.photoUrl)}" />` : `<div class="tv-coin-avatar is-crimson">${esc(getInitials(st.name))}</div>`}</div>
+        ${stamp ? `<span class="tv-photo-stamp">${esc(stamp)}</span>` : ""}
+      </div>
+      <div class="tv-hero-name">${esc(st.name)}</div>
+      <div class="tv-hero-grp">${esc(st.groupTitle)} • ${esc(trNevi87(st.neviLabel, lang))}</div>
+      <span class="tv-alert-chip ${b.cls}">${esc(b.text)}</span>
+    </div>`;
+  };
+  const makeBaseCard = (st, rank) => {
+    const b = getBadge(st, false);
+    const fAttr = st._isFreedToday ? ` data-freed-id="${esc(st.id)}"` : "";
+    return `<div class="tv-podium-base"${fAttr}>
+      ${st._isFreedToday ? `<div class="tv-kurtuldu-stamp" style="font-size:19px;padding:7px 14px;">${clearedStampTxt}</div>` : ""}
+      <div class="tv-base-rank">#${rank}</div>
+      <div class="tv-base-photo-wrap">
+        <div class="tv-base-photo">${st.photoUrl ? `<img src="${esc(st.photoUrl)}" />` : `<div class="tv-coin-avatar is-crimson">${esc(getInitials(st.name))}</div>`}</div>
+        ${stamp ? `<span class="tv-base-stamp">${esc(stamp)}</span>` : ""}
+      </div>
+      <div class="tv-base-name">${esc(st.name)}</div>
+      <div class="tv-base-grp">${esc(st.groupTitle)} • ${esc(trNevi87(st.neviLabel, lang))}</div>
+      <span class="tv-alert-chip ${b.cls}">${esc(b.text)}</span>
+    </div>`;
+  };
+
+  if (pageIdx === 0) {
+    const top3 = slice.slice(0, 3), bot5 = slice.slice(3, 8);
+    const orderedTop = [];
+    if (top3[1]) orderedTop.push({ rank: 2, st: top3[1] });
+    if (top3[0]) orderedTop.push({ rank: 1, st: top3[0] });
+    if (top3[2]) orderedTop.push({ rank: 3, st: top3[2] });
+    const topHtml = `<div class="tv-pyramid-top">${orderedTop.map(({ rank, st }) => makeHeroCard(st, rank, rank === 1)).join("")}</div>`;
+    const botHtml = bot5.length ? `<div class="tv-pyramid-bot">${bot5.map((st, i) => makeBaseCard(st, i + 4)).join("")}</div>` : "";
+    bodyHtml = `<div class="tv-pyramid-stage ${bot5.length ? "" : "is-top-only"}">${topHtml}${botHtml}</div>`;
+  } else if (slice.length <= 4) {
+    bodyHtml = `<div class="tv-red-row-few">${slice.map((st, i) => makeHeroCard(st, startRank + i, false)).join("")}</div>`;
+  } else {
+    bodyHtml = `<div class="tv-red-grid-8">${slice.map((st, i) => makeBaseCard(st, startRank + i)).join("")}</div>`;
+  }
+
+  const allClearedAfter = filteredActive.length === 0;
+  const pillStr = bn
+    ? `${filteredActive.length} জন${freedForScene.length ? ` • ${freedForScene.length} জন মুক্ত` : ""}${totalPages > 1 ? ` • পৃষ্ঠা ${pageIdx + 1}/${totalPages}` : ""} • ${isS2 ? "২/২" : "১/২"}`
+    : `${filteredActive.length} Students${freedForScene.length ? ` • ${freedForScene.length} Cleared` : ""}${totalPages > 1 ? ` • Page ${pageIdx + 1}/${totalPages}` : ""} • ${isS2 ? "2/2" : "1/2"}`;
+  const durMs = hasFreedOnPage ? Math.max(Math.round(baseDur * 1.5), 18500) : Math.round(baseDur * 1.5);
+
+  return {
+    totalPages, durMs, slideMode: "redzone", concept: cKey, confetti: false,
+    redzone: cKey === "storm" || cKey === "lava" || cKey === "radar", isRed: true,
+    stinger: isS2 ? cm.stinger2 : cm.stinger1,
+    hasFreedScene: hasFreedOnPage,
+    allClearedAfter,
+    html: `<div class="tv-slide-wrap"><div class="tv-redzone-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico is-red">${ICONS.bolt}</span><span>${esc(title)}</span></div>
+        <span class="tv-slide-pill">${esc(pillStr)}</span>
+      </div>
+      ${bodyHtml}
+      <div id="tvAllFreedBanner" class="tv-all-freed-banner hidden">
+        <div style="font-size:44px;font-weight:900;color:#fef08a;">${bn ? "আলহামদুলিল্লাহ!" : "ALHAMDULILLAH!"}</div>
+        <div style="font-size:26px;font-weight:700;margin-top:8px;">${bn ? "আজ রেড জোনের সবাই সবক সম্পন্ন করে মুক্ত হয়েছে!" : "Everyone in the Red Zone Has Cleared Their Lesson Today!"}</div>
+      </div>
+      ${hasFreedOnPage ? buildFreedHeroOverlayHtml55(freedForScene) : ""}
+    </div></div>`
+  };
+};
+
+const _origStartFreedScene87 = startFreedFourActScene55;
+startFreedFourActScene55 = function (allClearedAfter) {
+  _origStartFreedScene87(allClearedAfter);
+  tvFreedTimers55.push(setTimeout(() => {
+    const bn = isBn87();
+    document.querySelectorAll("[data-freed-id] .tv-alert-chip").forEach(chip => {
+      chip.textContent = bn ? "✅ মুক্ত!" : "✅ CLEARED!";
+    });
+  }, 3240));
+};
+
+// 11) SLIDE 15: CINEMA VIDEO (`renderVideoCinemaSlide52`)
+renderVideoCinemaSlide52 = function () {
+  const bn = isBn87();
+  const url = String(tvConfig.specialVideoUrl || "").trim();
+  const rawTitle = String(tvConfig.specialVideoTitle || "").trim();
+  const title = (!rawTitle || /Haftanın Özel Tebrik Videosu|Ayın Birincisi/i.test(rawTitle))
+    ? (bn ? "বিশেষ অভিনন্দন ও সম্মাননা ভিডিও" : "Special Congratulations & Tribute Video")
+    : rawTitle;
+  const muted = tvConfig.specialVideoMuted !== false;
+  return {
+    totalPages: 1,
+    durMs: 300000,
+    slideMode: "stars",
+    confetti: true,
+    redzone: false,
+    isVideo: true,
+    stinger: bn ? "বিশেষ ভিডিও সম্প্রচার" : "SPECIAL VIDEO BROADCAST",
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico">${ICONS.play}</span><span>${esc(title)}</span></div>
+        <span id="tvVideoLivePill" class="tv-slide-pill">${bn ? "🎬 ভিডিও চলছে" : "🎬 VIDEO PLAYING"}</span>
+      </div>
+      <div class="tv-video-theater">
+        ${url ? `
+          <div class="tv-video-frame-52">
+            <video id="tvSpecialVideoEl" src="${esc(url)}" autoplay playsinline ${muted ? "muted" : ""}></video>
+            <span class="tv-video-sound-pill">${muted ? (bn ? "🔇 নিঃশব্দ" : "🔇 Muted") : (bn ? "🔊 সশব্দ" : "🔊 Sound On")}</span>
+            <div class="tv-video-bar-wrap">
+              <span id="tvVideoTimeLbl" class="tv-video-time-lbl">00:00 / --:--</span>
+              <div class="tv-video-prog-rail"><div id="tvVideoProgFill" class="tv-video-prog-fill"></div></div>
+            </div>
+          </div>
+        ` : `
+          <div class="tv-center-state">
+            <div class="tv-center-title">${bn ? "🎬 বিশেষ সম্মাননা ভিডিও" : "🎬 Special Feature Video"}</div>
+            <div class="tv-center-desc">${bn ? "অ্যাডমিন প্যানেল থেকে MP4 ভিডিও আপলোড করলে এখানে স্বয়ংক্রিয়ভাবে প্রদর্শিত হবে।" : "Upload an MP4 video from the Admin Studio to broadcast it here."}</div>
+            ${IS_DEMO_MODE ? `<label class="tv-demo-vid-pick" for="tvDemoLocalVideoInp">📁 Select Test MP4<input id="tvDemoLocalVideoInp" type="file" accept="video/mp4,video/webm,video/*" style="display:none;" /></label>` : ""}
+          </div>
+        `}
+      </div>
+    </div>`
+  };
+};
+
+// 12) DERS ACTIVE MODE (`getDersLiveMetrics58`, `formatDersSeparatedStat73`, `renderDersActiveSlide58`, `tickDersStageInPlace58`)
+formatDersSeparatedStat73 = function (an) {
+  const bn = isBn87();
+  const hafV = Number(an?.haf?.verdi) || 0;
+  const hafTot = Number(an?.haf?.activeTarget ?? an?.haf?.total) || Math.max(hafV, (tvStudents || []).length);
+  const hzV = Number(an?.hz?.verdi) || 0;
+  const hzTot = Number(an?.hz?.activeTarget ?? an?.hz?.total) || Math.max(hzV, (tvHzStudents || []).length);
+  if (hzTot > 0) {
+    return bn
+      ? `📖 হিফয: ${hafV}/${hafTot}  •  🌱 নাযেরা: ${hzV}/${hzTot}`
+      : `📖 Hifz: ${hafV}/${hafTot}  •  🌱 Nazera: ${hzV}/${hzTot}`;
+  }
+  return bn ? `📖 হিফয: ${hafV}/${hafTot} জন` : `📖 Hifz: ${hafV}/${hafTot} Students`;
+};
+
+getDersLiveMetrics58 = function (bdt) {
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const st = computeDersScheduleState58(bdt);
+  if (st.activeSlot) {
+    const dur = Math.max(60, st.activeSlot.endSec - st.activeSlot.startSec);
+    const elapsed = Math.max(0, Math.min(dur, bdt.secs - st.activeSlot.startSec));
+    const rem = Math.max(0, st.activeSlot.endSec - bdt.secs);
+    const pct = Math.max(2, Math.min(100, Math.round((elapsed / dur) * 100)));
+    const cTitle = trClassTitle87(st.activeSlot.title, lang);
+    return {
+      sessionLabel: `${cTitle} • ${fmtSecHhMm(st.activeSlot.startSec)} – ${fmtSecHhMm(st.activeSlot.endSec)}`,
+      cdLabel: bn ? "বিরতির বাকি সময়" : "TIME UNTIL BREAK",
+      cdDigits: fmtSec(rem),
+      pct,
+      pctText: bn ? `%${pct} সম্পন্ন` : `${pct}% Completed`
+    };
+  }
+  const ov = tvConfig.dersOverride;
+  if (ov && ov.mode === "force_on" && ov.expiresAt && Number(ov.expiresAt) > Date.now()) {
+    const rem = Math.max(0, Math.floor((Number(ov.expiresAt) - Date.now()) / 1000));
+    return {
+      sessionLabel: bn ? "বিশেষ দরস ও মুতালাআ অধিবেশন • রিমোট মোড সক্রিয়" : "Special Study & Revision Session • Remote Lock Active",
+      cdLabel: bn ? "সমাপ্তির বাকি" : "TIME REMAINING",
+      cdDigits: fmtSec(rem),
+      pct: 68,
+      pctText: bn ? "লাইভ দরস সক্রিয়" : "Live Class Active"
+    };
+  }
+  if (IS_DEMO_MODE) {
+    const demoRem = 2700 - (bdt.secs % 2700);
+    const demoPct = Math.max(8, Math.min(98, Math.round(((2700 - demoRem) / 2700) * 100)));
+    return {
+      sessionLabel: bn ? "সকালের হিফয ও দোহর অধিবেশন • 08:20 – 09:50" : "Morning Hifz & Revision Session • 08:20 – 09:50",
+      cdLabel: bn ? "বিরতির বাকি সময়" : "TIME UNTIL BREAK",
+      cdDigits: fmtSec(demoRem),
+      pct: demoPct,
+      pctText: bn ? `%${demoPct} সম্পন্ন` : `${demoPct}% Completed`
+    };
+  }
+  return {
+    sessionLabel: bn ? `লাইভ দরস ও মুখস্থ অধিবেশন • সময় ${bdt.hh}:${bdt.mm}` : `Live Study & Memorization Session • ${bdt.hh}:${bdt.mm}`,
+    cdLabel: bn ? "লাইভ সেশন" : "LIVE SESSION",
+    cdDigits: `${bdt.hh}:${bdt.mm}`,
+    pct: 100,
+    pctText: bn ? "দরস মোড চালু" : "Class Mode Active"
+  };
+};
+
+renderDersActiveSlide58 = function (an) {
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const thKey = resolveCurrentDersTheme58();
+  document.body.setAttribute("data-ders-theme", thKey);
+  const dDict = DERS_THEME_META_87[lang] || DERS_THEME_META_87.en;
+  const meta = dDict[thKey] || dDict.cyber;
+  const dm = getDersLiveMetrics58(an.bdt);
+  const sepStat = formatDersSeparatedStat73(an);
+
+  setTimeout(() => { if (typeof applyDersSantriPosterBg74 === "function") applyDersSantriPosterBg74(an.bdt || getBdtNow()); }, 30);
+
+  return {
+    totalPages: 1,
+    durMs: 16000,
+    slideMode: "ders",
+    confetti: false,
+    redzone: false,
+    stinger: bn ? "দরস চলছে" : "CLASS IN SESSION",
+    html: `<div class="tv-slide-wrap">
+      <div id="tvDersStageRoot58" class="tv-ders-stage-58">
+        <div class="tv-ders-top-bar">
+          <div class="tv-ders-siren-pill">
+            <span class="tv-ders-siren-dot"></span>
+            <span id="tvDersSirenTxt61">${thKey === "santri"
+              ? (bn ? "🕌 দরসের সময় • আমাদের মাদ্রাসায় স্বাগতম" : "🕌 CLASS TIME • WELCOME TO OUR MADRASAH")
+              : (bn ? "🚨 দরসের সময় • অনুগ্রহপূর্বক নীরবতা বজায় রাখুন" : "🚨 CLASS TIME • PLEASE MAINTAIN SILENCE")}</span>
+          </div>
+          <div id="tvDersThemePill58" class="tv-ders-theme-pill">${esc(meta.label)}</div>
+        </div>
+
+        <div class="tv-ders-hud-console">
+          <div class="tv-ders-main-title">${bn ? "🚨 দরস চলছে!" : "🚨 CLASS IN SESSION!"}</div>
+          <div id="tvDersSessionLine58" class="tv-ders-session-line">${esc(dm.sessionLabel)}</div>
+          <div id="tvDersMottoLine58" class="tv-ders-motto-line">${esc(meta.motto)}</div>
+
+          <div class="tv-ders-timer-row">
+            <div class="tv-ders-countdown-box">
+              <span id="tvDersCdLbl58" class="tv-ders-cd-lbl">${esc(dm.cdLabel)}</span>
+              <span id="tvDersCdDigits58" class="tv-ders-cd-digits">${esc(dm.cdDigits)}</span>
+            </div>
+            <div id="tvDersLiveStat58" class="tv-ders-live-stat">${esc(sepStat)}</div>
+          </div>
+
+          <div class="tv-ders-prog-wrap">
+            <div class="tv-ders-prog-rail">
+              <div id="tvDersProgFill58" class="tv-ders-prog-fill" style="width:${dm.pct}%;"></div>
+            </div>
+            <div id="tvDersProgPct58" class="tv-ders-prog-pct">${esc(dm.pctText)}</div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+tickDersStageInPlace58 = function () {
+  if (!$("tvDersStageRoot58")) return;
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const bdt = getBdtNow();
+  const thKey = resolveCurrentDersTheme58();
+  const dDict = DERS_THEME_META_87[lang] || DERS_THEME_META_87.en;
+  const meta = dDict[thKey] || dDict.cyber;
+
+  if (document.body.getAttribute("data-ders-theme") !== thKey) {
+    document.body.setAttribute("data-ders-theme", thKey);
+  }
+  setTextIfChanged73("tvDersThemePill58", meta.label);
+  setTextIfChanged73("tvDersMottoLine58", meta.motto);
+  setTextIfChanged73("tvDersSirenTxt61", thKey === "santri"
+    ? (bn ? "🕌 দরসের সময় • আমাদের মাদ্রাসায় স্বাগতম" : "🕌 CLASS TIME • WELCOME TO OUR MADRASAH")
+    : (bn ? "🚨 দরসের সময় • অনুগ্রহপূর্বক নীরবতা বজায় রাখুন" : "🚨 CLASS TIME • PLEASE MAINTAIN SILENCE"));
+
+  const dm = getDersLiveMetrics58(bdt);
+  setTextIfChanged73("tvDersSessionLine58", dm.sessionLabel);
+  setTextIfChanged73("tvDersCdLbl58", dm.cdLabel);
+  setTextIfChanged73("tvDersCdDigits58", dm.cdDigits);
+  if ($("tvDersProgFill58")) $("tvDersProgFill58").style.width = `${dm.pct}%`;
+  setTextIfChanged73("tvDersProgPct58", dm.pctText);
+  try {
+    setTextIfChanged73("tvDersLiveStat58", formatDersSeparatedStat73(computeAllTvAnalytics()));
+  } catch (_) {}
+  if (typeof applyDersSantriPosterBg74 === "function") applyDersSantriPosterBg74(bdt);
+};
+
+// 13) SUNDAY & OFFICIAL HOLIDAY SLIDE (`getActiveHolidayInfo62` & `renderHolidaySlide62`)
+const _origGetHolInfo87 = getActiveHolidayInfo62;
+getActiveHolidayInfo62 = function (bdt) {
+  const base = _origGetHolInfo87(bdt);
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const dArr = bn ? DAYS_BN_87 : DAYS_EN_87;
+  const mArr = bn ? MONTHS_BN_87 : MONTHS_EN_87;
+
+  let daysAhead = 1;
+  let nextISO = addDaysISO(bdt.iso, 1);
+  if (!IS_DEMO_MODE) {
+    while (daysAhead < 14 && isFullDayOffDate62(nextISO)) {
+      daysAhead++;
+      nextISO = addDaysISO(bdt.iso, daysAhead);
+    }
+  }
+  const nextDt = parseISO(nextISO);
+  const nextDayName = (IS_DEMO_MODE && !base.isSunday) ? dArr[1] : (dArr[nextDt.getUTCDay()] || dArr[1]);
+  const nextDateLabel = `${nextDt.getUTCDate()} ${mArr[nextDt.getUTCMonth()]} ${nextDt.getUTCFullYear()}`;
+
+  return {
+    ...base,
+    title: base.isSunday
+      ? (bn ? "রবিবার • সাপ্তাহিক ছুটির দিন" : "SUNDAY • WEEKLY HOLIDAY")
+      : (bn ? "সরকারি / মাদ্রাসা ছুটির দিন" : "OFFICIAL MADRASAH HOLIDAY"),
+    subtitle: bn ? "আজ নির্ধারিত দরস বন্ধ রয়েছে" : "NO SCHEDULED CLASSES TODAY",
+    nextLine: bn ? `পরবর্তী দরস শুরু: ${nextDayName}` : `Classes Resume on ${nextDayName}`,
+    footNote: base.isSunday
+      ? (bn ? `শুভ রবিবার • আগামী ${nextDayName} (${nextDateLabel}) রাত ০০:০০ থেকে পুনরায় লাইভ দরস ট্র্যাকিং শুরু হবে।` : `Blessed Sunday • Live class tracking will refresh on ${nextDayName} (${nextDateLabel}) at 00:00.`)
+      : (bn ? `ছুটির শুভেচ্ছা • আগামী ${nextDayName} (${nextDateLabel}) রাত ০০:০০ থেকে নতুন দরস সূচি শুরু হবে।` : `Happy Holiday • Regular class schedule resumes on ${nextDayName} (${nextDateLabel}) at 00:00.`)
+  };
+};
+
+renderHolidaySlide62 = function (an) {
+  const bn = isBn87();
+  const hi = getActiveHolidayInfo62(an.bdt);
+  const had = resolveMonthlyHadithForToday(an.bdt);
+  const isImg = Boolean(had && had.text && had.text.startsWith("img:data:image/"));
+
+  let hadisInnerHtml = "";
+  if (isImg) {
+    const rawSrc = had.text.slice(4);
+    const cacheKey = "v63_" + rawSrc;
+    const cachedSrc = tvHadisDarkCache52.has(cacheKey) ? tvHadisDarkCache52.get(cacheKey) : rawSrc;
+    hadisInnerHtml = `
+      <div class="tv-hol63-pdf-wrap">
+        <img id="tvHolHadisPdfImg62" src="${esc(cachedSrc)}" data-raw-src="${esc(rawSrc)}" data-hstyle="dark" alt="Weekly Hadith" class="tv-hol63-pdf-img ${tvHadisDarkCache52.has(cacheKey) ? "is-converted-63" : "is-dark-pending-63"}" />
+      </div>`;
+  } else {
+    hadisInnerHtml = `
+      <div class="tv-hol63-ar">${esc((had && had.text) || tvConfig.hadisAr || "")}</div>
+      ${tvConfig.hadisBn ? `<div class="tv-hol63-sep" aria-hidden="true">❖ ۞ ❖</div><div class="tv-hol63-bn">${esc(tvConfig.hadisBn)}</div>` : ""}`;
+  }
+
+  return {
+    totalPages: 1,
+    durMs: 20000,
+    slideMode: "holiday",
+    confetti: false,
+    redzone: false,
+    stinger: hi.isSunday ? (bn ? "রবিবার • ছুটির দিন" : "SUNDAY • HOLIDAY") : (bn ? "মাদ্রাসা ছুটির দিন" : "OFFICIAL HOLIDAY"),
+    html: `<div class="tv-slide-wrap">
+      <div id="tvHolidayStageRoot62" class="tv-hol63-split">
+        <div class="tv-hol63-left tv-stagger" style="--d:0ms;">
+          <div class="tv-hol63-card">
+            <div class="tv-mp-sheen" aria-hidden="true"></div>
+            <span class="tv-mushaf-cor tl"></span><span class="tv-mushaf-cor tr"></span>
+            <span class="tv-mushaf-cor bl"></span><span class="tv-mushaf-cor br"></span>
+            <div class="tv-hol63-emblem-wrap">
+              <div class="tv-hol-emblem-glow"></div>
+              <img src="tv-assets/tv-3d-pazar-emblem.png?v=63" alt="" class="tv-hol63-emblem-img" />
+            </div>
+
+            <div id="tvHolTitle62" class="tv-hol63-title">${esc(hi.title)}</div>
+            <div class="tv-hol63-sub">${esc(hi.subtitle)}</div>
+            <div class="tv-hol-orn-divider" aria-hidden="true">❖ ۞ ❖</div>
+
+            <div class="tv-hol63-cd-pill">
+              <div class="tv-hol63-cd-row">
+                <div id="tvHolNextLine62" class="tv-hol63-next-txt">${esc(hi.nextLine)}</div>
+                <div class="tv-hol63-cd-right">
+                  <span class="tv-hol63-cd-lbl">${bn ? "বাকি সময়:" : "TIME REMAINING:"}</span>
+                  <span id="tvHolCountdown62" class="tv-hol63-cd-val">${esc(hi.countdownText)}</span>
+                </div>
+              </div>
+              <div class="tv-hol-prog-rail">
+                <div id="tvHolProgFill62" class="tv-hol-prog-fill" style="width:${hi.pct}%;"></div>
+              </div>
+            </div>
+
+            <div id="tvHolFootNote62" class="tv-hol63-foot">${esc(hi.footNote)}</div>
+          </div>
+        </div>
+
+        <div class="tv-hol63-right tv-stagger" style="--d:110ms;">
+          <div class="tv-hol63-mushaf">
+            <span class="tv-mushaf-cor tl"></span><span class="tv-mushaf-cor tr"></span>
+            <span class="tv-mushaf-cor bl"></span><span class="tv-mushaf-cor br"></span>
+            <div class="tv-hol63-hadis-ribbon">${bn ? "۞ সাপ্তাহিক হাদিস শরীফ ۞" : "۞ HADITH OF THE WEEK ۞"}</div>
+            <div class="tv-hol63-hadis-badge">${esc((had && had.badge) || (bn ? "সাপ্তাহিক হাদিস" : "WEEKLY HADITH"))}</div>
+            <div class="tv-hol63-hadis-body">${hadisInnerHtml}</div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+// 14) BASE `renderSlideHtml` OVERRIDE FOR `stars`, `weekly_1`, `weekly_2`, `manevi`, `hadis_gallery`, AND CLASSIC `today`
+const _origRenderSlide87 = renderSlideHtml;
+renderSlideHtml = function (key, an, subPage) {
+  syncStaticTvShellLang87(false);
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const baseDur = (tvConfig.slideSec || 16) * 1000;
+
+  if (key === "today" && tvConfig.s1HudMode === "classic") {
+    const R = 54, C = 2 * Math.PI * R;
+    const totalPages = Math.max(1, Math.ceil(an.groupStatuses.length / 6));
+    const slice = an.groupStatuses.slice((subPage % totalPages) * 6, ((subPage % totalPages) + 1) * 6);
+    return {
+      totalPages, durMs: baseDur, slideMode: "normal", confetti: false, redzone: false,
+      stinger: bn ? "আজকের লাইভ পরিস্থিতি" : "LIVE DAILY STATUS",
+      html: `<div class="tv-slide-wrap"><div class="tv-slide-head"><div class="tv-slide-title"><span class="tv-title-ico">${ICONS.chart}</span><span>${bn ? "আজকের লাইভ সবক পরিস্থিতি" : "TODAY'S LIVE RECITATION STATUS"}</span></div><span class="tv-slide-pill">${an.allGroupsDone ? (bn ? "সকল হাজিরা সম্পন্ন" : "All Attendance Complete") : (bn ? `${an.waitingGroups.length}টি গ্রুপ অপেক্ষমাণ` : `${an.waitingGroups.length} Groups Pending`)}</span></div><div class="tv-s1-grid"><div class="tv-s1-left"><div class="tv-panel tv-ring-card tv-stagger" style="--d:0ms;"><div class="tv-ring-wrap"><svg class="tv-ring-svg" viewBox="0 0 136 136"><defs><linearGradient id="tvGoldGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3c4"/><stop offset="100%" stop-color="#e5b94c"/></linearGradient></defs><circle class="tv-ring-bg" cx="68" cy="68" r="${R}"/><circle class="tv-ring-fg" cx="68" cy="68" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - an.haf.pct / 100)).toFixed(1)}"/></svg><div class="tv-ring-center-val">%${an.haf.pct}</div></div><div><div class="tv-ring-title">${bn ? "হিফয ও হিফয বি" : "HIFZ &amp; HIFZ B"}</div><div class="tv-ring-pct">%${an.haf.pct} ${bn ? "সম্পন্ন" : "Completed"}</div><div class="tv-ring-meta"><span class="is-green">${bn ? "সম্পন্ন" : "Done"}: <strong>${an.haf.verdi}</strong></span><span class="is-red">${bn ? "বাকি" : "Pending"}: <strong>${an.haf.vermedi}</strong></span><span>${bn ? "ছুটি" : "Leave"}: <strong>${an.haf.izin}</strong></span></div></div></div><div class="tv-panel tv-ring-card tv-stagger" style="--d:140ms;"><div class="tv-ring-wrap"><svg class="tv-ring-svg" viewBox="0 0 136 136"><defs><linearGradient id="tvEmeraldGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a7f3d0"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs><circle class="tv-ring-bg" cx="68" cy="68" r="${R}"/><circle class="tv-ring-fg is-hz" cx="68" cy="68" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - an.hz.pct / 100)).toFixed(1)}"/></svg><div class="tv-ring-center-val">%${an.hz.pct}</div></div><div><div class="tv-ring-title">${bn ? "নাযেরা বিভাগ" : "NAZERA DEPARTMENT"}</div><div class="tv-ring-pct">%${an.hz.pct} ${bn ? "সম্পন্ন" : "Completed"}</div><div class="tv-ring-meta"><span class="is-green">${bn ? "সম্পন্ন" : "Done"}: <strong>${an.hz.verdi}</strong></span><span class="is-red">${bn ? "বাকি" : "Pending"}: <strong>${an.hz.vermedi}</strong></span><span>${bn ? "ছুটি" : "Leave"}: <strong>${an.hz.izin}</strong></span></div></div></div><div class="tv-panel tv-s1-banner tv-stagger" style="--d:280ms;"><div class="tv-s1-sum-big">${esc(an.allGroupsDone ? (bn ? "আজ সকল গ্রুপের হাজিরা সম্পন্ন হয়েছে!" : "All groups have completed today's attendance!") : (bn ? `${an.waitingGroups.length}টি গ্রুপের হাজিরা এখনো বাকি রয়েছে।` : `${an.waitingGroups.length} groups have not submitted attendance yet.`))}</div><div class="tv-s1-sum-sub">${bn ? "উস্তাযগণ হাজিরা চিহ্নিত করার সাথে সাথেই স্ক্রিন আপডেট হয়।" : "Broadcast updates in real time as teachers submit attendance."}</div></div></div><div class="tv-panel" style="display:flex;flex-direction:column;"><div class="tv-panel-kicker"><span>${bn ? "গ্রুপভিত্তিক হাজিরা পরিস্থিতি" : "GROUP ATTENDANCE STATUS"}</span></div><div class="tv-group-status-list">${slice.map((g, i) => `<div class="tv-grp-row ${g.waiting ? "is-waiting" : (g.vermedi === 0 ? "is-perfect" : "")} tv-stagger-left" style="--d:${i * 120}ms;"><div class="tv-grp-name"><span>${esc(g.title)}</span><span class="tv-grp-nevi">${esc(trNevi87(g.neviLabel, lang))}</span></div><span class="tv-status-pill ${g.waiting ? "is-wait" : (g.vermedi === 0 ? "is-ok" : "is-bad")}">${g.waiting ? (bn ? "অপেক্ষমাণ" : "Awaiting") : (g.vermedi === 0 ? (bn ? `শতভাগ (${g.verdi}/${g.total})` : `Full Roster (${g.verdi}/${g.total})`) : (bn ? `${g.vermedi} জন বাকি` : `${g.vermedi} Pending`))}</span></div>`).join("")}</div></div></div></div>`
+    };
+  }
+
+  if (key === "stars") {
+    const totalPages = Math.max(1, Math.ceil(an.weeklyStars.length / 10));
+    const slice = an.weeklyStars.slice((subPage % totalPages) * 10, ((subPage % totalPages) + 1) * 10);
+    return {
+      totalPages, durMs: baseDur, slideMode: "stars", confetti: slice.length > 0, redzone: false,
+      stinger: bn ? "সাপ্তাহিক তারকা" : "STARS OF THE WEEK",
+      html: `<div class="tv-slide-wrap"><div class="tv-stars-stage"><div class="tv-stars-hero"><div class="tv-stars-title">${bn ? "সাপ্তাহিক তারকা • শতভাগ সফল" : "STARS OF THE WEEK • 100% PERFECT"}</div><div class="tv-stars-sub">${bn ? `মাশাআল্লাহ! ${an.weeklyStars.length} জন ছাত্র${totalPages > 1 ? ` • পৃষ্ঠা ${(subPage % totalPages) + 1}/${totalPages}` : ""}` : `MashaAllah! ${an.weeklyStars.length} Students${totalPages > 1 ? ` • Page ${(subPage % totalPages) + 1}/${totalPages}` : ""}`}</div></div>${slice.length ? `<div class="tv-stars-grid-10">${slice.map((st, i) => `<div class="tv-star-card is-compact tv-stagger" data-spot="${i}" style="--d:${i * 70}ms;"><div class="tv-star-wreath-sm"><div class="tv-star-avatar-sm">${st.photoUrl ? `<img src="${esc(st.photoUrl)}" onerror="this.style.display='none';"/>` : `<div class="tv-coin-avatar">${esc(getInitials(st.name))}</div>`}</div><img src="tv-assets/tv-frame-gold.png" alt="" class="tv-gold-frame-img"/></div><div class="tv-star-name-sm">${esc(st.name)}</div><div class="tv-star-meta-sm">${esc(trStarMeta87(st.meta, lang))}</div></div>`).join("")}</div>` : `<div class="tv-center-state"><div class="tv-center-title">${bn ? "সাপ্তাহিক তারকা তালিকা প্রস্তুত হচ্ছে" : "Preparing Stars of the Week"}</div></div>`}</div></div>`
+    };
+  }
+
+  if (key === "weekly_1" || key === "weekly_2") {
+    const isS2 = key === "weekly_2";
+    const srcList = isS2 ? an.weeklyFlagged.slice().sort((a, b) => b.weeklyVermedi - a.weeklyVermedi || b.streak - a.streak) : an.weeklyFlagged;
+    const totalPages = Math.max(1, Math.ceil(srcList.length / 8));
+    const slice = srcList.slice((subPage % totalPages) * 8, ((subPage % totalPages) + 1) * 8);
+    const title = isS2
+      ? (bn ? "সাপ্তাহিক সতর্ক তালিকা • বিশেষ তদারকি" : "WEEKLY WATCHLIST • PRIORITY FOLLOW-UP")
+      : (bn ? "এই সপ্তাহে যাদের সবক বাকি • ফলো-আপ বোর্ড" : "WEEKLY FOLLOW-UP • MISSED RECITATIONS");
+    if (!slice.length) {
+      return {
+        totalPages: 1, durMs: Math.round(baseDur * 1.5), slideMode: "normal", confetti: true, redzone: false,
+        stinger: bn ? "সাপ্তাহিক ফলো-আপ" : "WEEKLY FOLLOW-UP",
+        html: `<div class="tv-slide-wrap"><div class="tv-center-state"><div class="tv-center-title">${bn ? "মাশাআল্লাহ • এই সপ্তাহে কারো সবক বাকি নেই!" : "MASHA'ALLAH • ZERO MISSED LESSONS THIS WEEK!"}</div></div></div>`
+      };
+    }
+    return {
+      totalPages, durMs: Math.round(baseDur * 1.5), slideMode: "normal", confetti: false, redzone: false,
+      stinger: isS2 ? (bn ? "সতর্ক তালিকা" : "WEEKLY WATCHLIST") : (bn ? "সাপ্তাহিক ফলো-আপ" : "WEEKLY FOLLOW-UP"),
+      html: `<div class="tv-slide-wrap"><div class="tv-slide-head"><div class="tv-slide-title"><span class="tv-title-ico is-red">${ICONS.alert}</span><span>${esc(title)}</span></div><span class="tv-slide-pill">${bn ? `${srcList.length} জন${totalPages > 1 ? ` • পৃষ্ঠা ${(subPage % totalPages) + 1}/${totalPages}` : ""} • ${isS2 ? "২/২" : "১/২"}` : `${srcList.length} Students${totalPages > 1 ? ` • Page ${(subPage % totalPages) + 1}/${totalPages}` : ""} • ${isS2 ? "2/2" : "1/2"}`}</span></div><div class="tv-weekly-grid">${slice.map((st, i) => {
+        const b = getBadge(st, true);
+        const locDays = trMissedDays87(st.missedDays, lang);
+        return `<div class="tv-weekly-row ${b.cls} tv-stagger-left" style="--d:${i * 90}ms;"><div class="tv-weekly-left">${st.photoUrl ? `<img src="${esc(st.photoUrl)}" class="tv-mini-avatar" onerror="this.style.display='none';"/>` : `<div class="tv-mini-avatar">${esc(getInitials(st.name))}</div>`}<div><div class="tv-weekly-name">${esc(st.name)}</div><div class="tv-weekly-grp">${esc(st.groupTitle)} • ${esc(trNevi87(st.neviLabel, lang))}</div>${locDays.length ? `<div class="tv-weekly-days">${bn ? "দিন:" : "Days:"} ${esc(locDays.join(", "))}</div>` : ""}</div></div><span class="tv-alert-chip ${b.cls}">${esc(b.text)}</span></div>`;
+      }).join("")}</div></div>`
+    };
+  }
+
+  if (key === "manevi") {
+    const m = an.manevi;
+    const rawMevzu = (m.mevzu === "Haftalık Manevi Sohbet" || m.mevzu === "İtaat, Teslimiyet ve Büyüklere Muhabbetin Ehemmiyeti")
+      ? (m.mevzu === "Haftalık Manevi Sohbet"
+          ? (bn ? "সাপ্তাহিক তরবিয়তি বয়ান ও নসিহত" : "Weekly Spiritual Discourse & Guidance")
+          : (bn ? "আনুগত্য, আত্মসমর্পণ ও বড়দের প্রতি শ্রদ্ধার গুরুত্ব" : "The Importance of Obedience, Sincerity & Respect for Elders"))
+      : m.mevzu;
+    const cStudent = m.cumaStudent === "Görevli Talebe" ? (bn ? "মনোনীত ছাত্র" : "Assigned Student") : m.cumaStudent;
+    const cGrp = String(m.cumaGroup || "")
+      .replace(/\bHafızlık B\b/g, bn ? "হিফয বি" : "Hifz B")
+      .replace(/\bHafızlık\b/g, bn ? "হিফয" : "Hifz")
+      .replace(/\bHazırlık\b/g, bn ? "নাযেরা" : "Nazera");
+    return {
+      totalPages: 1, durMs: baseDur, slideMode: "normal", confetti: false, redzone: false,
+      stinger: bn ? "তরবিয়তি প্রোগ্রাম" : "SPIRITUAL PROGRAM",
+      html: `<div class="tv-slide-wrap"><div class="tv-slide-head"><div class="tv-slide-title"><span class="tv-title-ico">${ICONS.mic}</span><span>${bn ? "সাপ্তাহিক আমলি ও তরবিয়তি প্রোগ্রাম" : "WEEKLY SPIRITUAL & TARBIYAH PROGRAM"}</span></div><span class="tv-slide-pill">${bn ? `সপ্তাহ ${m.weekNo}` : `WEEK ${m.weekNo}`}</span></div><div class="tv-manevi-layout"><div class="tv-panel tv-manevi-hero"><div class="tv-manevi-kicker">${bn ? "বুধবারের তরবিয়তি বয়ান" : "SPIRITUAL DISCOURSE (SOHBET)"}</div><div class="tv-manevi-mevzu">${esc(rawMevzu)}</div><div class="tv-manevi-speaker">${bn ? "আলোচক উস্তায:" : "Speaker:"} ${esc(m.sohbetHoca)}</div></div><div class="tv-manevi-duties"><div class="tv-panel tv-manevi-duty-card"><div class="tv-duty-lbl">${bn ? "মঙ্গলবার • কুরআন তিলাওয়াত" : "TUESDAY • QUR'AN RECITATION"}</div><div class="tv-duty-person">${esc(m.saliHoca)}</div></div><div class="tv-panel tv-manevi-duty-card is-highlight"><div class="tv-duty-lbl">${bn ? "বৃহস্পতিবার • কাসিদাতুল বুরদাহ" : "THURSDAY • QASIDAH BURDAH"}</div><div class="tv-duty-person">${esc(m.burdeHoca)}</div></div><div class="tv-panel tv-manevi-duty-card"><div class="tv-duty-lbl">${bn ? "শুক্রবার • কুরআন তিলাওয়াত" : "FRIDAY • QUR'AN RECITATION"}</div><div class="tv-duty-person">${esc(cStudent)}</div><div class="tv-duty-sub">${esc(cGrp)}</div></div></div></div></div>`
+    };
+  }
+
+  if (key === "hadis_gallery") {
+    const had = resolveMonthlyHadithForToday(an.bdt);
+    const isImg = had.text.startsWith("img:data:image/");
+    const gal = tvConfig.gallery.length ? tvConfig.gallery : [{ img: "medrese.jpg", caption: "" }];
+    const g = gal[tvGalleryIdx % gal.length];
+    return {
+      totalPages: 1, durMs: Math.max(baseDur, gal.length > 1 ? 15000 : baseDur), slideMode: "normal", confetti: false, redzone: false,
+      stinger: bn ? "হাদিস ও স্মৃতি" : "HADITH & MEMORIES",
+      html: `<div class="tv-slide-wrap"><div class="tv-slide-head"><div class="tv-slide-title"><span class="tv-title-ico">${ICONS.book}</span><span>${bn ? "সাপ্তাহিক হাদিস শরীফ ও মাদ্রাসার স্মৃতি" : "HADITH OF THE WEEK &amp; MADRASAH MEMORIES"}</span></div><span class="tv-slide-pill">${esc(had.badge)}</span></div><div class="tv-hg-grid"><div class="tv-panel tv-hadis-card">${isImg ? `<div class="tv-hadis-img-wrap"><img src="${esc(had.text.slice(4))}" class="tv-hadis-img"/></div>` : `<div class="tv-hadis-ar">${esc(had.text)}</div>`}<div class="tv-hadis-ornament-line">❖ ۞ ❖</div>${tvConfig.hadisBn ? `<div class="tv-hadis-bn-box"><div class="tv-hadis-lang">বাংলা অর্থ</div><div class="tv-hadis-bn">${esc(tvConfig.hadisBn)}</div></div>` : ""}</div><div class="tv-panel tv-gallery-card"><div class="tv-gallery-photo-wrap"><img id="tvGallerySlideImg" src="${esc(g.img)}" class="tv-gallery-img"/><span id="tvGalleryCounter" class="tv-gallery-counter">${(tvGalleryIdx % gal.length) + 1}/${gal.length}</span><div id="tvGalleryCaption" class="tv-gallery-caption">${esc(cleanGalleryCaption87(g.caption))}</div></div></div></div></div>`
+    };
+  }
+
+  return _origRenderSlide87(key, an, subPage);
+};
+
+// Demo language selector (`#demoHsLangSel74`) now switches the ENTIRE TV (Auto / English / বাংলা) immediately!
+if (IS_DEMO_MODE && $("demoHsLangSel74")) {
+  $("demoHsLangSel74").addEventListener("change", (e) => {
+    tvDemoHsLangPref74 = e.target.value || "auto";
+    syncStaticTvShellLang87(true);
+    updateHeaderClockAndTicker(computeAllTvAnalytics());
+    updateIst50OverlaysAndModes();
+    showCurrentSlide(false, false);
+  });
+}
+
+
+// ============================================================================
+// SUB-SECOND REMOTE HP -> TV BROADCAST RECEIVER + ANTI-DROP `pollTvConfigFast78`
+// ============================================================================
+const TV_FAST_REMOTE_TOPIC_87 = "realtime:farukiye_tv_remote";
+let _lastFastPacketTs87 = 0;
+let _fastCfgNeedsRepoll87 = false;
+
+async function applyFastRemotePacket87(packet) {
+  if (!packet || typeof packet !== "object") return;
+  const pts = Number(packet.ts) || 0;
+  if (pts && pts <= _lastFastPacketTs87) return;
+  if (pts) _lastFastPacketTs87 = pts;
+
+  const dm = (packet.deltaMeta && typeof packet.deltaMeta === "object") ? packet.deltaMeta : {};
+  if (packet.tickerText !== undefined) {
+    tvConfig.tickerText = String(packet.tickerText || "").trim();
+  }
+
+  // Merge lightweight `_meta` delta straight into active `tvConfig` in 0ms!
+  if ("guest_mode" in dm) tvConfig.guestMode = Boolean(dm.guest_mode);
+  if ("special_notice" in dm) tvConfig.specialNotice = (dm.special_notice && typeof dm.special_notice === "object") ? dm.special_notice : null;
+  if ("namaz_override" in dm) tvConfig.namazOverride = (dm.namaz_override && typeof dm.namaz_override === "object") ? dm.namaz_override : null;
+  if ("ders_override" in dm) tvConfig.dersOverride = (dm.ders_override && typeof dm.ders_override === "object") ? dm.ders_override : null;
+  if ("holiday_override" in dm) tvConfig.holidayOverride = (dm.holiday_override && typeof dm.holiday_override === "object") ? dm.holiday_override : null;
+  if ("sleep_override" in dm) tvConfig.sleepOverride = (dm.sleep_override && typeof dm.sleep_override === "object") ? dm.sleep_override : null;
+  if ("ders_theme" in dm) tvConfig.dersTheme = String(dm.ders_theme || "rotate");
+  if ("vocab_concept" in dm) tvConfig.vocabConcept = String(dm.vocab_concept || "iznik");
+  if ("tv_lang_mode" in dm) {
+    const lm = String(dm.tv_lang_mode || "auto").toLowerCase();
+    tvConfig.tvLangMode = (lm === "en" || lm === "bn") ? lm : "auto";
+    syncStaticTvShellLang87(true);
+  }
+  if ("morning_start" in dm) tvConfig.morningStart = String(dm.morning_start || "05:30");
+  if ("morning_end" in dm) tvConfig.morningEnd = String(dm.morning_end || "11:45");
+  if ("morning_enabled" in dm) tvConfig.morningEnabled = dm.morning_enabled !== false;
+  if ("sleep_start" in dm) tvConfig.sleepStart = String(dm.sleep_start || "21:45");
+  if ("sleep_end" in dm) tvConfig.sleepEnd = String(dm.sleep_end || "04:45");
+  if ("sleep_enabled" in dm) tvConfig.sleepEnabled = dm.sleep_enabled !== false;
+  if (dm.hs_config && typeof dm.hs_config === "object") {
+    tvConfig.hsConfig = { ...(tvConfig.hsConfig || {}), ...dm.hs_config };
+    const pNonce = Number(tvConfig.hsConfig.previewNonce) || 0;
+    if (pNonce && pNonce !== _lastPreviewNonce79) {
+      _tvHsDidCountdown75 = false;
+      _lastPreviewNonce79 = pNonce;
+    }
+  }
+
+  // Execute instant `remote_cmd` (`prev`, `next`, `toggle_pause`, `hard_reload`, `refresh`, `jump_video`)!
+  if (dm.remote_cmd && dm.remote_cmd.ts) {
+    const rts = Number(dm.remote_cmd.ts) || 0;
+    if (rts > tvLastRemoteTs50) {
+      tvLastRemoteTs50 = rts;
+      tvConfig.remoteCmd = dm.remote_cmd;
+      const act = dm.remote_cmd.action;
+      if (act === "hard_reload") {
+        await executeRemoteHardReload79();
+        return;
+      }
+      if (tvUnlocked && window._tvCoreDataLoaded80) {
+        if (act === "next") { $("tvNextSlideBtn")?.click(); return; }
+        if (act === "prev") { $("tvPrevSlideBtn")?.click(); return; }
+        if (act === "toggle_pause") { $("tvPauseBtn")?.click(); return; }
+        if (act === "refresh") { showCurrentSlide(false, false); return; }
+        if (act === "jump_video" && tvConfig.specialVideoUrl) {
+          tvDemoForceMorning50 = false;
+          tvSlides = buildActiveSlidesList(computeAllTvAnalytics());
+          const vIdx = tvSlides.indexOf("video");
+          if (vIdx >= 0) { tvSlideIdx = vIdx; showCurrentSlide(true, true); return; }
+        }
+      }
+    }
+  }
+
+  // Immediately update Sleep / Namaz / Notice / Guest overlays!
+  tvConfigSig54 = getTvConfigSig54();
+  invalidateTvAnalyticsCache75();
+  updateIst50OverlaysAndModes();
+
+  if (!tvUnlocked || !window._tvCoreDataLoaded80) return;
+  if (!isTvScreenSuspended79()) {
+    updateHeaderClockAndTicker(computeAllTvAnalytics());
+    const curKey = tvSlides[tvSlideIdx] || "";
+    const wantHs = isHaftaSonuActiveNow74(getBdtNow());
+    const wantDers = !wantHs && isDersActiveNow58(getBdtNow());
+    if (wantHs && !curKey.startsWith("hs_")) {
+      _tvHsDidCountdown75 = false;
+      tvSlideIdx = 0; showCurrentSlide(true, false);
+    } else if (!wantHs && curKey.startsWith("hs_")) {
+      tvSlideIdx = 0; showCurrentSlide(true, false);
+    } else if (wantDers && curKey !== "ders_active") {
+      tvSlideIdx = 0; showCurrentSlide(true, false);
+    } else if (!wantDers && curKey === "ders_active") {
+      tvSlideIdx = 0; showCurrentSlide(true, false);
+    } else {
+      showCurrentSlide(false, false);
+    }
+  }
+}
+
+// Upgrade `connectRealtimeSocket` to ALSO subscribe to `realtime:farukiye_tv_remote` broadcast topic!
+connectRealtimeSocket = function () {
+  if (IS_DEMO_MODE || !TV_SUPABASE_URL || !TV_SUPABASE_ANON_KEY) return;
+  if (rtSocket && (rtSocket.readyState === 0 || rtSocket.readyState === 1)) return;
+  try {
+    const wsUrl = TV_SUPABASE_URL.replace(/^http/, "ws").replace(/\/rest\/v1\/?$/, "")
+      + `/realtime/v1/websocket?apikey=${encodeURIComponent(TV_SUPABASE_ANON_KEY)}&vsn=1.0.0`;
+    const ws = new WebSocket(wsUrl);
+    rtSocket = ws;
+    _rtLastActivityMs78 = Date.now();
+    ws.onopen = () => {
+      _rtLastActivityMs78 = Date.now();
+      ["attendance_logs", "hazirlik_ezber_logs", "tv_config", "hadith_schedules"].forEach((tbl, idx) => {
+        try {
+          ws.send(JSON.stringify({
+            topic: `realtime:public:${tbl}`,
+            event: "phx_join",
+            payload: { config: { broadcast: { self: false }, postgres_changes: [{ event: "*", schema: "public", table: tbl }] } },
+            ref: `r${idx + 1}`
+          }));
+        } catch (_) {}
+      });
+      // Join direct sub-second Remote HP -> TV broadcast channel (no SQL publication needed!)
+      try {
+        ws.send(JSON.stringify({
+          topic: TV_FAST_REMOTE_TOPIC_87,
+          event: "phx_join",
+          payload: { config: { broadcast: { self: false, ack: false } } },
+          ref: "r_fast_87"
+        }));
+      } catch (_) {}
+
+      clearInterval(rtHeartbeatTimer);
+      rtHeartbeatTimer = setInterval(() => {
+        try {
+          if (ws.readyState === 1) {
+            ws.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: "hb" }));
+          }
+        } catch (_) {}
+      }, 20000);
+    };
+    ws.onmessage = (ev) => {
+      _rtLastActivityMs78 = Date.now();
+      try {
+        const msg = JSON.parse(ev.data);
+        if (msg.topic === TV_FAST_REMOTE_TOPIC_87 && msg.event === "broadcast") {
+          const inner = (msg.payload && msg.payload.payload) ? msg.payload.payload : msg.payload;
+          void applyFastRemotePacket87(inner);
+          return;
+        }
+        if (msg.event === "postgres_changes") {
+          const tbl = msg.payload?.data?.table || msg.payload?.table || String(msg.topic || "").split(":").pop() || "";
+          if (tbl === "tv_config") {
+            void pollTvConfigFast78();
+          } else if (tbl === "hadith_schedules") {
+            if (typeof refreshHadithOnly80 === "function") void refreshHadithOnly80();
+          } else if (tbl === "attendance_logs" || tbl === "hazirlik_ezber_logs") {
+            void refreshLoop(false, true);
+          } else if (tbl) {
+            void refreshLoop(false, false);
+          }
+        }
+      } catch (_) {}
+    };
+    ws.onerror = () => {
+      try { ws.close(); } catch (_) {}
+    };
+    ws.onclose = () => {
+      if (rtSocket === ws) rtSocket = null;
+      clearInterval(rtHeartbeatTimer);
+      clearTimeout(rtRetryTimer);
+      rtRetryTimer = setTimeout(connectRealtimeSocket, 4500);
+    };
+  } catch (_) {}
+};
+
+// Re-connect once so an already-created socket immediately upgrades to join `TV_FAST_REMOTE_TOPIC_87`
+if (!IS_DEMO_MODE && rtSocket) {
+  try { rtSocket.close(); } catch (_) {}
+  rtSocket = null;
+  setTimeout(() => { connectRealtimeSocket(); }, 120);
+}
+
+// Anti-Drop Wrapper on `pollTvConfigFast78`: if a signal arrives while a poll is already in-flight,
+// queue an immediate follow-up poll instead of dropping the update!
+const _origPollFast87 = pollTvConfigFast78;
+pollTvConfigFast78 = async function () {
+  if (_fastCfgPolling78) {
+    _fastCfgNeedsRepoll87 = true;
+    return;
+  }
+  try {
+    await _origPollFast87();
+  } finally {
+    if (_fastCfgNeedsRepoll87) {
+      _fastCfgNeedsRepoll87 = false;
+      setTimeout(() => { void pollTvConfigFast78(); }, 120);
+    }
+  }
+};
+
+// Faster 4s fallback heartbeat in case madrasah router momentarily drops WebSockets
+setInterval(() => {
+  if (!IS_DEMO_MODE) void pollTvConfigFast78();
+}, 4000);
+
+// Initialize static shell language immediately
+syncStaticTvShellLang87(true);
+
+
+// ============================================================================
+// v=ist78 / ist88 DEEP-AUDIT BILINGUAL & REMOTE ANTI-DOUBLE-JUMP PATCHES (TV):
+// - Fix #1A: `getActiveHsLang74()` honors `tvConfig.tvLangMode` (`en` / `bn` / `auto`)
+// - Fix #1B: Hafta Sonu English dictionary removes Turkish `HAFIZLIK / HAZIRLIK` terms
+// - Fix #1C: Hafta Sonu Babak 3 `juzLbl` & `weekMilestones` localized to EN / BN
+// - Fix #1D: Hafta Sonu Babak 5 Video sound pill & default video title localized to EN / BN
+// - Fix #5: Anti-double-jump remote command deduplicator (350ms action debounce + ts lock)
+// ============================================================================
+
+// Fix #1B: Polish Hafta Sonu English dictionary so zero Turkish terms remain
+Object.assign(HS74_I18N.en, {
+  b1Sub: "Full Monday–Saturday wrap-up of Hifz & Nazera recitation progress",
+  hafLabel: "HIFZ DEPARTMENT",
+  hzLabel: "NAZERA RECITATION",
+  overallSub: "Hifz + Nazera Combined Score"
+});
+Object.assign(HS74_I18N.bn, {
+  hafLabel: "হিফয বিভাগ",
+  hzLabel: "নাযেরা বিভাগ",
+  overallSub: "হিফয ও নাযেরা সম্মিলিত ফলাফল"
+});
+
+// Fix #1A: Make Hafta Sonu obey Remote HP `🌐 TV Dili` lock (`en` / `bn`) as well as Demo selector!
+getActiveHsLang74 = function () {
+  if (IS_DEMO_MODE && (tvDemoHsLangPref74 === "en" || tvDemoHsLangPref74 === "bn")) {
+    return tvDemoHsLangPref74;
+  }
+  if (tvConfig && (tvConfig.tvLangMode === "en" || tvConfig.tvLangMode === "bn")) {
+    return tvConfig.tvLangMode;
+  }
+  return HS74_LANG_ORDER[tvHsLangCycleIdx74 % HS74_LANG_ORDER.length];
+};
+
+// Fix #1C: Translate Babak 3 `juzLbl` & `weekMilestones` labels cleanly into active EN / BN!
+function trMilestoneLabel88(rawLbl, lang) {
+  const bn = lang === "bn";
+  return String(rawLbl || "")
+    .replace(/(\d+)\.\s*Cüz'e Geçti!?/gi, (_, j) => bn ? `${j} নং পারায় উন্নীত!` : `Advanced to Juz ${j}!`)
+    .replace(/(\d+)\.\s*Cüz/gi, (_, j) => bn ? `${j} পারা` : `Juz ${j}`)
+    .replace(/(\d+)\.\s*Tur'a Geçti!?/gi, (_, t) => bn ? `${t} নং খতম-তুরে উন্নীত!` : `Entered Round ${t}!`)
+    .replace(/(\d+)\.\s*Tur/gi, (_, t) => bn ? `${t} নং তুর` : `Round ${t}`)
+    .replace(/\bHafız Oldu!?\b/gi, bn ? "হিফয সম্পন্ন!" : "Completed Hifz!")
+    .replace(/\bHatim\b/gi, bn ? "খতম" : "Khatm");
+}
+
+const _origComputeHs88 = computeHaftaSonuAnalytics74;
+computeHaftaSonuAnalytics74 = function (an) {
+  const hs = _origComputeHs88(an);
+  const lang = getActiveHsLang74();
+  const bn = lang === "bn";
+  if (Array.isArray(hs.stars)) {
+    hs.stars = hs.stars.map(st => {
+      let jLbl = String(st.juzLbl || "");
+      if (/HAZIRLIK/i.test(jLbl)) jLbl = bn ? "🌱 নাযেরা" : "🌱 NAZERA";
+      else if (/HAFIZ/i.test(jLbl)) jLbl = bn ? "👑 হাফেজ" : "👑 HAFIZ";
+      else {
+        const m = jLbl.match(/(\d+)/);
+        if (m) jLbl = bn ? `📖 ${m[1]} পারা` : `📖 JUZ ${m[1]}`;
+      }
+      return { ...st, juzLbl: jLbl };
+    });
+  }
+  if (Array.isArray(hs.weekMilestones)) {
+    hs.weekMilestones = hs.weekMilestones.map(m => ({
+      ...m,
+      label: trMilestoneLabel88(m.label, lang)
+    }));
+  }
+  return hs;
+};
+
+// Fix #1D: Localize Hafta Sonu Act 5 Video (`renderHsAct5Video74`) sound pill & default Turkish video title!
+renderHsAct5Video74 = function (L) {
+  const lang = getActiveHsLang74();
+  const bn = lang === "bn";
+  const hc = tvConfig.hsConfig || DEFAULT_TV_CONFIG.hsConfig;
+  const url = String(hc.videoUrl || "").trim();
+  const rawTitle = String(hc.videoTitle || "").trim();
+  const title = (!rawTitle || /Haftanın Büyük Finali|Özel Video|Hafta Sonu/i.test(rawTitle))
+    ? (L && L.b5Title ? L.b5Title : (bn ? "সাপ্তাহিক ফাইনাল বিশেষ ভিডিও" : "WEEKEND FINALE SPECIAL VIDEO"))
+    : rawTitle;
+  const muted = Boolean(hc.videoMuted);
+  return {
+    totalPages: 1,
+    durMs: 300000,
+    slideMode: "stars",
+    confetti: true,
+    redzone: false,
+    isVideo: true,
+    stinger: title,
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico">${ICONS.play}</span><span>${esc(title)}</span></div>
+        <span id="tvVideoLivePill" class="tv-slide-pill">${esc((L && L.badge) || (bn ? "🎬 ভিডিও চলছে" : "🎬 VIDEO PLAYING"))}</span>
+      </div>
+      <div class="tv-video-theater">
+        <div class="tv-video-frame-52">
+          <video id="tvSpecialVideoEl" src="${esc(url)}" autoplay playsinline ${muted ? "muted" : ""}></video>
+          <span class="tv-video-sound-pill">${muted ? (bn ? "🔇 নিঃশব্দ" : "🔇 Muted") : (bn ? "🔊 সশব্দ" : "🔊 Sound On")}</span>
+          <div class="tv-video-bar-wrap">
+            <span id="tvVideoTimeLbl" class="tv-video-time-lbl">00:00 / --:--</span>
+            <div class="tv-video-prog-rail"><div id="tvVideoProgFill" class="tv-video-prog-fill"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+// Fix #5: Anti-double-jump guard on `tvPrevSlideBtn`, `tvNextSlideBtn`, and `tvPauseBtn`
+// when both Instant Broadcast + DB PATCH arrive within milliseconds, plus clean Demo button reset!
+let _lastRemoteExecAct88 = "";
+let _lastRemoteExecMs88 = 0;
+
+const _origApplyFastPacket88 = applyFastRemotePacket87;
+applyFastRemotePacket87 = async function (packet) {
+  if (packet && packet.deltaMeta && packet.deltaMeta.remote_cmd) {
+    const rc = packet.deltaMeta.remote_cmd;
+    const now = Date.now();
+    if (rc.action && rc.action === _lastRemoteExecAct88 && (now - _lastRemoteExecMs88) < 350) {
+      tvLastRemoteTs50 = Math.max(tvLastRemoteTs50, Number(rc.ts) || 0);
+      return;
+    }
+    _lastRemoteExecAct88 = String(rc.action || "");
+    _lastRemoteExecMs88 = now;
+  }
+  return await _origApplyFastPacket88(packet);
+};

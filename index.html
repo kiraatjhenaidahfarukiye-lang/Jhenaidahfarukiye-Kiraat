@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist76">
+  <link rel="stylesheet" href="style.css?v=ist78">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -133,6 +133,20 @@
             <button id="remHolForceOffBtn" class="tv-rem-ders-btn" type="button">✅ Geçici Kapat</button>
           </div>
         </div>
+        <div class="tv-rem-ders-box is-namaz-87">
+          <div class="tv-rem-ders-head">
+            <div>
+              <div style="font-weight:800; color:#6ee7b7; font-size:0.88rem;">🕌 Namaz Vakti (Huşu Ekranı)</div>
+              <div style="font-size:0.71rem; color:#cbd5e1;">TV'de Namaz ekranını anında açın, kapatın veya otomatiğe alın</div>
+            </div>
+            <span id="remNamazModeBadge87" class="tv-rem-ders-pill">🤖 Otomatik</span>
+          </div>
+          <div class="tv-rem-ders-btns">
+            <button id="remNamazForceOnBtn87" class="tv-rem-ders-btn" type="button">🕌 Şimdi Aç</button>
+            <button id="remNamazAutoBtn87" class="tv-rem-ders-btn is-active" type="button">🤖 Otomatik</button>
+            <button id="remNamazForceOffBtn87" class="tv-rem-ders-btn" type="button">✅ Geçici Kapat</button>
+          </div>
+        </div>
         <div class="tv-rem-ders-box is-sleep-79">
           <div class="tv-rem-ders-head">
             <div>
@@ -157,6 +171,14 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
             <button id="remHsPreviewOnBtn79" class="tv-rem-ders-btn" type="button" style="flex:1.3; background:rgba(245,158,11,0.22); border-color:#fbbf24; color:#fef08a;">🏆 Hafta Sonu Önizle (10 dk)</button>
             <button id="remHsPreviewOffBtn79" class="tv-rem-ders-btn" type="button" style="flex:0.85;">↩ Normal Slayt</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:7px; margin-bottom:7px;">
+            <span style="font-size:0.73rem; font-weight:800; color:#e2e8f0; white-space:nowrap;">🌐 TV Dili:</span>
+            <select id="remTvLangSel87" style="flex:1; min-width:0;">
+              <option value="auto">🔄 Otomatik Dönüşümlü (English ↔ বাংলা)</option>
+              <option value="en">🇬🇧 Sadece English</option>
+              <option value="bn">🇧🇩 Sadece বাংলা (Bangla)</option>
+            </select>
           </div>
           <button id="remHardReloadTvBtn79" class="tv-rem-ders-btn" type="button" style="width:100%; background:rgba(14,165,233,0.22); border-color:#38bdf8; color:#e0f2fe;">🔄 TV Önbelleğini Temizle &amp; Yeniden Başlat</button>
         </div>
@@ -249,6 +271,10 @@
         <div id="sabahPodiumFastestBanner" class="sabah-tv-fastest hidden"></div>
         <div id="sabahPodiumTop3" class="sabah-tv-podium"></div>
         <div id="sabahPodiumList" class="sabah-tv-list"></div>
+      </div>
+      <div class="sabah87-export-bar">
+        <button id="sabahWaShareBtn87" class="btn btn-wa sabah87-exp-btn" type="button">📲 WA Foto Gönder</button>
+        <button id="sabahPdfDownloadBtn87" class="btn btn-primary sabah87-exp-btn is-navy" type="button">⬇️ PDF İndir</button>
       </div>
     </div>
   </div>
@@ -448,63 +474,21 @@
       </div>
 
       <div class="sheet-body">
-        <!-- 1. Push & Konu Ayarları (Cihaza Özel) -->
-        <div class="notif-pref-card">
+        <!-- 1. Tek Satır Sade Push Durum Çubuğu (Kategori Ayarları ⚙️ Ayarlar Sekmesinde) -->
+        <div class="notif-pref-card is-compact-87">
           <div class="notif-pref-top">
             <div class="notif-pref-head-left">
-              <span class="notif-pref-title">📲 Telefon Bildirimleri (Push)</span>
+              <span class="notif-pref-title">📲 Telefon Bildirimleri:</span>
               <span id="pushStatusPill" class="notif-status-pill">🔕 Kapalı</span>
             </div>
             <div class="notif-pref-actions">
               <button id="togglePushBtn" class="btn btn-primary btn-sm" type="button">🔔 Bildirimleri Aç</button>
-              <button id="testPushBtn" class="st-btn hidden" type="button" style="min-height:34px; padding:4px 9px; font-size:0.74rem;">🧪 Test</button>
-              <button id="refreshSwBtn" class="st-btn" type="button" title="Bildirim motoru ve ikonu güncelle" style="min-height:34px; padding:4px 8px; font-size:0.73rem;">🔄 Yenile</button>
+              <button id="testPushBtn" class="st-btn hidden" type="button" style="min-height:32px; padding:4px 9px; font-size:0.73rem;">🧪 Test</button>
+              <button id="refreshSwBtn" class="st-btn" type="button" title="Bildirim motoru ve ikonu güncelle" style="min-height:32px; padding:4px 8px; font-size:0.72rem;">🔄 Yenile</button>
+              <button id="openNotifPrefsFromSheetBtn87" class="st-btn" type="button" title="Bildirim Kategori Ayarları (⚙️ Ayarlar)" style="min-height:32px; padding:4px 8px; font-size:0.72rem;">⚙️ Ayarlar</button>
             </div>
           </div>
           <div id="pushHintLine" class="notif-hint-line hidden"></div>
-
-          <div class="notif-topics-grid">
-            <label class="notif-topic-row">
-              <span class="notif-topic-text">
-                <strong>🎙️ Manevi Program (Sohbet, Aşır-ı Şerif &amp; Bürde)</strong>
-                <small>Pzt/Çar 09:00 Sohbet • Pzt/Sal/Prş/Cum 14:00 Aşır • Prş 15:00 Bürde</small>
-              </span>
-              <input type="checkbox" id="topicManeviChk" class="notif-switch-inp" checked />
-            </label>
-            <label class="notif-topic-row">
-              <span class="notif-topic-text">
-                <strong>📖 Günlük Hafızlık Özeti</strong>
-                <small>Günlük özet + 2 gün üst üste, 3x haftalık &amp; 4+ gün ACİL DURUM uyarısı</small>
-              </span>
-              <input type="checkbox" id="topicHafizlikChk" class="notif-switch-inp" checked />
-            </label>
-            <label class="notif-topic-row">
-              <span class="notif-topic-text">
-                <strong>📗 Günlük Hazırlık Ezber Özeti</strong>
-                <small>Günlük özet + 2 gün üst üste, 3x haftalık &amp; 4+ gün ACİL DURUM uyarısı</small>
-              </span>
-              <input type="checkbox" id="topicHazirlikChk" class="notif-switch-inp" checked />
-            </label>
-            <label class="notif-topic-row">
-              <span class="notif-topic-text">
-                <strong>📋 Cumartesi Müfredat (14:00)</strong>
-                <small>Cumartesi 14:00 eksik müfredat raporu hatırlatması</small>
-              </span>
-              <input type="checkbox" id="topicMufredatChk" class="notif-switch-inp" checked />
-            </label>
-            <label class="notif-topic-row">
-              <span class="notif-topic-text">
-                <strong>🕌 Cumartesi Haftalık Hadis (14:00)</strong>
-                <small>Haftalık Hadis-i Şerif ezber takibi doldurma hatırlatması</small>
-              </span>
-              <input type="checkbox" id="topicHadisChk" class="notif-switch-inp" checked />
-            </label>
-          </div>
-          <div class="notif-android-tip">
-            🤖 <strong>Samsung / Android Ekran Üstü &amp; İkon İpucu:</strong><br/>
-            1) Bildirim üstte kayan pencere olarak görünmüyorsa: <em>Ayarlar → Uygulamalar → Chrome / Farukiye → Bildirimler → Bildirim Kategorileri</em> bölümünden <strong>Açılır Pencere Olarak Göster (Pop-up)</strong> seçeneğini 1 kez açın.<br/>
-            2) Üst çubukta hâlâ eski beyaz kare görünüyorsa yukarıdaki <strong>🔄 Yenile</strong> butonuna dokunun (gerekirse Ana Ekrandaki kısayolu silip yeniden ekleyin).
-          </div>
         </div>
 
         <!-- 2. Bugünkü Canlı Özet & Cumartesi Hatırlatmaları -->
@@ -765,7 +749,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist86</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist88</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -2255,7 +2239,7 @@
         </div>
 
 
-        <!-- HAFTA SONU (CUMARTESİ FİNALİ) + AI GALERİ & 15 DERS POSTERİ STÜDYOSU (v=ist86) -->
+        <!-- HAFTA SONU (CUMARTESİ FİNALİ) + AI GALERİ & 15 DERS POSTERİ STÜDYOSU (v=ist88) -->
         <div class="student-card import-card-box tv-sec-content tv-sub-hs_ai" style="margin-bottom:10px;">
           <div class="student-top">
             <span class="student-name">🌟 Hafta Sonu AI Galeri &amp; 15 Ders Posteri</span>
@@ -2895,6 +2879,95 @@
         <span class="subpage-title">⚙️ Ayarlar</span>
         <button id="backFromSettingsBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
+
+      <!-- BİLDİRİM AYARLARI (v=ist77/ist88 • Bildirimler Çekmecesinden Ayrıldı & Varsayılan Tümü Açık) -->
+      <div id="settingsNotifCard87" class="notif87-settings-card">
+        <div class="notif87-set-head">
+          <div>
+            <div class="notif87-set-title">🔔 Bildirim Ayarları</div>
+            <div class="notif87-set-sub">Hangi bildirimleri almak istiyorsunuz?</div>
+          </div>
+          <div class="notif87-set-right">
+            <span id="settingsPushStatusPill87" class="notif-status-pill">🔕 Kapalı</span>
+            <button id="settingsTogglePushBtn87" class="btn btn-primary btn-sm" type="button">🔔 Aç</button>
+            <button id="settingsTestPushBtn87" class="st-btn hidden" type="button" style="min-height:32px;padding:4px 9px;font-size:0.73rem;">🧪 Test</button>
+          </div>
+        </div>
+
+        <div class="notif87-switch-list">
+          <label class="notif87-switch-row" for="topicManeviChk">
+            <span class="notif87-ico">🎙️</span>
+            <span class="notif87-txt">
+              <strong>Manevi Program (Sohbet, Aşır &amp; Bürde)</strong>
+              <small>Pzt/Çar 09:00 Sohbet • Pzt/Sal/Prş/Cum 14:00 Aşır • Prş 15:00 Bürde</small>
+            </span>
+            <span class="notif87-toggle">
+              <input type="checkbox" id="topicManeviChk" checked />
+              <i class="notif87-slider"></i>
+            </span>
+          </label>
+
+          <label class="notif87-switch-row" for="topicHafizlikChk">
+            <span class="notif87-ico">📖</span>
+            <span class="notif87-txt">
+              <strong>Günlük Hafızlık Özeti</strong>
+              <small>Günlük özet + devamsızlık ve acil durum uyarıları</small>
+            </span>
+            <span class="notif87-toggle">
+              <input type="checkbox" id="topicHafizlikChk" checked />
+              <i class="notif87-slider"></i>
+            </span>
+          </label>
+
+          <label class="notif87-switch-row" for="topicHazirlikChk">
+            <span class="notif87-ico">📗</span>
+            <span class="notif87-txt">
+              <strong>Günlük Hazırlık Ezber Özeti</strong>
+              <small>Günlük özet ve acil durum uyarıları</small>
+            </span>
+            <span class="notif87-toggle">
+              <input type="checkbox" id="topicHazirlikChk" checked />
+              <i class="notif87-slider"></i>
+            </span>
+          </label>
+
+          <label class="notif87-switch-row" for="topicMufredatChk">
+            <span class="notif87-ico">📋</span>
+            <span class="notif87-txt">
+              <strong>Cumartesi Müfredat (14:00)</strong>
+              <small>Eksik müfredat raporu hatırlatması</small>
+            </span>
+            <span class="notif87-toggle">
+              <input type="checkbox" id="topicMufredatChk" checked />
+              <i class="notif87-slider"></i>
+            </span>
+          </label>
+
+          <label class="notif87-switch-row" for="topicHadisChk">
+            <span class="notif87-ico">🕌</span>
+            <span class="notif87-txt">
+              <strong>Cumartesi Haftalık Hadis (14:00)</strong>
+              <small>Hadis-i Şerif ezber takibi hatırlatması</small>
+            </span>
+            <span class="notif87-toggle">
+              <input type="checkbox" id="topicHadisChk" checked />
+              <i class="notif87-slider"></i>
+            </span>
+          </label>
+        </div>
+
+        <details class="notif87-tip-accordion">
+          <summary>
+            <span>💡 Android &amp; Samsung İpucu (Pop-up Ayarı)</span>
+            <span class="notif87-tip-pill">Açılır Pencere &amp; İkon</span>
+          </summary>
+          <div class="notif87-tip-body">
+            1) Bildirim üstte kayan pencere olarak görünmüyorsa: <em>Ayarlar → Uygulamalar → Chrome / Farukiye → Bildirimler → Bildirim Kategorileri</em> bölümünden <strong>Açılır Pencere Olarak Göster (Pop-up)</strong> seçeneğini 1 kez açın.<br/>
+            2) Üst çubukta eski beyaz kare görünüyorsa Bildirimler çekmecesindeki <strong>🔄 Yenile</strong> butonuna dokunun (gerekirse Ana Ekrandaki kısayolu silip yeniden ekleyin).
+          </div>
+        </details>
+      </div>
+
       <div class="personal-theme-box">
         <div class="personal-theme-top">
           <div>
@@ -2982,8 +3055,8 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="karne-assets.js?v=ist86" defer></script>
-  <script src="app.js?v=ist86" defer></script>
+  <script src="karne-assets.js?v=ist88" defer></script>
+  <script src="app.js?v=ist88" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

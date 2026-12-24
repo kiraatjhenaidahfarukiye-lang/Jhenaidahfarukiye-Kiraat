@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist84)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist85)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -537,7 +537,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist84", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist85", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -1762,7 +1762,7 @@ function updateIst50OverlaysAndModes() {
     }
   }
 
-  // 3. Namaz Vakti Huşu Ekranı (v=ist84 single-pass custom weekday + astronomical weekend + override!)
+  // 3. Namaz Vakti Huşu Ekranı (v=ist85 single-pass custom weekday + astronomical weekend + override!)
   const namazOv = $("tvNamazOverlay");
   const isWeekend = bdt.dow === 0 || (bdt.dow === 6 && bdt.mins >= 780);
   const durSec78 = (Number(tvConfig.namazDurMin) || 15) * 60;
@@ -2159,6 +2159,7 @@ function renderVideoCinemaSlide52() {
 function attachCinemaVideoController52() {
   clearTimeout(tvVideoFallbackTimer52);
   cancelAnimationFrame(tvProgressRaf);
+  if (window._tvProgIv75) { clearInterval(window._tvProgIv75); window._tvProgIv75 = null; }
   const vid = $("tvSpecialVideoEl");
   if (!vid) return;
 
@@ -2174,9 +2175,18 @@ function attachCinemaVideoController52() {
   vid.addEventListener("timeupdate", () => {
     const cur = vid.currentTime || 0;
     const dur = vid.duration || 0;
-    const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+    const ratio = dur > 0 ? Math.max(0, Math.min(1, cur / dur)) : 0;
+    const pct = ratio * 100;
     if ($("tvVideoProgFill")) $("tvVideoProgFill").style.width = `${pct.toFixed(1)}%`;
-    if ($("tvProgressFill")) $("tvProgressFill").style.width = `${pct.toFixed(1)}%`;
+    if ($("tvProgressFill")) {
+      $("tvProgressFill").style.width = "100%";
+      $("tvProgressFill").style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
+    // Keep Slide Watchdog alive for videos longer than 5 minutes!
+    if (!vid.paused && !vid.ended) {
+      tvSlideStartMs = Date.now();
+      if (typeof _lastSlideHeartbeat73 !== "undefined") _lastSlideHeartbeat73 = Date.now();
+    }
     const txt = `${fmtVideoMmSs52(cur)} / ${dur > 0 ? fmtVideoMmSs52(dur) : "--:--"}`;
     if ($("tvVideoTimeLbl")) $("tvVideoTimeLbl").textContent = txt;
     if ($("tvVideoLivePill")) $("tvVideoLivePill").textContent = `🎬 VİDEO OYNATILIYOR • ${txt}`;
@@ -4997,6 +5007,7 @@ updateIst50OverlaysAndModes = function () {
   if (!tvUnlocked) return;
   if (tvWasDersWindow58 !== null && nowDers !== tvWasDersWindow58) {
     tvWasDersWindow58 = nowDers;
+    if (typeof isHaftaSonuActiveNow74 === "function" && isHaftaSonuActiveNow74(bdt)) return;
     tvSlideIdx = 0;
     showCurrentSlide(true, true);
   } else if (tvWasDersWindow58 === null) {
@@ -6218,7 +6229,7 @@ const stageDust60 = Array.from({ length: 44 }, (_, i) => ({
 }));
 
 function startExtraStageFx60() {
-  return; // v=ist84 TV Bro GPU optimization: disabled redundant 3rd rAF loop
+  return; // v=ist85 TV Bro GPU optimization: disabled redundant 3rd rAF loop
   const cv = $("tvSpecialFxCanvas58");
   if (!cv) return;
   const ctx = cv.getContext("2d");
@@ -7783,7 +7794,7 @@ function startVocabQuizSequence63() {
       if (flipCard) flipCard.classList.add("is-flipped");
       const pill = document.querySelector(`[data-vq-pill="${idx}"]`);
       if (pill) pill.classList.add("is-done");
-      /* v=ist84 TV Bro smooth flip: no canvas burst */
+      /* v=ist85 TV Bro smooth flip: no canvas burst */
     }, revealAtMs));
   };
 
@@ -8013,7 +8024,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist84 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
+// v=ist85 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
 // 1) Hadis Text Size Fix: Guaranteed crisp large Arabic/TR/BN typography on Dark Mushaf Glass
 // 2) 12 Truly Distinct 3D Vocab Layouts matching previews:
 //    - 1+4 Hero-Left + 4-Other-Right (iznik, library, garden -> stack | cosmic, ocean -> 2x2)
@@ -8301,7 +8312,7 @@ startVocabSpotlight63 = function () {
 
 
 // ============================================================================
-// v=ist84 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
+// v=ist85 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
 // 1) Eliminates 1-second double-write flicker on Header & Program/Namaz Strip
 // 2) Full DUYURU Footer Ticker: Özel Duyuru + Çarşamba Sohbet + Salı Aşır +
 //    Perşembe Bürde + Cuma Aşır + Günlük Özet (Seamless continuous loop!)
@@ -8494,7 +8505,7 @@ setInterval(() => {
 
 
 // ============================================================================
-// v=ist84 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
+// v=ist85 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
 // + 4+1 HEYECANLI BABAK (HOCA FOTO PODİUM • AI HEROİK • AI REFLEKTİF • HS VİDEO)
 // + DERS DEVAM EDİYOR: 15 GERÇEK SANTRİ POSTERİ (3 SANTRİ / OTURUM ROTASYONU)
 // ============================================================================
@@ -9168,7 +9179,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist84 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
+// v=ist85 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
 // + CUSTOM WEEKDAY NAMAZ SCHEDULE + HAFTA SONU GALA v3 (EXACT LOCKED DEMO v3)
 // + 4 EMBEDDED 3D STAGE BACKDROPS + WEBAUDIO/MP3 AUDIO + AUTO MUHASABAH (3x+)
 // ============================================================================
@@ -9342,7 +9353,7 @@ updateProgramAndNamazStrip = function () {
   }
 };
 
-// v=ist84 Deduplicated Overlay Hook (Namaz Huşu is already computed single-pass in base updateIst50OverlaysAndModes!)
+// v=ist85 Deduplicated Overlay Hook (Namaz Huşu is already computed single-pass in base updateIst50OverlaysAndModes!)
 const _origOverlays75 = updateIst50OverlaysAndModes;
 updateIst50OverlaysAndModes = function () {
   _origOverlays75();
@@ -10129,7 +10140,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist84 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY + BUGFIXES
+// v=ist85 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY + BUGFIXES
 // 1) Rich full Mon–Sat + Previous-Week Demo Dataset so Babak 0, 1, 2, 3, 4
 //    ALL showcase live scores (+6%), Stars, & 3x+ Muhasabah in ?demo=1!
 // 2) Bulletproof Babak 0 Countdown (15s -> 0 -> auto-advance to Babak 1!)
@@ -10601,7 +10612,7 @@ if (IS_DEMO_MODE && $("demoHaftaSonuBtn74")) {
 
 
 // ============================================================================
-// v=ist84 GALA v3 CINEMA CHOREOGRAPHY UPGRADE (SMOOTH + ZERO TV BRO PENALTY)
+// v=ist85 GALA v3 CINEMA CHOREOGRAPHY UPGRADE (SMOOTH + ZERO TV BRO PENALTY)
 // Fixes awkward static pop-in after Countdown:
 // 1) Babak 0: Punchy tick pulse + shockwave on 3-2-1 + "✨ BAŞLIYOR!" climax + smooth dissolve
 // 2) Babak 1: 3-Beat Reveal: Opening Verdict Curtain -> Cards Glide + SVG Ring Sweep + Real Count-Up -> Stamp Slam!
@@ -11012,7 +11023,7 @@ showCurrentSlide = function (resetSub = true, useStinger = true) {
 
 
 // ============================================================================
-// v=ist84 SMART TV BRO RELIABILITY, REMOTE SYNC ANTI-PUTUS & SAFE SEGMENT DUYURU
+// v=ist85 SMART TV BRO RELIABILITY, REMOTE SYNC ANTI-PUTUS & SAFE SEGMENT DUYURU
 // 1) Fast Supabase Credential Cache (localStorage + 2KB Range fetch -> zero 1MB stall!)
 // 2) 10s AbortController timeout on tvSbFetch (never freezes in BEKLENİYOR!)
 // 3) WebSocket Activity Watchdog + 8s Lightweight tv_config Remote Poller
@@ -11060,7 +11071,7 @@ async function refreshCredsFromAppJs78(silent = false) {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 8000);
     // Try 2 KB Range header first (GitHub Pages supports Range -> 500x smaller than 1 MB!)
-    const r = await fetch("app.js?v=ist84", {
+    const r = await fetch("app.js?v=ist85", {
       cache: "no-store",
       headers: { Range: "bytes=0-2048" },
       signal: ctrl ? ctrl.signal : undefined
@@ -11075,7 +11086,7 @@ async function refreshCredsFromAppJs78(silent = false) {
   try {
     const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to2 = setTimeout(() => { try { ctrl2 && ctrl2.abort(); } catch (_) {} }, 12000);
-    const r2 = await fetch("app.js?v=ist84", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
+    const r2 = await fetch("app.js?v=ist85", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
     clearTimeout(to2);
     if (r2.ok) return tryParse(await r2.text());
   } catch (_) {}
@@ -11406,13 +11417,13 @@ if (typeof applyDarkGlassCanvasToHadisImg52 === "function") {
 
 
 // ============================================================================
-// v=ist84 MASTER TV BRO ENGINE:
+// v=ist85 MASTER TV BRO ENGINE:
 // 1) Streaming Credential Loader (Zero broken gzip `Range` header + fast abort!)
 // 2) Instant First-Wave `tv_config` Boot (<1s) + Decoupled `tvUnlocked`
 //    (Prevents `tvUnlocked=false` deadlock & premature 21:45 Gece Modu trap!)
 // 3) Full `sleep_override` (`force_on` / `force_off` / `auto`) + `sleepEnabled` in sig
 // 4) 100% Background Stage Freeze during Sleep & Namaz (Zero edge flicker / zero ghost screen!)
-// 5) Remote `hard_reload` Command + `sw.js?v=ist84` Registration & Auto-Update on TV Bro!
+// 5) Remote `hard_reload` Command + `sw.js?v=ist85` Registration & Auto-Update on TV Bro!
 // ============================================================================
 window._tvServerConfigLoaded79 = Boolean(IS_DEMO_MODE);
 let _tvWasSuspended79 = false;
@@ -11436,7 +11447,7 @@ refreshCredsFromAppJs78 = async function (silent = false) {
   try {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 22000);
-    const r = await fetch(`app.js?v=ist84&_cb=${silent ? "0" : Date.now()}`, {
+    const r = await fetch(`app.js?v=ist85&_cb=${silent ? "0" : Date.now()}`, {
       cache: "no-store",
       signal: ctrl ? ctrl.signal : undefined
     });
@@ -11580,7 +11591,7 @@ updateIst50OverlaysAndModes = function () {
     const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
       ? "Kumanda ile Açık"
       : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist84 • Uyku: ${modeTxt}`;
+    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist85 • Uyku: ${modeTxt}`;
     setTextIfChanged73("tvSleepStatusLine79", stTxt);
     $("tvSleepStatusLine79").classList.toggle("is-offline", Boolean(isOff));
   }
@@ -11689,16 +11700,16 @@ pollTvConfigFast78 = async function () {
         }
         if (RACE_MODES.includes(tvConfig.raceMode)) tvActiveRaceMode = tvConfig.raceMode;
         const curKey = tvSlides[tvSlideIdx] || "";
-        const wantDers = isDersActiveNow58(getBdtNow());
         const wantHs = isHaftaSonuActiveNow74(getBdtNow());
-        if (wantDers && curKey !== "ders_active") {
-          tvSlideIdx = 0; showCurrentSlide(true, false);
-        } else if (!wantDers && curKey === "ders_active") {
-          tvSlideIdx = 0; showCurrentSlide(true, false);
-        } else if (wantHs && !curKey.startsWith("hs_")) {
+        const wantDers = !wantHs && isDersActiveNow58(getBdtNow());
+        if (wantHs && !curKey.startsWith("hs_")) {
           _tvHsDidCountdown75 = false;
           tvSlideIdx = 0; showCurrentSlide(true, false);
         } else if (!wantHs && curKey.startsWith("hs_")) {
+          tvSlideIdx = 0; showCurrentSlide(true, false);
+        } else if (wantDers && curKey !== "ders_active") {
+          tvSlideIdx = 0; showCurrentSlide(true, false);
+        } else if (!wantDers && curKey === "ders_active") {
           tvSlideIdx = 0; showCurrentSlide(true, false);
         } else {
           showCurrentSlide(false, false);
@@ -11720,10 +11731,10 @@ if (!IS_DEMO_MODE) {
   }, 120);
 }
 
-// 6) REGISTER `sw.js?v=ist84` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
+// 6) REGISTER `sw.js?v=ist85` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=ist84", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=ist85", { updateViaCache: "none" })
       .then((reg) => {
         setInterval(() => { reg.update().catch(() => {}); }, 5 * 60 * 1000);
       })
@@ -11732,7 +11743,7 @@ if ("serviceWorker" in navigator) {
   let _tvSwReloading79 = false;
   navigator.serviceWorker.addEventListener("message", (ev) => {
     const d = ev && ev.data;
-    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist84" && !_tvSwReloading79) {
+    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist85" && !_tvSwReloading79) {
       _tvSwReloading79 = true;
       setTimeout(() => window.location.reload(), 600);
     }
@@ -11741,7 +11752,7 @@ if ("serviceWorker" in navigator) {
 
 
 // ============================================================================
-// v=ist84 SMART TV BRO COMPLETE SYNC & PHOTO ENGINE:
+// v=ist85 SMART TV BRO COMPLETE SYNC & PHOTO ENGINE:
 // 1) Lightweight 4KB `tv_config` Remote Poller (`TV_CONFIG_LIGHT_COLS_80` — NO `gallery`!)
 //    -> Every Remote button from HP reaches TV Bro in 1-6s without 7.5s timeout!
 // 2) Non-Destructive Core `fetchLiveTvData()` (25s timeouts, failed calls NEVER wipe data!)
@@ -11839,7 +11850,7 @@ function softRefreshSlideAfterPhotos80() {
   if (typeof isTvScreenSuspended79 === "function" && isTvScreenSuspended79()) return;
   const curKey = tvSlides[tvSlideIdx] || "";
   // Do NOT interrupt Ders, Holiday, Video, or active Hafta Sonu countdown/podium choreography!
-  if (curKey === "ders_active" || curKey === "holiday_day" || curKey === "video" || curKey === "hs_video" || curKey === "hs_countdown" || curKey === "hs_groups") return;
+  if (curKey === "ders_active" || curKey === "holiday_day" || curKey === "video" || curKey.startsWith("hs_")) return;
   if (curKey === "morning" && typeof patchMorningStageInPlace55 === "function") {
     patchMorningStageInPlace55(computeAllTvAnalytics());
     return;
@@ -12183,16 +12194,16 @@ pollTvConfigFast78 = async function () {
         }
         if (RACE_MODES.includes(tvConfig.raceMode)) tvActiveRaceMode = tvConfig.raceMode;
         const curKey = tvSlides[tvSlideIdx] || "";
-        const wantDers = isDersActiveNow58(getBdtNow());
         const wantHs = isHaftaSonuActiveNow74(getBdtNow());
-        if (wantDers && curKey !== "ders_active") {
-          tvSlideIdx = 0; showCurrentSlide(true, false);
-        } else if (!wantDers && curKey === "ders_active") {
-          tvSlideIdx = 0; showCurrentSlide(true, false);
-        } else if (wantHs && !curKey.startsWith("hs_")) {
+        const wantDers = !wantHs && isDersActiveNow58(getBdtNow());
+        if (wantHs && !curKey.startsWith("hs_")) {
           _tvHsDidCountdown75 = false;
           tvSlideIdx = 0; showCurrentSlide(true, false);
         } else if (!wantHs && curKey.startsWith("hs_")) {
+          tvSlideIdx = 0; showCurrentSlide(true, false);
+        } else if (wantDers && curKey !== "ders_active") {
+          tvSlideIdx = 0; showCurrentSlide(true, false);
+        } else if (!wantDers && curKey === "ders_active") {
           tvSlideIdx = 0; showCurrentSlide(true, false);
         } else {
           showCurrentSlide(false, false);
@@ -12238,7 +12249,7 @@ if (!IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist84 OPTION B: ⚡ GÜNÜN EN HIZLI GRUBU (RATA-RATA JAM SETOR TERCEPAT)
+// v=ist85 OPTION B: ⚡ GÜNÜN EN HIZLI GRUBU (RATA-RATA JAM SETOR TERCEPAT)
 // - Evaluates ALL non-holiday groups (Hafızlık & Hazırlık) that completed today
 //   with 0 Vermedi and >=1 Verdi (İzin / Hasta / 3 Aylık Kontrol tolerated).
 // - Picks the group with the LOWEST average Verdi time (`Ort. HH:MM`).
@@ -12317,7 +12328,7 @@ if (typeof resolveHudLeaderGroupId58 === "function") {
 
 
 // ============================================================================
-// v=ist84 DETERMINISTIC CROSS-DEVICE `KURTULDU` SYNC (HP === LAPTOP === TV BRO)
+// v=ist85 DETERMINISTIC CROSS-DEVICE `KURTULDU` SYNC (HP === LAPTOP === TV BRO)
 // 1) Derives today's freed students directly from attendance logs (`tvLogs` / `tvHzLogs`):
 //    Any student who entered today with an active >=2 consecutive `Vermedi` streak,
 //    gave `Verdi` today, and now has <3 weekly `Vermedi` (out of RedZone) is ALWAYS
@@ -12507,7 +12518,7 @@ getTvConfigSig54 = function () {
 
 
 // ============================================================================
-// v=ist84 ZERO-RELOAD LIVE MEDIA, PHOTO, GALLERY, HADIS & ROSTER WATCHER
+// v=ist85 ZERO-RELOAD LIVE MEDIA, PHOTO, GALLERY, HADIS & ROSTER WATCHER
 // Piggybacks on the existing 6-second 4KB poller (0 extra timers, 0 GPU load!)
 // ============================================================================
 let _tvInitialPhotoSyncDone83 = false;
@@ -12630,7 +12641,7 @@ applyLightTvConfigRow80 = function (row) {
   }
 };
 
-// v=ist84 FIX: Preserve server `rawTheme` separately from runtime Auto-Theme (`tvConfig.theme`)
+// v=ist85 FIX: Preserve server `rawTheme` separately from runtime Auto-Theme (`tvConfig.theme`)
 // so the 1-second clock resolver NEVER causes a false config-signature mismatch on the 6-second poller!
 DEFAULT_TV_CONFIG.rawTheme = DEFAULT_TV_CONFIG.theme;
 
@@ -12681,4 +12692,522 @@ getTvConfigSig54 = function () {
     JSON.stringify(ai.sad || {}),
     JSON.stringify(ai.hoca || {})
   ].join("|");
+};
+
+
+// ============================================================================
+// v=ist85 HAFTA SONU GALA MASTER UPGRADE:
+// 1) All 8 reliability fixes across HP, Laptop & TV Bro (Babak 0-5 + Audio + Video >5m + Ders Priority)
+// 2) Revisi 1: Dynamic 3-Column Broadcast Championship Scoreboard for Babak 1
+// 3) Revisi 2: Deluxe Nominee Plaques (with Hoca Portraits) + Live Scanner HUD + Decelerating Roulette
+// ============================================================================
+Object.assign(HS74_I18N.tr, {
+  overallLbl: "GENEL ORTALAMA",
+  overallSub: "HAFTALIK SKOR",
+  starsShort: "Sıfır Zayiat",
+  champShort: "Lider Grup",
+  nomineeTag: "ADAY",
+  scanningLbl: "TARANIYOR",
+  lockedLbl: "SONUÇ HAZIR!"
+});
+Object.assign(HS74_I18N.bn, {
+  overallLbl: "সার্বিক গড়",
+  overallSub: "সাপ্তাহিক স্কোর",
+  starsShort: "শতভাগ তারকা",
+  champShort: "শীর্ষ গ্রুপ",
+  nomineeTag: "মনোনীত",
+  scanningLbl: "যাচাই চলছে",
+  lockedLbl: "ফলাফল প্রস্তুত!"
+});
+Object.assign(HS74_I18N.en, {
+  overallLbl: "OVERALL SCORE",
+  overallSub: "WEEKLY AVERAGE",
+  starsShort: "Zero-Miss Stars",
+  champShort: "Top Group",
+  nomineeTag: "NOMINEE",
+  scanningLbl: "SCANNING",
+  lockedLbl: "LOCKED IN!"
+});
+
+// --- 1. AUDIO RELIABILITY: SEAMLESS MULTI-PAGE STARS + AUTO-UNLOCK ON FIRST INTERACTION ---
+hsAudio75.activeTrackKey = "";
+const _origHsStopAll85 = hsAudio75.stopAll.bind(hsAudio75);
+hsAudio75.stopAll = function () {
+  this.activeTrackKey = "";
+  _origHsStopAll85();
+};
+
+const _origHsPlayLegends85 = hsAudio75.playLegendsPad.bind(hsAudio75);
+hsAudio75.playLegendsPad = function () {
+  if (this.activeTrackKey === "b3") return; // Continue seamlessly across Babak 3 subPages!
+  _origHsPlayLegends85();
+  this.activeTrackKey = "b3";
+};
+
+const _origHsPlayMuh85 = hsAudio75.playMuhasabahRainNey.bind(hsAudio75);
+hsAudio75.playMuhasabahRainNey = function () {
+  if (this.activeTrackKey === "b4") return;
+  _origHsPlayMuh85();
+  this.activeTrackKey = "b4";
+};
+
+// One-time passive gesture unlock so Chrome/Safari (HP/Laptop) & TV Bro unlock WebAudio cleanly
+(function bindAudioAutoUnlock85() {
+  const unlock = () => {
+    try {
+      if (hsAudio75 && hsAudio75.ctx && hsAudio75.ctx.state === "suspended") {
+        hsAudio75.ctx.resume().catch(() => {});
+      }
+      if (tvAudioCtx50 && tvAudioCtx50.state === "suspended") {
+        tvAudioCtx50.resume().catch(() => {});
+      }
+    } catch (_) {}
+  };
+  ["pointerdown", "keydown", "click"].forEach(evt => {
+    window.addEventListener(evt, unlock, { passive: true });
+  });
+})();
+
+// --- 2. BULLETPROOF BABAK 0 COUNTDOWN (NEVER SKIPS BABAK 1 OR REPEATS) ---
+startHs75CountdownLoop = function () {
+  const numEl = $("hs75CdNum");
+  if (!numEl) return;
+  clearTimeout(tvSlideTimer); // Countdown owns transition so tvSlideTimer NEVER races ahead!
+
+  const totalSec = Math.max(3, Number(numEl.textContent) || 8);
+  let rem = totalSec;
+  let finished = false;
+  hsAudio75.stopAll();
+  const hasMp3 = hsAudio75.tryPlayMp3("b0", true);
+
+  const finishCountdown = () => {
+    if (finished) return;
+    finished = true;
+    clearInterval(iv);
+    clearTimeout(safetyTimer);
+    const el = $("hs75CdNum");
+    const stage = $("hs77CdStage");
+    if (el) {
+      const goLbl = (stage && stage.getAttribute("data-go-lbl")) || "✨ BAŞLIYOR!";
+      el.textContent = goLbl;
+      el.classList.add("is-go-burst");
+    }
+    pulseTick(true);
+    if (!hasMp3) {
+      [392, 523.25, 659.25, 783.99].forEach((f, i) => hsAudio75.tone(f, i * 0.06, 0.95, "triangle", 0.08));
+    }
+    _tvHsDidCountdown75 = true;
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      if ($("hs77CdStage")) $("hs77CdStage").classList.add("hs77-stage-out");
+    }, 620));
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      if (tvPaused) return;
+      tvSlideIdx = 0; // Index 0 is now hs_score (Babak 1)!
+      showCurrentSlide(true, false);
+    }, 1020));
+  };
+
+  const pulseTick = (urgent) => {
+    const n = $("hs75CdNum");
+    if (n) {
+      n.classList.remove("is-tick-pop");
+      void n.offsetWidth;
+      n.classList.add("is-tick-pop");
+      _tvHsExtraTimers75.push(setTimeout(() => n.classList.remove("is-tick-pop"), 220));
+    }
+    const pr = $("hs77CdPulse");
+    if (pr && urgent) {
+      pr.classList.remove("is-ping");
+      void pr.offsetWidth;
+      pr.classList.add("is-ping");
+    }
+  };
+
+  if (!hasMp3) hsAudio75.playTick(rem <= 3);
+  pulseTick(rem <= 3);
+
+  const iv = setInterval(() => {
+    if (tvPaused) return;
+    tvSlideStartMs = Date.now();
+    _lastSlideHeartbeat73 = Date.now();
+    rem--;
+    const el = $("hs75CdNum");
+    if (!el) { clearInterval(iv); return; }
+    if (rem <= 0) {
+      finishCountdown();
+      return;
+    }
+    el.textContent = String(rem);
+    el.classList.toggle("is-urgent", rem <= 3);
+    pulseTick(rem <= 3);
+    if (!hasMp3) hsAudio75.playTick(rem <= 3);
+  }, 1000);
+
+  // Safety fallback in case a backgrounded tab throttled setInterval
+  const safetyTimer = setTimeout(() => {
+    if (!finished && !tvPaused && tvSlides[tvSlideIdx] === "hs_countdown") {
+      finishCountdown();
+    }
+  }, (totalSec + 8) * 1000);
+
+  _tvHsExtraTimers75.push(iv, safetyTimer);
+};
+
+// --- 3. REVISI 1: BABAK 1 DYNAMIC 3-COLUMN BROADCAST CHAMPIONSHIP ARENA ---
+renderHsAct1Score74 = function (an, hs, L) {
+  const fmtD = (d) => d === null ? "—" : `${d >= 0 ? "▲ +" : "▼ "}${d}%`;
+  const overall = Math.round(((hs.curHaf.pct || 0) + (hs.curHz.tot > 0 ? hs.curHz.pct : hs.curHaf.pct)) / 2);
+  const overallDelta = hs.hafDelta !== null ? hs.hafDelta : 0;
+  const stampText = overall >= 88 ? L.verdictRecord : (overallDelta >= 0 ? L.verdictUp : L.verdictFocus);
+  const stampCls = overall >= 88 ? "is-record" : (overallDelta >= 0 ? "is-up" : "is-warn");
+  const topGrp = hs.grpBoard && hs.grpBoard[0] ? hs.grpBoard[0] : null;
+
+  const renderWing = (title, cur, prev, delta, isHz) => {
+    const circ = 2 * Math.PI * 72;
+    const targetOff = (circ * (1 - cur.pct / 100)).toFixed(1);
+    const dCls = delta === null ? "" : (delta >= 0 ? "is-up" : "is-down");
+    const ratio = Math.max(0.02, Math.min(1, cur.pct / 100)).toFixed(4);
+    return `<div class="hs85-wing-card ${isHz ? "is-hz" : "is-haf"}">
+      <div class="hs85-wing-topbar"></div>
+      <div class="hs85-wing-head">
+        <div class="hs85-wing-title">${isHz ? "🌱" : "🏆"} ${esc(title)}</div>
+        <div class="hs85-wing-delta ${dCls}">${esc(fmtD(delta))}</div>
+      </div>
+
+      <div class="hs85-wing-body">
+        <div class="hs85-ring-shell">
+          <svg viewBox="0 0 180 180" class="hs76-v-svg">
+            <circle cx="90" cy="90" r="72" class="hs76-v-rbg"></circle>
+            <circle cx="90" cy="90" r="72" class="hs76-v-rfg ${isHz ? "is-hz" : ""}" data-hs77-ring-off="${targetOff}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${circ.toFixed(1)}"></circle>
+          </svg>
+          <div class="hs85-ring-center">
+            <div class="hs85-ring-pct" data-hs77-cu="${cur.pct}" data-hs77-pre="%">%0</div>
+            <div class="hs85-ring-prev">${prev.tot > 0 ? `${esc(L.vsPrev)}: %${prev.pct}` : esc(an.weekRange || "")}</div>
+          </div>
+        </div>
+
+        <div class="hs85-kpi-stack">
+          <div class="hs85-kpi-tile is-ok">
+            <span class="hs85-kpi-lbl">✅ ${esc(L.verdi)}</span>
+            <strong class="hs85-kpi-val" data-hs77-cu="${cur.v}">0</strong>
+          </div>
+          <div class="hs85-kpi-tile is-no">
+            <span class="hs85-kpi-lbl">⚠️ ${esc(L.vermedi)}</span>
+            <strong class="hs85-kpi-val" data-hs77-cu="${cur.n}">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="hs85-ratio-wrap">
+        <div class="hs85-ratio-labels">
+          <span>${esc(L.verdi)} %${cur.pct}</span>
+          <span>${cur.v} / ${cur.tot}</span>
+        </div>
+        <div class="hs85-ratio-rail">
+          <div class="hs85-ratio-fill" data-hs85-bar="${ratio}"></div>
+        </div>
+      </div>
+    </div>`;
+  };
+
+  const starNames = (hs.stars || []).slice(0, 10).map(s => s.name).join("  ★  ");
+
+  return {
+    totalPages: 1,
+    durMs: 18500,
+    slideMode: "hafta_sonu",
+    confetti: false,
+    redzone: false,
+    stinger: L.b1Kicker,
+    html: `<div class="tv-slide-wrap hs75-stage hs76-full-stage hs75-bg-verdict">
+      <!-- BEAT 1: OPENING VERDICT CURTAIN -->
+      <div id="hs77VerdictCurtain" class="hs77-verdict-curtain">
+        <div class="hs77-vc-eyebrow">${esc(L.vCurtainEyebrow)}</div>
+        <div class="hs77-vc-headline">${esc(L.vCurtainTitle)}</div>
+        <div class="hs77-vc-line"></div>
+      </div>
+
+      <!-- BEAT 2 & 3: DYNAMIC 3-COLUMN CHAMPIONSHIP ARENA -->
+      <div id="hs77VerdictContent" class="hs77-verdict-content is-waiting">
+        <div class="hs76-gala-header">
+          <div class="hs76-gh-left">
+            <div class="hs74-kicker">${esc(L.b1Kicker)}</div>
+            <div class="hs76-gh-title">${esc(L.b1Title)}</div>
+          </div>
+          <div class="hs76-gh-right">
+            <span class="hs74-lang-pill">${esc(L.badge)}</span>
+          </div>
+        </div>
+
+        <div class="hs85-arena-grid">
+          ${renderWing(L.hafLabel, hs.curHaf, hs.prevHaf, hs.hafDelta, false)}
+
+          <div class="hs85-core-hub">
+            <div class="hs85-core-eyebrow">✦ ${esc(L.overallLbl)} ✦</div>
+            <div class="hs85-core-crest">
+              <div class="hs85-core-pct" data-hs77-cu="${overall}" data-hs77-pre="%">%0</div>
+              <div class="hs85-core-sub">${esc(L.overallSub)}</div>
+            </div>
+            <div class="hs85-core-stamp-slot">
+              <span id="hs75VerdictStamp" class="hs75-verdict-stamp ${stampCls}">${esc(stampText)}</span>
+            </div>
+            <div class="hs85-core-mini-grid">
+              <div class="hs85-core-mini">
+                <strong>🌟 ${hs.stars.length}</strong>
+                <span>${esc(L.starsShort)}</span>
+              </div>
+              <div class="hs85-core-mini">
+                <strong>👑 ${topGrp ? `%${topGrp.pct}` : "—"}</strong>
+                <span>${esc(topGrp ? topGrp.title : L.champShort)}</span>
+              </div>
+            </div>
+          </div>
+
+          ${renderWing(L.hzLabel, hs.curHz, hs.prevHz, hs.hzDelta, true)}
+        </div>
+
+        <div class="hs76-stars-bar">
+          <span class="hs76-sb-badge">🌟 ${hs.stars.length} ${esc(L.zeroStars)}</span>
+          <span class="hs76-sb-names">${esc(starNames || an.weekRange || "")}</span>
+          <span class="hs76-sb-champ">👑 ${esc(topGrp ? `${topGrp.title} • %${topGrp.pct}` : "—")}</span>
+        </div>
+      </div>
+    </div>`
+  };
+};
+
+// Upgrade Babak 1 choreography to also animate the GPU `scaleX` ratio bars!
+const _origRunVerdict85 = runHs77VerdictChoreography;
+runHs77VerdictChoreography = function () {
+  _origRunVerdict85();
+  _tvHsExtraTimers75.push(setTimeout(() => {
+    document.querySelectorAll("[data-hs85-bar]").forEach(bar => {
+      bar.style.transform = `scaleX(${bar.getAttribute("data-hs85-bar") || "0"})`;
+    });
+  }, 1730));
+};
+
+// --- 4. REVISI 2: BABAK 2 DELUXE NOMINEE PLAQUES + LIVE SCANNER HUD + DECELERATING ROULETTE ---
+renderHsAct2Groups74 = function (an, hs, L) {
+  const board = hs.grpBoard || [];
+  const g1 = board[0] || { title: "Grup 1", leader: "Hoca", pct: 0, verdi: 0, hocaPhoto: "" };
+  const g2 = board[1] || null;
+  const g3 = board[2] || null;
+  const rest = board.slice(3);
+
+  const ordered = [];
+  if (g2) ordered.push({ g: g2, cls: "is-r2", lbl: L.rank2, step: "2", cup: "🥈" });
+  ordered.push({ g: g1, cls: "is-r1", lbl: L.rank1, step: "1", cup: "🏆" });
+  if (g3) ordered.push({ g: g3, cls: "is-r3", lbl: L.rank3, step: "3", cup: "🥉" });
+
+  // Deterministic visual shuffle for Roulette nominees so the #1 champion isn't always sitting in slot 1!
+  const nominees = board.slice().sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "tr"));
+  const nCount = nominees.length;
+  const colsCls = nCount <= 2 ? "cols-2" : (nCount === 3 || nCount === 5 || nCount === 6 ? "cols-3" : "cols-4");
+  const rowsCls = nCount > 4 ? "is-two-rows" : "";
+
+  const renderSoloReveal = (id, g, badgeTxt, themeCls, isChamp) => !g ? "" : `
+    <div id="${id}" class="hs75-p2-phase hidden ${themeCls}">
+      ${isChamp ? `<div class="hs76-sunburst"></div><div class="hs76-crown-float">👑</div>` : ""}
+      <div class="hs75-solo-badge">${esc(badgeTxt)}</div>
+      <div class="hs76-laurel-ring ${themeCls}">
+        <div class="hs75-solo-avatar">
+          ${renderHs76PortraitInner(g.hocaPhoto, g.leader || g.title, "hoca")}
+        </div>
+      </div>
+      <div class="hs75-solo-grp">${esc(g.title)}</div>
+      <div class="hs75-solo-hoca">${esc(L.hocaLbl)}: ${esc(g.leader)}</div>
+      <div class="hs76-solo-score-row">
+        <span class="hs75-solo-pct">%${g.pct}</span>
+        <span class="hs76-solo-verdi-pill">✅ ${g.verdi} ${esc(L.verdi)}</span>
+      </div>
+    </div>`;
+
+  return {
+    totalPages: 1,
+    durMs: 26000,
+    slideMode: "hafta_sonu",
+    confetti: true,
+    redzone: false,
+    stinger: L.b2Kicker,
+    html: `<div class="tv-slide-wrap hs75-stage hs76-full-stage hs75-bg-podium">
+      <div class="hs76-gala-header">
+        <div class="hs76-gh-left">
+          <div class="hs74-kicker">${esc(L.b2Kicker)}</div>
+          <div class="hs76-gh-title">${esc(L.b2Title)}</div>
+        </div>
+        <span class="hs74-lang-pill">${esc(L.badge)}</span>
+      </div>
+
+      <div id="hs75PhaseRoulette" class="hs75-p2-phase">
+        <div class="hs85-r-head">
+          <div class="hs75-roulette-q">✨ ${esc(L.rouletteQ)} ✨</div>
+          <div class="hs85-r-scanner-pill" data-lock-lbl="${esc(L.lockedLbl)}">
+            <span class="hs85-r-scan-dot"></span>
+            <span class="hs85-r-scan-lbl">${esc(L.scanningLbl)}:</span>
+            <span id="hs85ScanTarget" class="hs85-r-scan-target">${esc(nominees[0] ? nominees[0].title : "...")}</span>
+          </div>
+        </div>
+        <div class="hs85-r-grid ${colsCls} ${rowsCls}">
+          ${nominees.map((g, idx) => `<div class="hs85-r-card" data-r-idx="${idx}" data-r-title="${esc(g.title)}" data-r-hoca="${esc(g.leader)}">
+            <div class="hs85-r-accent"></div>
+            <div class="hs85-r-toprow">
+              <span class="hs85-r-tag">${esc(L.nomineeTag)} #${idx + 1}</span>
+              <span class="hs85-r-mystery">?</span>
+            </div>
+            <div class="hs85-r-avatar">
+              ${renderHs76PortraitInner(g.hocaPhoto, g.leader || g.title, "hoca")}
+            </div>
+            <div class="hs85-r-gname">${esc(g.title)}</div>
+            <div class="hs85-r-hname">${esc(g.leader)}</div>
+          </div>`).join("")}
+        </div>
+      </div>
+
+      ${renderSoloReveal("hs75PhaseRank3", g3, L.rank3, "is-bronze", false)}
+      ${renderSoloReveal("hs75PhaseRank2", g2, L.rank2, "is-silver", false)}
+      ${renderSoloReveal("hs75PhaseRank1", g1, L.rank1, "is-champion", true)}
+
+      <div id="hs75PhaseGrandPodium" class="hs75-p2-phase hidden hs75-p2-podium-wrap">
+        <div class="hs76-3d-podium-arena">
+          ${ordered.map(({ g, cls, lbl, step, cup }) => `
+            <div class="hs76-3d-pod ${cls}">
+              ${step === "1" ? `<div class="hs76-pod-crown">👑</div>` : ""}
+              <div class="hs76-pod-ribbon">${esc(lbl)}</div>
+              <div class="hs76-pod-avatar">
+                ${renderHs76PortraitInner(g.hocaPhoto, g.leader || g.title, "hoca")}
+              </div>
+              <div class="hs76-pod-gname">${esc(g.title)}</div>
+              <div class="hs76-pod-hname">${esc(g.leader)}</div>
+              <div class="hs76-pod-pct">%${g.pct}</div>
+              <div class="hs76-pod-step">
+                <span class="hs76-step-cup">${cup}</span>
+                <span class="hs76-step-num">${step}</span>
+              </div>
+            </div>`).join("")}
+        </div>
+        ${rest.length ? `<div class="hs74-other-grps" style="margin-top:8px;">
+          ${rest.map((g, i) => `<span class="hs74-other-chip">#${i + 4} <strong>${esc(g.title)}</strong> (${esc(g.leader)}) • %${g.pct}</span>`).join("")}
+        </div>` : ""}
+      </div>
+    </div>`
+  };
+};
+
+// Upgrade Babak 2 Roulette to a Dramatic Decelerating Spotlight Sweep (fast -> suspense slow-down -> lock!)
+startHs74PodiumSuspenseReveal = function () {
+  clearHs75AllTimers();
+  hsAudio75.stopAll();
+  const hasMp3 = hsAudio75.tryPlayMp3("b2", true);
+  hsAudio75.activeTrackKey = "b2";
+  const allIds = ["hs75PhaseRoulette", "hs75PhaseRank3", "hs75PhaseRank2", "hs75PhaseRank1", "hs75PhaseGrandPodium"];
+
+  const transitionTo = (nextId, onShown) => {
+    const activeEl = allIds.map(id => $(id)).find(el => el && !el.classList.contains("hidden") && el.id !== nextId);
+    const commit = () => {
+      allIds.forEach(pid => {
+        const el = $(pid);
+        if (!el) return;
+        el.classList.remove("is-leaving");
+        el.classList.toggle("hidden", pid !== nextId);
+      });
+      if (typeof onShown === "function") onShown();
+    };
+    if (activeEl) {
+      activeEl.classList.add("is-leaving");
+      _tvHsExtraTimers75.push(setTimeout(commit, 260));
+    } else {
+      commit();
+    }
+  };
+
+  transitionTo("hs75PhaseRoulette");
+  const cards = Array.from(document.querySelectorAll(".hs85-r-card"));
+  const scanTargetEl = $("hs85ScanTarget");
+  const scanPill = document.querySelector(".hs85-r-scanner-pill");
+
+  // Decelerating tick schedule (~3.4s total): fast energy -> dramatic slow-down -> emerald lock!
+  const delays = [0, 115, 115, 120, 125, 130, 140, 150, 165, 180, 200, 225, 255, 290, 330, 380];
+  let accMs = 0;
+  delays.forEach((dMs, stepIdx) => {
+    accMs += dMs;
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      if (!cards.length) return;
+      const activeIdx = stepIdx % cards.length;
+      cards.forEach((c, i) => {
+        c.classList.toggle("is-lit", i === activeIdx);
+        c.classList.remove("is-locked");
+      });
+      if (scanTargetEl && cards[activeIdx]) {
+        scanTargetEl.textContent = cards[activeIdx].getAttribute("data-r-title") || "...";
+      }
+      if (!hasMp3) hsAudio75.playRouletteTick(stepIdx);
+    }, accMs));
+  });
+
+  // Final suspense lock flash before Rank #3 reveal
+  const lockMs = accMs + 340;
+  _tvHsExtraTimers75.push(setTimeout(() => {
+    cards.forEach(c => {
+      if (c.classList.contains("is-lit")) c.classList.add("is-locked");
+    });
+    if (scanTargetEl && scanPill) {
+      scanTargetEl.textContent = scanPill.getAttribute("data-lock-lbl") || "SONUÇ HAZIR!";
+    }
+  }, lockMs));
+
+  let cursor = lockMs + 620;
+  if ($("hs75PhaseRank3")) {
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      transitionTo("hs75PhaseRank3", () => hsAudio75.playPodiumBronzeSilver(false));
+    }, cursor));
+    cursor += 3700;
+  }
+  if ($("hs75PhaseRank2")) {
+    _tvHsExtraTimers75.push(setTimeout(() => {
+      transitionTo("hs75PhaseRank2", () => hsAudio75.playPodiumBronzeSilver(true));
+    }, cursor));
+    cursor += 3900;
+  }
+  _tvHsExtraTimers75.push(setTimeout(() => {
+    transitionTo("hs75PhaseRank1", () => hsAudio75.playChampionFanfare());
+  }, cursor + 350));
+  cursor += 6200;
+
+  _tvHsExtraTimers75.push(setTimeout(() => {
+    transitionTo("hs75PhaseGrandPodium", () => {
+      const p3 = document.querySelector(".hs76-3d-pod.is-r3");
+      const p2 = document.querySelector(".hs76-3d-pod.is-r2");
+      const p1 = document.querySelector(".hs76-3d-pod.is-r1");
+      if (p3) _tvHsExtraTimers75.push(setTimeout(() => p3.classList.add("is-risen"), 80));
+      if (p2) _tvHsExtraTimers75.push(setTimeout(() => p2.classList.add("is-risen"), 320));
+      if (p1) _tvHsExtraTimers75.push(setTimeout(() => p1.classList.add("is-risen"), 620));
+    });
+  }, cursor));
+};
+
+// --- 5. BABAK 4 EMPTY MUHASABAH AUDIO CLEANUP ---
+const _origMuhDir85 = startHs75MuhasabahDirector;
+startHs75MuhasabahDirector = function () {
+  const root = $("hs75MuhRoot");
+  if (!root) {
+    // 0 students in Muhasabah ("ELHAMDÜLİLLAH" celebratory screen): stop Babak 3 pad & play calm dawn chord!
+    hsAudio75.stopAll();
+    hsAudio75.playDawnChord();
+    return;
+  }
+  _origMuhDir85();
+};
+
+// --- 6. ENSURE `hs_countdown` & `hs_video` CLEAR COMPETING PROGRESS/SLIDE TIMERS ---
+const _origShowSlide85 = showCurrentSlide;
+showCurrentSlide = function (resetSub = true, useStinger = true) {
+  const res = _origShowSlide85(resetSub, useStinger);
+  const key = tvSlides[tvSlideIdx];
+  if (key === "hs_countdown") {
+    clearTimeout(tvSlideTimer);
+  } else if (key === "video" || key === "hs_video") {
+    if (window._tvProgIv75) { clearInterval(window._tvProgIv75); window._tvProgIv75 = null; }
+  }
+  return res;
 };

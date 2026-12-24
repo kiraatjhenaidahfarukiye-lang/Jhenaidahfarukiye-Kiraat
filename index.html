@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist78">
+  <link rel="stylesheet" href="style.css?v=ist80">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -305,157 +305,137 @@
   </div>
 
   <div id="islemlerSheetOverlay" class="sheet-overlay hidden" aria-hidden="true">
-    <div class="sheet-card" role="dialog" aria-modal="true" aria-label="Tüm İşlemler">
+    <div class="sheet-card isl90-sheet-card" role="dialog" aria-modal="true" aria-label="Tüm İşlemler">
       <div class="sheet-handle"></div>
-      <div class="sheet-head">
+      <div class="sheet-head isl90-head">
         <div>
-          <div class="sheet-title">📂 Tüm İşlemler</div>
-          <div class="sheet-sub">Hafızlık • Hazırlık • Daimi modülleri</div>
+          <div class="sheet-title isl90-title">Tüm İşlemler</div>
+          <div class="sheet-sub isl90-sub">Jhenaidah Farukiye</div>
         </div>
-        <button id="closeIslemlerBtn" class="sheet-close-btn" type="button" aria-label="Kapat">✕</button>
+        <div class="isl90-head-right">
+          <button id="isl70FlushNowBtn" type="button" class="isl90-sync-pill" title="Şimdi Senkronla">
+            <span id="isl70QueueBadge" class="isl70-queue-pill">✓ Senkron</span>
+          </button>
+          <button id="closeIslemlerBtn" class="sheet-close-btn isl90-close-btn" type="button" aria-label="Kapat">✕</button>
+        </div>
       </div>
 
-      <div class="sheet-body">
+      <div class="sheet-body isl90-body">
         <div id="islemlerReminderBanner70" class="isl70-reminder-banner hidden"></div>
-        <div class="isl70-queue-strip">
-          <span id="isl70QueueBadge" class="isl70-queue-pill">⚡ Auto-Save Queue: ✓ Senkron</span>
-          <button id="isl70FlushNowBtn" type="button" class="hadis-mini-btn">↺ Şimdi Senkronla</button>
-        </div>
-        <div class="sheet-group sheet-grp-season">
-          <div class="sheet-group-head season-head-between">
-            <div class="season-head-left">
-              <span class="sheet-group-icon icon-gold">🎨</span>
-              <div>
-                <div class="sheet-group-title">Kişisel Mevsim Teması</div>
-                <div class="sheet-group-sub">Bu telefona özel • Yana kaydırıp seçin →</div>
-              </div>
-            </div>
-            <button id="sheetSeasonAnimBtn" class="season-motion-pill" type="button" title="Mevsim hareketini aç/kapat">✨ Hareketli</button>
-          </div>
-          <div id="sheetSeasonStrip" class="season-theme-strip" role="region" aria-label="Kişisel Tema Seçimi">
-            <button type="button" class="season-chip active" data-device-theme="varsayilan">
-              <span class="season-chip-ico">🕌</span>
-              <span class="season-chip-txt"><strong>Klasik</strong><small>Medrese Teması</small></span>
-            </button>
-            <button type="button" class="season-chip" data-device-theme="kis">
-              <span class="season-chip-ico">❄️</span>
-              <span class="season-chip-txt"><strong>Kış / Kar</strong><small>3D Kar &amp; Buz Damlası</small></span>
-            </button>
-            <button type="button" class="season-chip" data-device-theme="yagmur">
-              <span class="season-chip-ico">🌧️</span>
-              <span class="season-chip-txt"><strong>Yağmur</strong><small>3D Süzülen Damla</small></span>
-            </button>
-            <button type="button" class="season-chip" data-device-theme="yaz">
-              <span class="season-chip-ico">🍂</span>
-              <span class="season-chip-txt"><strong>Yaz &amp; Çınar</strong><small>3D Rüzgârlı Çınar</small></span>
-            </button>
-            <button type="button" class="season-chip" data-device-theme="gece">
-              <span class="season-chip-ico">🌙</span>
-              <span class="season-chip-txt"><strong>Gece / Kandil</strong><small>3D Sallanan Fanus</small></span>
-            </button>
-            <button type="button" class="season-chip" data-device-theme="seher">
-              <span class="season-chip-ico">🌅</span>
-              <span class="season-chip-txt"><strong>Seher / Şafak</strong><small>3D Seher Bulutu</small></span>
-            </button>
-            <button type="button" class="season-chip" data-device-theme="deniz">
-              <span class="season-chip-ico">🌊</span>
-              <span class="season-chip-txt"><strong>Boğaz / Deniz</strong><small>3D Boğaz Dalgası</small></span>
-            </button>
-            <button type="button" class="season-chip" data-device-theme="ayaz">
-              <span class="season-chip-ico">🧊</span>
-              <span class="season-chip-txt"><strong>Ayaz / Buz</strong><small>3D Parlayan Kristal</small></span>
-            </button>
-            <button type="button" class="season-chip" data-device-theme="firtina">
-              <span class="season-chip-ico">⛈️</span>
-              <span class="season-chip-txt"><strong>Fırtına</strong><small>3D Çakan Şimşek</small></span>
-            </button>
-            <button type="button" class="season-chip" data-device-theme="yayla">
-              <span class="season-chip-ico">🌫️</span>
-              <span class="season-chip-txt"><strong>Sisli Yayla</strong><small>3D Çam &amp; Gezen Sis</small></span>
-            </button>
-            <button type="button" class="season-chip" data-device-theme="gunesli">
-              <span class="season-chip-ico">☀️</span>
-              <span class="season-chip-txt"><strong>Güneşli Yaz</strong><small>3D Canlı Yaz Güneşi</small></span>
-            </button>
-          </div>
+
+        <!-- KONSEP B: 3 KATEGORİ SEKME ÇUBUĞU -->
+        <div class="isl90-tabs" role="tablist" aria-label="İşlem Kategorileri">
+          <button type="button" class="isl90-tab active" data-isl90-tab="hafizlik" role="tab" aria-selected="true">
+            <span class="isl90-tab-ico">📚</span>
+            <span>Hafızlık</span>
+          </button>
+          <button type="button" class="isl90-tab" data-isl90-tab="hazirlik" role="tab" aria-selected="false">
+            <span class="isl90-tab-ico">🌱</span>
+            <span>Hazırlık</span>
+          </button>
+          <button type="button" class="isl90-tab" data-isl90-tab="daimi" role="tab" aria-selected="false">
+            <span class="isl90-tab-ico">📜</span>
+            <span>Daimi</span>
+          </button>
         </div>
 
-        <div class="sheet-group sheet-grp-hafizlik">
-          <div class="sheet-group-head">
-            <span class="sheet-group-icon icon-gold">📚</span>
-            <div>
-              <div class="sheet-group-title">Hafızlık İşlemleri</div>
-              <div class="sheet-group-sub">Talebe Verileri • Aylık Rapor • Grafik</div>
-            </div>
-          </div>
-          <div class="accordion-content sheet-grid">
-            <button id="menuTalebeBtn" class="acc-btn" type="button">
-              <span class="acc-btn-icon">👥</span>
-              <span class="acc-btn-lbl">Talebe Verileri</span>
-            </button>
-            <button id="menuRaporBtn" class="acc-btn" type="button">
-              <span class="acc-btn-icon">📊</span>
-              <span class="acc-btn-lbl">Aylık Rapor</span>
-            </button>
-            <button id="menuDashboardBtn" class="acc-btn" type="button">
-              <span class="acc-btn-icon">🏆</span>
-              <span class="acc-btn-lbl">Grafik &amp; Sıralama</span>
-            </button>
-          </div>
+        <!-- PANEL 1: HAFIZLIK İŞLEMLERİ -->
+        <div class="isl90-pane" data-isl90-pane="hafizlik" role="tabpanel">
+          <button id="menuTalebeBtn" class="isl90-item-card" type="button">
+            <span class="isl90-item-ico is-navy">👥</span>
+            <span class="isl90-item-body">
+              <strong class="isl90-item-title">Talebe Verileri</strong>
+              <small class="isl90-item-desc">Grup talebeleri, cüz/sayfa ilerlemesi ve profil bilgileri</small>
+            </span>
+            <span class="isl90-item-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button id="menuRaporBtn" class="isl90-item-card" type="button">
+            <span class="isl90-item-ico is-navy">📊</span>
+            <span class="isl90-item-body">
+              <strong class="isl90-item-title">Aylık Rapor</strong>
+              <small class="isl90-item-desc">Aylık devamlılık tablosu ve 3 aylık karşılaştırma</small>
+            </span>
+            <span class="isl90-item-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button id="menuDashboardBtn" class="isl90-item-card is-gold-card" type="button">
+            <span class="isl90-item-ico is-gold">🏆</span>
+            <span class="isl90-item-body">
+              <strong class="isl90-item-title">Grafik &amp; Sıralama</strong>
+              <small class="isl90-item-desc">Grup başarı sıralaması, analiz ve mading panosu</small>
+            </span>
+            <span class="isl90-item-arrow" aria-hidden="true">→</span>
+          </button>
         </div>
 
-        <div class="sheet-group sheet-grp-hazirlik">
-          <div class="sheet-group-head">
-            <span class="sheet-group-icon icon-teal">🌱</span>
-            <div>
-              <div class="sheet-group-title">Hazırlık İşlemleri</div>
-              <div class="sheet-group-sub">Takibat Ders • Talebeler</div>
-            </div>
-          </div>
-          <div class="accordion-content sheet-grid sheet-grid-2">
-            <button id="menuHazirlikTakibatBtn" class="acc-btn" type="button">
-              <span class="acc-btn-icon">📋</span>
-              <span class="acc-btn-lbl">Takibat Ders</span>
-            </button>
-            <button id="menuHazirlikTalebelerBtn" class="acc-btn" type="button">
-              <span class="acc-btn-icon">👥</span>
-              <span class="acc-btn-lbl">Talebeler</span>
-            </button>
-          </div>
+        <!-- PANEL 2: HAZIRLIK İŞLEMLERİ -->
+        <div class="isl90-pane hidden" data-isl90-pane="hazirlik" role="tabpanel">
+          <button id="menuHazirlikTakibatBtn" class="isl90-item-card" type="button">
+            <span class="isl90-item-ico is-teal">📋</span>
+            <span class="isl90-item-body">
+              <strong class="isl90-item-title">Takibat Ders</strong>
+              <small class="isl90-item-desc">Günlük hazırlık ezber yoklaması ve haftalık takip</small>
+            </span>
+            <span class="isl90-item-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button id="menuHazirlikTalebelerBtn" class="isl90-item-card" type="button">
+            <span class="isl90-item-ico is-teal">👥</span>
+            <span class="isl90-item-body">
+              <strong class="isl90-item-title">Talebeler</strong>
+              <small class="isl90-item-desc">Hazırlık grubu talebe listesi ve seviye yönetimi</small>
+            </span>
+            <span class="isl90-item-arrow" aria-hidden="true">→</span>
+          </button>
         </div>
 
-        <div class="sheet-group sheet-grp-daimi">
-          <div class="sheet-group-head">
-            <span class="sheet-group-icon icon-navy">📜</span>
-            <div>
-              <div class="sheet-group-title">Daimi İşlemleri</div>
-              <div class="sheet-group-sub">Müfredat • Hadis • Aylık Sınav Belgesi • Dönem Karnesi</div>
-            </div>
-          </div>
-          <div class="accordion-content sheet-grid">
-            <button id="menuDaimiMufredatBtn" class="acc-btn" type="button">
-              <span class="acc-btn-icon">📋</span>
-              <span class="acc-btn-lbl">Müfredat Takibi</span>
-            </button>
-            <button id="menuDaimiPlanBtn" class="acc-btn" type="button">
-              <span class="acc-btn-icon">📅</span>
-              <span class="acc-btn-lbl">Müfredat Listesi</span>
-            </button>
-            <button id="menuDaimiHadisBtn" class="acc-btn" type="button">
-              <span class="acc-btn-icon">🕌</span>
-              <span class="acc-btn-lbl">Haftalık Hadis</span>
-            </button>
-          </div>
-          <div class="accordion-content sheet-grid sheet-grid-2" style="margin-top:8px;">
-            <button id="menuDaimiSinavBtn" class="acc-btn is-daimi-feat-65" type="button">
-              <span class="acc-btn-icon">🏅</span>
-              <span class="acc-btn-lbl">Sınav Belgesi (WA/PDF)</span>
-            </button>
-            <button id="menuDaimiKarneBtn" class="acc-btn is-daimi-feat-65" type="button">
-              <span class="acc-btn-icon">📜</span>
-              <span class="acc-btn-lbl">Dönem Karnesi (PDF)</span>
-            </button>
-          </div>
+        <!-- PANEL 3: DAİMİ İŞLEMLERİ -->
+        <div class="isl90-pane hidden" data-isl90-pane="daimi" role="tabpanel">
+          <button id="menuDaimiMufredatBtn" class="isl90-item-card" type="button">
+            <span class="isl90-item-ico is-navy">📋</span>
+            <span class="isl90-item-body">
+              <strong class="isl90-item-title">Müfredat Takibi</strong>
+              <small class="isl90-item-desc">Haftalık müfredat ve ezber durum kontrolleri</small>
+            </span>
+            <span class="isl90-item-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button id="menuDaimiPlanBtn" class="isl90-item-card" type="button">
+            <span class="isl90-item-ico is-navy">📖</span>
+            <span class="isl90-item-body">
+              <strong class="isl90-item-title">Müfredat Listesi</strong>
+              <small class="isl90-item-desc">Daimi müfredat kitapçığı ve ders detayları</small>
+            </span>
+            <span class="isl90-item-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button id="menuDaimiHadisBtn" class="isl90-item-card" type="button">
+            <span class="isl90-item-ico is-navy">🕌</span>
+            <span class="isl90-item-body">
+              <strong class="isl90-item-title">Haftalık Hadis</strong>
+              <small class="isl90-item-desc">Hadis-i Şerif ezber takibi ve talebe kontrolü</small>
+            </span>
+            <span class="isl90-item-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button id="menuDaimiSinavBtn" class="isl90-item-card is-gold-card" type="button">
+            <span class="isl90-item-ico is-gold">🏅</span>
+            <span class="isl90-item-body">
+              <strong class="isl90-item-title">Sınav Belgesi WA/PDF</strong>
+              <small class="isl90-item-desc">Sınav durum belgelerini WhatsApp ve PDF olarak paylaş</small>
+            </span>
+            <span class="isl90-item-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button id="menuDaimiKarneBtn" class="isl90-item-card is-gold-card" type="button">
+            <span class="isl90-item-ico is-gold">🎓</span>
+            <span class="isl90-item-body">
+              <strong class="isl90-item-title">Dönem Karnesi PDF</strong>
+              <small class="isl90-item-desc">Dönemlik talebe karnelerini PDF olarak oluştur ve indir</small>
+            </span>
+            <span class="isl90-item-arrow" aria-hidden="true">→</span>
+          </button>
         </div>
       </div>
     </div>
@@ -749,7 +729,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist88</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist90</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -2239,7 +2219,7 @@
         </div>
 
 
-        <!-- HAFTA SONU (CUMARTESİ FİNALİ) + AI GALERİ & 15 DERS POSTERİ STÜDYOSU (v=ist88) -->
+        <!-- HAFTA SONU (CUMARTESİ FİNALİ) + AI GALERİ & 15 DERS POSTERİ STÜDYOSU (v=ist90) -->
         <div class="student-card import-card-box tv-sec-content tv-sub-hs_ai" style="margin-bottom:10px;">
           <div class="student-top">
             <span class="student-name">🌟 Hafta Sonu AI Galeri &amp; 15 Ders Posteri</span>
@@ -2880,7 +2860,7 @@
         <button id="backFromSettingsBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
 
-      <!-- BİLDİRİM AYARLARI (v=ist77/ist88 • Bildirimler Çekmecesinden Ayrıldı & Varsayılan Tümü Açık) -->
+      <!-- BİLDİRİM AYARLARI (v=ist77/ist90 • Bildirimler Çekmecesinden Ayrıldı & Varsayılan Tümü Açık) -->
       <div id="settingsNotifCard87" class="notif87-settings-card">
         <div class="notif87-set-head">
           <div>
@@ -3055,8 +3035,8 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="karne-assets.js?v=ist88" defer></script>
-  <script src="app.js?v=ist88" defer></script>
+  <script src="karne-assets.js?v=ist90" defer></script>
+  <script src="app.js?v=ist90" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

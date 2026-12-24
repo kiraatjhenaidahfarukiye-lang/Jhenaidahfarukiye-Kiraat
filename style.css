@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist78)
+   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist80)
    ========================================================================== */
 :root,
 body[data-theme="iznik"] {
@@ -7536,7 +7536,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist78 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
+   v=ist80 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
    ========================================================================== */
 .tv-rem-ders-box {
   padding: 12px 13px;
@@ -7610,13 +7610,13 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   color: #fffdf7;
 }
 
-/* v=ist78: Pazar / Tatil Remote Box Subtle Accent */
+/* v=ist80: Pazar / Tatil Remote Box Subtle Accent */
 .tv-rem-ders-box.is-hol-62 {
   background: linear-gradient(145deg, rgba(14, 42, 52, 0.88), rgba(6, 20, 34, 0.94));
   border-color: rgba(52, 211, 153, 0.45);
 }
 
-/* v=ist78: Vocab 3D Concept Remote Box */
+/* v=ist80: Vocab 3D Concept Remote Box */
 .tv-rem-ders-box.is-vocab-63 {
   background: linear-gradient(145deg, rgba(12, 34, 68, 0.88), rgba(6, 16, 36, 0.94));
   border-color: rgba(56, 189, 248, 0.45);
@@ -7624,7 +7624,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist78 / ist78 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
+   v=ist80 / ist80 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
    ========================================================================== */
 .wa-caption-box-64 {
   margin: 8px 0 4px;
@@ -7742,7 +7742,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist78 / ist78 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
+   v=ist80 / ist80 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
    ========================================================================== */
 .subpage-head { position: relative; z-index: 4; }
 .acc-btn.is-daimi-feat-65 {
@@ -8122,7 +8122,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist78 / ist78 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
+   v=ist80 / ist80 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
    ========================================================================== */
 .sig66-block {
   background: #fffdf7;
@@ -8221,7 +8221,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist78 / ist78 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
+   v=ist80 / ist80 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
    ========================================================================== */
 .yon-sub-pills.hidden,
 #yonSubSwitchPills.hidden,
@@ -8282,7 +8282,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist78 / ist78 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
+   v=ist80 / ist80 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
    ========================================================================== */
 /* Ensure ← Ana Sayfa is NEVER obscured by top-right sun/cloud seasonal ornaments */
 .subpage-head { position: relative; z-index: 12 !important; }
@@ -8727,7 +8727,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 
 
 /* ==========================================================================
-   v=ist78 / ist78 PAZAR & TATİL ERİŞİM KAPATMA KARTI + GRAFİK MADİNG BUTONU
+   v=ist80 / ist80 PAZAR & TATİL ERİŞİM KAPATMA KARTI + GRAFİK MADİNG BUTONU
    ========================================================================== */
 .dash69-mading-cta-row {
   margin: -4px 0 13px;
@@ -8849,7 +8849,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 
 
 /* ==========================================================================
-   v=ist78 / ist78 İŞLEMLER REORGANIZATION + 20:00 REMINDER + QUEUE PILL
+   v=ist80 / ist80 İŞLEMLER REORGANIZATION + 20:00 REMINDER + QUEUE PILL
    ========================================================================== */
 .isl70-queue-strip {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -8873,7 +8873,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 #islemlerSheetOverlay .sheet-grp-daimi .sheet-group-head { border-left: 4px solid #0a2640; padding-left: 10px; }
 
 
-/* v=ist78 Mobile Home Safe-Area Dock, Segmented Tabs & Weather Ornament Z-Index Fix */
+/* v=ist80 Mobile Home Safe-Area Dock, Segmented Tabs & Weather Ornament Z-Index Fix */
 #pageHome {
   padding-bottom: 92px !important;
 }
@@ -8923,7 +8923,7 @@ body[data-season="gunesli"] #pageHome .btn-pdf-mading::after {
 
 
 /* ==========================================================================
-   v=ist78 / ist88 COMPREHENSIVE LAYERING & DOCK CENTERING FIX
+   v=ist80 / ist90 COMPREHENSIVE LAYERING & DOCK CENTERING FIX
    1) .home-bottom-dock: Reset left:50% & translateX(-50%) so sticky dock is
       100% centered and aligned on Desktop, Tablet, and Mobile (zero shift, zero overlap!)
    2) ALL 10 Seasonal Themes (kis, yagmur, yaz, gece, seher, deniz, ayaz,
@@ -9007,7 +9007,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist78 / ist88 HAFTA SONU AI GALERİ & 15 DERS POSTERİ YÖNETİM STÜDYOSU
+   v=ist80 / ist90 HAFTA SONU AI GALERİ & 15 DERS POSTERİ YÖNETİM STÜDYOSU
    ========================================================================== */
 #yoneticiTabTv[data-tv-sub="hs_ai"] .tv-sec-content:not(.tv-sub-hs_ai) { display: none !important; }
 #yoneticiTabTv[data-tv-sub="hs_ai"] #saveTvConfigBtn { margin-top: 8px; }
@@ -9210,7 +9210,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist78 / ist88 NAMAZ CUSTOM SCHEDULE & GALA v3 AUDIO MP3 SLOTS
+   v=ist80 / ist90 NAMAZ CUSTOM SCHEDULE & GALA v3 AUDIO MP3 SLOTS
    ========================================================================== */
 .namaz75-cfg-box {
   background: #fffdf7;
@@ -9269,7 +9269,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist78 / ist88 GÜNLÜK DERS & HAZIRLIK EZBER STATUS TIMESTAMP BADGE
+   v=ist80 / ist90 GÜNLÜK DERS & HAZIRLIK EZBER STATUS TIMESTAMP BADGE
    ========================================================================== */
 .ders-time-chip-76 {
   display: inline-flex;
@@ -9292,7 +9292,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist78 / ist88 KAYAN ALT DUYURU AYARLARI
+   v=ist80 / ist90 KAYAN ALT DUYURU AYARLARI
    ========================================================================== */
 .duyuru78-grid {
   display: grid;
@@ -9306,7 +9306,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist78 / ist88 TV REMOTE SLEEP & MAINTENANCE CONTROLS
+   v=ist80 / ist90 TV REMOTE SLEEP & MAINTENANCE CONTROLS
    ========================================================================== */
 .tv-rem-ders-box.is-sleep-79 {
   border-color: rgba(167, 139, 250, 0.45);
@@ -9319,7 +9319,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ============================================================================
-   v=ist78 / ist88 SABAH İLK 5 SLOTU & YENİ AY SUPABASE STORAGE TEMİZLİK PANELİ
+   v=ist80 / ist90 SABAH İLK 5 SLOTU & YENİ AY SUPABASE STORAGE TEMİZLİK PANELİ
    ============================================================================ */
 .hs86-monthly-clear-box {
   background: #fff8f6;
@@ -9417,7 +9417,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ============================================================================
-   v=ist78 / ist88 CLEAN BİLDİRİMLER, AYARLAR BİLDİRİM KARTI, SABAH WA/PDF & REMOTE NAMAZ
+   v=ist80 / ist90 CLEAN BİLDİRİMLER, AYARLAR BİLDİRİM KARTI, SABAH WA/PDF & REMOTE NAMAZ
    ============================================================================ */
 .notif-pref-card.is-compact-87 {
   padding: 10px 12px !important;
@@ -9627,4 +9627,217 @@ body[data-season] .subpage-shell::after {
 .tv-rem-ders-box.is-namaz-87 {
   background: linear-gradient(145deg, rgba(6, 56, 46, 0.55), rgba(6, 24, 34, 0.82));
   border-color: rgba(52, 211, 153, 0.48);
+}
+
+
+/* ============================================================================
+   v=ist80 / ist90 TÜM İŞLEMLER KONSEP B (3 KATEGORİ SEKME & FERAH EDİTORYAL KARTLAR)
+   ============================================================================ */
+.isl90-sheet-card {
+  background: #faf7f0 !important;
+  border-top: 2px solid #e6d8b5 !important;
+  border-radius: 26px 26px 0 0 !important;
+  max-width: 540px;
+  width: 100%;
+  box-shadow: 0 -16px 44px rgba(10, 38, 64, 0.22) !important;
+}
+.isl90-head {
+  padding: 6px 18px 13px !important;
+  border-bottom: 1px solid #ece3cd !important;
+  align-items: center !important;
+}
+.isl90-title {
+  font-size: 1.24rem !important;
+  font-weight: 900 !important;
+  color: #0a2239 !important;
+  letter-spacing: -0.2px;
+}
+.isl90-sub {
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  color: #a68444 !important;
+  margin-top: 1px;
+}
+.isl90-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.isl90-sync-pill {
+  border: 1.3px solid #bbf7d0;
+  background: #dcfce7;
+  border-radius: 999px;
+  padding: 5px 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, background 0.18s ease;
+}
+.isl90-sync-pill:active {
+  transform: scale(0.96);
+}
+.isl90-sync-pill.is-busy-wrap {
+  background: #fef3c7;
+  border-color: #fde68a;
+}
+.isl90-sync-pill.is-err-wrap {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+.isl90-sync-pill .isl70-queue-pill {
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: #15803d;
+  white-space: nowrap;
+}
+.isl90-sync-pill .isl70-queue-pill.is-busy {
+  color: #92400e;
+}
+.isl90-sync-pill .isl70-queue-pill.is-err {
+  color: #b91c1c;
+}
+.isl90-close-btn {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  border: 1.3px solid #e2d8c0 !important;
+  color: #334155 !important;
+  font-size: 0.92rem !important;
+}
+
+.isl90-body {
+  padding: 14px 16px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* 3-Pill Segmented Category Bar */
+.isl90-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  background: #efe9da;
+  padding: 5px;
+  border-radius: 15px;
+  margin-bottom: 14px;
+}
+.isl90-tab {
+  border: none;
+  background: transparent;
+  color: #475569;
+  border-radius: 11px;
+  padding: 9px 8px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.isl90-tab-ico {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+.isl90-tab.active {
+  background: #0b2239;
+  color: #fffdf7;
+  box-shadow: 0 4px 12px rgba(11, 34, 57, 0.24);
+}
+
+/* Category Panes & Large Editorial Action Cards */
+.isl90-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.isl90-item-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+  padding: 13px 15px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1.4px solid #e6dec8;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.isl90-item-card:hover {
+  border-color: #cbb37b;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+}
+.isl90-item-card:active {
+  transform: scale(0.985);
+}
+
+/* Featured Gold Cards (Sınav Belgesi, Dönem Karnesi, Grafik & Sıralama) */
+.isl90-item-card.is-gold-card {
+  background: linear-gradient(135deg, #f8ecc9 0%, #efd799 100%);
+  border: 1.5px solid #d7b25c;
+  box-shadow: 0 4px 14px rgba(180, 130, 32, 0.13);
+}
+.isl90-item-card.is-gold-card:hover {
+  border-color: #b88928;
+}
+
+.isl90-item-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.22rem;
+  flex-shrink: 0;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+}
+.isl90-item-ico.is-teal {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+.isl90-item-ico.is-gold {
+  background: rgba(255, 253, 245, 0.72);
+  border-color: rgba(180, 130, 32, 0.35);
+}
+
+.isl90-item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.isl90-item-title {
+  font-size: 0.94rem;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.22;
+}
+.isl90-item-card.is-gold-card .isl90-item-title {
+  color: #2c1d04;
+}
+.isl90-item-desc {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #64748b;
+  line-height: 1.3;
+}
+.isl90-item-card.is-gold-card .isl90-item-desc {
+  color: #5c4314;
+}
+.isl90-item-arrow {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #94a3b8;
+  flex-shrink: 0;
+  padding-left: 4px;
+}
+.isl90-item-card.is-gold-card .isl90-item-arrow {
+  color: #855e14;
 }

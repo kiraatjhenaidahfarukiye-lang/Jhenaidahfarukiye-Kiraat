@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist88)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist91)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -537,7 +537,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist88", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist91", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -1762,7 +1762,7 @@ function updateIst50OverlaysAndModes() {
     }
   }
 
-  // 3. Namaz Vakti Huşu Ekranı (v=ist88 single-pass custom weekday + astronomical weekend + override!)
+  // 3. Namaz Vakti Huşu Ekranı (v=ist91 single-pass custom weekday + astronomical weekend + override!)
   const namazOv = $("tvNamazOverlay");
   const isWeekend = bdt.dow === 0 || (bdt.dow === 6 && bdt.mins >= 780);
   const durSec78 = (Number(tvConfig.namazDurMin) || 15) * 60;
@@ -2255,7 +2255,7 @@ updateIst50OverlaysAndModes = function () {
     || ($("tvNoticeOverlay") && !$("tvNoticeOverlay").classList.contains("hidden"));
   if (blocked) {
     if (!vid.paused) vid.pause();
-  } else if (!tvPaused && vid.paused && !vid.ended) {
+  } else if (!tvPaused && vid.paused && !vid.ended && !(window._tvVideoHoldPause91)) {
     vid.play().catch(() => {});
   }
 };
@@ -6229,7 +6229,7 @@ const stageDust60 = Array.from({ length: 44 }, (_, i) => ({
 }));
 
 function startExtraStageFx60() {
-  return; // v=ist88 TV Bro GPU optimization: disabled redundant 3rd rAF loop
+  return; // v=ist91 TV Bro GPU optimization: disabled redundant 3rd rAF loop
   const cv = $("tvSpecialFxCanvas58");
   if (!cv) return;
   const ctx = cv.getContext("2d");
@@ -7794,7 +7794,7 @@ function startVocabQuizSequence63() {
       if (flipCard) flipCard.classList.add("is-flipped");
       const pill = document.querySelector(`[data-vq-pill="${idx}"]`);
       if (pill) pill.classList.add("is-done");
-      /* v=ist88 TV Bro smooth flip: no canvas burst */
+      /* v=ist91 TV Bro smooth flip: no canvas burst */
     }, revealAtMs));
   };
 
@@ -8024,7 +8024,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist88 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
+// v=ist91 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
 // 1) Hadis Text Size Fix: Guaranteed crisp large Arabic/TR/BN typography on Dark Mushaf Glass
 // 2) 12 Truly Distinct 3D Vocab Layouts matching previews:
 //    - 1+4 Hero-Left + 4-Other-Right (iznik, library, garden -> stack | cosmic, ocean -> 2x2)
@@ -8312,7 +8312,7 @@ startVocabSpotlight63 = function () {
 
 
 // ============================================================================
-// v=ist88 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
+// v=ist91 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
 // 1) Eliminates 1-second double-write flicker on Header & Program/Namaz Strip
 // 2) Full DUYURU Footer Ticker: Özel Duyuru + Çarşamba Sohbet + Salı Aşır +
 //    Perşembe Bürde + Cuma Aşır + Günlük Özet (Seamless continuous loop!)
@@ -8505,7 +8505,7 @@ setInterval(() => {
 
 
 // ============================================================================
-// v=ist88 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
+// v=ist91 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
 // + 4+1 HEYECANLI BABAK (HOCA FOTO PODİUM • AI HEROİK • AI REFLEKTİF • HS VİDEO)
 // + DERS DEVAM EDİYOR: 15 GERÇEK SANTRİ POSTERİ (3 SANTRİ / OTURUM ROTASYONU)
 // ============================================================================
@@ -9179,7 +9179,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist88 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
+// v=ist91 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
 // + CUSTOM WEEKDAY NAMAZ SCHEDULE + HAFTA SONU GALA v3 (EXACT LOCKED DEMO v3)
 // + 4 EMBEDDED 3D STAGE BACKDROPS + WEBAUDIO/MP3 AUDIO + AUTO MUHASABAH (3x+)
 // ============================================================================
@@ -9353,7 +9353,7 @@ updateProgramAndNamazStrip = function () {
   }
 };
 
-// v=ist88 Deduplicated Overlay Hook (Namaz Huşu is already computed single-pass in base updateIst50OverlaysAndModes!)
+// v=ist91 Deduplicated Overlay Hook (Namaz Huşu is already computed single-pass in base updateIst50OverlaysAndModes!)
 const _origOverlays75 = updateIst50OverlaysAndModes;
 updateIst50OverlaysAndModes = function () {
   _origOverlays75();
@@ -10140,7 +10140,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist88 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY + BUGFIXES
+// v=ist91 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY + BUGFIXES
 // 1) Rich full Mon–Sat + Previous-Week Demo Dataset so Babak 0, 1, 2, 3, 4
 //    ALL showcase live scores (+6%), Stars, & 3x+ Muhasabah in ?demo=1!
 // 2) Bulletproof Babak 0 Countdown (15s -> 0 -> auto-advance to Babak 1!)
@@ -10612,7 +10612,7 @@ if (IS_DEMO_MODE && $("demoHaftaSonuBtn74")) {
 
 
 // ============================================================================
-// v=ist88 GALA v3 CINEMA CHOREOGRAPHY UPGRADE (SMOOTH + ZERO TV BRO PENALTY)
+// v=ist91 GALA v3 CINEMA CHOREOGRAPHY UPGRADE (SMOOTH + ZERO TV BRO PENALTY)
 // Fixes awkward static pop-in after Countdown:
 // 1) Babak 0: Punchy tick pulse + shockwave on 3-2-1 + "✨ BAŞLIYOR!" climax + smooth dissolve
 // 2) Babak 1: 3-Beat Reveal: Opening Verdict Curtain -> Cards Glide + SVG Ring Sweep + Real Count-Up -> Stamp Slam!
@@ -11023,7 +11023,7 @@ showCurrentSlide = function (resetSub = true, useStinger = true) {
 
 
 // ============================================================================
-// v=ist88 SMART TV BRO RELIABILITY, REMOTE SYNC ANTI-PUTUS & SAFE SEGMENT DUYURU
+// v=ist91 SMART TV BRO RELIABILITY, REMOTE SYNC ANTI-PUTUS & SAFE SEGMENT DUYURU
 // 1) Fast Supabase Credential Cache (localStorage + 2KB Range fetch -> zero 1MB stall!)
 // 2) 10s AbortController timeout on tvSbFetch (never freezes in BEKLENİYOR!)
 // 3) WebSocket Activity Watchdog + 8s Lightweight tv_config Remote Poller
@@ -11071,7 +11071,7 @@ async function refreshCredsFromAppJs78(silent = false) {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 8000);
     // Try 2 KB Range header first (GitHub Pages supports Range -> 500x smaller than 1 MB!)
-    const r = await fetch("app.js?v=ist88", {
+    const r = await fetch("app.js?v=ist91", {
       cache: "no-store",
       headers: { Range: "bytes=0-2048" },
       signal: ctrl ? ctrl.signal : undefined
@@ -11086,7 +11086,7 @@ async function refreshCredsFromAppJs78(silent = false) {
   try {
     const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to2 = setTimeout(() => { try { ctrl2 && ctrl2.abort(); } catch (_) {} }, 12000);
-    const r2 = await fetch("app.js?v=ist88", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
+    const r2 = await fetch("app.js?v=ist91", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
     clearTimeout(to2);
     if (r2.ok) return tryParse(await r2.text());
   } catch (_) {}
@@ -11417,13 +11417,13 @@ if (typeof applyDarkGlassCanvasToHadisImg52 === "function") {
 
 
 // ============================================================================
-// v=ist88 MASTER TV BRO ENGINE:
+// v=ist91 MASTER TV BRO ENGINE:
 // 1) Streaming Credential Loader (Zero broken gzip `Range` header + fast abort!)
 // 2) Instant First-Wave `tv_config` Boot (<1s) + Decoupled `tvUnlocked`
 //    (Prevents `tvUnlocked=false` deadlock & premature 21:45 Gece Modu trap!)
 // 3) Full `sleep_override` (`force_on` / `force_off` / `auto`) + `sleepEnabled` in sig
 // 4) 100% Background Stage Freeze during Sleep & Namaz (Zero edge flicker / zero ghost screen!)
-// 5) Remote `hard_reload` Command + `sw.js?v=ist88` Registration & Auto-Update on TV Bro!
+// 5) Remote `hard_reload` Command + `sw.js?v=ist91` Registration & Auto-Update on TV Bro!
 // ============================================================================
 window._tvServerConfigLoaded79 = Boolean(IS_DEMO_MODE);
 let _tvWasSuspended79 = false;
@@ -11447,7 +11447,7 @@ refreshCredsFromAppJs78 = async function (silent = false) {
   try {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 22000);
-    const r = await fetch(`app.js?v=ist88&_cb=${silent ? "0" : Date.now()}`, {
+    const r = await fetch(`app.js?v=ist91&_cb=${silent ? "0" : Date.now()}`, {
       cache: "no-store",
       signal: ctrl ? ctrl.signal : undefined
     });
@@ -11591,7 +11591,7 @@ updateIst50OverlaysAndModes = function () {
     const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
       ? "Kumanda ile Açık"
       : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist88 • Uyku: ${modeTxt}`;
+    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist91 • Uyku: ${modeTxt}`;
     setTextIfChanged73("tvSleepStatusLine79", stTxt);
     $("tvSleepStatusLine79").classList.toggle("is-offline", Boolean(isOff));
   }
@@ -11731,10 +11731,10 @@ if (!IS_DEMO_MODE) {
   }, 120);
 }
 
-// 6) REGISTER `sw.js?v=ist88` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
+// 6) REGISTER `sw.js?v=ist91` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=ist88", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=ist91", { updateViaCache: "none" })
       .then((reg) => {
         setInterval(() => { reg.update().catch(() => {}); }, 5 * 60 * 1000);
       })
@@ -11743,7 +11743,7 @@ if ("serviceWorker" in navigator) {
   let _tvSwReloading79 = false;
   navigator.serviceWorker.addEventListener("message", (ev) => {
     const d = ev && ev.data;
-    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist88" && !_tvSwReloading79) {
+    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist91" && !_tvSwReloading79) {
       _tvSwReloading79 = true;
       setTimeout(() => window.location.reload(), 600);
     }
@@ -11752,7 +11752,7 @@ if ("serviceWorker" in navigator) {
 
 
 // ============================================================================
-// v=ist88 SMART TV BRO COMPLETE SYNC & PHOTO ENGINE:
+// v=ist91 SMART TV BRO COMPLETE SYNC & PHOTO ENGINE:
 // 1) Lightweight 4KB `tv_config` Remote Poller (`TV_CONFIG_LIGHT_COLS_80` — NO `gallery`!)
 //    -> Every Remote button from HP reaches TV Bro in 1-6s without 7.5s timeout!
 // 2) Non-Destructive Core `fetchLiveTvData()` (25s timeouts, failed calls NEVER wipe data!)
@@ -12249,7 +12249,7 @@ if (!IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist88 OPTION B: ⚡ GÜNÜN EN HIZLI GRUBU (RATA-RATA JAM SETOR TERCEPAT)
+// v=ist91 OPTION B: ⚡ GÜNÜN EN HIZLI GRUBU (RATA-RATA JAM SETOR TERCEPAT)
 // - Evaluates ALL non-holiday groups (Hafızlık & Hazırlık) that completed today
 //   with 0 Vermedi and >=1 Verdi (İzin / Hasta / 3 Aylık Kontrol tolerated).
 // - Picks the group with the LOWEST average Verdi time (`Ort. HH:MM`).
@@ -12328,7 +12328,7 @@ if (typeof resolveHudLeaderGroupId58 === "function") {
 
 
 // ============================================================================
-// v=ist88 DETERMINISTIC CROSS-DEVICE `KURTULDU` SYNC (HP === LAPTOP === TV BRO)
+// v=ist91 DETERMINISTIC CROSS-DEVICE `KURTULDU` SYNC (HP === LAPTOP === TV BRO)
 // 1) Derives today's freed students directly from attendance logs (`tvLogs` / `tvHzLogs`):
 //    Any student who entered today with an active >=2 consecutive `Vermedi` streak,
 //    gave `Verdi` today, and now has <3 weekly `Vermedi` (out of RedZone) is ALWAYS
@@ -12518,7 +12518,7 @@ getTvConfigSig54 = function () {
 
 
 // ============================================================================
-// v=ist88 ZERO-RELOAD LIVE MEDIA, PHOTO, GALLERY, HADIS & ROSTER WATCHER
+// v=ist91 ZERO-RELOAD LIVE MEDIA, PHOTO, GALLERY, HADIS & ROSTER WATCHER
 // Piggybacks on the existing 6-second 4KB poller (0 extra timers, 0 GPU load!)
 // ============================================================================
 let _tvInitialPhotoSyncDone83 = false;
@@ -12641,7 +12641,7 @@ applyLightTvConfigRow80 = function (row) {
   }
 };
 
-// v=ist88 FIX: Preserve server `rawTheme` separately from runtime Auto-Theme (`tvConfig.theme`)
+// v=ist91 FIX: Preserve server `rawTheme` separately from runtime Auto-Theme (`tvConfig.theme`)
 // so the 1-second clock resolver NEVER causes a false config-signature mismatch on the 6-second poller!
 DEFAULT_TV_CONFIG.rawTheme = DEFAULT_TV_CONFIG.theme;
 
@@ -12696,7 +12696,7 @@ getTvConfigSig54 = function () {
 
 
 // ============================================================================
-// v=ist88 HAFTA SONU GALA MASTER UPGRADE:
+// v=ist91 HAFTA SONU GALA MASTER UPGRADE:
 // 1) All 8 reliability fixes across HP, Laptop & TV Bro (Babak 0-5 + Audio + Video >5m + Ders Priority)
 // 2) Revisi 1: Dynamic 3-Column Broadcast Championship Scoreboard for Babak 1
 // 3) Revisi 2: Deluxe Nominee Plaques (with Hoca Portraits) + Live Scanner HUD + Decelerating Roulette
@@ -13214,7 +13214,7 @@ showCurrentSlide = function (resetSub = true, useStinger = true) {
 
 
 // ============================================================================
-// v=ist88 SABAHIN İLKLERİ • EN HIZLI İLK 5 (POST-MORNING ROTATION + 2s GPU FLIP)
+// v=ist91 SABAHIN İLKLERİ • EN HIZLI İLK 5 (POST-MORNING ROTATION + 2s GPU FLIP)
 // 1) Appears in regular slide rotation IMMEDIATELY AFTER `morning` once the
 //    Sabahın İlkleri window has ended AND >= 5 students have given `Verdi` today!
 // 2) Ordered #1 -> #5 left-to-right with Gold/Crown (#1), Silver (#2), Bronze (#3)
@@ -13482,7 +13482,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist88 MASTER BILINGUAL TV ENGINE (ALTERNATING ENGLISH <-> BANGLA • ZERO TURKISH)
+// v=ist91 MASTER BILINGUAL TV ENGINE (ALTERNATING ENGLISH <-> BANGLA • ZERO TURKISH)
 // + SUB-SECOND REMOTE HP -> TV WEBSOCKET BROADCAST RECEIVER + ANTI-DROP POLLER
 // - Alternates 100% English <-> 100% Bangla per full tour (and every 45s in
 //   locked single-screen modes: Morning Live, Class in Session, Holiday, Prayer, Sleep).
@@ -13690,8 +13690,8 @@ function syncStaticTvShellLang87(force = false) {
       : `JHENAIDAH FARUKIYE <span>• LIVE TRACKING BOARD</span>`;
   }
   setTextIfChanged73("tvSubMeta", bn
-    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist88"
-    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist88");
+    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist91"
+    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist91");
   setTextIfChanged73("tvGuestWelcomeBadge", bn
     ? "🎓 আমাদের মাদ্রাসায় স্বাগতম"
     : "🎓 Welcome to Our Madrasah");
@@ -13966,7 +13966,7 @@ updateIst50OverlaysAndModes = function () {
       const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
         ? (bn ? "রিমোট লক" : "Remote Active")
         : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist88 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
+      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist91 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
     }
   }
 
@@ -16112,7 +16112,7 @@ syncStaticTvShellLang87(true);
 
 
 // ============================================================================
-// v=ist78 / ist88 DEEP-AUDIT BILINGUAL & REMOTE ANTI-DOUBLE-JUMP PATCHES (TV):
+// v=ist78 / ist91 DEEP-AUDIT BILINGUAL & REMOTE ANTI-DOUBLE-JUMP PATCHES (TV):
 // - Fix #1A: `getActiveHsLang74()` honors `tvConfig.tvLangMode` (`en` / `bn` / `auto`)
 // - Fix #1B: Hafta Sonu English dictionary removes Turkish `HAFIZLIK / HAZIRLIK` terms
 // - Fix #1C: Hafta Sonu Babak 3 `juzLbl` & `weekMilestones` localized to EN / BN
@@ -16238,4 +16238,775 @@ applyFastRemotePacket87 = async function (packet) {
     _lastRemoteExecMs88 = now;
   }
   return await _origApplyFastPacket88(packet);
+};
+
+
+// ============================================================================
+// v=ist81 / ist91 MASTER TV ENGINE UPGRADE:
+// 1) Sabahın İlkleri (`morning`, `morning_top5`, Fastest Group, Morning Flashes)
+//    strictly exclusive to `Hafızlık` & `Hafızlık B` (excludes `Hazırlık`, while
+//    preserving 30-Day `En Uzun Seri` streaks across all students)
+// 2) Instant Non-Disruptive Mute / Unmute Controller (`applyTvLiveMuteState91`)
+//    from Remote HP (`🔊 Ses Açık` <-> `🔇 Sessiz`) — mutes/unmutes active video,
+//    Hafta Sonu audio & chimes in <1s WITHOUT restarting the active slide/video!
+// 3) Video Bonus Lock Mode (`bonus_lock` vs `normal`):
+//    - Always placed as the VERY LAST SLIDE in normal slide rotation
+//    - Outside window (default 16:15–17:30) or when target unmet: plays 5s silent
+//      teaser -> pauses & displays Bilingual 3D Padlock Vault Screen (🔒)
+//    - Inside window (16:15–17:30) when ALL Hifz & Hifz B groups completed attendance
+//      AND missed count is 0..maxMiss (default 0–6, i.e. < 7): displays Bilingual
+//      Golden Bonus Intro (🔓) -> plays FULL VIDEO WITH SOUND until ended!
+// ============================================================================
+
+DEFAULT_TV_CONFIG.videoBonusCfg = {
+  mode: "bonus_lock",
+  startTime: "16:15",
+  endTime: "17:30",
+  maxMiss: 6
+};
+
+function normalizeVideoBonusCfgTv91(raw) {
+  const r = (raw && typeof raw === "object") ? raw : {};
+  const mode = r.mode === "normal" ? "normal" : "bonus_lock";
+  const startTime = /^\d{1,2}:\d{2}$/.test(String(r.startTime || "").trim()) ? String(r.startTime).trim() : "16:15";
+  const endTime = /^\d{1,2}:\d{2}$/.test(String(r.endTime || "").trim()) ? String(r.endTime).trim() : "17:30";
+  const parsedMax = Number(r.maxMiss);
+  const maxMiss = (r.maxMiss !== undefined && r.maxMiss !== "" && Number.isFinite(parsedMax))
+    ? Math.min(50, Math.max(0, Math.round(parsedMax)))
+    : 6;
+  return { mode, startTime, endTime, maxMiss };
+}
+
+const _origNormCfg91 = normalizeTvConfig;
+normalizeTvConfig = function (raw) {
+  const out = _origNormCfg91(raw);
+  const c = raw || {};
+  const en = (c.enabled_slides && typeof c.enabled_slides === "object") ? c.enabled_slides : {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  out.videoBonusCfg = normalizeVideoBonusCfgTv91(meta.video_bonus_cfg);
+  return out;
+};
+
+const _origGetSig91 = getTvConfigSig54;
+getTvConfigSig54 = function () {
+  return _origGetSig91()
+    + "|snd91:" + String(tvConfig.soundChime !== false)
+    + "|vbc91:" + JSON.stringify(tvConfig.videoBonusCfg || DEFAULT_TV_CONFIG.videoBonusCfg);
+};
+
+
+// --- 1. SABAHIN İLKLERİ STRICTLY FOR HAFIZLIK & HAFIZLIK B ONLY ---
+function isTvGroupHafizlik91(gid) {
+  const idStr = String(gid || "").trim();
+  if (!idStr || idStr.toUpperCase() === "HAZIRLIK") return false;
+  const g = (tvGroups || []).find(x => x && x.id === idStr);
+  return g ? (normalizeNevi(g.nevi) !== "HAZIRLIK") : true;
+}
+
+computeFastestGroupOptionB81 = function (an, earlyList) {
+  if (!an || !Array.isArray(an.groupStatuses) || !an.groupStatuses.length) return null;
+  const earlySecMap = new Map();
+  (earlyList || []).forEach(it => {
+    if (it && it.id && Number.isFinite(it.sortSec) && it.sortSec >= 0 && it.sortSec < 86400) {
+      earlySecMap.set(it.id, it.sortSec);
+    }
+  });
+
+  const candidates = [];
+  an.groupStatuses.forEach(g => {
+    if (!g || g.isHz || !isTvGroupHafizlik91(g.id)) return;
+    if (g.waiting || g.vermedi > 0 || g.verdi <= 0) return;
+    const sts = (tvStudents || []).filter(s => s && s.group === g.id);
+    if (!sts.length) return;
+
+    let sumSec = 0, timeCnt = 0, maxSec = 0;
+    for (let i = 0; i < sts.length; i++) {
+      const sec = earlySecMap.get(sts[i].id);
+      if (Number.isFinite(sec)) {
+        sumSec += sec;
+        timeCnt++;
+        if (sec > maxSec) maxSec = sec;
+      }
+    }
+    if (timeCnt <= 0) return;
+    const avgSec = Math.round(sumSec / timeCnt);
+    candidates.push({
+      id: g.id,
+      title: g.title,
+      avgSec,
+      maxSec,
+      verdi: g.verdi,
+      time: `Ort. ${fmtSecHhMm(avgSec)}`
+    });
+  });
+
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => (a.avgSec - b.avgSec) || (b.verdi - a.verdi) || (a.maxSec - b.maxSec));
+  return candidates[0];
+};
+
+const _origComputeMorning91 = computeMorningAndStreaks50;
+computeMorningAndStreaks50 = function (an) {
+  const res = _origComputeMorning91(an);
+  if (!res) return res;
+
+  // Keep ONLY Hafızlık & Hafızlık B students in `earlyList` (Sabahın İlkleri & Morning Top 5)
+  const hafStudentIds = new Set(
+    (tvStudents || [])
+      .filter(s => s && s.id && isTvGroupHafizlik91(s.group))
+      .map(s => s.id)
+  );
+  res.earlyList = (res.earlyList || []).filter(it => it && hafStudentIds.has(it.id));
+
+  // Re-evaluate Fastest Group strictly from Hafızlık & Hafızlık B groups
+  const optB = computeFastestGroupOptionB81(an, res.earlyList);
+  if (optB) {
+    res.fastestGroup = optB;
+  } else if (IS_DEMO_MODE && res.fastestGroup && isTvGroupHafizlik91(res.fastestGroup.id || res.fastestGroup.title)) {
+    if (res.fastestGroup.time && !String(res.fastestGroup.time).startsWith("Ort.")) {
+      res.fastestGroup = { ...res.fastestGroup, time: `Ort. ${res.fastestGroup.time}` };
+    }
+  } else {
+    res.fastestGroup = null;
+  }
+
+  return res;
+};
+
+
+// --- 2. LIVE NON-DISRUPTIVE MUTE / UNMUTE ENGINE (`applyTvLiveMuteState91`) ---
+const _tvVideoRuntime91 = {
+  phase: "none", // "none" | "teaser" | "locked" | "intro" | "unlocked_playing" | "normal_playing"
+  timers: []
+};
+
+function clearVideoLockTimers91() {
+  _tvVideoRuntime91.timers.forEach(t => { clearTimeout(t); clearInterval(t); });
+  _tvVideoRuntime91.timers = [];
+  _tvVideoRuntime91.phase = "none";
+  window._tvVideoHoldPause91 = false;
+}
+
+function shouldCurrentVideoOutputSound91() {
+  if (tvConfig.soundChime === false) return false;
+  const curKey = (tvSlides && tvSlides[tvSlideIdx]) || "";
+  if (curKey === "hs_video") {
+    return !Boolean(tvConfig.hsConfig && tvConfig.hsConfig.videoMuted);
+  }
+  if (curKey === "video") {
+    const vbc = normalizeVideoBonusCfgTv91(tvConfig.videoBonusCfg);
+    if (vbc.mode === "bonus_lock") {
+      // Teaser is ALWAYS silent; Unlocked Bonus Full playback is ALWAYS with sound!
+      return _tvVideoRuntime91.phase === "unlocked_playing";
+    }
+    return tvConfig.specialVideoMuted === false;
+  }
+  return false;
+}
+
+function updateVideoSoundPillDom91(isMutedNow) {
+  const pill = document.querySelector(".tv-video-sound-pill");
+  if (!pill) return;
+  const bn = isBn87();
+  if (_tvVideoRuntime91.phase === "teaser") {
+    pill.textContent = bn ? "🔇 ৫ সে. প্রিভিউ (নিঃশব্দ)" : "🔇 5s Teaser (Muted)";
+  } else {
+    pill.textContent = isMutedNow
+      ? (bn ? "🔇 নিঃশব্দ" : "🔇 Muted")
+      : (bn ? "🔊 সশব্দ" : "🔊 Sound On");
+  }
+}
+
+function applyTvLiveMuteState91() {
+  const soundOn = tvConfig.soundChime !== false;
+  if ($("tvSoundBtn")) $("tvSoundBtn").textContent = soundOn ? "🔔" : "🔕";
+
+  if (!soundOn) {
+    if (typeof hsAudio75 !== "undefined") hsAudio75.stopAll();
+    if (tvAudioCtx50 && tvAudioCtx50.state === "running") {
+      try { tvAudioCtx50.suspend().catch(() => {}); } catch (_) {}
+    }
+  } else if (tvAudioCtx50 && tvAudioCtx50.state === "suspended") {
+    try { tvAudioCtx50.resume().catch(() => {}); } catch (_) {}
+  }
+
+  const vid = $("tvSpecialVideoEl");
+  if (vid) {
+    const wantSound = shouldCurrentVideoOutputSound91();
+    vid.muted = !wantSound;
+    if (wantSound) {
+      vid.volume = 1.0;
+      if (!vid.paused && !vid.ended) {
+        const p = vid.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            vid.muted = true;
+            updateVideoSoundPillDom91(true);
+          });
+        }
+      }
+    }
+    updateVideoSoundPillDom91(vid.muted);
+  }
+}
+
+// Keep TV header `#tvSoundBtn` synchronized with `applyTvLiveMuteState91`
+$("tvSoundBtn")?.addEventListener("click", () => {
+  setTimeout(applyTvLiveMuteState91, 0);
+});
+
+
+// --- 3. VIDEO SLIDE ALWAYS LAST + BONUS LOCK ENGINE (`bonus_lock` vs `normal`) ---
+const _origBuildSlides91 = buildActiveSlidesList;
+buildActiveSlidesList = function (an) {
+  const list = _origBuildSlides91(an);
+  if (!Array.isArray(list) || list.length <= 1) return list;
+  if (list[0] && String(list[0]).startsWith("hs_")) return list;
+
+  // Ensure `"video"` is ALWAYS placed at the very end of the regular slide rotation!
+  if (list.includes("video")) {
+    const filtered = list.filter(k => k !== "video");
+    filtered.push("video");
+    return filtered;
+  }
+  return list;
+};
+
+function isOverlayBlockingVideo91() {
+  return Boolean(
+    ($("tvNamazOverlay") && !$("tvNamazOverlay").classList.contains("hidden")) ||
+    ($("tvSleepOverlay") && !$("tvSleepOverlay").classList.contains("hidden")) ||
+    ($("tvNoticeOverlay") && !$("tvNoticeOverlay").classList.contains("hidden"))
+  );
+}
+
+function evaluateVideoBonusState91(an) {
+  const vbc = normalizeVideoBonusCfgTv91(tvConfig.videoBonusCfg);
+  const bdt = (an && an.bdt) || getBdtNow();
+  const sSec = parseHhMmToSec(vbc.startTime);
+  const eSec = parseHhMmToSec(vbc.endTime);
+  const inWindow = (sSec <= eSec)
+    ? (bdt.secs >= sSec && bdt.secs < eSec)
+    : (bdt.secs >= sSec || bdt.secs < eSec);
+  const beforeWindow = (sSec <= eSec) && (bdt.secs < sSec);
+  const afterWindow = (sSec <= eSec) && (bdt.secs >= eSec);
+
+  const hafList = ((an && an.groupStatuses) || []).filter(g => g && !g.isHz && isTvGroupHafizlik91(g.id));
+  const waitingHaf = hafList.filter(g => g.waiting);
+  const hafAllDone = IS_DEMO_MODE
+    ? (an ? an.hafGroupsDone !== false : true)
+    : (hafList.length > 0 && waitingHaf.length === 0);
+
+  const missCount = Number(an && an.haf ? an.haf.vermedi : 0) || 0;
+  const verdiCount = Number(an && an.haf ? an.haf.verdi : 0) || 0;
+  const maxMiss = vbc.maxMiss;
+  const limitLessThan = maxMiss + 1; // e.g. maxMiss = 6 -> "less than 7 students (0–6)"
+  const targetMet = hafAllDone && (missCount <= maxMiss);
+  const unlocked = (vbc.mode === "bonus_lock") && inWindow && targetMet;
+
+  return {
+    mode: vbc.mode,
+    startTime: vbc.startTime,
+    endTime: vbc.endTime,
+    maxMiss,
+    limitLessThan,
+    missCount,
+    verdiCount,
+    hafAllDone,
+    waitingHaf,
+    inWindow,
+    beforeWindow,
+    afterWindow,
+    targetMet,
+    unlocked
+  };
+}
+
+function buildVideoBonusOverlayCopy91(st, bn) {
+  if (st.unlocked) {
+    return {
+      overlayCls: "is-unlocked-intro",
+      emblem: "🔓",
+      kicker: bn ? "🔓 বোনাস আনলক হয়েছে • লক্ষ্য অর্জিত!" : "🔓 BONUS VIDEO UNLOCKED • TARGET ACHIEVED!",
+      title: bn ? "আলহামদুলিল্লাহ! আজকের বিশেষ বোনাস ভিডিও" : "ALHAMDULILLAH! TODAY'S SPECIAL BONUS VIDEO",
+      descHtml: bn
+        ? `আজ হিফয ও হিফয বি বিভাগে সবক বাকি থাকা ছাত্রের সংখ্যা <strong>${st.limitLessThan} জনের কম</strong> হওয়ায় (মাত্র <strong>${st.missCount} জন</strong> বাকি • লক্ষ্য: ০–${st.maxMiss} জন), পুরস্কার হিসেবে সম্পূর্ণ ভিডিওটি শব্দসহ উপভোগ করুন!`
+        : `Because fewer than <strong>${st.limitLessThan} students</strong> missed recitation today (only <strong>${st.missCount} missed</strong> • target: 0–${st.maxMiss}), enjoy this full video with sound as today's bonus!`,
+      pillCls: "is-ok",
+      pillTxt: bn
+        ? `✅ হিফয ও হিফয বি: ${st.verdiCount} জন সম্পন্ন • ${st.missCount} জন বাকি (${st.startTime}–${st.endTime})`
+        : `✅ Hifz & Hifz B: ${st.verdiCount} Completed • ${st.missCount} Missed (${st.startTime}–${st.endTime})`
+    };
+  }
+
+  // Case 1: Inside window (16:15–17:30), waiting for remaining Hifz groups to submit attendance
+  if (st.inWindow && !st.hafAllDone) {
+    const waitNames = st.waitingHaf.map(g => g.title).slice(0, 4).join(", ");
+    return {
+      overlayCls: "is-locked-mode",
+      emblem: "🔒",
+      kicker: bn ? "🔒 সম্পূর্ণ হাজিরার অপেক্ষায় লক করা আছে" : "🔒 LOCKED • AWAITING COMPLETE ATTENDANCE",
+      title: bn ? "সকল হিফয গ্রুপের হাজিরা সম্পন্ন হলেই আনলক হবে!" : "COMPLETE ALL HIFZ ATTENDANCE TO UNLOCK!",
+      descHtml: bn
+        ? `বোনাস সময় (<strong>${st.startTime} – ${st.endTime}</strong>) চলছে! হিফয ও হিফয বি বিভাগের সকল হাজিরা সম্পন্ন হলে এবং সবক না দেওয়া ছাত্র <strong>${st.limitLessThan} জনের কম (০–${st.maxMiss} জন)</strong> হলে সম্পূর্ণ ভিডিওটি শব্দসহ চালু হবে।`
+        : `Bonus time (<strong>${st.startTime} – ${st.endTime}</strong>) is active! Once all Hifz &amp; Hifz B groups finish attendance with fewer than <strong>${st.limitLessThan} missed students (0–${st.maxMiss})</strong>, the full video unlocks.`,
+      pillCls: "is-warn",
+      pillTxt: bn
+        ? `⏳ হাজিরা বাকি (${st.waitingHaf.length}টি গ্রুপ): ${waitNames || "অপেক্ষমাণ"}`
+        : `⏳ Pending Attendance (${st.waitingHaf.length} Group${st.waitingHaf.length > 1 ? "s" : ""}): ${waitNames || "Waiting"}`
+    };
+  }
+
+  // Case 2: Inside window (16:15–17:30), all Hifz attendance done, but missed >= 7 (missCount > maxMiss)
+  if (st.inWindow && st.hafAllDone && !st.targetMet) {
+    return {
+      overlayCls: "is-locked-mode",
+      emblem: "🔒",
+      kicker: bn ? "🔒 আজকের বোনাস লক্ষ্যমাত্রা পূরণ হয়নি" : "🔒 BONUS TARGET NOT REACHED TODAY",
+      title: bn ? `ভিডিওটি আজ লক থাকবে (আজ ${st.missCount} জন সবক দেয়নি)` : `VIDEO REMAINS LOCKED (${st.missCount} MISSED TODAY)`,
+      descHtml: bn
+        ? `সম্পূর্ণ ভিডিওটি দেখতে হলে একদিনে হিফয ও হিফয বি বিভাগে সবক না দেওয়া ছাত্র <strong>${st.limitLessThan} জনের কম (০–${st.maxMiss} জন)</strong> হতে হবে। এসো আগামীকাল সবাই মিলে লক্ষ্য পূরণ করে লক খুলি!`
+        : `To watch the full video, fewer than <strong>${st.limitLessThan} students (0–${st.maxMiss})</strong> in Hifz &amp; Hifz B may miss recitation in a day. Let's work together and unlock it tomorrow!`,
+      pillCls: "is-bad",
+      pillTxt: bn
+        ? `📊 আজকের ফলাফল: ${st.missCount} জন বাকি • শর্ত: সর্বোচ্চ ${st.maxMiss} জন`
+        : `📊 Today's Result: ${st.missCount} Missed • Required: 0–${st.maxMiss} Missed`
+    };
+  }
+
+  // Case 3: After bonus window (after 17:30)
+  if (st.afterWindow) {
+    return {
+      overlayCls: "is-locked-mode",
+      emblem: "🔒",
+      kicker: bn ? `🔒 বোনাস সম্প্রচারের সময় সমাপ্ত (${st.startTime}–${st.endTime})` : `🔒 BONUS WINDOW ENDED (${st.startTime}–${st.endTime})`,
+      title: bn ? `সম্পূর্ণ ভিডিওটি প্রচারিত হয় ${st.startTime} – ${st.endTime} ঘটিকায়!` : `FULL VIDEO UNLOCKS AT ${st.startTime} – ${st.endTime}!`,
+      descHtml: bn
+        ? `প্রতিদিন হিফয ও হিফয বি বিভাগে সবক না দেওয়া ছাত্র <strong>${st.limitLessThan} জনের কম (০–${st.maxMiss} জন)</strong> থাকলে বিকাল <strong>${st.startTime} – ${st.endTime}</strong> ঘটিকায় সম্পূর্ণ ভিডিওটি শব্দসহ প্রদর্শিত হয়!`
+        : `Whenever fewer than <strong>${st.limitLessThan} students (0–${st.maxMiss})</strong> in Hifz &amp; Hifz B miss recitation in a day, the full video with sound unlocks at <strong>${st.startTime} – ${st.endTime}</strong>!`,
+      pillCls: "is-warn",
+      pillTxt: bn
+        ? `🕒 পরবর্তী বোনাস সময়: আগামীকাল ${st.startTime} – ${st.endTime}`
+        : `🕒 Next Bonus Window: Tomorrow ${st.startTime} – ${st.endTime}`
+    };
+  }
+
+  // Case 4: Before bonus window (e.g. Morning / Noon Teaser before 16:15)
+  let prePillCls = "is-warn";
+  let prePillTxt = "";
+  if (!st.hafAllDone) {
+    prePillTxt = bn
+      ? `⏳ হাজিরা চলছে (${st.waitingHaf.length}টি গ্রুপ বাকি) • আনলক সময়: ${st.startTime}`
+      : `⏳ Attendance in progress (${st.waitingHaf.length} group${st.waitingHaf.length > 1 ? "s" : ""} left) • Unlocks at ${st.startTime}`;
+  } else if (st.targetMet) {
+    prePillCls = "is-ok";
+    prePillTxt = bn
+      ? `✅ লক্ষ্যমাত্রা অর্জিত (${st.missCount} জন বাকি) • ইনশাআল্লাহ খুলবে ${st.startTime}-এ!`
+      : `✅ Target on track (${st.missCount} missed) • Unlocks at ${st.startTime}!`;
+  } else {
+    prePillCls = "is-bad";
+    prePillTxt = bn
+      ? `⚠️ বর্তমানে ${st.missCount} জন বাকি (লক্ষ্য: ০–${st.maxMiss} জন)`
+      : `⚠️ Currently ${st.missCount} missed today (Target: 0–${st.maxMiss})`;
+  }
+
+  return {
+    overlayCls: "is-locked-mode",
+    emblem: "🔒",
+    kicker: bn ? "🔒 ৫ সেকেন্ডের প্রিভিউ শেষ • ভিডিও লক করা আছে" : "🔒 5-SECOND PREVIEW ENDED • VIDEO LOCKED",
+    title: bn ? `সম্পূর্ণ ভিডিওটি খুলবে বিকাল ${st.startTime} – ${st.endTime} ঘটিকায়!` : `WATCH THE FULL VIDEO AT ${st.startTime} – ${st.endTime}!`,
+    descHtml: bn
+      ? `যদি একদিনে হিফয ও হিফয বি বিভাগে সবক না দেওয়া ছাত্র <strong>${st.limitLessThan} জনের কম (০–${st.maxMiss} জন)</strong> হয়, তবে বিকাল <strong>${st.startTime} – ${st.endTime}</strong> ঘটিকায় সম্পূর্ণ ভিডিওটি শব্দসহ দেখানো হবে!`
+      : `If fewer than <strong>${st.limitLessThan} students (0–${st.maxMiss})</strong> in Hifz &amp; Hifz B miss recitation today, you can watch the full video with sound at <strong>${st.startTime} – ${st.endTime}</strong>!`,
+    pillCls: prePillCls,
+    pillTxt: prePillTxt
+  };
+}
+
+renderVideoCinemaSlide52 = function () {
+  const bn = isBn87();
+  const an = computeAllTvAnalytics();
+  const st = evaluateVideoBonusState91(an);
+  const url = String(tvConfig.specialVideoUrl || "").trim();
+  const rawTitle = String(tvConfig.specialVideoTitle || "").trim();
+  const title = (!rawTitle || /Haftanın Özel Tebrik Videosu|Ayın Birincisi|Günün Ödül/i.test(rawTitle))
+    ? (st.mode === "bonus_lock"
+        ? (bn ? "বিশেষ বোনাস ও সম্মাননা ভিডিও" : "Special Bonus & Tribute Video")
+        : (bn ? "বিশেষ অভিনন্দন ও সম্মাননা ভিডিও" : "Special Congratulations & Tribute Video"))
+    : rawTitle;
+
+  const isLockMode = (st.mode === "bonus_lock") && Boolean(url);
+  const copy = isLockMode ? buildVideoBonusOverlayCopy91(st, bn) : null;
+
+  // Initial `<video>` attributes:
+  // - In `bonus_lock` unlocked: starts paused & muted behind the 4.8s Bonus Intro card, then plays full with sound!
+  // - In `bonus_lock` locked/teaser: starts autoplay & muted for 5.0s, then pauses & shows Padlock Vault!
+  // - In `normal`: starts autoplay, muted if `!tvConfig.soundChime || tvConfig.specialVideoMuted !== false`.
+  const normalMuted = (tvConfig.soundChime === false) || (tvConfig.specialVideoMuted !== false);
+  const initAutoplay = isLockMode ? (!st.unlocked) : true;
+  const initMuted = isLockMode ? true : normalMuted;
+
+  const topPillInit = !isLockMode
+    ? (bn ? "🎬 ভিডিও চলছে" : "🎬 VIDEO PLAYING")
+    : (st.unlocked
+        ? (bn ? "🔓 বোনাস আনলক হয়েছে!" : "🔓 BONUS UNLOCKED!")
+        : (bn ? "🔒 ৫ সে. প্রিভিউ চলছে..." : "🔒 5s TEASER PREVIEW..."));
+
+  const soundPillInit = isLockMode
+    ? (st.unlocked
+        ? ((tvConfig.soundChime !== false) ? (bn ? "🔊 সশব্দ বোনাস" : "🔊 Bonus Sound On") : (bn ? "🔇 নিঃশব্দ" : "🔇 Muted"))
+        : (bn ? "🔇 ৫ সে. প্রিভিউ (নিঃশব্দ)" : "🔇 5s Teaser (Muted)"))
+    : (initMuted ? (bn ? "🔇 নিঃশব্দ" : "🔇 Muted") : (bn ? "🔊 সশব্দ" : "🔊 Sound On"));
+
+  return {
+    totalPages: 1,
+    durMs: 300000,
+    slideMode: "stars",
+    confetti: !isLockMode || st.unlocked,
+    redzone: false,
+    isVideo: true,
+    stinger: isLockMode
+      ? (st.unlocked ? (bn ? "🔓 বোনাস ভিডিও আনলক!" : "🔓 BONUS VIDEO UNLOCKED!") : (bn ? "🔒 বোনাস ভিডিও প্রিভিউ" : "🔒 BONUS VIDEO TEASER"))
+      : (bn ? "বিশেষ ভিডিও সম্প্রচার" : "SPECIAL VIDEO BROADCAST"),
+    html: `<div class="tv-slide-wrap">
+      <div class="tv-slide-head">
+        <div class="tv-slide-title"><span class="tv-title-ico">${ICONS.play}</span><span>${esc(title)}</span></div>
+        <span id="tvVideoLivePill" class="tv-slide-pill">${esc(topPillInit)}</span>
+      </div>
+      <div class="tv-video-theater">
+        ${url ? `
+          <div id="tvVideoFrame91" class="tv-video-frame-52" data-vmode91="${isLockMode ? (st.unlocked ? "bonus_unlocked" : "bonus_teaser") : "normal"}">
+            <video id="tvSpecialVideoEl" src="${esc(url)}" preload="auto" ${initAutoplay ? "autoplay" : ""} playsinline ${initMuted ? "muted" : ""}></video>
+
+            ${isLockMode && !st.unlocked ? `
+              <div id="tvVlockTeaserBadge91" class="tv-vlock91-teaser-badge">
+                <span>🔒</span>
+                <span id="tvVlockTeaserSec91">${bn ? "প্রিভিউ: ৫ সে." : "Preview: 5s"}</span>
+              </div>
+            ` : ""}
+
+            ${isLockMode && copy ? `
+              <div id="tvVideoLockOverlay91" class="tv-vlock91-overlay ${copy.overlayCls} ${st.unlocked ? "" : "hidden"}">
+                <div class="tv-vlock91-card">
+                  <div class="tv-vlock91-emblem">${copy.emblem}</div>
+                  <div class="tv-vlock91-kicker">${esc(copy.kicker)}</div>
+                  <div class="tv-vlock91-title">${esc(copy.title)}</div>
+                  <div class="tv-vlock91-desc">${copy.descHtml}</div>
+                  <div class="tv-vlock91-status-pill ${copy.pillCls}">${esc(copy.pillTxt)}</div>
+                  <div class="tv-vlock91-rail"><div id="tvVlockFill91" class="tv-vlock91-fill"></div></div>
+                </div>
+              </div>
+            ` : ""}
+
+            <span class="tv-video-sound-pill">${esc(soundPillInit)}</span>
+            <div class="tv-video-bar-wrap">
+              <span id="tvVideoTimeLbl" class="tv-video-time-lbl">00:00 / --:--</span>
+              <div class="tv-video-prog-rail"><div id="tvVideoProgFill" class="tv-video-prog-fill"></div></div>
+            </div>
+          </div>
+        ` : `
+          <div class="tv-center-state">
+            <div class="tv-center-title">${bn ? "🎬 বিশেষ সম্মাননা ভিডিও" : "🎬 Special Feature Video"}</div>
+            <div class="tv-center-desc">${bn ? "অ্যাডমিন প্যানেল থেকে MP4 ভিডিও আপলোড করলে এখানে স্বয়ংক্রিয়ভাবে প্রদর্শিত হবে।" : "Upload an MP4 video from the Admin Studio to broadcast it here."}</div>
+            ${IS_DEMO_MODE ? `<label class="tv-demo-vid-pick" for="tvDemoLocalVideoInp">📁 Select Test MP4<input id="tvDemoLocalVideoInp" type="file" accept="video/mp4,video/webm,video/*" style="display:none;" /></label>` : ""}
+          </div>
+        `}
+      </div>
+    </div>`
+  };
+};
+
+attachCinemaVideoController52 = function () {
+  clearTimeout(tvVideoFallbackTimer52);
+  clearVideoLockTimers91();
+  cancelAnimationFrame(tvProgressRaf);
+  if (window._tvProgIv75) { clearInterval(window._tvProgIv75); window._tvProgIv75 = null; }
+
+  const vid = $("tvSpecialVideoEl");
+  const frame = $("tvVideoFrame91");
+  if (!vid) return;
+
+  const vMode = frame ? (frame.getAttribute("data-vmode91") || "normal") : "normal";
+  let advanced = false;
+
+  const keepWatchdogAlive = () => {
+    tvSlideStartMs = Date.now();
+    if (typeof _lastSlideHeartbeat73 !== "undefined") _lastSlideHeartbeat73 = Date.now();
+  };
+
+  const advanceNext = () => {
+    if (advanced) return;
+    clearTimeout(tvVideoFallbackTimer52);
+    clearVideoLockTimers91();
+    if (tvPaused) return;
+    advanced = true;
+    const nextIdx = (tvSlideIdx + 1) % Math.max(1, tvSlides.length);
+    if (nextIdx === 0) tvTourCount++;
+    tvSlideIdx = nextIdx;
+    showCurrentSlide(true, true);
+  };
+
+  const attachStandardTimeUpdate = () => {
+    vid.addEventListener("timeupdate", () => {
+      if (_tvVideoRuntime91.phase === "locked" || _tvVideoRuntime91.phase === "intro") return;
+      const cur = vid.currentTime || 0;
+      const dur = vid.duration || 0;
+
+      // In 5s Teaser Mode, lock immediately once currentTime reaches 5.0s!
+      if (_tvVideoRuntime91.phase === "teaser") {
+        const rem = Math.max(1, Math.ceil(5 - cur));
+        const bn = isBn87();
+        if ($("tvVlockTeaserSec91")) {
+          $("tvVlockTeaserSec91").textContent = bn ? `প্রিভিউ: ${rem} সে.` : `Preview: ${rem}s`;
+        }
+        const tRatio = Math.max(0, Math.min(1, cur / 5));
+        if ($("tvVideoProgFill")) $("tvVideoProgFill").style.width = `${(tRatio * 100).toFixed(1)}%`;
+        if ($("tvProgressFill")) {
+          $("tvProgressFill").style.width = "100%";
+          $("tvProgressFill").style.transform = `scaleX(${(tRatio * 0.36).toFixed(4)})`;
+        }
+        keepWatchdogAlive();
+        if (cur >= 5.0) {
+          enterPadlockVaultPhase();
+        }
+        return;
+      }
+
+      const ratio = dur > 0 ? Math.max(0, Math.min(1, cur / dur)) : 0;
+      const pct = ratio * 100;
+      if ($("tvVideoProgFill")) $("tvVideoProgFill").style.width = `${pct.toFixed(1)}%`;
+      if ($("tvProgressFill")) {
+        $("tvProgressFill").style.width = "100%";
+        $("tvProgressFill").style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
+      if (!vid.paused && !vid.ended) keepWatchdogAlive();
+      const txt = `${fmtVideoMmSs52(cur)} / ${dur > 0 ? fmtVideoMmSs52(dur) : "--:--"}`;
+      if ($("tvVideoTimeLbl")) $("tvVideoTimeLbl").textContent = txt;
+      if ($("tvVideoLivePill")) {
+        const bn = isBn87();
+        const tag = vMode === "bonus_unlocked"
+          ? (bn ? "🔓 বোনাস ভিডিও চলছে" : "🔓 BONUS PLAYING")
+          : (bn ? "🎬 ভিডিও চলছে" : "🎬 VIDEO PLAYING");
+        $("tvVideoLivePill").textContent = `${tag} • ${txt}`;
+      }
+    });
+  };
+
+  // --- MODE A: BONUS LOCK -> TEASER (5s SILENT) -> PADLOCK VAULT (9s) ---
+  let enteredLock = false;
+  const enterPadlockVaultPhase = () => {
+    if (enteredLock || advanced) return;
+    enteredLock = true;
+    _tvVideoRuntime91.phase = "locked";
+    window._tvVideoHoldPause91 = true;
+    try { vid.muted = true; vid.pause(); } catch (_) {}
+
+    $("tvVlockTeaserBadge91")?.classList.add("hidden");
+    const ov = $("tvVideoLockOverlay91");
+    if (ov) ov.classList.remove("hidden");
+    const bn = isBn87();
+    if ($("tvVideoLivePill")) {
+      $("tvVideoLivePill").textContent = bn ? "🔒 ভিডিও লক করা আছে" : "🔒 VIDEO LOCKED";
+    }
+
+    const lockHoldMs = 9000;
+    let accMs = 0;
+    const fill = $("tvVlockFill91");
+    const iv = setInterval(() => {
+      if (!$("tvVideoFrame91")) { clearInterval(iv); return; }
+      keepWatchdogAlive();
+      if (tvPaused || isOverlayBlockingVideo91()) return;
+      accMs += 100;
+      const r = Math.min(1, accMs / lockHoldMs);
+      if (fill) fill.style.transform = `scaleX(${r.toFixed(3)})`;
+      if ($("tvProgressFill")) {
+        $("tvProgressFill").style.width = "100%";
+        $("tvProgressFill").style.transform = `scaleX(${(0.36 + r * 0.64).toFixed(4)})`;
+      }
+      if (accMs >= lockHoldMs) {
+        clearInterval(iv);
+        advanceNext();
+      }
+    }, 100);
+    _tvVideoRuntime91.timers.push(iv);
+  };
+
+  if (vMode === "bonus_teaser") {
+    _tvVideoRuntime91.phase = "teaser";
+    window._tvVideoHoldPause91 = false;
+    vid.muted = true;
+    updateVideoSoundPillDom91(true);
+    attachStandardTimeUpdate();
+
+    // If video happens to be shorter than 5s or errors out, enter Padlock Vault smoothly!
+    vid.addEventListener("ended", enterPadlockVaultPhase);
+    vid.addEventListener("error", enterPadlockVaultPhase);
+
+    // Wall-clock backup timer (5.3s of active non-paused time) in case video buffers slowly
+    let teaserAccMs = 0;
+    const tIv = setInterval(() => {
+      if (!$("tvVideoFrame91") || enteredLock) { clearInterval(tIv); return; }
+      keepWatchdogAlive();
+      if (tvPaused || isOverlayBlockingVideo91()) return;
+      teaserAccMs += 150;
+      if (teaserAccMs >= 5300) {
+        clearInterval(tIv);
+        enterPadlockVaultPhase();
+      }
+    }, 150);
+    _tvVideoRuntime91.timers.push(tIv);
+
+    const p = vid.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => { enterPadlockVaultPhase(); });
+    }
+    return;
+  }
+
+  // --- MODE B: BONUS UNLOCKED -> 4.8s BONUS INTRO -> FULL VIDEO WITH SOUND ---
+  if (vMode === "bonus_unlocked") {
+    _tvVideoRuntime91.phase = "intro";
+    window._tvVideoHoldPause91 = true;
+    try { vid.pause(); vid.currentTime = 0; vid.muted = true; } catch (_) {}
+    playSoftChime50("celebrate");
+    attachStandardTimeUpdate();
+
+    vid.addEventListener("ended", () => { setTimeout(advanceNext, 600); });
+    vid.addEventListener("error", () => {
+      if ($("tvVideoLivePill")) $("tvVideoLivePill").textContent = isBn87() ? "⚠️ ভিডিও লোড হয়নি" : "⚠️ Unable to load video";
+      tvVideoFallbackTimer52 = setTimeout(advanceNext, 4500);
+    });
+
+    const introDurMs = 4800;
+    let introAccMs = 0;
+    const fill = $("tvVlockFill91");
+    const introIv = setInterval(() => {
+      if (!$("tvVideoFrame91")) { clearInterval(introIv); return; }
+      keepWatchdogAlive();
+      if (tvPaused || isOverlayBlockingVideo91()) return;
+      introAccMs += 100;
+      const r = Math.min(1, introAccMs / introDurMs);
+      if (fill) fill.style.transform = `scaleX(${r.toFixed(3)})`;
+      if (introAccMs >= introDurMs) {
+        clearInterval(introIv);
+        _tvVideoRuntime91.phase = "unlocked_playing";
+        window._tvVideoHoldPause91 = false;
+        const ov = $("tvVideoLockOverlay91");
+        if (ov) {
+          ov.classList.add("is-fading-out");
+          _tvVideoRuntime91.timers.push(setTimeout(() => { ov.classList.add("hidden"); }, 420));
+        }
+
+        const wantSound = tvConfig.soundChime !== false;
+        vid.currentTime = 0;
+        vid.muted = !wantSound;
+        if (wantSound) vid.volume = 1.0;
+        updateVideoSoundPillDom91(vid.muted);
+
+        const playP = vid.play();
+        if (playP && typeof playP.catch === "function") {
+          playP.catch(() => {
+            vid.muted = true;
+            updateVideoSoundPillDom91(true);
+            vid.play().catch(() => { tvVideoFallbackTimer52 = setTimeout(advanceNext, 6000); });
+          });
+        }
+      }
+    }, 100);
+    _tvVideoRuntime91.timers.push(introIv);
+    return;
+  }
+
+  // --- MODE C: NORMAL FULL PLAYBACK ---
+  _tvVideoRuntime91.phase = "normal_playing";
+  window._tvVideoHoldPause91 = false;
+  const wantNormalSound = (tvConfig.soundChime !== false) && (tvConfig.specialVideoMuted === false);
+  vid.muted = !wantNormalSound;
+  if (wantNormalSound) vid.volume = 1.0;
+  updateVideoSoundPillDom91(vid.muted);
+
+  attachStandardTimeUpdate();
+  vid.addEventListener("ended", () => { setTimeout(advanceNext, 600); });
+  vid.addEventListener("error", () => {
+    if ($("tvVideoLivePill")) $("tvVideoLivePill").textContent = isBn87() ? "⚠️ ভিডিও লোড হয়নি" : "⚠️ Unable to load video";
+    tvVideoFallbackTimer52 = setTimeout(advanceNext, 4500);
+  });
+
+  const p = vid.play();
+  if (p && typeof p.catch === "function") {
+    p.catch(() => {
+      vid.muted = true;
+      updateVideoSoundPillDom91(true);
+      vid.play().catch(() => { tvVideoFallbackTimer52 = setTimeout(advanceNext, 8000); });
+    });
+  }
+};
+
+// Clean up video lock timers whenever changing slides or freezing background broadcast
+const _origShowSlide91 = showCurrentSlide;
+showCurrentSlide = function (resetSub = true, useStinger = true) {
+  clearVideoLockTimers91();
+  return _origShowSlide91(resetSub, useStinger);
+};
+
+const _origFreezeBg91 = freezeBackgroundBroadcast79;
+freezeBackgroundBroadcast79 = function () {
+  clearVideoLockTimers91();
+  return _origFreezeBg91();
+};
+
+
+// --- 4. UPGRADE FAST REMOTE RECEIVER & POLLER FOR INSTANT MUTE & VIDEO LOCK CONFIG ---
+const _origApplyFastPacket91 = applyFastRemotePacket87;
+applyFastRemotePacket87 = async function (packet) {
+  if (!packet || typeof packet !== "object") return;
+  const dm = (packet.deltaMeta && typeof packet.deltaMeta === "object") ? packet.deltaMeta : {};
+
+  if ("video_bonus_cfg" in dm) {
+    tvConfig.videoBonusCfg = normalizeVideoBonusCfgTv91(dm.video_bonus_cfg);
+  }
+  if (dm.special_video_patch && typeof dm.special_video_patch === "object") {
+    const sv = dm.special_video_patch;
+    if (sv.url !== undefined) tvConfig.specialVideoUrl = String(sv.url || "").trim();
+    if (sv.title !== undefined) tvConfig.specialVideoTitle = String(sv.title || "").trim();
+    if (sv.muted !== undefined) tvConfig.specialVideoMuted = Boolean(sv.muted);
+    if (sv.enabled !== undefined && tvConfig.enabledSlides) tvConfig.enabledSlides.video = Boolean(sv.enabled);
+  }
+
+  // If ONLY `sound_chime` was toggled on Remote HP, apply live mute/unmute in 0ms
+  // WITHOUT calling `showCurrentSlide()` so active videos & Hafta Sonu never restart!
+  const dmKeys = Object.keys(dm);
+  if (dmKeys.length === 1 && dmKeys[0] === "sound_chime" && packet.tickerText === undefined) {
+    const pts = Number(packet.ts) || 0;
+    if (pts && pts <= _lastFastPacketTs87) return;
+    if (pts) _lastFastPacketTs87 = pts;
+    tvConfig.soundChime = dm.sound_chime !== false;
+    applyTvLiveMuteState91();
+    tvConfigSig54 = getTvConfigSig54();
+    return;
+  }
+
+  if ("sound_chime" in dm) {
+    tvConfig.soundChime = dm.sound_chime !== false;
+    applyTvLiveMuteState91();
+  }
+
+  return await _origApplyFastPacket91(packet);
+};
+
+// Also guard fallback 4s poller so if only `soundChime` changed, it applies mute in-place without restarting video!
+const _origApplyLightRow91 = applyLightTvConfigRow80;
+applyLightTvConfigRow80 = function (row) {
+  const prevSound = tvConfig.soundChime !== false;
+  const prevSigNoSound = String(getTvConfigSig54()).replace(/\|snd91:(true|false)/, "");
+  _origApplyLightRow91(row);
+  const nextSound = tvConfig.soundChime !== false;
+  const nextSigNoSound = String(getTvConfigSig54()).replace(/\|snd91:(true|false)/, "");
+  if (prevSound !== nextSound) {
+    applyTvLiveMuteState91();
+    if (prevSigNoSound === nextSigNoSound) {
+      // Prevent `pollTvConfigFast78` from re-rendering `#tvStage` when only sound mute changed!
+      tvConfigSig54 = getTvConfigSig54();
+    }
+  }
 };

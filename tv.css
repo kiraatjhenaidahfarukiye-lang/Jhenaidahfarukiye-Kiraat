@@ -1,5 +1,5 @@
 /* ============================================================================
-   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist88)
+   JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO (tv.css?v=ist91)
    7 Mevsim + Opsi A Header Ornameni (Kartlara 0% Temas!)
    6 Yarış Modu (Pilot Foto + Komik Balon) • 5 Vermeyen Konsepti • 4m Okunaklılık
    ============================================================================ */
@@ -4003,7 +4003,7 @@ body[data-slide-mode^="vocab"][data-vocab-concept="garden"]  { --tv-bg-img: url(
 
 
 /* ============================================================================
-   v=ist88 HADİS BÜYÜK TİPOGRAFİ FİX + 12 ÖZEL 3D KELİME MİMARİSİ
+   v=ist91 HADİS BÜYÜK TİPOGRAFİ FİX + 12 ÖZEL 3D KELİME MİMARİSİ
    ============================================================================ */
 
 /* --- 1. FOTO 1 FİX: HADİS-İ ŞERİF BÜYÜK & KESKİN TİPOGRAFİ (0% KÜÇÜK YAZI!) --- */
@@ -4490,7 +4490,7 @@ body[data-slide-mode^="vocab"][data-vocab-concept="garden"]  { --tv-bg-img: url(
 .tv-v64-fan-card.is-active .tv-v64-fan-ex { font-size: 22px; color: #ffffff; border-color: rgba(253, 224, 71, 0.45); }
 
 
-/* v=ist88 Anti-Blink Stability for TV Header & Ders Program Strip */
+/* v=ist91 Anti-Blink Stability for TV Header & Ders Program Strip */
 .tv-header,
 .tv-program-strip,
 .tv-strip-ders,
@@ -4510,7 +4510,7 @@ body[data-slide-mode^="vocab"][data-vocab-concept="garden"]  { --tv-bg-img: url(
 
 
 /* ==========================================================================
-   v=ist88 COMPREHENSIVE TV SLIDE & ORNAMENT LAYERING PROTECTION
+   v=ist91 COMPREHENSIVE TV SLIDE & ORNAMENT LAYERING PROTECTION
    - Keeps TV header, program strip & all slide content strictly ABOVE
      seasonal corner & bottom ornaments on EVERY slide mode!
    - Fixes padding-right !important override on full-width slides
@@ -4554,7 +4554,7 @@ body[data-slide-mode="hijri"] .tv-program-strip {
 
 
 /* ============================================================================
-   v=ist88 SMART TV HARDWARE ANTI-FLICKER & SEAMLESS DUYURU MARQUEE
+   v=ist91 SMART TV HARDWARE ANTI-FLICKER & SEAMLESS DUYURU MARQUEE
    ============================================================================ */
 .tv-ders-siren-pill,
 .tv-ders-theme-pill,
@@ -4606,7 +4606,7 @@ body[data-slide-mode="holiday"] .tv-photo-bg {
 
 
 /* ============================================================================
-   v=ist88 HAFTA SONU GRAND FINALE (4+1 ACTS • 3 LANGUAGES) + 15 DERS POSTERS
+   v=ist91 HAFTA SONU GRAND FINALE (4+1 ACTS • 3 LANGUAGES) + 15 DERS POSTERS
    ============================================================================ */
 body.has-ders-custom-poster-74[data-slide-mode="ders"][data-ders-theme="santri"] {
   --tv-bg-img: var(--tv-ders-custom-poster-74) !important;
@@ -4969,7 +4969,7 @@ body.has-ders-custom-poster-74[data-slide-mode="ders"][data-ders-theme="santri"]
 
 
 /* ============================================================================
-   v=ist88 HAFTA SONU GALA v3 — 4 EMBEDDED 3D STAGES + HOLOGRAPHIC MVP (3x1)
+   v=ist91 HAFTA SONU GALA v3 — 4 EMBEDDED 3D STAGES + HOLOGRAPHIC MVP (3x1)
    + CINEMA BLACKOUT MUHASABAH (SEAMLESS VIGNETTE • AUTO 1-FOKUS/2-SPLIT)
    ============================================================================ */
 body[data-slide-mode="hafta_sonu"] .tv-corner-ornament,
@@ -5376,7 +5376,7 @@ body.hs75-blackout .tv-footer {
 
 
 /* ============================================================================
-   v=ist88 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY
+   v=ist91 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY
    - Full-bleed theater stage (no cramped inner frame!)
    - Luxury Studio Crest Medallion fallback (eliminates giant stretched circles!)
    - Ornamental gold corner brackets, sunburst rays, 3D crown & metallic podiums
@@ -5768,7 +5768,7 @@ body.is-demo-mode .hs76-full-stage {
 
 
 /* ============================================================================
-   v=ist88 GALA v3 CINEMA CHOREOGRAPHY — 100% PURE GPU (TRANSFORM + OPACITY)
+   v=ist91 GALA v3 CINEMA CHOREOGRAPHY — 100% PURE GPU (TRANSFORM + OPACITY)
    Zero filter:drop-shadow, zero backdrop-filter, zero layout reflow on TV Bro!
    ============================================================================ */
 
@@ -5959,7 +5959,7 @@ body.is-demo-mode .hs76-full-stage {
 
 
 /* ============================================================================
-   v=ist88 SMART TV BRO ANTI-MACET & ANTI-KEDIP MASTER LAYER
+   v=ist91 SMART TV BRO ANTI-MACET & ANTI-KEDIP MASTER LAYER
    1) Slide `Tahmin` (`vocab_quiz`) & `5 Kelime` (`vocab`):
       - Zero `preserve-3d`, zero `perspective`, zero `rotateY(180deg)`, zero `width`/`max-height` reflow!
       - Smooth pure-GPU `scaleX + opacity` card flip reveal!
@@ -6128,7 +6128,7 @@ body.hs75-blackout .tv-footer {
 
 
 /* ============================================================================
-   v=ist88 ZERO EDGE FLICKER + FULL-VIEWPORT SLEEP/NAMAZ + BACKGROUND FREEZE
+   v=ist91 ZERO EDGE FLICKER + FULL-VIEWPORT SLEEP/NAMAZ + BACKGROUND FREEZE
    1) Pure #000000 root & viewport + zero outer shadow + zero -24px bg zoom shimmer!
    2) `#tvSleepOverlay` & `#tvNamazOverlay` live at `position: fixed; inset: 0`
       directly on `<body>` (100% edge-to-edge physical TV pixels, 0 sub-pixel bleed!)
@@ -6242,7 +6242,7 @@ body.is-tv-namaz-79 #tvViewport {
 
 
 /* ============================================================================
-   v=ist88 HAFTA SONU REVISI 1 & 2 — DYNAMIC BROADCAST ARENA (100% TV BRO GPU SAFE)
+   v=ist91 HAFTA SONU REVISI 1 & 2 — DYNAMIC BROADCAST ARENA (100% TV BRO GPU SAFE)
    - ZERO backdrop-filter: blur, ZERO filter: blur, ZERO drop-shadow!
    - Pure GPU transform + opacity transitions for silky 60fps on Android TV Bro, Laptop & HP!
    ============================================================================ */
@@ -6756,7 +6756,7 @@ body.is-tv-namaz-79 #tvViewport {
 
 
 /* ============================================================================
-   v=ist88 SABAHIN İLKLERİ • EN HIZLI İLK 5 (2s SEQUENTIAL TRANSFORMATION FLIP)
+   v=ist91 SABAHIN İLKLERİ • EN HIZLI İLK 5 (2s SEQUENTIAL TRANSFORMATION FLIP)
    - 1:1 with agreed HTML preview!
    - Pure GPU `scaleX + opacity` flip: ZERO preserve-3d, ZERO rotateY, ZERO blur!
    ============================================================================ */
@@ -7066,7 +7066,7 @@ body.is-tv-namaz-79 #tvViewport {
 
 
 /* ============================================================================
-   v=ist88 CRISP 4-METER BANGLA (`Hind Siliguri`) & ENGLISH BROADCAST TYPOGRAPHY
+   v=ist91 CRISP 4-METER BANGLA (`Hind Siliguri`) & ENGLISH BROADCAST TYPOGRAPHY
    - Prevents wide uppercase letter-spacing from breaking Bengali matra/ligatures!
    - Preserves `Amiri` on all Arabic Hadith/Qur'an calligraphy elements.
    - 100% TV Bro GPU Safe (0 blur, 0 drop-shadow).
@@ -7123,4 +7123,209 @@ body[data-tv-lang="bn"] .tv-hadis-ar-full,
 body[data-tv-lang="bn"] .tv-hol63-ar,
 body[data-tv-lang="bn"] .tv-hijri-ar {
   font-family: var(--font-ar), serif !important;
+}
+
+
+/* ============================================================================
+   v=ist91 BONUS VIDEO 5s TEASER PADLOCK VAULT & UNLOCKED CELEBRATION INTRO
+   - 100% Smart TV Bro GPU-Safe (0 backdrop-filter: blur, 0 filter: blur, 0 drop-shadow)
+   ============================================================================ */
+.tv-video-frame-52 {
+  position: relative;
+}
+
+.tv-vlock91-teaser-badge {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(7, 19, 38, 0.92);
+  border: 2px solid #f0c257;
+  color: #fef08a;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+.tv-vlock91-teaser-badge.hidden {
+  display: none !important;
+}
+
+.tv-vlock91-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 38px;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.38s ease, transform 0.38s ease;
+}
+.tv-vlock91-overlay.hidden {
+  display: none !important;
+}
+.tv-vlock91-overlay.is-fading-out {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+/* Padlock Screen Scrim (Dark Royal Navy + Gold Vault Card) */
+.tv-vlock91-overlay.is-locked-mode {
+  background: radial-gradient(circle at 50% 36%, rgba(12, 31, 61, 0.93) 0%, rgba(4, 10, 22, 0.97) 75%);
+}
+
+/* Unlocked Bonus Celebration Intro (Rich Emerald + Royal Gold Stage) */
+.tv-vlock91-overlay.is-unlocked-intro {
+  background: radial-gradient(circle at 50% 34%, rgba(6, 68, 53, 0.95) 0%, rgba(5, 22, 38, 0.98) 78%);
+}
+
+.tv-vlock91-card {
+  width: 100%;
+  max-width: 1120px;
+  border-radius: 30px;
+  padding: 36px 46px 32px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(165deg, rgba(16, 39, 74, 0.98) 0%, rgba(7, 18, 37, 0.99) 100%);
+  border: 2.5px solid rgba(240, 194, 87, 0.78);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.tv-vlock91-overlay.is-unlocked-intro .tv-vlock91-card {
+  background: linear-gradient(165deg, rgba(8, 66, 54, 0.98) 0%, rgba(7, 25, 43, 0.99) 100%);
+  border-color: #fde047;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), 0 0 42px rgba(250, 204, 21, 0.22);
+}
+
+.tv-vlock91-emblem {
+  width: 106px;
+  height: 106px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 54px;
+  background: radial-gradient(circle at 35% 28%, #fef08a 0%, #eab308 55%, #a16207 100%);
+  border: 4px solid #fffbeb;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+  color: #1c1202;
+  flex-shrink: 0;
+}
+.tv-vlock91-overlay.is-unlocked-intro .tv-vlock91-emblem {
+  background: radial-gradient(circle at 35% 28%, #a7f3d0 0%, #10b981 55%, #047857 100%);
+  color: #ffffff;
+}
+
+.tv-vlock91-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 22px;
+  border-radius: 999px;
+  background: rgba(240, 194, 87, 0.16);
+  border: 1.5px solid rgba(240, 194, 87, 0.58);
+  color: #fde047;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.tv-vlock91-overlay.is-unlocked-intro .tv-vlock91-kicker {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: #6ee7b7;
+  color: #a7f3d0;
+}
+
+.tv-vlock91-title {
+  font-size: 40px;
+  font-weight: 900;
+  color: #fffdf7;
+  line-height: 1.2;
+  max-width: 980px;
+}
+
+.tv-vlock91-desc {
+  font-size: 25px;
+  font-weight: 700;
+  color: #e2e8f0;
+  line-height: 1.44;
+  max-width: 940px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  padding: 16px 26px;
+}
+.tv-vlock91-desc strong {
+  color: #fde047;
+  font-weight: 900;
+}
+
+.tv-vlock91-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 26px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.6px solid rgba(148, 163, 184, 0.45);
+  color: #f8fafc;
+  font-size: 21px;
+  font-weight: 800;
+}
+.tv-vlock91-status-pill.is-ok {
+  background: rgba(6, 78, 59, 0.88);
+  border-color: #34d399;
+  color: #ecfdf5;
+}
+.tv-vlock91-status-pill.is-warn {
+  background: rgba(120, 53, 15, 0.88);
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+.tv-vlock91-status-pill.is-bad {
+  background: rgba(127, 29, 29, 0.88);
+  border-color: #f87171;
+  color: #fee2e2;
+}
+
+.tv-vlock91-rail {
+  width: 100%;
+  max-width: 560px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.tv-vlock91-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #eab308, #fef08a);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.tv-vlock91-overlay.is-unlocked-intro .tv-vlock91-fill {
+  background: linear-gradient(90deg, #10b981, #fde047);
+}
+
+body[data-tv-lang="bn"] .tv-vlock91-kicker,
+body[data-tv-lang="bn"] .tv-vlock91-title,
+body[data-tv-lang="bn"] .tv-vlock91-desc,
+body[data-tv-lang="bn"] .tv-vlock91-status-pill,
+body[data-tv-lang="bn"] .tv-vlock91-teaser-badge {
+  font-family: var(--font-bn), var(--font-sans) !important;
+  letter-spacing: 0 !important;
 }

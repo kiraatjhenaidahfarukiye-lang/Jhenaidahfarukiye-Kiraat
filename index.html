@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist80">
+  <link rel="stylesheet" href="style.css?v=ist81">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -85,10 +85,11 @@
         <button id="closeTvRemoteBtn" class="sheet-close-btn" type="button" aria-label="Kapat">✕</button>
       </div>
       <div class="sheet-body">
-        <div class="tv-rem-controls">
+        <div class="tv-rem-controls is-quad-91">
           <button id="remTvPrevBtn" class="tv-rem-circle" type="button"><span>⏮</span><small>Önceki</small></button>
           <button id="remTvPauseBtn" class="tv-rem-circle is-main" type="button"><span>⏸</span><small>Durdur</small></button>
           <button id="remTvNextBtn" class="tv-rem-circle" type="button"><span>⏭</span><small>Sonraki</small></button>
+          <button id="remTvMuteBtn91" class="tv-rem-circle is-sound-on-91" type="button"><span id="remTvMuteIco91">🔊</span><small id="remTvMuteLbl91">Ses Açık</small></button>
         </div>
         <div class="tv-rem-ders-box">
           <div class="tv-rem-ders-head">
@@ -258,7 +259,7 @@
       <div class="sheet-handle"></div>
       <div class="sabah-tv-head">
         <div>
-          <div class="sabah-tv-kicker">🌅 CANLI PODYUM • SMART TV GÖRÜNÜMÜ</div>
+          <div class="sabah-tv-kicker">🌅 CANLI PODYUM • HAFIZLIK &amp; HAFIZLIK B</div>
           <div class="sabah-tv-title">SABAHIN İLKLERİ</div>
         </div>
         <div class="sabah-tv-head-btns">
@@ -729,7 +730,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist90</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist91</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -2193,33 +2194,66 @@
 
         <div class="student-card import-card-box tv-sec-content tv-sub-video" style="margin-bottom:10px;">
           <div class="student-top">
-            <span class="student-name">🎬 Özel Tebrik / AI Video Slaytı (İsteğe Bağlı)</span>
+            <span class="student-name">🎬 Özel Tebrik &amp; Hedef Kilitli Bonus Video Slaytı</span>
           </div>
-          <div class="privacy-mini-note" style="margin-bottom:6px;">
-            Haftanın veya ayın birincisi için hazırladığınız kısa MP4 tebrik videosunun bağlantısını buraya yapıştırın (ör. Supabase Storage linki). Boşsa video slaytı otomatik gizlenir.
+          <div class="privacy-mini-note" style="margin-bottom:8px;">
+            MP4 videonuzu yükleyin veya bağlantısını yapıştırın. Video slaytı normal akışın <strong>en son slaytı</strong> olarak döner; boşsa otomatik gizlenir.
           </div>
-          <div style="margin-bottom:6px;">
+          <div style="margin-bottom:7px;">
             <span class="field-lbl">Video Başlığı</span>
-            <input type="text" id="tvVideoTitleInput" style="width:100%;" placeholder="🏆 Ayın Birincisi • Özel Tebrik Videosu" />
+            <input type="text" id="tvVideoTitleInput" style="width:100%;" placeholder="🏆 Günün Ödül &amp; Tebrik Videosu" />
           </div>
-          <div style="margin-bottom:6px;">
+          <div style="margin-bottom:8px;">
             <span class="field-lbl">MP4 Video Yükle (Supabase Storage) veya URL Yapıştır</span>
             <input type="file" id="tvVideoFileInput" accept="video/mp4,video/webm,video/*" style="width:100%; margin-bottom:6px;" />
             <input type="url" id="tvVideoUrlInput" style="width:100%;" placeholder="https://.../tebrik.mp4" />
             <div id="tvVideoUploadHint" class="privacy-mini-note" style="margin-top:4px;">Video bittiğinde slayt otomatik geçer (16:9 ve dikey 9:16 destekli).</div>
           </div>
-          <label class="donem-chk-item" style="margin-top:4px;">
+
+          <div style="margin-bottom:8px;">
+            <span class="field-lbl">🎯 Video Çalışma Modu</span>
+            <select id="tvVideoModeSel91" style="width:100%;">
+              <option value="bonus_lock">🔒 Hedef Kilit Modu (5 sn Sessiz Önizleme + Hedef Tutarsa Tam &amp; Sesli)</option>
+              <option value="normal">🎬 Normal Mod (Şartsız • Her Turda Tam Oynat)</option>
+            </select>
+          </div>
+
+          <div id="tvVideoLockCfgBox91" class="tv-vid-lock-cfg-91">
+            <div class="tv-vid-lock-cfg-title">🔓 Bonus Kilit Açılma Şartları (Hafızlık &amp; Hafızlık B)</div>
+            <div class="tv-vid-lock-grid-91">
+              <div>
+                <span class="field-lbl">Başlangıç Saati</span>
+                <input type="time" id="tvVideoLockStartInp91" value="16:15" style="width:100%;" />
+              </div>
+              <div>
+                <span class="field-lbl">Bitiş Saati</span>
+                <input type="time" id="tvVideoLockEndInp91" value="17:30" style="width:100%;" />
+              </div>
+              <div>
+                <span class="field-lbl">Maks. Vermeyen (Açık)</span>
+                <input type="number" id="tvVideoLockMaxMissInp91" min="0" max="50" value="6" style="width:100%;" />
+              </div>
+            </div>
+            <div class="privacy-mini-note" style="margin-top:6px;">
+              • <strong>Saat dışında:</strong> Video <strong>5 sn sessiz</strong> oynar ve <strong>🔒 Kilit Ekranı</strong> açılır.<br/>
+              • <strong>Belirlenen saatte (ör. 16:15–17:30):</strong> Tüm <strong>Hafızlık &amp; Hafızlık B</strong> grupları yoklamasını tamamlamış ve vermeyen sayısı <strong>0–6 talebe</strong> (7'den az) ise önce bonus müjde ekranı çıkar, ardından video <strong>tam ve sesli</strong> oynatılır (7+ vermeyende kilitli kalır).
+            </div>
+          </div>
+
+          <label id="tvVideoNormalMuteRow91" class="donem-chk-item" style="margin-top:6px;">
             <input type="checkbox" id="tvVideoMutedChk" checked />
-            <span>🔇 Videoyu sessiz oynat (ders çalışan talebeleri rahatsız etmemek için önerilir)</span>
+            <span>🔇 Normal Modda videoyu sessiz oynat <small style="color:#64748b;">(Hedef Kilit Modunda 5 sn önizleme otomatik sessiz, kilit açıldığında otomatik seslidir)</small></span>
           </label>
-          <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button id="tvSaveVideoCfgBtn91" class="btn btn-primary btn-sm" type="button" style="flex:1.2;">💾 Video &amp; Kilit Ayarlarını Kaydet</button>
             <button id="tvPlayVideoNowBtn" class="st-btn" type="button" style="flex:1; background:linear-gradient(135deg,#0f2b46,#1e40af); color:#fde047; border-color:#f0c257;">▶ Şimdi TV'de Oynat</button>
-            <button id="tvClearVideoBtn" class="st-btn" type="button">🗑️ Videoyu Kaldır</button>
+            <button id="tvClearVideoBtn" class="st-btn" type="button">🗑️ Kaldır</button>
           </div>
         </div>
 
 
-        <!-- HAFTA SONU (CUMARTESİ FİNALİ) + AI GALERİ & 15 DERS POSTERİ STÜDYOSU (v=ist90) -->
+        <!-- HAFTA SONU (CUMARTESİ FİNALİ) + AI GALERİ & 15 DERS POSTERİ STÜDYOSU (v=ist91) -->
         <div class="student-card import-card-box tv-sec-content tv-sub-hs_ai" style="margin-bottom:10px;">
           <div class="student-top">
             <span class="student-name">🌟 Hafta Sonu AI Galeri &amp; 15 Ders Posteri</span>
@@ -2860,7 +2894,7 @@
         <button id="backFromSettingsBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
 
-      <!-- BİLDİRİM AYARLARI (v=ist77/ist90 • Bildirimler Çekmecesinden Ayrıldı & Varsayılan Tümü Açık) -->
+      <!-- BİLDİRİM AYARLARI (v=ist77/ist91 • Bildirimler Çekmecesinden Ayrıldı & Varsayılan Tümü Açık) -->
       <div id="settingsNotifCard87" class="notif87-settings-card">
         <div class="notif87-set-head">
           <div>
@@ -3035,8 +3069,8 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="karne-assets.js?v=ist90" defer></script>
-  <script src="app.js?v=ist90" defer></script>
+  <script src="karne-assets.js?v=ist91" defer></script>
+  <script src="app.js?v=ist91" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

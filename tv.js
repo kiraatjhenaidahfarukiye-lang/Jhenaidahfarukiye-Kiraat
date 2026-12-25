@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist91)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist93)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -459,14 +459,17 @@ function showBreakingNews(msg, isConfetti = false) {
   tvBreakingTimer = setTimeout(() => { el.classList.add("hidden"); }, 6500);
 }
 
+let _stingerMidTimer93 = null, _stingerEndTimer93 = null;
 function playStinger(label, isRed = false, onMidpoint = null) {
+  clearTimeout(_stingerMidTimer93);
+  clearTimeout(_stingerEndTimer93);
   const ov = $("tvStingerOverlay"), lbl = $("tvStingerLabel");
   if (!ov || tvConfig.animMode === "sabit") { if (onMidpoint) onMidpoint(); return; }
   if (lbl) lbl.textContent = label || ((typeof isBn87 === "function" && isBn87()) ? "ঝিনাইদহ ফারুকিয়া • লাইভ" : "JHENAIDAH FARUKIYE • LIVE");
   ov.classList.toggle("is-red", Boolean(isRed));
   ov.classList.remove("is-playing"); void ov.offsetWidth; ov.classList.add("is-playing");
-  setTimeout(() => { if (onMidpoint) onMidpoint(); }, 280);
-  setTimeout(() => { ov.classList.remove("is-playing"); }, 660);
+  _stingerMidTimer93 = setTimeout(() => { _stingerMidTimer93 = null; if (onMidpoint) onMidpoint(); }, 280);
+  _stingerEndTimer93 = setTimeout(() => { _stingerEndTimer93 = null; ov.classList.remove("is-playing"); }, 660);
 }
 
 function resolveAutoTheme(bdt) {
@@ -537,7 +540,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist91", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist93", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -1286,6 +1289,7 @@ function showCurrentSlide(resetSub = true, useStinger = true) {
 
   const key = tvSlides[tvSlideIdx];
   const rendered = renderSlideHtml(key, an, tvSubPage);
+  window._tvLastRenderedTotalPages93 = Number(rendered && rendered.totalPages) || 1;
 
   const commitStage = () => {
     applyThemeAttributes(); updateHeaderClockAndTicker(an);
@@ -1762,7 +1766,7 @@ function updateIst50OverlaysAndModes() {
     }
   }
 
-  // 3. Namaz Vakti Huşu Ekranı (v=ist91 single-pass custom weekday + astronomical weekend + override!)
+  // 3. Namaz Vakti Huşu Ekranı (v=ist93 single-pass custom weekday + astronomical weekend + override!)
   const namazOv = $("tvNamazOverlay");
   const isWeekend = bdt.dow === 0 || (bdt.dow === 6 && bdt.mins >= 780);
   const durSec78 = (Number(tvConfig.namazDurMin) || 15) * 60;
@@ -2554,7 +2558,8 @@ refreshLoop = async function (isFirst = false, checkBreaking = false) {
       tvActiveConceptKey = getActiveConceptForTour();
     }
     if (RACE_MODES.includes(tvConfig.raceMode)) tvActiveRaceMode = tvConfig.raceMode;
-    showCurrentSlide(false, false);
+    if (typeof safeBackgroundSlideSync93 === "function") safeBackgroundSlideSync93("refresh54");
+    else showCurrentSlide(false, false);
   } else if (isMorningWindowNow50(getBdtNow())) {
     // Zero-flicker in-place Morning Podium live sync!
     if (typeof patchMorningStageInPlace55 === "function") patchMorningStageInPlace55(computeAllTvAnalytics()); else showCurrentSlide(false, false);
@@ -6229,7 +6234,7 @@ const stageDust60 = Array.from({ length: 44 }, (_, i) => ({
 }));
 
 function startExtraStageFx60() {
-  return; // v=ist91 TV Bro GPU optimization: disabled redundant 3rd rAF loop
+  return; // v=ist93 TV Bro GPU optimization: disabled redundant 3rd rAF loop
   const cv = $("tvSpecialFxCanvas58");
   if (!cv) return;
   const ctx = cv.getContext("2d");
@@ -7794,7 +7799,7 @@ function startVocabQuizSequence63() {
       if (flipCard) flipCard.classList.add("is-flipped");
       const pill = document.querySelector(`[data-vq-pill="${idx}"]`);
       if (pill) pill.classList.add("is-done");
-      /* v=ist91 TV Bro smooth flip: no canvas burst */
+      /* v=ist93 TV Bro smooth flip: no canvas burst */
     }, revealAtMs));
   };
 
@@ -8024,7 +8029,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist91 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
+// v=ist93 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
 // 1) Hadis Text Size Fix: Guaranteed crisp large Arabic/TR/BN typography on Dark Mushaf Glass
 // 2) 12 Truly Distinct 3D Vocab Layouts matching previews:
 //    - 1+4 Hero-Left + 4-Other-Right (iznik, library, garden -> stack | cosmic, ocean -> 2x2)
@@ -8312,7 +8317,7 @@ startVocabSpotlight63 = function () {
 
 
 // ============================================================================
-// v=ist91 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
+// v=ist93 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
 // 1) Eliminates 1-second double-write flicker on Header & Program/Namaz Strip
 // 2) Full DUYURU Footer Ticker: Özel Duyuru + Çarşamba Sohbet + Salı Aşır +
 //    Perşembe Bürde + Cuma Aşır + Günlük Özet (Seamless continuous loop!)
@@ -8486,26 +8491,11 @@ showCurrentSlide = function (resetSub = true, useStinger = true) {
   }
 };
 
-// Self-Healing Slide Watchdog: ensures TV NEVER freezes even after Ders/Morning/Holiday/Video transitions
-setInterval(() => {
-  if (!tvUnlocked || tvPaused || (typeof isTvScreenSuspended79 === "function" && isTvScreenSuspended79())) return;
-  const maxIdleMs = Math.max(24000, (tvCurrentDurationMs || 16000) + 8000);
-  const elapsed = Date.now() - Math.max(tvSlideStartMs || 0, _lastSlideHeartbeat73 || 0);
-  if (elapsed > maxIdleMs) {
-    const an = computeAllTvAnalytics();
-    const list = buildActiveSlidesList(an);
-    if (list.length > 1) {
-      tvSlideIdx = (tvSlideIdx + 1) % list.length;
-      showCurrentSlide(true, false);
-    } else {
-      showCurrentSlide(false, false);
-    }
-  }
-}, 5000);
+// [ist93] Replaced by unified page-aware Anti-Stuck Watchdog (`_slideAnchorPageKey93`)
 
 
 // ============================================================================
-// v=ist91 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
+// v=ist93 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
 // + 4+1 HEYECANLI BABAK (HOCA FOTO PODİUM • AI HEROİK • AI REFLEKTİF • HS VİDEO)
 // + DERS DEVAM EDİYOR: 15 GERÇEK SANTRİ POSTERİ (3 SANTRİ / OTURUM ROTASYONU)
 // ============================================================================
@@ -9179,7 +9169,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist91 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
+// v=ist93 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
 // + CUSTOM WEEKDAY NAMAZ SCHEDULE + HAFTA SONU GALA v3 (EXACT LOCKED DEMO v3)
 // + 4 EMBEDDED 3D STAGE BACKDROPS + WEBAUDIO/MP3 AUDIO + AUTO MUHASABAH (3x+)
 // ============================================================================
@@ -9353,7 +9343,7 @@ updateProgramAndNamazStrip = function () {
   }
 };
 
-// v=ist91 Deduplicated Overlay Hook (Namaz Huşu is already computed single-pass in base updateIst50OverlaysAndModes!)
+// v=ist93 Deduplicated Overlay Hook (Namaz Huşu is already computed single-pass in base updateIst50OverlaysAndModes!)
 const _origOverlays75 = updateIst50OverlaysAndModes;
 updateIst50OverlaysAndModes = function () {
   _origOverlays75();
@@ -10140,7 +10130,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist91 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY + BUGFIXES
+// v=ist93 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY + BUGFIXES
 // 1) Rich full Mon–Sat + Previous-Week Demo Dataset so Babak 0, 1, 2, 3, 4
 //    ALL showcase live scores (+6%), Stars, & 3x+ Muhasabah in ?demo=1!
 // 2) Bulletproof Babak 0 Countdown (15s -> 0 -> auto-advance to Babak 1!)
@@ -10612,7 +10602,7 @@ if (IS_DEMO_MODE && $("demoHaftaSonuBtn74")) {
 
 
 // ============================================================================
-// v=ist91 GALA v3 CINEMA CHOREOGRAPHY UPGRADE (SMOOTH + ZERO TV BRO PENALTY)
+// v=ist93 GALA v3 CINEMA CHOREOGRAPHY UPGRADE (SMOOTH + ZERO TV BRO PENALTY)
 // Fixes awkward static pop-in after Countdown:
 // 1) Babak 0: Punchy tick pulse + shockwave on 3-2-1 + "✨ BAŞLIYOR!" climax + smooth dissolve
 // 2) Babak 1: 3-Beat Reveal: Opening Verdict Curtain -> Cards Glide + SVG Ring Sweep + Real Count-Up -> Stamp Slam!
@@ -11023,7 +11013,7 @@ showCurrentSlide = function (resetSub = true, useStinger = true) {
 
 
 // ============================================================================
-// v=ist91 SMART TV BRO RELIABILITY, REMOTE SYNC ANTI-PUTUS & SAFE SEGMENT DUYURU
+// v=ist93 SMART TV BRO RELIABILITY, REMOTE SYNC ANTI-PUTUS & SAFE SEGMENT DUYURU
 // 1) Fast Supabase Credential Cache (localStorage + 2KB Range fetch -> zero 1MB stall!)
 // 2) 10s AbortController timeout on tvSbFetch (never freezes in BEKLENİYOR!)
 // 3) WebSocket Activity Watchdog + 8s Lightweight tv_config Remote Poller
@@ -11071,7 +11061,7 @@ async function refreshCredsFromAppJs78(silent = false) {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 8000);
     // Try 2 KB Range header first (GitHub Pages supports Range -> 500x smaller than 1 MB!)
-    const r = await fetch("app.js?v=ist91", {
+    const r = await fetch("app.js?v=ist93", {
       cache: "no-store",
       headers: { Range: "bytes=0-2048" },
       signal: ctrl ? ctrl.signal : undefined
@@ -11086,7 +11076,7 @@ async function refreshCredsFromAppJs78(silent = false) {
   try {
     const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to2 = setTimeout(() => { try { ctrl2 && ctrl2.abort(); } catch (_) {} }, 12000);
-    const r2 = await fetch("app.js?v=ist91", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
+    const r2 = await fetch("app.js?v=ist93", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
     clearTimeout(to2);
     if (r2.ok) return tryParse(await r2.text());
   } catch (_) {}
@@ -11262,7 +11252,7 @@ async function pollTvConfigFast78() {
   }
 }
 
-setInterval(() => { void pollTvConfigFast78(); }, 6000);
+// [ist93] Consolidated into single 10s fallback poller (WS Broadcast handles instant <1s)
 
 // --- 3. SAFE SEGMENT DUYURU ENGINE (ZERO 4096px GPU BLANKING ON HP & TV BRO!) ---
 DEFAULT_TV_CONFIG.tickerCfg = { enabled: true, speed: "normal", includeManevi: true, includeDaily: true };
@@ -11417,13 +11407,13 @@ if (typeof applyDarkGlassCanvasToHadisImg52 === "function") {
 
 
 // ============================================================================
-// v=ist91 MASTER TV BRO ENGINE:
+// v=ist93 MASTER TV BRO ENGINE:
 // 1) Streaming Credential Loader (Zero broken gzip `Range` header + fast abort!)
 // 2) Instant First-Wave `tv_config` Boot (<1s) + Decoupled `tvUnlocked`
 //    (Prevents `tvUnlocked=false` deadlock & premature 21:45 Gece Modu trap!)
 // 3) Full `sleep_override` (`force_on` / `force_off` / `auto`) + `sleepEnabled` in sig
 // 4) 100% Background Stage Freeze during Sleep & Namaz (Zero edge flicker / zero ghost screen!)
-// 5) Remote `hard_reload` Command + `sw.js?v=ist91` Registration & Auto-Update on TV Bro!
+// 5) Remote `hard_reload` Command + `sw.js?v=ist93` Registration & Auto-Update on TV Bro!
 // ============================================================================
 window._tvServerConfigLoaded79 = Boolean(IS_DEMO_MODE);
 let _tvWasSuspended79 = false;
@@ -11447,7 +11437,7 @@ refreshCredsFromAppJs78 = async function (silent = false) {
   try {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 22000);
-    const r = await fetch(`app.js?v=ist91&_cb=${silent ? "0" : Date.now()}`, {
+    const r = await fetch(`app.js?v=ist93&_cb=${silent ? "0" : Date.now()}`, {
       cache: "no-store",
       signal: ctrl ? ctrl.signal : undefined
     });
@@ -11591,7 +11581,7 @@ updateIst50OverlaysAndModes = function () {
     const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
       ? "Kumanda ile Açık"
       : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist91 • Uyku: ${modeTxt}`;
+    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist93 • Uyku: ${modeTxt}`;
     setTextIfChanged73("tvSleepStatusLine79", stTxt);
     $("tvSleepStatusLine79").classList.toggle("is-offline", Boolean(isOff));
   }
@@ -11731,10 +11721,10 @@ if (!IS_DEMO_MODE) {
   }, 120);
 }
 
-// 6) REGISTER `sw.js?v=ist91` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
+// 6) REGISTER `sw.js?v=ist93` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=ist91", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=ist93", { updateViaCache: "none" })
       .then((reg) => {
         setInterval(() => { reg.update().catch(() => {}); }, 5 * 60 * 1000);
       })
@@ -11743,7 +11733,7 @@ if ("serviceWorker" in navigator) {
   let _tvSwReloading79 = false;
   navigator.serviceWorker.addEventListener("message", (ev) => {
     const d = ev && ev.data;
-    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist91" && !_tvSwReloading79) {
+    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist93" && !_tvSwReloading79) {
       _tvSwReloading79 = true;
       setTimeout(() => window.location.reload(), 600);
     }
@@ -11752,7 +11742,7 @@ if ("serviceWorker" in navigator) {
 
 
 // ============================================================================
-// v=ist91 SMART TV BRO COMPLETE SYNC & PHOTO ENGINE:
+// v=ist93 SMART TV BRO COMPLETE SYNC & PHOTO ENGINE:
 // 1) Lightweight 4KB `tv_config` Remote Poller (`TV_CONFIG_LIGHT_COLS_80` — NO `gallery`!)
 //    -> Every Remote button from HP reaches TV Bro in 1-6s without 7.5s timeout!
 // 2) Non-Destructive Core `fetchLiveTvData()` (25s timeouts, failed calls NEVER wipe data!)
@@ -12178,12 +12168,16 @@ pollTvConfigFast78 = async function () {
       }
     }
 
-    // Always update Sleep / Namaz / Notice / Misafir overlays immediately!
+    // Always update Sleep / Namaz / Notice / Misafir / Mode transitions immediately!
+    const seqBeforeOv93 = window._tvRenderSeq93 || 0;
     updateIst50OverlaysAndModes();
+    const ovTriggeredRender93 = (window._tvRenderSeq93 || 0) !== seqBeforeOv93;
 
     if (!tvUnlocked || !window._tvCoreDataLoaded80) return;
 
-    if (!wasLoaded || nextSig !== prevSig) {
+    const prevSigNoSnd92 = String(prevSig).replace(/\|snd91:(true|false)/, "");
+    const nextSigNoSnd92 = String(nextSig).replace(/\|snd91:(true|false)/, "");
+    if (!wasLoaded || nextSigNoSnd92 !== prevSigNoSnd92) {
       tvConfigSig54 = nextSig;
       invalidateTvAnalyticsCache75();
       applyThemeAttributes();
@@ -12193,20 +12187,9 @@ pollTvConfigFast78 = async function () {
           tvActiveConceptKey = getActiveConceptForTour();
         }
         if (RACE_MODES.includes(tvConfig.raceMode)) tvActiveRaceMode = tvConfig.raceMode;
-        const curKey = tvSlides[tvSlideIdx] || "";
-        const wantHs = isHaftaSonuActiveNow74(getBdtNow());
-        const wantDers = !wantHs && isDersActiveNow58(getBdtNow());
-        if (wantHs && !curKey.startsWith("hs_")) {
-          _tvHsDidCountdown75 = false;
-          tvSlideIdx = 0; showCurrentSlide(true, false);
-        } else if (!wantHs && curKey.startsWith("hs_")) {
-          tvSlideIdx = 0; showCurrentSlide(true, false);
-        } else if (wantDers && curKey !== "ders_active") {
-          tvSlideIdx = 0; showCurrentSlide(true, false);
-        } else if (!wantDers && curKey === "ders_active") {
-          tvSlideIdx = 0; showCurrentSlide(true, false);
-        } else {
-          showCurrentSlide(false, false);
+        if (!ovTriggeredRender93) {
+          if (typeof syncSlideOnConfigChange93 === "function") syncSlideOnConfigChange93(!wasLoaded);
+          else showCurrentSlide(false, false);
         }
       }
     }
@@ -12249,7 +12232,7 @@ if (!IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist91 OPTION B: ⚡ GÜNÜN EN HIZLI GRUBU (RATA-RATA JAM SETOR TERCEPAT)
+// v=ist93 OPTION B: ⚡ GÜNÜN EN HIZLI GRUBU (RATA-RATA JAM SETOR TERCEPAT)
 // - Evaluates ALL non-holiday groups (Hafızlık & Hazırlık) that completed today
 //   with 0 Vermedi and >=1 Verdi (İzin / Hasta / 3 Aylık Kontrol tolerated).
 // - Picks the group with the LOWEST average Verdi time (`Ort. HH:MM`).
@@ -12328,7 +12311,7 @@ if (typeof resolveHudLeaderGroupId58 === "function") {
 
 
 // ============================================================================
-// v=ist91 DETERMINISTIC CROSS-DEVICE `KURTULDU` SYNC (HP === LAPTOP === TV BRO)
+// v=ist93 DETERMINISTIC CROSS-DEVICE `KURTULDU` SYNC (HP === LAPTOP === TV BRO)
 // 1) Derives today's freed students directly from attendance logs (`tvLogs` / `tvHzLogs`):
 //    Any student who entered today with an active >=2 consecutive `Vermedi` streak,
 //    gave `Verdi` today, and now has <3 weekly `Vermedi` (out of RedZone) is ALWAYS
@@ -12518,7 +12501,7 @@ getTvConfigSig54 = function () {
 
 
 // ============================================================================
-// v=ist91 ZERO-RELOAD LIVE MEDIA, PHOTO, GALLERY, HADIS & ROSTER WATCHER
+// v=ist93 ZERO-RELOAD LIVE MEDIA, PHOTO, GALLERY, HADIS & ROSTER WATCHER
 // Piggybacks on the existing 6-second 4KB poller (0 extra timers, 0 GPU load!)
 // ============================================================================
 let _tvInitialPhotoSyncDone83 = false;
@@ -12641,7 +12624,7 @@ applyLightTvConfigRow80 = function (row) {
   }
 };
 
-// v=ist91 FIX: Preserve server `rawTheme` separately from runtime Auto-Theme (`tvConfig.theme`)
+// v=ist93 FIX: Preserve server `rawTheme` separately from runtime Auto-Theme (`tvConfig.theme`)
 // so the 1-second clock resolver NEVER causes a false config-signature mismatch on the 6-second poller!
 DEFAULT_TV_CONFIG.rawTheme = DEFAULT_TV_CONFIG.theme;
 
@@ -12696,7 +12679,7 @@ getTvConfigSig54 = function () {
 
 
 // ============================================================================
-// v=ist91 HAFTA SONU GALA MASTER UPGRADE:
+// v=ist93 HAFTA SONU GALA MASTER UPGRADE:
 // 1) All 8 reliability fixes across HP, Laptop & TV Bro (Babak 0-5 + Audio + Video >5m + Ders Priority)
 // 2) Revisi 1: Dynamic 3-Column Broadcast Championship Scoreboard for Babak 1
 // 3) Revisi 2: Deluxe Nominee Plaques (with Hoca Portraits) + Live Scanner HUD + Decelerating Roulette
@@ -13214,7 +13197,7 @@ showCurrentSlide = function (resetSub = true, useStinger = true) {
 
 
 // ============================================================================
-// v=ist91 SABAHIN İLKLERİ • EN HIZLI İLK 5 (POST-MORNING ROTATION + 2s GPU FLIP)
+// v=ist93 SABAHIN İLKLERİ • EN HIZLI İLK 5 (POST-MORNING ROTATION + 2s GPU FLIP)
 // 1) Appears in regular slide rotation IMMEDIATELY AFTER `morning` once the
 //    Sabahın İlkleri window has ended AND >= 5 students have given `Verdi` today!
 // 2) Ordered #1 -> #5 left-to-right with Gold/Crown (#1), Silver (#2), Bronze (#3)
@@ -13482,7 +13465,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist91 MASTER BILINGUAL TV ENGINE (ALTERNATING ENGLISH <-> BANGLA • ZERO TURKISH)
+// v=ist93 MASTER BILINGUAL TV ENGINE (ALTERNATING ENGLISH <-> BANGLA • ZERO TURKISH)
 // + SUB-SECOND REMOTE HP -> TV WEBSOCKET BROADCAST RECEIVER + ANTI-DROP POLLER
 // - Alternates 100% English <-> 100% Bangla per full tour (and every 45s in
 //   locked single-screen modes: Morning Live, Class in Session, Holiday, Prayer, Sleep).
@@ -13690,8 +13673,8 @@ function syncStaticTvShellLang87(force = false) {
       : `JHENAIDAH FARUKIYE <span>• LIVE TRACKING BOARD</span>`;
   }
   setTextIfChanged73("tvSubMeta", bn
-    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist91"
-    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist91");
+    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist93"
+    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist93");
   setTextIfChanged73("tvGuestWelcomeBadge", bn
     ? "🎓 আমাদের মাদ্রাসায় স্বাগতম"
     : "🎓 Welcome to Our Madrasah");
@@ -13966,7 +13949,7 @@ updateIst50OverlaysAndModes = function () {
       const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
         ? (bn ? "রিমোট লক" : "Remote Active")
         : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist91 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
+      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist93 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
     }
   }
 
@@ -15976,27 +15959,28 @@ async function applyFastRemotePacket87(packet) {
   }
 
   // Immediately update Sleep / Namaz / Notice / Guest overlays!
+  const prevLang93 = document.body.getAttribute("data-tv-lang") || "";
   tvConfigSig54 = getTvConfigSig54();
   invalidateTvAnalyticsCache75();
+  const seqBeforeOv93 = window._tvRenderSeq93 || 0;
   updateIst50OverlaysAndModes();
+  const ovTriggeredRender93 = (window._tvRenderSeq93 || 0) !== seqBeforeOv93;
 
   if (!tvUnlocked || !window._tvCoreDataLoaded80) return;
   if (!isTvScreenSuspended79()) {
     updateHeaderClockAndTicker(computeAllTvAnalytics());
-    const curKey = tvSlides[tvSlideIdx] || "";
-    const wantHs = isHaftaSonuActiveNow74(getBdtNow());
-    const wantDers = !wantHs && isDersActiveNow58(getBdtNow());
-    if (wantHs && !curKey.startsWith("hs_")) {
-      _tvHsDidCountdown75 = false;
-      tvSlideIdx = 0; showCurrentSlide(true, false);
-    } else if (!wantHs && curKey.startsWith("hs_")) {
-      tvSlideIdx = 0; showCurrentSlide(true, false);
-    } else if (wantDers && curKey !== "ders_active") {
-      tvSlideIdx = 0; showCurrentSlide(true, false);
-    } else if (!wantDers && curKey === "ders_active") {
-      tvSlideIdx = 0; showCurrentSlide(true, false);
-    } else {
-      showCurrentSlide(false, false);
+    if (!ovTriggeredRender93) {
+      const forceImmediate93 = Boolean(
+        ("tv_lang_mode" in dm && (document.body.getAttribute("data-tv-lang") || "") !== prevLang93) ||
+        ("ders_theme" in dm) ||
+        ("vocab_concept" in dm) ||
+        ("video_bonus_cfg" in dm) ||
+        ("special_video_patch" in dm) ||
+        ("hs_config" in dm) ||
+        ("guest_mode" in dm)
+      );
+      if (typeof syncSlideOnConfigChange93 === "function") syncSlideOnConfigChange93(forceImmediate93);
+      else showCurrentSlide(false, false);
     }
   }
 }
@@ -16097,22 +16081,22 @@ pollTvConfigFast78 = async function () {
   } finally {
     if (_fastCfgNeedsRepoll87) {
       _fastCfgNeedsRepoll87 = false;
-      setTimeout(() => { void pollTvConfigFast78(); }, 120);
+      setTimeout(() => { void pollTvConfigFast78(); }, 1500);
     }
   }
 };
 
-// Faster 4s fallback heartbeat in case madrasah router momentarily drops WebSockets
+// [ist93] Single clean 10s fallback heartbeat (WS + REST Broadcast handles instant <1s commands)
 setInterval(() => {
   if (!IS_DEMO_MODE) void pollTvConfigFast78();
-}, 4000);
+}, 10000);
 
 // Initialize static shell language immediately
 syncStaticTvShellLang87(true);
 
 
 // ============================================================================
-// v=ist78 / ist91 DEEP-AUDIT BILINGUAL & REMOTE ANTI-DOUBLE-JUMP PATCHES (TV):
+// v=ist78 / ist93 DEEP-AUDIT BILINGUAL & REMOTE ANTI-DOUBLE-JUMP PATCHES (TV):
 // - Fix #1A: `getActiveHsLang74()` honors `tvConfig.tvLangMode` (`en` / `bn` / `auto`)
 // - Fix #1B: Hafta Sonu English dictionary removes Turkish `HAFIZLIK / HAZIRLIK` terms
 // - Fix #1C: Hafta Sonu Babak 3 `juzLbl` & `weekMilestones` localized to EN / BN
@@ -16242,7 +16226,7 @@ applyFastRemotePacket87 = async function (packet) {
 
 
 // ============================================================================
-// v=ist81 / ist91 MASTER TV ENGINE UPGRADE:
+// v=ist81 / ist93 MASTER TV ENGINE UPGRADE:
 // 1) Sabahın İlkleri (`morning`, `morning_top5`, Fastest Group, Morning Flashes)
 //    strictly exclusive to `Hafızlık` & `Hafızlık B` (excludes `Hazırlık`, while
 //    preserving 30-Day `En Uzun Seri` streaks across all students)
@@ -17010,3 +16994,825 @@ applyLightTvConfigRow80 = function (row) {
     }
   }
 };
+
+
+
+
+// ============================================================================
+// v=ist83 / ist93 MASTER STABILITY, AUDIO, PRE-HS ANNOUNCEMENT & HS->TATİL ENGINE
+// (INCLUDES ALL 7 DEEP-AUDIT EDGE-CASE & ANTI-STUCK FIXES):
+// 1) Page-Aware (`key::subPage`) Slide Timer Preservation & Single Unified Watchdog
+//    (Multi-page slides NEVER get truncated to 2.5s or prematurely cut by Watchdog!)
+// 2) Clean `"pre_hs_announce"` Key (Zero `.startsWith("hs_")` collision, 45s EN<->BN works!)
+// 3) Zero-Stinger In-Place Refresh during Final 10-Min Lock (`13:50–13:59`)
+// 4) Saturday Schedule Harmony (`14:30–15:15` default Saturday class suppressed during
+//    Pre-HS Lock, 14:00–15:00 Hafta Sonu, and 15:00+ Post-HS Slide Tatil!)
+// 5) Active Video & Choreography Protection (Background polls NEVER restart active
+//    videos, Hafta Sonu acts, Morning Top 5 flips, or Vocab Quiz mid-play!)
+// 6) Stinger Timer Deduplication + Tracked Video Unmute Timers + Single Watchdog
+// 7) Complete Background Timer Freeze during Namaz & Night Sleep Overlays
+// ============================================================================
+
+window._tvRenderSeq93 = 0;
+let tvDemoForcePreHs93 = false;
+
+// --- 1. HAFTA SONU `endTime` (`14:00 – 15:00`) & AUTO SLIDE TATİL AFTER END TIME ---
+DEFAULT_TV_CONFIG.hsConfig.endTime = "15:00";
+
+const _origNormCfg93 = normalizeTvConfig;
+normalizeTvConfig = function (raw) {
+  const out = _origNormCfg93(raw);
+  const c = raw || {};
+  const en = (c.enabled_slides && typeof c.enabled_slides === "object") ? c.enabled_slides : {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  const hc = (meta.hs_config && typeof meta.hs_config === "object") ? meta.hs_config : {};
+  if (!out.hsConfig || typeof out.hsConfig !== "object") out.hsConfig = { ...DEFAULT_TV_CONFIG.hsConfig };
+  out.hsConfig.endTime = /^\d{1,2}:\d{2}$/.test(String(hc.endTime || "").trim())
+    ? String(hc.endTime).trim()
+    : "15:00";
+  return out;
+};
+
+function getHsWindowSecs93() {
+  const hc = (tvConfig && tvConfig.hsConfig) || DEFAULT_TV_CONFIG.hsConfig;
+  const startStr = /^\d{1,2}:\d{2}$/.test(String(hc.startTime || "").trim()) ? String(hc.startTime).trim() : "14:00";
+  const endStr = /^\d{1,2}:\d{2}$/.test(String(hc.endTime || "").trim()) ? String(hc.endTime).trim() : "15:00";
+  let startSec = parseHhMmToSec(startStr);
+  let endSec = parseHhMmToSec(endStr);
+  if (endSec <= startSec) endSec = Math.min(86340, startSec + 3600);
+  return { startStr, endStr, startSec, endSec, hc };
+}
+
+function isHsPreviewActiveNow93() {
+  if (tvDemoForceHaftaSonu74) return true;
+  const hc = (tvConfig && tvConfig.hsConfig) || DEFAULT_TV_CONFIG.hsConfig;
+  return Boolean(hc.previewUntil && Date.now() < Number(hc.previewUntil));
+}
+
+// Hafta Sonu runs strictly during `[startTime, endTime)` on Saturday (default 14:00–15:00), or during Preview/Demo!
+isHaftaSonuActiveNow74 = function (bdt) {
+  if (tvDemoForceHaftaSonu74) return true;
+  if (IS_DEMO_MODE) return false;
+  const { startSec, endSec, hc } = getHsWindowSecs93();
+  if (hc.previewUntil && Date.now() < Number(hc.previewUntil)) return true;
+  if (hc.enabled === false) return false;
+  if (bdt.dow !== 6) return false;
+  return bdt.secs >= startSec && bdt.secs < endSec;
+};
+
+// Saturday evening follows the normal configured Sleep schedule (e.g. 21:45–04:45)
+isSleepWindowNow50 = function (bdt) {
+  if (tvDemoForceHaftaSonu74 || tvDemoForcePreHs93) return false;
+  return _origIsSleep74(bdt);
+};
+
+// Reset `_tvHsDidCountdown75 = false` whenever Hafta Sonu starts at 14:00:00 so Babak 0 ALWAYS plays!
+const _origCheckHsTransition93 = isHaftaSonuActiveNow74;
+let _lastKnownHsState93 = null;
+function syncHsEntryCountdownFlag93(bdt) {
+  const active = _origCheckHsTransition93(bdt);
+  if (_lastKnownHsState93 === false && active === true) {
+    _tvHsDidCountdown75 = false;
+  }
+  _lastKnownHsState93 = active;
+  return active;
+}
+
+// Pre-Hafta Sonu Countdown Announcement (`pre_hs_announce`, Pola A: 60 min before start -> 10 min final lock!)
+function getHsPreAnnounceState93(bdt) {
+  const { startStr, endStr, startSec, hc } = getHsWindowSecs93();
+  if (tvDemoForcePreHs93) {
+    return { active: true, isLocked: false, remSec: 1845, pct: 49, startStr, endStr, startSec };
+  }
+  if (IS_DEMO_MODE || hc.enabled === false || bdt.dow !== 6) {
+    return { active: false, isLocked: false, remSec: 0, pct: 0, startStr, endStr, startSec };
+  }
+  if (hc.previewUntil && Date.now() < Number(hc.previewUntil)) {
+    return { active: false, isLocked: false, remSec: 0, pct: 0, startStr, endStr, startSec };
+  }
+  const preStartSec = Math.max(0, startSec - 3600); // 1 hour before start (e.g. 13:00 for 14:00)
+  if (bdt.secs >= preStartSec && bdt.secs < startSec) {
+    const remSec = Math.max(0, startSec - bdt.secs);
+    const totalPre = Math.max(60, startSec - preStartSec);
+    const pct = Math.max(2, Math.min(100, Math.round(((totalPre - remSec) / totalPre) * 100)));
+    return {
+      active: true,
+      isLocked: remSec <= 600, // Final 10 minutes (e.g. 13:50–13:59) -> full-screen lock!
+      remSec,
+      pct,
+      startStr,
+      endStr,
+      startSec
+    };
+  }
+  return { active: false, isLocked: false, remSec: 0, pct: 0, startStr, endStr, startSec };
+}
+
+// Localize multi-day Holiday countdown cleanly into EN / BN (`1 Day HH:MM:SS` / `১ দিন HH:MM:SS`)
+fmtHolidayCountdown62 = function (sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const days = Math.floor(s / 86400);
+  const rem = s % 86400;
+  const hhmmss = fmtSec(rem);
+  if (days <= 0) return hhmmss;
+  const bn = isBn87();
+  return bn ? `${days} দিন ${hhmmss}` : `${days} ${days === 1 ? "Day" : "Days"} ${hhmmss}`;
+};
+
+// Saturday after Hafta Sonu `endTime` (default `15:00`) automatically transitions to Slide Tatil!
+const _origGetHolInfo93 = getActiveHolidayInfo62;
+getActiveHolidayInfo62 = function (bdt) {
+  const base = _origGetHolInfo93(bdt);
+  if (tvDemoForcePreHs93 || tvDemoForceHaftaSonu74) {
+    return { ...base, active: false };
+  }
+  const { endSec, hc } = getHsWindowSecs93();
+  const ov = tvConfig.holidayOverride;
+  const forcedOff = Boolean(ov && ov.mode === "force_off" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)));
+  const isSatPostHs = !IS_DEMO_MODE
+    && bdt.dow === 6
+    && hc.enabled !== false
+    && bdt.secs >= endSec
+    && !isHsPreviewActiveNow93()
+    && !forcedOff
+    && tvConfig.holidayScreenEnabled !== false;
+
+  if (!isSatPostHs) {
+    return base;
+  }
+
+  const bn = isBn87();
+  const dArr = bn ? DAYS_BN_87 : DAYS_EN_87;
+  const mArr = bn ? MONTHS_BN_87 : MONTHS_EN_87;
+
+  let daysAhead = 1;
+  let nextISO = addDaysISO(bdt.iso, 1);
+  while (daysAhead < 14 && isFullDayOffDate62(nextISO)) {
+    daysAhead++;
+    nextISO = addDaysISO(bdt.iso, daysAhead);
+  }
+  const nextDt = parseISO(nextISO);
+  const nextDayName = dArr[nextDt.getUTCDay()] || dArr[1];
+  const nextDateLabel = `${nextDt.getUTCDate()} ${mArr[nextDt.getUTCMonth()]} ${nextDt.getUTCFullYear()}`;
+  const remSec = Math.max(0, daysAhead * 86400 - bdt.secs);
+  const totalSpan = Math.max(3600, daysAhead * 86400 - endSec);
+  const pct = Math.max(2, Math.min(100, Math.round(((bdt.secs - endSec) / totalSpan) * 100)));
+
+  return {
+    ...base,
+    active: true,
+    isSunday: false,
+    isSatPostHs: true,
+    title: bn ? "সাপ্তাহিক ছুটি • বিশ্রামের সময়" : "WEEKEND • HOLIDAY TIME",
+    subtitle: bn ? "সাপ্তাহিক ফাইনাল সম্পন্ন • ছুটির সময় চলছে" : "WEEKEND FINALE COMPLETED • HOLIDAY IN PROGRESS",
+    nextLine: bn ? `পরবর্তী দরস শুরু: ${nextDayName}` : `Classes Resume on ${nextDayName}`,
+    countdownText: fmtHolidayCountdown62(remSec),
+    pct,
+    footNote: bn
+      ? `শুভ সাপ্তাহিক ছুটি • আগামী ${nextDayName} (${nextDateLabel}) রাত ০০:০০ থেকে পুনরায় লাইভ দরস ট্র্যাকিং শুরু হবে।`
+      : `Blessed Weekend • Live class tracking will refresh on ${nextDayName} (${nextDateLabel}) at 00:00.`
+  };
+};
+
+
+// --- 2. FIX #4: SATURDAY AFTERNOON SCHEDULE HARMONY (NO `14:30–15:15` DERS CLASH!) ---
+const _origComputeDersSched93 = computeDersScheduleState58;
+computeDersScheduleState58 = function (bdt) {
+  const res = _origComputeDersSched93(bdt);
+  if (!IS_DEMO_MODE && bdt && bdt.dow === 6) {
+    const { startSec, hc } = getHsWindowSecs93();
+    const lockStartSec = Math.max(0, startSec - 600); // From 13:50 onwards on Saturday
+    if (hc.enabled !== false && bdt.secs >= lockStartSec) {
+      return { isWeekend: true, allSlots: [], activeSlot: null, nextSlot: null };
+    }
+  }
+  return res;
+};
+
+const _origIsDersActive93 = isDersActiveNow58;
+isDersActiveNow58 = function (bdt) {
+  if (tvDemoForceDers58) return true;
+  if (tvDemoForcePreHs93 || tvDemoForceHaftaSonu74 || tvDemoForceHoliday62) return false;
+  if (IS_DEMO_MODE) return false;
+
+  // Explicit manual Force-On from Remote HP still works if Admin intentionally opens Ders Screen
+  const ov = tvConfig.dersOverride;
+  if (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt))) {
+    return true;
+  }
+
+  // Never interrupt Holiday/Tatil, active Hafta Sonu Gala, or Final 10-min Pre-HS Lock!
+  if (getActiveHolidayInfo62(bdt).active) return false;
+  if (isHaftaSonuActiveNow74(bdt)) return false;
+  const ps = getHsPreAnnounceState93(bdt);
+  if (ps.active && ps.isLocked) return false;
+
+  return _origIsDersActive93(bdt);
+};
+
+// Keep top Program Strip informative & accurate during Saturday Pre-HS, Hafta Sonu, and Post-HS Tatil
+const _origUpdateStrip93 = updateProgramAndNamazStrip;
+updateProgramAndNamazStrip = function () {
+  _origUpdateStrip93();
+  const bdt = getBdtNow();
+  if (!IS_DEMO_MODE && bdt.dow === 6) {
+    const bn = isBn87();
+    const { startStr, endStr, hc } = getHsWindowSecs93();
+    if (hc.enabled !== false) {
+      const ps = getHsPreAnnounceState93(bdt);
+      if (ps.active) {
+        setTextIfChanged73("tvDersText", bn
+          ? `সাপ্তাহিক মহা-ফাইনাল শুরু হবে ${startStr} ঘটিকায় • বাকি ${fmtSec(ps.remSec)}`
+          : `WEEKEND GRAND FINALE AT ${startStr} • Starts in ${fmtSec(ps.remSec)}`);
+      } else if (isHaftaSonuActiveNow74(bdt)) {
+        setTextIfChanged73("tvDersText", bn
+          ? `সাপ্তাহিক মহা-ফাইনাল চলছে (${startStr} – ${endStr})`
+          : `WEEKEND GRAND FINALE LIVE (${startStr} – ${endStr})`);
+      } else if (getActiveHolidayInfo62(bdt).active) {
+        setTextIfChanged73("tvDersText", bn
+          ? "সাপ্তাহিক ছুটি চলছে • সোমবার দরস শুরু হবে"
+          : "WEEKEND HOLIDAY • Classes Resume on Monday");
+      }
+    }
+  }
+};
+
+
+// --- 3. FIX #2 & #3: `"pre_hs_announce"` RENDERER, IN-PLACE LOCK & POLA A ROUTING ---
+function fmtSplitHhMmSs93(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return {
+    hh: String(Math.floor(s / 3600)).padStart(2, "0"),
+    mm: String(Math.floor((s % 3600) / 60)).padStart(2, "0"),
+    ss: String(s % 60).padStart(2, "0")
+  };
+}
+
+function renderHsPreAnnounceSlide93(an) {
+  const bdt = (an && an.bdt) || getBdtNow();
+  const ps = getHsPreAnnounceState93(bdt);
+  const lang = getActiveTvLang87();
+  const bn = lang === "bn";
+  const hc = (tvConfig && tvConfig.hsConfig) || DEFAULT_TV_CONFIG.hsConfig;
+  const hasFinaleVideo = Boolean(hc.videoEnabled && String(hc.videoUrl || "").trim());
+  const parts = fmtSplitHhMmSs93(ps.remSec);
+
+  const kickerTxt = ps.isLocked
+    ? (bn ? "🔔 শেষ ১০ মিনিট • টিভির সামনে একত্রিত হোন!" : "🔔 FINAL 10 MINUTES • PLEASE GATHER IN FRONT OF THE TV!")
+    : (bn ? `📣 বিশেষ ঘোষণা • আজ বিকাল ${ps.startStr} ঘটিকায়` : `📣 SPECIAL ANNOUNCEMENT • TODAY AT ${ps.startStr}`);
+
+  const titleTxt = bn
+    ? "সাপ্তাহিক মহা-ফাইনাল বিশেষ পর্ব"
+    : "WEEKEND GRAND FINALE • SPECIAL BROADCAST";
+
+  const subTxt = ps.isLocked
+    ? (bn
+        ? "আর মাত্র কয়েক মিনিট বাকি! সকল ছাত্রকে নীরবে টিভির সামনে উপস্থিত হওয়ার আহ্বান জানানো হচ্ছে।"
+        : "Just moments away! All students are invited to gather quietly in front of the TV.")
+    : (bn
+        ? `বিকাল ${ps.startStr} – ${ps.endStr} ঘটিকায় সপ্তাহের চূড়ান্ত ফলাফল, চ্যাম্পিয়ন গ্রুপ ও সেরা তারকাদের নাম ঘোষণা হবে!`
+        : `At ${ps.startStr} – ${ps.endStr}, this week's champion group, 100% zero-miss heroes, and full weekly results will be revealed!`);
+
+  const agendaPills = [
+    `<span class="hs92-agenda-pill is-gold">🏆 ${bn ? "সপ্তাহের চ্যাম্পিয়ন গ্রুপ" : "Weekly Champion Group"}</span>`,
+    `<span class="hs92-agenda-pill">🌟 ${bn ? "১০০% শতভাগ সফল তারকা" : "100% Zero-Miss Heroes"}</span>`
+  ];
+  if (!tvConfig.guestMode) {
+    agendaPills.push(`<span class="hs92-agenda-pill">🌧️ ${bn ? "সাপ্তাহিক মুহাসাবা" : "Weekly Muhasabah"}</span>`);
+  }
+  if (hasFinaleVideo) {
+    agendaPills.push(`<span class="hs92-agenda-pill is-gold">🎬 ${bn ? "সাপ্তাহিক ফাইনাল বিশেষ ভিডিও" : "Grand Finale Video"}</span>`);
+  }
+
+  const stateSig = `${lang}|${ps.isLocked ? 1 : 0}|${tvConfig.guestMode ? 1 : 0}|${hasFinaleVideo ? 1 : 0}|${ps.startStr}|${ps.endStr}`;
+
+  return {
+    totalPages: 1,
+    durMs: ps.isLocked ? 20000 : Math.max((tvConfig.slideSec || 16) * 1000, 16000),
+    slideMode: "hafta_sonu",
+    confetti: false,
+    redzone: false,
+    stinger: bn ? "📣 সাপ্তাহিক ফাইনাল ঘোষণা" : "📣 WEEKEND FINALE COMING SOON",
+    html: `<div class="tv-slide-wrap">
+      <div id="tvHsPreStageRoot92" class="hs92-pre-stage" data-prehs-sig="${esc(stateSig)}">
+        <div id="tvHsPreCard92" class="hs92-pre-card ${ps.isLocked ? "is-final10" : ""}">
+          <div class="hs92-pre-top">
+            <div id="tvHsPreKicker92" class="hs92-pre-kicker">${esc(kickerTxt)}</div>
+            <div class="hs92-pre-title">${esc(titleTxt)}</div>
+            <div id="tvHsPreSub92" class="hs92-pre-sub">${esc(subTxt)}</div>
+          </div>
+
+          <div class="hs92-pre-cd-shell">
+            <div class="hs92-pre-cd-boxes">
+              <div class="hs92-cd-unit">
+                <span id="hs92CdHh" class="hs92-cd-num">${parts.hh}</span>
+                <span class="hs92-cd-lbl">${bn ? "ঘণ্টা" : "HOURS"}</span>
+              </div>
+              <span class="hs92-cd-colon">:</span>
+              <div class="hs92-cd-unit">
+                <span id="hs92CdMm" class="hs92-cd-num">${parts.mm}</span>
+                <span class="hs92-cd-lbl">${bn ? "মিনিট" : "MINUTES"}</span>
+              </div>
+              <span class="hs92-cd-colon">:</span>
+              <div class="hs92-cd-unit">
+                <span id="hs92CdSs" class="hs92-cd-num">${parts.ss}</span>
+                <span class="hs92-cd-lbl">${bn ? "সেকেন্ড" : "SECONDS"}</span>
+              </div>
+            </div>
+            <div class="hs92-pre-prog-rail">
+              <div id="hs92PreProgFill" class="hs92-pre-prog-fill" style="transform:scaleX(${(ps.pct / 100).toFixed(3)});"></div>
+            </div>
+          </div>
+
+          <div class="hs92-pre-agenda">
+            ${agendaPills.join("")}
+          </div>
+
+          <div class="hs92-pre-foot">
+            <span>✨ ${bn ? `বিকাল ${ps.startStr}-এর আগেই আজকের সবক সম্পন্ন করে সেরা তারকাদের তালিকায় স্থান করে নাও!` : `Complete your lesson before ${ps.startStr} to claim your spot among this week's heroes!`}</span>
+            <span class="hs92-pre-time-chip">⏰ ${esc(ps.startStr)} – ${esc(ps.endStr)}</span>
+          </div>
+        </div>
+      </div>
+    </div>`
+  };
+}
+
+function tickHsPreAnnounceInPlace93() {
+  if (!$("tvHsPreStageRoot92")) return;
+  const ps = getHsPreAnnounceState93(getBdtNow());
+  if (!ps.active) return;
+  const parts = fmtSplitHhMmSs93(ps.remSec);
+  setTextIfChanged73("hs92CdHh", parts.hh);
+  setTextIfChanged73("hs92CdMm", parts.mm);
+  setTextIfChanged73("hs92CdSs", parts.ss);
+  if ($("hs92PreProgFill")) {
+    $("hs92PreProgFill").style.transform = `scaleX(${(ps.pct / 100).toFixed(3)})`;
+  }
+}
+
+// Include locked `pre_hs_announce` in 45-second single-screen EN <-> BN auto-alternation!
+const _origSingleLocked93 = isSingleLockedModeNow87;
+isSingleLockedModeNow87 = function () {
+  if (_origSingleLocked93()) return true;
+  const k0 = (tvSlides && tvSlides[0]) || "";
+  if (tvSlides && tvSlides.length === 1 && k0 === "pre_hs_announce") return true;
+  return false;
+};
+
+// Wire `pre_hs_announce` (Pola A) + Preview-Over-Holiday priority into `buildActiveSlidesList` & `renderSlideHtml`
+const _origBuildSlides93 = buildActiveSlidesList;
+buildActiveSlidesList = function (an) {
+  if (isHsPreviewActiveNow93()) {
+    const seq = [];
+    const cdSec = Number(tvConfig.hsConfig?.countdownSec ?? 15);
+    if (cdSec > 0 && !_tvHsDidCountdown75) seq.push("hs_countdown");
+    seq.push("hs_score", "hs_groups", "hs_stars");
+    if (!tvConfig.guestMode) seq.push("hs_muhasabah");
+    const hc = tvConfig.hsConfig || DEFAULT_TV_CONFIG.hsConfig;
+    if (hc.videoEnabled && hc.videoUrl) seq.push("hs_video");
+    return seq;
+  }
+
+  const list = _origBuildSlides93(an);
+  if (!Array.isArray(list) || !list.length) return list;
+  const k0 = list[0] || "";
+  if (k0 === "holiday_day" || k0 === "ders_active" || String(k0).startsWith("hs_")) return list;
+  if (isMorningWindowNow50(an.bdt)) return list;
+
+  const ps = getHsPreAnnounceState93(an.bdt);
+  if (ps.active) {
+    if (ps.isLocked) return ["pre_hs_announce"];
+    if (!list.includes("pre_hs_announce")) {
+      list.splice(Math.min(1, list.length), 0, "pre_hs_announce");
+    }
+  }
+  return list;
+};
+
+const _origRenderSlide93 = renderSlideHtml;
+renderSlideHtml = function (key, an, subPage) {
+  if (key === "pre_hs_announce") return renderHsPreAnnounceSlide93(an);
+  return _origRenderSlide93(key, an, subPage);
+};
+
+// Demo Bar `📣 Ön Duyuru` toggle (`?demo=1`)
+if (IS_DEMO_MODE) {
+  $("demoPreHsBtn93")?.addEventListener("click", () => {
+    tvDemoForcePreHs93 = !tvDemoForcePreHs93;
+    if (tvDemoForcePreHs93) {
+      tvDemoForceHaftaSonu74 = false;
+      tvDemoForceDers58 = false;
+      tvDemoForceHoliday62 = false;
+      tvDemoForceMorning50 = false;
+      $("demoHaftaSonuBtn74")?.classList.remove("is-on");
+      $("demoDersBtn")?.classList.remove("is-on");
+      $("demoHolidayBtn")?.classList.remove("is-on");
+      $("demoMorningBtn")?.classList.remove("is-on");
+    }
+    $("demoPreHsBtn93")?.classList.toggle("is-on", tvDemoForcePreHs93);
+    if (tvDemoForcePreHs93) {
+      demoJumpToSlide51("pre_hs_announce");
+    } else {
+      tvSlideIdx = 0;
+      showCurrentSlide(true, true);
+    }
+  });
+  ["demoHaftaSonuBtn74", "demoDersBtn", "demoHolidayBtn", "demoMorningBtn", "demoMorningTop5Btn86"].forEach((btnId) => {
+    $(btnId)?.addEventListener("click", () => {
+      tvDemoForcePreHs93 = false;
+      $("demoPreHsBtn93")?.classList.remove("is-on");
+    }, true);
+  });
+}
+
+// Smooth transitions at 13:50 (Final 10-Min Lock), 14:00 (Babak 0 Countdown), and 15:00 (Slide Tatil)
+let _tvWasPreHsLock93 = null;
+const _origOverlays93 = updateIst50OverlaysAndModes;
+updateIst50OverlaysAndModes = function () {
+  const bdtPre = getBdtNow();
+  syncHsEntryCountdownFlag93(bdtPre);
+  _origOverlays93();
+  if (!tvUnlocked || isTvScreenSuspended79()) return;
+
+  const bdt = getBdtNow();
+  const ps = getHsPreAnnounceState93(bdt);
+  if (ps.active) tickHsPreAnnounceInPlace93();
+
+  const nowLocked = Boolean(ps.active && ps.isLocked);
+  if (_tvWasPreHsLock93 !== null && nowLocked !== _tvWasPreHsLock93) {
+    _tvWasPreHsLock93 = nowLocked;
+    if (nowLocked) {
+      playSoftChime50("gentle");
+      tvSlideIdx = 0;
+      showCurrentSlide(true, true);
+    } else if (!isHaftaSonuActiveNow74(bdt) && !getActiveHolidayInfo62(bdt).active) {
+      tvSlideIdx = 0;
+      showCurrentSlide(true, false);
+    }
+  } else if (_tvWasPreHsLock93 === null) {
+    _tvWasPreHsLock93 = nowLocked;
+  }
+};
+
+
+// --- 4. VIDEO AUDIO FIX (`hs_video` + TRACKED AUTOPLAY-BLOCKED UNMUTE TIMERS) ---
+let _tvAudioBlockedByBrowser93 = false;
+
+function showOrHideVideoUnmuteAlert92(show) {
+  _tvAudioBlockedByBrowser93 = Boolean(show);
+  const frame = document.querySelector(".tv-video-frame-52");
+  if (!frame) return;
+  let btn = $("tvVideoUnmuteAlert92");
+  if (!show) {
+    if (btn) btn.classList.add("hidden");
+    return;
+  }
+  const bn = isBn87();
+  const label = bn
+    ? "🔇 ব্রাউজার শব্দ আটকে দিয়েছে — শব্দ চালু করতে ক্লিক / OK চাপুন"
+    : "🔇 Sound Blocked by Browser — Click / Press OK to Unmute";
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.id = "tvVideoUnmuteAlert92";
+    btn.type = "button";
+    btn.className = "tv-vunmute92-btn";
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      unlockTvBrowserAudioNow93();
+    });
+    frame.appendChild(btn);
+  }
+  btn.textContent = label;
+  btn.classList.remove("hidden");
+}
+
+function unlockTvBrowserAudioNow93() {
+  try {
+    if (tvAudioCtx50 && tvAudioCtx50.state === "suspended") tvAudioCtx50.resume().catch(() => {});
+    if (typeof hsAudio75 !== "undefined" && hsAudio75.ctx && hsAudio75.ctx.state === "suspended") {
+      hsAudio75.ctx.resume().catch(() => {});
+    }
+  } catch (_) {}
+
+  const vid = $("tvSpecialVideoEl");
+  if (vid && shouldCurrentVideoOutputSound91()) {
+    vid.muted = false;
+    vid.volume = 1.0;
+    const p = vid.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        showOrHideVideoUnmuteAlert92(false);
+        updateVideoSoundPillDom91(false);
+      }).catch(() => {});
+    } else {
+      showOrHideVideoUnmuteAlert92(false);
+      updateVideoSoundPillDom91(false);
+    }
+  } else {
+    showOrHideVideoUnmuteAlert92(false);
+  }
+}
+
+["click", "pointerdown", "keydown"].forEach((evtName) => {
+  document.addEventListener(evtName, () => {
+    if (_tvAudioBlockedByBrowser93 || (tvAudioCtx50 && tvAudioCtx50.state === "suspended")) {
+      unlockTvBrowserAudioNow93();
+    }
+  }, { passive: true });
+});
+
+const _origAttachVid93 = attachCinemaVideoController52;
+attachCinemaVideoController52 = function () {
+  showOrHideVideoUnmuteAlert92(false);
+  const curKey = (tvSlides && tvSlides[tvSlideIdx]) || "";
+
+  if (curKey === "hs_video") {
+    clearTimeout(tvVideoFallbackTimer52);
+    clearVideoLockTimers91();
+    cancelAnimationFrame(tvProgressRaf);
+    if (window._tvProgIv75) { clearInterval(window._tvProgIv75); window._tvProgIv75 = null; }
+    const vid = $("tvSpecialVideoEl");
+    if (!vid) return;
+
+    _tvVideoRuntime91.phase = "normal_playing";
+    window._tvVideoHoldPause91 = false;
+    const wantHsSound = (tvConfig.soundChime !== false) && !Boolean(tvConfig.hsConfig && tvConfig.hsConfig.videoMuted);
+    vid.muted = !wantHsSound;
+    if (wantHsSound) vid.volume = 1.0;
+    updateVideoSoundPillDom91(vid.muted);
+
+    let advanced = false;
+    const advanceNext = () => {
+      if (advanced) return;
+      clearTimeout(tvVideoFallbackTimer52);
+      clearVideoLockTimers91();
+      if (tvPaused) return;
+      advanced = true;
+      const nextIdx = (tvSlideIdx + 1) % Math.max(1, tvSlides.length);
+      if (nextIdx === 0) tvTourCount++;
+      tvSlideIdx = nextIdx;
+      showCurrentSlide(true, true);
+    };
+
+    vid.addEventListener("timeupdate", () => {
+      const cur = vid.currentTime || 0;
+      const dur = vid.duration || 0;
+      const ratio = dur > 0 ? Math.max(0, Math.min(1, cur / dur)) : 0;
+      if ($("tvVideoProgFill")) $("tvVideoProgFill").style.width = `${(ratio * 100).toFixed(1)}%`;
+      if ($("tvProgressFill")) {
+        $("tvProgressFill").style.width = "100%";
+        $("tvProgressFill").style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
+      if (!vid.paused && !vid.ended) {
+        tvSlideStartMs = Date.now();
+        if (typeof _lastSlideHeartbeat73 !== "undefined") _lastSlideHeartbeat73 = Date.now();
+      }
+      const txt = `${fmtVideoMmSs52(cur)} / ${dur > 0 ? fmtVideoMmSs52(dur) : "--:--"}`;
+      if ($("tvVideoTimeLbl")) $("tvVideoTimeLbl").textContent = txt;
+    });
+    vid.addEventListener("ended", () => { setTimeout(advanceNext, 600); });
+    vid.addEventListener("error", () => {
+      if ($("tvVideoLivePill")) $("tvVideoLivePill").textContent = isBn87() ? "⚠️ ভিডিও লোড হয়নি" : "⚠️ Unable to load video";
+      tvVideoFallbackTimer52 = setTimeout(advanceNext, 4500);
+    });
+
+    const p = vid.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {
+        if (wantHsSound) showOrHideVideoUnmuteAlert92(true);
+        vid.muted = true;
+        updateVideoSoundPillDom91(true);
+        vid.play().catch(() => { tvVideoFallbackTimer52 = setTimeout(advanceNext, 8000); });
+      });
+    }
+    return;
+  }
+
+  _origAttachVid93();
+
+  // Fix #6: Store unmute checks inside `_tvVideoRuntime91.timers` so skipping slides clears them cleanly!
+  _tvVideoRuntime91.timers.push(setTimeout(() => {
+    const vid = $("tvSpecialVideoEl");
+    if (vid && shouldCurrentVideoOutputSound91() && vid.muted) {
+      showOrHideVideoUnmuteAlert92(true);
+    }
+  }, 550));
+  _tvVideoRuntime91.timers.push(setTimeout(() => {
+    const vid = $("tvSpecialVideoEl");
+    if (vid && shouldCurrentVideoOutputSound91() && vid.muted) {
+      showOrHideVideoUnmuteAlert92(true);
+    }
+  }, 5600));
+};
+
+
+// --- 5. FIX #7: COMPLETE BACKGROUND TIMER CLEANUP ON NAMAZ / SLEEP FREEZE ---
+const _origFreezeBg93 = freezeBackgroundBroadcast79;
+freezeBackgroundBroadcast79 = function () {
+  clearTimeout(_stingerMidTimer93); _stingerMidTimer93 = null;
+  clearTimeout(_stingerEndTimer93); _stingerEndTimer93 = null;
+  clearTimeout(tvVideoFallbackTimer52);
+  if (typeof clearVocabTimers63 === "function") clearVocabTimers63();
+  if (typeof clearMorningTop5Timers86 === "function") clearMorningTop5Timers86();
+  if (typeof clearFreedStageTimers55 === "function") clearFreedStageTimers55();
+  if (typeof tvMonthlyStarTimer56 !== "undefined") clearInterval(tvMonthlyStarTimer56);
+  showOrHideVideoUnmuteAlert92(false);
+  return _origFreezeBg93();
+};
+
+
+// --- 6. FIX #5: PROTECT ACTIVE VIDEOS & CHOREOGRAPHIES FROM MID-PLAY RESTART ---
+const PROTECTED_CHOREO_SLIDES_93 = new Set([
+  "video", "hs_video", "hs_countdown", "hs_score", "hs_groups", "hs_stars", "hs_muhasabah",
+  "morning_top5", "vocab_quiz"
+]);
+
+function safeBackgroundSlideSync93(reason = "") {
+  if (!tvUnlocked || isTvScreenSuspended79()) return;
+  const an = computeAllTvAnalytics();
+  const nextList = buildActiveSlidesList(an);
+  const curKey = (tvSlides && tvSlides[tvSlideIdx]) || "";
+
+  // If the current slide was removed by config change (e.g. Guest Mode hid redzone), advance cleanly!
+  if (curKey && !nextList.includes(curKey)) {
+    tvSlides = nextList;
+    tvSlideIdx = 0;
+    showCurrentSlide(true, false);
+    return;
+  }
+
+  if (curKey === "morning" && typeof patchMorningStageInPlace55 === "function" && $("tvMorningStageRoot")) {
+    patchMorningStageInPlace55(an);
+    return;
+  }
+
+  // Never restart an active video, Hafta Sonu roulette/countdown, Morning Top 5 flip, or Vocab Quiz mid-play!
+  if (PROTECTED_CHOREO_SLIDES_93.has(curKey)) {
+    tvSlides = nextList;
+    const newIdx = nextList.indexOf(curKey);
+    if (newIdx >= 0) tvSlideIdx = newIdx;
+    return;
+  }
+
+  showCurrentSlide(false, false);
+}
+
+function syncSlideOnConfigChange93(forceImmediate = false) {
+  if (!tvUnlocked || isTvScreenSuspended79()) return;
+  const bdt = getBdtNow();
+  const an = computeAllTvAnalytics();
+  const nextList = buildActiveSlidesList(an);
+  const curKey = (tvSlides && tvSlides[tvSlideIdx]) || "";
+
+  const wantHol = (nextList.length === 1 && nextList[0] === "holiday_day");
+  const wantHs = isHaftaSonuActiveNow74(bdt);
+  const wantPreLock = (nextList.length === 1 && nextList[0] === "pre_hs_announce");
+  const wantDers = (nextList.length === 1 && nextList[0] === "ders_active");
+
+  if (wantHol && curKey !== "holiday_day") {
+    tvSlideIdx = 0; showCurrentSlide(true, false); return;
+  }
+  if (!wantHol && curKey === "holiday_day") {
+    tvSlideIdx = 0; showCurrentSlide(true, false); return;
+  }
+  if (wantHs && !curKey.startsWith("hs_")) {
+    _tvHsDidCountdown75 = false;
+    tvSlideIdx = 0; showCurrentSlide(true, false); return;
+  }
+  if (!wantHs && curKey.startsWith("hs_")) {
+    tvSlideIdx = 0; showCurrentSlide(true, false); return;
+  }
+  if (wantPreLock && curKey !== "pre_hs_announce") {
+    tvSlideIdx = 0; showCurrentSlide(true, false); return;
+  }
+  if (!wantPreLock && curKey === "pre_hs_announce" && !nextList.includes("pre_hs_announce")) {
+    tvSlideIdx = 0; showCurrentSlide(true, false); return;
+  }
+  if (wantDers && curKey !== "ders_active") {
+    tvSlideIdx = 0; showCurrentSlide(true, false); return;
+  }
+  if (!wantDers && curKey === "ders_active") {
+    tvSlideIdx = 0; showCurrentSlide(true, false); return;
+  }
+
+  if (forceImmediate) {
+    showCurrentSlide(false, false);
+  } else {
+    safeBackgroundSlideSync93("cfg_poll");
+  }
+}
+
+
+// --- 7. FIX #1 & #3: ZERO-STINGER LOCK FOR `pre_hs_announce` + PAGE-AWARE (`key::subPage`) TIMER & WATCHDOG ---
+let _slideAnchorPageKey93 = "";
+let _slideAnchorStartMs93 = 0;
+
+const _origShowSlide93 = showCurrentSlide;
+showCurrentSlide = function (resetSub = true, useStinger = true) {
+  window._tvRenderSeq93 = (window._tvRenderSeq93 || 0) + 1;
+
+  // Fix #3: Zero-Stinger In-Place Refresh when locked on `"pre_hs_announce"` (13:50–13:59)!
+  if (!isTvScreenSuspended79()) {
+    const anCheck = computeAllTvAnalytics();
+    const nextList = buildActiveSlidesList(anCheck);
+    if (nextList.length === 1 && nextList[0] === "pre_hs_announce" && $("tvHsPreStageRoot92")) {
+      const hc = (tvConfig && tvConfig.hsConfig) || DEFAULT_TV_CONFIG.hsConfig;
+      const hasVid = Boolean(hc.videoEnabled && String(hc.videoUrl || "").trim());
+      const ps = getHsPreAnnounceState93(anCheck.bdt);
+      const wantSig = `${getActiveTvLang87()}|${ps.isLocked ? 1 : 0}|${tvConfig.guestMode ? 1 : 0}|${hasVid ? 1 : 0}|${ps.startStr}|${ps.endStr}`;
+      const curSig = $("tvHsPreStageRoot92").getAttribute("data-prehs-sig") || "";
+
+      if (curSig === wantSig) {
+        tvSlides = nextList;
+        tvSlideIdx = 0;
+        syncStaticTvShellLang87(false);
+        tickHsPreAnnounceInPlace93();
+        tvSlideStartMs = Date.now();
+        _slideAnchorPageKey93 = "pre_hs_announce::0";
+        _slideAnchorStartMs93 = Date.now();
+        clearTimeout(tvSlideTimer);
+        clearTimeout(tvSubPageTimer);
+        if (!tvPaused) tvSlideTimer = setTimeout(() => showCurrentSlide(false, false), 20000);
+        return;
+      }
+      // Language (45s EN <-> BN) or config changed while locked -> update cleanly WITHOUT stinger curtain!
+      useStinger = false;
+    }
+  }
+
+  const prevPageKey = _slideAnchorPageKey93;
+  const prevStart = _slideAnchorStartMs93;
+  const isBgSoftRefresh = (!resetSub && !useStinger);
+
+  const res = _origShowSlide93(resetSub, useStinger);
+  const newKey = (tvSlides && tvSlides[tvSlideIdx]) || "";
+  const newPageKey = `${newKey}::${tvSubPage}`;
+  const now = Date.now();
+
+  if (isBgSoftRefresh && newKey && newPageKey === prevPageKey && prevStart > 0) {
+    // Same slide AND same subPage: preserve original remaining time so background refreshes never cause stuck loops!
+    _slideAnchorStartMs93 = prevStart;
+    const isSingleLocked = (tvSlides && tvSlides.length === 1);
+    const isMediaOwned = (newKey === "video" || newKey === "hs_video" || newKey === "hs_countdown");
+    if (!tvPaused && !isSingleLocked && !isMediaOwned) {
+      const targetDur = tvCurrentDurationMs || ((tvConfig.slideSec || 16) * 1000);
+      const elapsed = now - prevStart;
+      const remMs = Math.max(2500, targetDur - elapsed);
+      const totPages = Number(window._tvLastRenderedTotalPages93) || 1;
+      const hasMoreSubPages = (totPages > 1 && (tvSubPage + 1) < totPages);
+      tvSlideStartMs = prevStart;
+      clearTimeout(tvSlideTimer);
+      clearTimeout(tvSubPageTimer);
+      if (hasMoreSubPages) {
+        tvSubPageTimer = setTimeout(() => {
+          tvSubPage++;
+          showCurrentSlide(false, false);
+        }, remMs);
+      } else {
+        tvSlideTimer = setTimeout(() => {
+          const nextIdx = (tvSlideIdx + 1) % Math.max(1, tvSlides.length);
+          if (nextIdx === 0) tvTourCount++;
+          tvSlideIdx = nextIdx;
+          showCurrentSlide(true, true);
+        }, remMs);
+      }
+    }
+  } else {
+    // Fresh slide OR fresh subPage (e.g. Page 1 -> Page 2): grant full duration!
+    _slideAnchorPageKey93 = newPageKey;
+    _slideAnchorStartMs93 = now;
+  }
+  return res;
+};
+
+// Unified Page-Aware Anti-Stuck Watchdog (every 5s):
+setInterval(() => {
+  if (!tvUnlocked || tvPaused || !window._tvCoreDataLoaded80) return;
+  if (typeof isTvScreenSuspended79 === "function" && isTvScreenSuspended79()) return;
+  if (!Array.isArray(tvSlides) || tvSlides.length <= 1) return;
+
+  const curKey = tvSlides[tvSlideIdx] || "";
+  if (curKey === "video" || curKey === "hs_video" || curKey === "hs_countdown" || curKey === "ders_active" || curKey === "holiday_day" || curKey === "pre_hs_announce") {
+    return;
+  }
+
+  const dur = tvCurrentDurationMs || ((tvConfig.slideSec || 16) * 1000);
+  const maxAllowedMs = Math.max(28000, dur + 12000);
+  if (_slideAnchorStartMs93 > 0 && (Date.now() - _slideAnchorStartMs93) > maxAllowedMs) {
+    const totPages = Number(window._tvLastRenderedTotalPages93) || 1;
+    if (totPages > 1 && (tvSubPage + 1) < totPages) {
+      tvSubPage++;
+      _slideAnchorPageKey93 = "";
+      _slideAnchorStartMs93 = Date.now();
+      showCurrentSlide(false, false);
+    } else {
+      const nextIdx = (tvSlideIdx + 1) % tvSlides.length;
+      if (nextIdx === 0) tvTourCount++;
+      tvSlideIdx = nextIdx;
+      _slideAnchorPageKey93 = "";
+      _slideAnchorStartMs93 = Date.now();
+      showCurrentSlide(true, false);
+    }
+  }
+}, 5000);

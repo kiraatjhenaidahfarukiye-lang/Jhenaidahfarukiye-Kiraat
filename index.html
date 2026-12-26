@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist84">
+  <link rel="stylesheet" href="style.css?v=ist86">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -730,7 +730,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist94</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist96</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -1419,47 +1419,77 @@
         <button id="backFromYoneticiPanelBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
 
-      <div id="yoneticiBentoHub" class="yon-bento-grid">
-        <button type="button" class="yon-bento-card" data-ybento="tv_look">
-          <span class="yon-bento-ico">📺</span>
-          <strong class="yon-bento-title">TV &amp; Görünüm</strong>
-          <span class="yon-bento-sub">HUD, 7 Tema, Gelişim &amp; Slayt</span>
-        </button>
-        <button type="button" class="yon-bento-card" data-ybento="tv_content">
-          <span class="yon-bento-ico">📜</span>
-          <strong class="yon-bento-title">Aylık İçerik</strong>
-          <span class="yon-bento-sub">PDF Hadis, 5 Kelime, Galeri</span>
-        </button>
-        <button type="button" class="yon-bento-card" data-ybento="groups_holiday">
-          <span class="yon-bento-ico">👥</span>
-          <strong class="yon-bento-title">Gruplar &amp; Tatil</strong>
-          <span class="yon-bento-sub">Grup ve Tatil Planı</span>
-        </button>
-        <button type="button" class="yon-bento-card" data-ybento="manevi_muf">
-          <span class="yon-bento-ico">🎙️</span>
-          <strong class="yon-bento-title">Manevi &amp; Müfredat</strong>
-          <span class="yon-bento-sub">Nöbet, Sohbet, Bildirim, Excel</span>
-        </button>
-        <button type="button" class="yon-bento-card" data-ybento="monthly_report">
-          <span class="yon-bento-ico">📊</span>
-          <strong class="yon-bento-title">Aylık Rapor &amp; Mading</strong>
-          <span class="yon-bento-sub">3 Aylık Karşılaştırma • PDF/Foto</span>
-        </button>
-        <button type="button" class="yon-bento-card" data-ybento="karne_cfg">
-          <span class="yon-bento-ico">📋</span>
-          <strong class="yon-bento-title">Karne &amp; Sınav Ayarı</strong>
-          <span class="yon-bento-sub">Google Sheets Bağlantısı &amp; Dönem</span>
-        </button>
-        <button type="button" class="yon-bento-card" data-ybento="security">
-          <span class="yon-bento-ico">🔐</span>
-          <strong class="yon-bento-title">Güvenlik &amp; PIN</strong>
-          <span class="yon-bento-sub">Giriş ve Yönetici PIN</span>
-        </button>
-        <button type="button" class="yon-bento-card" data-ybento="donem">
-          <span class="yon-bento-ico">🎓</span>
-          <strong class="yon-bento-title">Yeni Dönem</strong>
-          <span class="yon-bento-sub">Yedek, Excel ve Geçiş</span>
-        </button>
+      <div id="yoneticiBentoHub" class="yon-hub-95">
+        <div id="yonCatTabs95" class="yon-cat-tabs-95" role="tablist" aria-label="Yönetici Kategorileri">
+          <button type="button" class="yon-cat-tab-95 active" data-yoncat="app" role="tab">📱 Uygulama</button>
+          <button type="button" class="yon-cat-tab-95" data-yoncat="tv" role="tab">📺 Smart TV</button>
+          <button type="button" class="yon-cat-tab-95" data-yoncat="sys" role="tab">⚙️ Sistem</button>
+        </div>
+        <div id="yonCatHint95" class="yon-cat-hint-95">Uygulama içi gruplar, manevi program, bildirimler ve rapor ayarları</div>
+
+        <!-- KATEGORİ 1: UYGULAMA -->
+        <div class="yon-bento-grid yon-cat-pane-95" data-yoncat-pane="app">
+          <button type="button" class="yon-bento-card" data-ybento="groups_holiday">
+            <span class="yon-bento-ico">👥</span>
+            <strong class="yon-bento-title">Gruplar &amp; Tatil</strong>
+            <span class="yon-bento-sub">Grup listesi, hoca ve tatil planı</span>
+          </button>
+          <button type="button" class="yon-bento-card" data-ybento="manevi_muf">
+            <span class="yon-bento-ico">🎙️</span>
+            <strong class="yon-bento-title">Manevi &amp; Müfredat</strong>
+            <span class="yon-bento-sub">Nöbet, sohbet ve müfredat Excel</span>
+          </button>
+          <button type="button" class="yon-bento-card" data-ybento="notif_only">
+            <span class="yon-bento-ico">🔔</span>
+            <strong class="yon-bento-title">Bildirim Saatleri</strong>
+            <span class="yon-bento-sub">Push bildirim &amp; 20:00 otomatik yoklama</span>
+          </button>
+          <button type="button" class="yon-bento-card" data-ybento="reports_karne">
+            <span class="yon-bento-ico">📊</span>
+            <strong class="yon-bento-title">Rapor &amp; Karne</strong>
+            <span class="yon-bento-sub">3 Aylık Rapor, Mading &amp; Sheets Karne</span>
+          </button>
+        </div>
+
+        <!-- KATEGORİ 2: SMART TV -->
+        <div class="yon-bento-grid yon-cat-pane-95 hidden" data-yoncat-pane="tv">
+          <button type="button" class="yon-bento-card is-featured-95" data-ybento="tv_hafta_sonu">
+            <span class="yon-bento-ico is-gold-95">🏆</span>
+            <div style="min-width:0;flex:1;">
+              <strong class="yon-bento-title">Hafta Sonu &amp; 3 Video</strong>
+              <span class="yon-bento-sub">Cumartesi saat ayarı, bitiş ekranı, 3 zamanlı video, AI galeri &amp; 15 poster</span>
+            </div>
+          </button>
+          <button type="button" class="yon-bento-card" data-ybento="tv_content">
+            <span class="yon-bento-ico">🎬</span>
+            <strong class="yon-bento-title">Günlük Video &amp; İçerik</strong>
+            <span class="yon-bento-sub">Bonus kilitli video, Hadis, 5 Kelime, Galeri</span>
+          </button>
+          <button type="button" class="yon-bento-card" data-ybento="tv_time_link">
+            <span class="yon-bento-ico">⏰</span>
+            <strong class="yon-bento-title">TV Saatleri &amp; Link</strong>
+            <span class="yon-bento-sub">TV linki, Ders, Sabah, Namaz, Uyku, Hicri</span>
+          </button>
+          <button type="button" class="yon-bento-card" data-ybento="tv_look">
+            <span class="yon-bento-ico">🎨</span>
+            <strong class="yon-bento-title">Görünüm &amp; Slayt</strong>
+            <span class="yon-bento-sub">3D Tema, HUD, Yarış, Ticker &amp; Slayt sırası</span>
+          </button>
+        </div>
+
+        <!-- KATEGORİ 3: SİSTEM -->
+        <div class="yon-bento-grid yon-cat-pane-95 hidden" data-yoncat-pane="sys">
+          <button type="button" class="yon-bento-card" data-ybento="security">
+            <span class="yon-bento-ico">🔐</span>
+            <strong class="yon-bento-title">Güvenlik &amp; PIN</strong>
+            <span class="yon-bento-sub">Hoca girişi ve Yönetici PIN kodları</span>
+          </button>
+          <button type="button" class="yon-bento-card" data-ybento="donem">
+            <span class="yon-bento-ico">🎓</span>
+            <strong class="yon-bento-title">Yeni Dönem &amp; Yedek</strong>
+            <span class="yon-bento-sub">JSON yedek, Excel ve yeni dönem geçişi</span>
+          </button>
+        </div>
       </div>
 
       <div id="yoneticiSubHeadBar" class="yon-sub-bar hidden">
@@ -2253,25 +2283,25 @@
         </div>
 
 
-        <!-- HAFTA SONU (CUMARTESİ FİNALİ) + AI GALERİ & 15 DERS POSTERİ STÜDYOSU (v=ist94) -->
+        <!-- HAFTA SONU (CUMARTESİ FİNALİ) + AI GALERİ & 15 DERS POSTERİ STÜDYOSU (v=ist96) -->
         <div class="student-card import-card-box tv-sec-content tv-sub-hs_ai" style="margin-bottom:10px;">
           <div class="student-top">
-            <span class="student-name">🌟 Hafta Sonu AI Galeri &amp; 15 Ders Posteri</span>
+            <span class="student-name">🏆 Hafta Sonu Finali, 3 Zamanlı Video &amp; AI Stüdyo</span>
             <span id="hs74GlobalBadge" class="privacy-badge">☁️ tv-media</span>
           </div>
           <div class="privacy-mini-note" style="margin-bottom:9px;">
-            Cumartesi <strong>14:00 – Yatsı</strong> özel <strong>Hafta Sonu Finali</strong> (3 dil: TR/BN/EN) ve <strong>Ders Devam Ediyor</strong> gerçek santri posterleri buradan yönetilir. Fotoğraflar otomatik sıkıştırılıp <code>tv-media</code> bulutuna yüklenir.
+            Cumartesi <strong>Hafta Sonu Finali</strong> (EN ↔ BN), bitiş ekranı, <strong>3 zamanlı özel video</strong>, AI santri galerisi ve 15 ders posteri buradan yönetilir.
           </div>
 
           <div class="hs74-subtabs" role="tablist">
-            <button type="button" class="hs74-subtab active" data-hs74-tab="ai_st">🌟 AI Santri</button>
+            <button type="button" class="hs74-subtab active" data-hs74-tab="video_cfg">🎬 Saat &amp; 3 Video</button>
+            <button type="button" class="hs74-subtab" data-hs74-tab="ai_st">🌟 AI Santri</button>
             <button type="button" class="hs74-subtab" data-hs74-tab="hoca">👨‍🏫 Hoca Foto</button>
             <button type="button" class="hs74-subtab" data-hs74-tab="ders15">🕌 15 Poster</button>
-            <button type="button" class="hs74-subtab" data-hs74-tab="video_cfg">🎬 Video &amp; Ayar</button>
           </div>
 
-          <!-- TAB 1: AI SANTRİ (CARA 2: TOPLU YÜZ EŞLEŞTİRME + DURUM TAKİBİ) -->
-          <div id="hs74PaneAiSt" class="hs74-pane">
+          <!-- TAB 2: AI SANTRİ (CARA 2: TOPLU YÜZ EŞLEŞTİRME + DURUM TAKİBİ) -->
+          <div id="hs74PaneAiSt" class="hs74-pane hidden">
             <div id="hs74AiProgressBar" class="hs74-prog-strip">Heroik: 0/0 • Reflektif: 0/0</div>
 
             <div class="hs74-batch-box">
@@ -2339,24 +2369,33 @@
             <div id="hs74Ders15Grid" class="hs74-ders15-grid"></div>
           </div>
 
-          <!-- TAB 4: HAFTA SONU AYARI & ÖZEL HAFTA SONU VİDEOSU -->
-          <div id="hs74PaneVideoCfg" class="hs74-pane hidden">
+          <!-- TAB 1: HAFTA SONU SAATİ, BİTİŞ EKRANI & 3 ZAMANLI ÖZEL VİDEO -->
+          <div id="hs74PaneVideoCfg" class="hs74-pane">
             <label class="donem-chk-item" style="margin-bottom:8px;">
               <input type="checkbox" id="hs74EnabledChk" checked />
-              <span>🏆 <strong>Hafta Sonu Modunu Aktif Et</strong> (Cumartesi 14:00 – 15:00 • 1 saat önceden duyuru • Bitişte otomatik Tatil ekranı)</span>
+              <span>🏆 <strong>Hafta Sonu Modunu Aktif Et</strong> (1 saat önceden duyuru • Son 10 dk tam ekran video programı)</span>
             </label>
-            <div class="special-sched-row" style="margin-bottom:10px;">
+            <div class="special-sched-row" style="margin-bottom:8px;">
               <div>
                 <span class="field-lbl">⏰ Başlangıç Saati (Cumartesi)</span>
                 <input id="hs74StartTimeInp" type="time" value="14:00" style="width:100%;" />
               </div>
               <div>
-                <span class="field-lbl">🏁 Bitiş Saati (Sonrası Tatil)</span>
+                <span class="field-lbl">🏁 Bitiş Saati</span>
                 <input id="hs74EndTimeInp92" type="time" value="15:00" style="width:100%;" />
               </div>
             </div>
+
+            <div style="margin-bottom:9px;">
+              <span class="field-lbl">🔀 Bitiş Sonrası Ekranı (Hafta Sonu Bitince Ne Açılır?)</span>
+              <select id="hs95PostEndModeSel" style="width:100%;">
+                <option value="tatil" selected>🏖️ Tatil Ekranına Geç (Cumartesi bitişten Pazar gününe kadar Tatil)</option>
+                <option value="normal">📺 Normal Slaytlara Dön (Gece uykuya kadar normal slayt, Pazar 00:00 Tatil)</option>
+              </select>
+            </div>
+
             <div class="privacy-mini-note" style="margin-bottom:9px;">
-              📣 Başlangıçtan <strong>1 saat önce</strong> (ör. 13:00–13:49) normal akışta geri sayım duyuru slaytı döner; <strong>son 10 dakikada</strong> (13:50–13:59) tam ekran kilitlenir. Bitiş saatinde (ör. 15:00) otomatik <strong>Tatil ekranına</strong> geçer.
+              📣 Başlangıçtan <strong>1 saat önce</strong> normal akışta geri sayım duyurusu döner; <strong>son 10 dakikada</strong> tam ekran kilitlenir ve dolu olan videoların <strong>yayın saat listesi</strong> gösterilir.
             </div>
 
             <div class="special-sched-row" style="margin-bottom:10px;">
@@ -2380,35 +2419,94 @@
             </div>
 
             <div class="hs74-vid-box" style="margin-bottom:10px;">
+              <div style="font-size:0.86rem;font-weight:900;color:#0a2640;margin-bottom:6px;">🎬 Hafta Sonu 3 Zamanlı Özel Video (Babak 1–4 + Saatindeki Video)</div>
+              <label class="donem-chk-item" style="margin-bottom:6px;">
+                <input type="checkbox" id="hs74VideoEnabledChk" />
+                <span>▶️ Hafta Sonu boyunca zamanlı özel videoları oynat</span>
+              </label>
+              <label class="donem-chk-item" style="margin-bottom:8px;">
+                <input type="checkbox" id="hs74VideoMutedChk" />
+                <span>🔇 Hafta Sonu videolarını sessiz oynat</span>
+              </label>
+              <div class="privacy-mini-note" style="margin-bottom:9px;">
+                Babak 1–4 her turda döner; Babak 5'te <strong>o anki saat aralığına denk gelen video</strong> otomatik oynar. Boş bırakılan slot atlanır; yeni video yüklendiğinde eski bulut dosyası otomatik silinir.
+              </div>
+
+              <!-- VIDEO SLOT 1 -->
+              <div class="hs95-vslot-card">
+                <div class="hs95-vslot-head">
+                  <strong>🎞️ 1. Video Slotu</strong>
+                  <button id="hs74ClearVideoBtn" type="button" class="hadis-mini-btn">🗑️ Kaldır</button>
+                </div>
+                <div class="special-sched-row" style="margin-bottom:6px;">
+                  <div>
+                    <span class="field-lbl">Başlangıç</span>
+                    <input id="hs95Vid1StartInp" type="time" value="15:00" style="width:100%;" />
+                  </div>
+                  <div>
+                    <span class="field-lbl">Bitiş</span>
+                    <input id="hs95Vid1EndInp" type="time" value="15:30" style="width:100%;" />
+                  </div>
+                </div>
+                <input id="hs74VideoTitleInp" type="text" placeholder="🎬 1. Video Başlığı (ör. Haftalık Motivasyon)" style="width:100%;margin-bottom:5px;" />
+                <input id="hs74VideoFileInp" type="file" accept="video/mp4,video/webm,video/*" style="width:100%;margin-bottom:5px;" />
+                <input id="hs74VideoUrlInp" type="url" placeholder="https://.../video1.mp4" style="width:100%;" />
+                <div id="hs74VideoHint" class="privacy-mini-note" style="margin-top:3px;">1. slot (boşsa atlanır).</div>
+              </div>
+
+              <!-- VIDEO SLOT 2 -->
+              <div class="hs95-vslot-card">
+                <div class="hs95-vslot-head">
+                  <strong>🎞️ 2. Video Slotu</strong>
+                  <button id="hs95Vid2ClearBtn" type="button" class="hadis-mini-btn">🗑️ Kaldır</button>
+                </div>
+                <div class="special-sched-row" style="margin-bottom:6px;">
+                  <div>
+                    <span class="field-lbl">Başlangıç</span>
+                    <input id="hs95Vid2StartInp" type="time" value="15:30" style="width:100%;" />
+                  </div>
+                  <div>
+                    <span class="field-lbl">Bitiş</span>
+                    <input id="hs95Vid2EndInp" type="time" value="16:00" style="width:100%;" />
+                  </div>
+                </div>
+                <input id="hs95Vid2TitleInp" type="text" placeholder="🎬 2. Video Başlığı (ör. Medrese Etkinliği)" style="width:100%;margin-bottom:5px;" />
+                <input id="hs95Vid2FileInp" type="file" accept="video/mp4,video/webm,video/*" style="width:100%;margin-bottom:5px;" />
+                <input id="hs95Vid2UrlInp" type="url" placeholder="https://.../video2.mp4" style="width:100%;" />
+                <div id="hs95Vid2Hint" class="privacy-mini-note" style="margin-top:3px;">2. slot (boşsa atlanır).</div>
+              </div>
+
+              <!-- VIDEO SLOT 3 -->
+              <div class="hs95-vslot-card">
+                <div class="hs95-vslot-head">
+                  <strong>🎞️ 3. Video Slotu</strong>
+                  <button id="hs95Vid3ClearBtn" type="button" class="hadis-mini-btn">🗑️ Kaldır</button>
+                </div>
+                <div class="special-sched-row" style="margin-bottom:6px;">
+                  <div>
+                    <span class="field-lbl">Başlangıç</span>
+                    <input id="hs95Vid3StartInp" type="time" value="16:00" style="width:100%;" />
+                  </div>
+                  <div>
+                    <span class="field-lbl">Bitiş</span>
+                    <input id="hs95Vid3EndInp" type="time" value="16:15" style="width:100%;" />
+                  </div>
+                </div>
+                <input id="hs95Vid3TitleInp" type="text" placeholder="🎬 3. Video Başlığı (ör. Büyük Final Kapanış)" style="width:100%;margin-bottom:5px;" />
+                <input id="hs95Vid3FileInp" type="file" accept="video/mp4,video/webm,video/*" style="width:100%;margin-bottom:5px;" />
+                <input id="hs95Vid3UrlInp" type="url" placeholder="https://.../video3.mp4" style="width:100%;" />
+                <div id="hs95Vid3Hint" class="privacy-mini-note" style="margin-top:3px;">3. slot (boşsa atlanır).</div>
+              </div>
+
+              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;">
+                <button id="hs74SaveCfgBtn" type="button" class="btn btn-primary btn-sm" style="flex:1;">💾 Hafta Sonu &amp; 3 Video Ayarlarını Kaydet</button>
+              </div>
+            </div>
+
+            <div class="hs74-vid-box" style="margin-bottom:10px;">
               <div style="font-size:0.84rem;font-weight:900;color:#0a2640;margin-bottom:4px;">🎵 Babak Enstrüman / Ses MP3 (Opsiyonel)</div>
               <div class="privacy-mini-note" style="margin-bottom:7px;">Her babak için özel MP3 yükleyebilirsiniz (<code>tv-media/audio/</code>). Boş bırakılan babaklarda dahili sinema WebAudio enstrümanları otomatik çalar.</div>
               <div id="hs75AudioList" class="hs75-audio-list"></div>
-            </div>
-
-            <div class="hs74-vid-box">
-              <div style="font-size:0.84rem;font-weight:900;color:#0a2640;margin-bottom:6px;">🎬 Hafta Sonu Özel Kapanış Videosu (Slayt Sonu)</div>
-              <label class="donem-chk-item" style="margin-bottom:7px;">
-                <input type="checkbox" id="hs74VideoEnabledChk" />
-                <span>▶️ Hafta Sonu turunun sonunda özel video oynat</span>
-              </label>
-              <div style="margin-bottom:6px;">
-                <span class="field-lbl">Video Başlığı</span>
-                <input id="hs74VideoTitleInp" type="text" placeholder="🏆 Haftanın Büyük Finali • Özel Video" style="width:100%;" />
-              </div>
-              <div style="margin-bottom:6px;">
-                <span class="field-lbl">MP4 Yükle (tv-media/hafta-sonu) veya URL Yapıştır</span>
-                <input id="hs74VideoFileInp" type="file" accept="video/mp4,video/webm,video/*" style="width:100%;margin-bottom:5px;" />
-                <input id="hs74VideoUrlInp" type="url" placeholder="https://.../hafta_sonu.mp4" style="width:100%;" />
-                <div id="hs74VideoHint" class="privacy-mini-note" style="margin-top:3px;">Video bitince otomatik sonraki dil turuna (TR → BN → EN) geçer.</div>
-              </div>
-              <label class="donem-chk-item" style="margin-bottom:8px;">
-                <input type="checkbox" id="hs74VideoMutedChk" />
-                <span>🔇 Hafta Sonu videosunu sessiz oynat</span>
-              </label>
-              <div style="display:flex;gap:7px;flex-wrap:wrap;">
-                <button id="hs74SaveCfgBtn" type="button" class="btn btn-primary btn-sm" style="flex:1;">💾 Hafta Sonu Ayarlarını Kaydet</button>
-                <button id="hs74ClearVideoBtn" type="button" class="st-btn">🗑️ Videoyu Kaldır</button>
-              </div>
             </div>
 
             <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;">
@@ -2897,7 +2995,7 @@
         <button id="backFromSettingsBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
 
-      <!-- BİLDİRİM AYARLARI (v=ist77/ist94 • Bildirimler Çekmecesinden Ayrıldı & Varsayılan Tümü Açık) -->
+      <!-- BİLDİRİM AYARLARI (v=ist77/ist96 • Bildirimler Çekmecesinden Ayrıldı & Varsayılan Tümü Açık) -->
       <div id="settingsNotifCard87" class="notif87-settings-card">
         <div class="notif87-set-head">
           <div>
@@ -3072,8 +3170,8 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="karne-assets.js?v=ist94" defer></script>
-  <script src="app.js?v=ist94" defer></script>
+  <script src="karne-assets.js?v=ist96" defer></script>
+  <script src="app.js?v=ist96" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

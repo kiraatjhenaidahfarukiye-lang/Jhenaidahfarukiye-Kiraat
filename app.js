@@ -13770,7 +13770,7 @@ if ($("saveTvConfigBtn")) {
 //    + Otomatik Namaz (Hafta İçi: Medrese Programı | Hafta Sonu: Jhenaidah Genel Vakitleri)
 // 3) Yönetici -> TV Panosu: Auto-Tema, Slayt Sırası (↑/↓), Aylık 10 Türkçe Kelime Excel/CSV
 // ============================================================================
-const TV_DEFAULT_ORDER_45 = ["today", "morning", "weekly_arena", "monthly_recap", "race", "stars", "streak", "hijri", "hadis", "gallery", "vocab", "weekly", "redzone", "manevi", "video"];
+const TV_DEFAULT_ORDER_45 = ["today", "morning", "weekly_arena", "monthly_recap", "race", "stars", "streak", "hijri", "hadis", "gallery", "vocab", "weekly", "redzone", "manevi", "video", "zero_miss_squad", "comeback_heroes"];
 const TV_SLIDE_LABELS_45 = {
   today: "📊 Bugün Canlı Durum",
   morning: "🌅 Sabahın İlkleri (İlk Verenler)",
@@ -26256,3 +26256,204 @@ if ($("hs74SaveCfgBtn")) {
     }
   });
 }
+
+
+// ============================================================================
+// v=ist87 / ist97 SIFIR ZAYİAT AI SQUAD (3 GÜNLÜK + 1 HAFTA SONU SET)
+// + COMEBACK HEROES + LIVE CELEBRATION POP-UP ADMIN WIRING
+// ============================================================================
+
+if (typeof TV_SLIDE_LABELS_45 === "object") {
+  Object.assign(TV_SLIDE_LABELS_45, {
+    zero_miss_squad: "🏆 Sıfır Zayiat AI",
+    comeback_heroes: "🔥 Comeback Heroes"
+  });
+}
+
+const AI97_CATS = ["morningTop5", "heroDaily1", "heroDaily2", "heroDaily3", "hero", "sad"];
+
+const _origGetHsMedia97 = getHsMediaStore74;
+getHsMediaStore74 = function () {
+  const st = _origGetHsMedia97();
+  AI97_CATS.forEach(k => {
+    if (!st[k] || typeof st[k] !== "object") st[k] = {};
+  });
+  return st;
+};
+
+const _origGetKindMeta97 = getKindMeta86;
+getKindMeta86 = function (rawKind) {
+  if (rawKind === "heroDaily1") return { key: "heroDaily1", folder: "ai-daily-1", label: "AI Günlük 1", maxW: 800, maxH: 960, q: 0.85 };
+  if (rawKind === "heroDaily2") return { key: "heroDaily2", folder: "ai-daily-2", label: "AI Günlük 2", maxW: 800, maxH: 960, q: 0.85 };
+  if (rawKind === "heroDaily3") return { key: "heroDaily3", folder: "ai-daily-3", label: "AI Günlük 3", maxW: 800, maxH: 960, q: 0.85 };
+  if (rawKind === "hero") return { key: "hero", folder: "ai-hero", label: "AI Hafta Sonu", maxW: 800, maxH: 960, q: 0.86 };
+  return _origGetKindMeta97(rawKind);
+};
+
+AI97_CATS.forEach(k => {
+  if (!_deletedHsKeys86[k]) _deletedHsKeys86[k] = new Set();
+});
+
+const _origPersistHs97 = persistHsMeta74;
+persistHsMeta74 = async function (okMsg) {
+  if (!isSupabaseConfigured()) return;
+  const curMeta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  const localMedia = curMeta.hs_ai_media ? JSON.parse(JSON.stringify(curMeta.hs_ai_media)) : null;
+  const delSnap = {};
+  AI97_CATS.forEach(k => {
+    delSnap[k] = new Set(_deletedHsKeys86[k] || []);
+    if (_deletedHsKeys86[k]) _deletedHsKeys86[k].clear();
+  });
+  const clrSnap = new Set(_clearedHsCats86);
+  _clearedHsCats86.clear();
+
+  const res = await _origPersistHs97("");
+  await enqueueAtomicTvMetaPatch82((meta) => {
+    if (!meta.hs_ai_media || typeof meta.hs_ai_media !== "object") meta.hs_ai_media = {};
+    const prevM = meta.hs_ai_media;
+    ["heroDaily1", "heroDaily2", "heroDaily3"].forEach(k => {
+      const base = clrSnap.has(k) ? {} : { ...(prevM[k] || {}) };
+      const loc = (localMedia && localMedia[k] && typeof localMedia[k] === "object") ? localMedia[k] : {};
+      const merged = { ...base, ...loc };
+      (delSnap[k] || []).forEach(sid => { delete merged[sid]; });
+      meta.hs_ai_media[k] = merged;
+    });
+    meta.ai_media_ver = Date.now();
+  });
+  if (okMsg) showToast(okMsg);
+  return res;
+};
+
+renderHs74BatchMatcher = function () {
+  const wrap = $("hs74BatchQueueWrap");
+  const box = $("hs74BatchCardsBox");
+  if (!wrap || !box) return;
+  if (!hs74BatchItems.length) {
+    wrap.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+  wrap.classList.remove("hidden");
+  const km = getKindMeta86($("hs74BatchKindSel")?.value || "heroDaily1");
+  const media = getHsMediaStore74();
+  const slotMap = media[km.key] || {};
+  const allSt = getAllActiveStudentsForHs74();
+  const eligibleSt = km.key === "morningTop5" ? allSt.filter(s => !s.isHz) : allSt;
+  const pickedIds = new Set(hs74BatchItems.map(x => x.studentId).filter(Boolean));
+
+  const grpOrder = [];
+  const byGrp = new Map();
+  eligibleSt.forEach(s => {
+    if (!byGrp.has(s.groupTitle)) { byGrp.set(s.groupTitle, []); grpOrder.push(s.groupTitle); }
+    byGrp.get(s.groupTitle).push(s);
+  });
+
+  box.innerHTML = hs74BatchItems.map((it, idx) => {
+    const optsHtml = `<option value="">-- Yüzün Sahibini Seçin (${escHtml(km.label)}) --</option>` + grpOrder.map(gt => {
+      const members = byGrp.get(gt).filter(s => s.id === it.studentId || !pickedIds.has(s.id));
+      if (!members.length) return "";
+      return `<optgroup label="${escHtml(gt)}">` + members.map(s => {
+        const hasAlready = Boolean(slotMap[s.id]);
+        return `<option value="${escHtml(s.id)}" ${it.studentId === s.id ? "selected" : ""}>${escHtml(s.name)}${hasAlready ? " (Güncelle)" : " (Eksik)"}</option>`;
+      }).join("") + `</optgroup>`;
+    }).join("");
+
+    return `<div class="hs74-batch-row">
+      <img src="${it.thumbUrl}" alt="" class="hs74-batch-thumb" />
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:0.68rem;font-weight:700;color:#64748b;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">#${idx + 1} • ${escHtml(it.file.name)}</div>
+        <select data-hs74-batch-sel="${escHtml(it.uid)}" style="width:100%;font-size:0.78rem;padding:5px 7px;">${optsHtml}</select>
+      </div>
+      <button type="button" class="hadis-mini-btn" data-hs74-batch-del="${escHtml(it.uid)}" title="Kaldır">✕</button>
+    </div>`;
+  }).join("");
+
+  const readyCnt = hs74BatchItems.filter(x => Boolean(x.studentId)).length;
+  if ($("hs74BatchUploadBtn")) {
+    $("hs74BatchUploadBtn").textContent = `⬆️ ${km.label} Yükle (${readyCnt}/${hs74BatchItems.length})`;
+  }
+};
+
+renderHs74StudentChecklist = function () {
+  const box = $("hs74StudentChecklist");
+  const prog = $("hs74AiProgressBar");
+  if (!box) return;
+  const media = getHsMediaStore74();
+  const allSt = getAllActiveStudentsForHs74();
+  const hafOnlySt = allSt.filter(s => !s.isHz);
+  const m5Cnt = hafOnlySt.filter(s => Boolean(media.morningTop5[s.id])).length;
+  const d1Cnt = allSt.filter(s => Boolean(media.heroDaily1[s.id])).length;
+  const d2Cnt = allSt.filter(s => Boolean(media.heroDaily2[s.id])).length;
+  const d3Cnt = allSt.filter(s => Boolean(media.heroDaily3[s.id])).length;
+  const hsCnt = allSt.filter(s => Boolean(media.hero[s.id])).length;
+  const sadCnt = allSt.filter(s => Boolean(media.sad[s.id])).length;
+
+  if (prog) {
+    prog.textContent = `🌅 İlk5: ${m5Cnt}/${hafOnlySt.length} • G1: ${d1Cnt} • G2: ${d2Cnt} • G3: ${d3Cnt} • HS: ${hsCnt} • Ref: ${sadCnt}`;
+  }
+  if ($("hs74GlobalBadge")) {
+    $("hs74GlobalBadge").textContent = `G1:${d1Cnt} G2:${d2Cnt} G3:${d3Cnt}`;
+  }
+
+  const q = normName($("hs74SearchInp")?.value || "");
+  const filtered = allSt.filter(s => {
+    const anyDaily = Boolean(media.heroDaily1[s.id] || media.heroDaily2[s.id] || media.heroDaily3[s.id]);
+    const allFull = Boolean(media.heroDaily1[s.id] && media.heroDaily2[s.id] && media.heroDaily3[s.id] && media.hero[s.id] && media.sad[s.id]);
+    if (hs74FilterMode === "missing" && allFull) return false;
+    if (hs74FilterMode === "done" && !anyDaily) return false;
+    if (q && !normName(s.name).includes(q) && !normName(s.groupTitle).includes(q)) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    box.innerHTML = `<div class="privacy-mini-note" style="text-align:center;padding:14px;">Bu filtrede talebe bulunamadı.</div>`;
+    return;
+  }
+
+  const pill = (sid, key, lbl, url, isMorn) => `
+    <div class="hs86-slot-group ${url ? "is-ok" : ""} ${isMorn ? "is-morn" : ""}">
+      <button type="button" class="hs74-mini-slot ${url ? "is-ok" : ""}" data-hs86-one-up="${key}" data-hs86-sid="${escHtml(sid)}">
+        ${url ? `<img src="${escHtml(url)}" alt="" />✅` : "➕"} ${escHtml(lbl)}
+      </button>
+      ${url ? `<button type="button" class="hs86-slot-del" data-hs86-one-del="${key}" data-hs86-sid="${escHtml(sid)}">✕</button>` : ""}
+    </div>`;
+
+  box.innerHTML = filtered.map(s => {
+    const m = media;
+    const isComplete = Boolean(m.heroDaily1[s.id] && m.heroDaily2[s.id] && m.heroDaily3[s.id] && m.hero[s.id]);
+    return `<div class="hs74-st-row is-hs86-row ${isComplete ? "is-both-ok" : ""}">
+      <div class="hs74-st-info">
+        <div class="hs74-st-name">${escHtml(s.name)}</div>
+        <div class="hs74-st-grp">${escHtml(s.groupTitle)}</div>
+      </div>
+      <div class="hs74-slot-pair is-hs97-six">
+        ${!s.isHz ? pill(s.id, "morningTop5", "İlk5", m.morningTop5[s.id], true) : `<div></div>`}
+        ${pill(s.id, "heroDaily1", "G1", m.heroDaily1[s.id], false)}
+        ${pill(s.id, "heroDaily2", "G2", m.heroDaily2[s.id], false)}
+        ${pill(s.id, "heroDaily3", "G3", m.heroDaily3[s.id], false)}
+        ${pill(s.id, "hero", "HS", m.hero[s.id], false)}
+        ${pill(s.id, "sad", "Ref", m.sad[s.id], false)}
+      </div>
+    </div>`;
+  }).join("");
+};
+
+const _origPack97 = packTvMetaIntoConfig45;
+packTvMetaIntoConfig45 = function (cfg, readDom = false) {
+  const out = _origPack97(cfg, readDom);
+  const en = { ...(out.enabled_slides || {}) };
+  const prevMeta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  const popupOn = (readDom && $("tvLivePopupChk97")) ? Boolean($("tvLivePopupChk97").checked) : (prevMeta.live_popup_enabled !== false);
+  en._meta = { ...prevMeta, live_popup_enabled: popupOn };
+  out.enabled_slides = en;
+  return out;
+};
+
+const _origPop97 = populateYoneticiTvFields;
+populateYoneticiTvFields = function () {
+  _origPop97();
+  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  if ($("tvLivePopupChk97")) {
+    $("tvLivePopupChk97").checked = meta.live_popup_enabled !== false;
+  }
+};

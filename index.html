@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist86">
+  <link rel="stylesheet" href="style.css?v=ist87">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -730,7 +730,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist96</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist97</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -1959,10 +1959,14 @@
               </label>
             </div>
           </div>
-          <div style="margin-top:9px;padding-top:8px;border-top:1px dashed rgba(15,43,70,0.16);">
+          <div style="margin-top:9px;padding-top:8px;border-top:1px dashed rgba(15,43,70,0.16);display:flex;flex-direction:column;gap:6px;">
             <label class="donem-chk-item" style="width:100%;">
               <input type="checkbox" id="tvAutoThemeChk" />
               <span>☀️ Auto-Tema (Sabah Güneşli • Öğleden Sonra Yaz • Akşam Gece)</span>
+            </label>
+            <label class="donem-chk-item" style="width:100%;">
+              <input type="checkbox" id="tvLivePopupChk97" checked />
+              <span>⚡ Canlı Kutlama Pop-Up (Sıfır Zayiat • #1 Sabah • Bonus Kilit Açılışı)</span>
             </label>
           </div>
           <div class="special-sched-row" style="margin-top:8px;">
@@ -2283,7 +2287,7 @@
         </div>
 
 
-        <!-- HAFTA SONU (CUMARTESİ FİNALİ) + AI GALERİ & 15 DERS POSTERİ STÜDYOSU (v=ist96) -->
+        <!-- HAFTA SONU (CUMARTESİ FİNALİ) + AI GALERİ & 15 DERS POSTERİ STÜDYOSU (v=ist97) -->
         <div class="student-card import-card-box tv-sec-content tv-sub-hs_ai" style="margin-bottom:10px;">
           <div class="student-top">
             <span class="student-name">🏆 Hafta Sonu Finali, 3 Zamanlı Video &amp; AI Stüdyo</span>
@@ -2311,7 +2315,10 @@
               <div class="hs74-batch-controls">
                 <select id="hs74BatchKindSel" style="flex:1;min-width:140px;">
                   <option value="morningTop5">🌅 Sabah İlk 5 (Aylık Özel Poster • 9:16)</option>
-                  <option value="hero">🌟 AI Heroik (Babak 3 • %100 Yıldız)</option>
+                  <option value="heroDaily1">⚡ AI Günlük 1 (Sıfır Zayiat • Pzt/Prş)</option>
+                  <option value="heroDaily2">⚡ AI Günlük 2 (Sıfır Zayiat • Sal/Cum)</option>
+                  <option value="heroDaily3">⚡ AI Günlük 3 (Sıfır Zayiat • Çar/Cmt)</option>
+                  <option value="hero">🌟 AI Hafta Sonu (Sadece Cumartesi Finali)</option>
                   <option value="sad">🌧️ AI Reflektif (Babak 4 • Muhasebe)</option>
                 </select>
                 <label class="btn btn-primary btn-sm" style="cursor:pointer;text-align:center;">
@@ -2331,9 +2338,12 @@
             <div class="hs86-monthly-clear-box">
               <div class="hs86-mc-title">🗓️ Yeni Ay Temizliği (Supabase Depolamadan Kalıcı Sil — Kota Dolmaz)</div>
               <div class="hs86-mc-btns">
-                <button type="button" class="hs86-clear-btn" data-hs86-clear-cat="morningTop5">🗑️ Tüm Sabah İlk 5 Sil</button>
-                <button type="button" class="hs86-clear-btn" data-hs86-clear-cat="hero">🗑️ Tüm Heroik Sil</button>
-                <button type="button" class="hs86-clear-btn" data-hs86-clear-cat="sad">🗑️ Tüm Reflektif Sil</button>
+                <button type="button" class="hs86-clear-btn" data-hs86-clear-cat="morningTop5">🗑️ Sabah İlk 5</button>
+                <button type="button" class="hs86-clear-btn" data-hs86-clear-cat="heroDaily1">🗑️ Günlük 1</button>
+                <button type="button" class="hs86-clear-btn" data-hs86-clear-cat="heroDaily2">🗑️ Günlük 2</button>
+                <button type="button" class="hs86-clear-btn" data-hs86-clear-cat="heroDaily3">🗑️ Günlük 3</button>
+                <button type="button" class="hs86-clear-btn" data-hs86-clear-cat="hero">🗑️ HS Heroik</button>
+                <button type="button" class="hs86-clear-btn" data-hs86-clear-cat="sad">🗑️ Reflektif</button>
               </div>
             </div>
 
@@ -2995,7 +3005,7 @@
         <button id="backFromSettingsBtn" class="back-btn" type="button">← Ana Sayfa</button>
       </div>
 
-      <!-- BİLDİRİM AYARLARI (v=ist77/ist96 • Bildirimler Çekmecesinden Ayrıldı & Varsayılan Tümü Açık) -->
+      <!-- BİLDİRİM AYARLARI (v=ist77/ist97 • Bildirimler Çekmecesinden Ayrıldı & Varsayılan Tümü Açık) -->
       <div id="settingsNotifCard87" class="notif87-settings-card">
         <div class="notif87-set-head">
           <div>
@@ -3170,8 +3180,8 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="karne-assets.js?v=ist96" defer></script>
-  <script src="app.js?v=ist96" defer></script>
+  <script src="karne-assets.js?v=ist97" defer></script>
+  <script src="app.js?v=ist97" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

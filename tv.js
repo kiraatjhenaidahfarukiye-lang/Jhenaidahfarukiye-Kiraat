@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist96)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist97)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -540,7 +540,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist96", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist97", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -1771,7 +1771,7 @@ function updateIst50OverlaysAndModes() {
     }
   }
 
-  // 3. Namaz Vakti Huşu Ekranı (v=ist96 single-pass custom weekday + astronomical weekend + override!)
+  // 3. Namaz Vakti Huşu Ekranı (v=ist97 single-pass custom weekday + astronomical weekend + override!)
   const namazOv = $("tvNamazOverlay");
   const isWeekend = bdt.dow === 0 || (bdt.dow === 6 && bdt.mins >= 780);
   const durSec78 = (Number(tvConfig.namazDurMin) || 15) * 60;
@@ -6239,7 +6239,7 @@ const stageDust60 = Array.from({ length: 44 }, (_, i) => ({
 }));
 
 function startExtraStageFx60() {
-  return; // v=ist96 TV Bro GPU optimization: disabled redundant 3rd rAF loop
+  return; // v=ist97 TV Bro GPU optimization: disabled redundant 3rd rAF loop
   const cv = $("tvSpecialFxCanvas58");
   if (!cv) return;
   const ctx = cv.getContext("2d");
@@ -7804,7 +7804,7 @@ function startVocabQuizSequence63() {
       if (flipCard) flipCard.classList.add("is-flipped");
       const pill = document.querySelector(`[data-vq-pill="${idx}"]`);
       if (pill) pill.classList.add("is-done");
-      /* v=ist96 TV Bro smooth flip: no canvas burst */
+      /* v=ist97 TV Bro smooth flip: no canvas burst */
     }, revealAtMs));
   };
 
@@ -8034,7 +8034,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist96 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
+// v=ist97 MASTER 3D VOCAB ARCHITECTURE & HADIS FIX MODULE:
 // 1) Hadis Text Size Fix: Guaranteed crisp large Arabic/TR/BN typography on Dark Mushaf Glass
 // 2) 12 Truly Distinct 3D Vocab Layouts matching previews:
 //    - 1+4 Hero-Left + 4-Other-Right (iznik, library, garden -> stack | cosmic, ocean -> 2x2)
@@ -8322,7 +8322,7 @@ startVocabSpotlight63 = function () {
 
 
 // ============================================================================
-// v=ist96 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
+// v=ist97 TV MASTER STABILITY, FULL DUYURU TICKER & ZERO-FLICKER ENGINE:
 // 1) Eliminates 1-second double-write flicker on Header & Program/Namaz Strip
 // 2) Full DUYURU Footer Ticker: Özel Duyuru + Çarşamba Sohbet + Salı Aşır +
 //    Perşembe Bürde + Cuma Aşır + Günlük Özet (Seamless continuous loop!)
@@ -8496,11 +8496,11 @@ showCurrentSlide = function (resetSub = true, useStinger = true) {
   }
 };
 
-// [ist96] Replaced by unified page-aware Anti-Stuck Watchdog (`_slideAnchorPageKey93`)
+// [ist97] Replaced by unified page-aware Anti-Stuck Watchdog (`_slideAnchorPageKey93`)
 
 
 // ============================================================================
-// v=ist96 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
+// v=ist97 HAFTA SONU (CUMARTESİ 14:00 – YEREL YATSI -> UYKU) + 3 DİL (TR/BN/EN)
 // + 4+1 HEYECANLI BABAK (HOCA FOTO PODİUM • AI HEROİK • AI REFLEKTİF • HS VİDEO)
 // + DERS DEVAM EDİYOR: 15 GERÇEK SANTRİ POSTERİ (3 SANTRİ / OTURUM ROTASYONU)
 // ============================================================================
@@ -9174,7 +9174,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist96 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
+// v=ist97 SMART TV ANTI-MACET ENGINE (TV BRO / ANDROID WEBVIEW)
 // + CUSTOM WEEKDAY NAMAZ SCHEDULE + HAFTA SONU GALA v3 (EXACT LOCKED DEMO v3)
 // + 4 EMBEDDED 3D STAGE BACKDROPS + WEBAUDIO/MP3 AUDIO + AUTO MUHASABAH (3x+)
 // ============================================================================
@@ -9348,7 +9348,7 @@ updateProgramAndNamazStrip = function () {
   }
 };
 
-// v=ist96 Deduplicated Overlay Hook (Namaz Huşu is already computed single-pass in base updateIst50OverlaysAndModes!)
+// v=ist97 Deduplicated Overlay Hook (Namaz Huşu is already computed single-pass in base updateIst50OverlaysAndModes!)
 const _origOverlays75 = updateIst50OverlaysAndModes;
 updateIst50OverlaysAndModes = function () {
   _origOverlays75();
@@ -10135,7 +10135,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist96 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY + BUGFIXES
+// v=ist97 HAFTA SONU GALA v3 — 1:1 CINEMA BROADCAST PARITY + BUGFIXES
 // 1) Rich full Mon–Sat + Previous-Week Demo Dataset so Babak 0, 1, 2, 3, 4
 //    ALL showcase live scores (+6%), Stars, & 3x+ Muhasabah in ?demo=1!
 // 2) Bulletproof Babak 0 Countdown (15s -> 0 -> auto-advance to Babak 1!)
@@ -10607,7 +10607,7 @@ if (IS_DEMO_MODE && $("demoHaftaSonuBtn74")) {
 
 
 // ============================================================================
-// v=ist96 GALA v3 CINEMA CHOREOGRAPHY UPGRADE (SMOOTH + ZERO TV BRO PENALTY)
+// v=ist97 GALA v3 CINEMA CHOREOGRAPHY UPGRADE (SMOOTH + ZERO TV BRO PENALTY)
 // Fixes awkward static pop-in after Countdown:
 // 1) Babak 0: Punchy tick pulse + shockwave on 3-2-1 + "✨ BAŞLIYOR!" climax + smooth dissolve
 // 2) Babak 1: 3-Beat Reveal: Opening Verdict Curtain -> Cards Glide + SVG Ring Sweep + Real Count-Up -> Stamp Slam!
@@ -11018,7 +11018,7 @@ showCurrentSlide = function (resetSub = true, useStinger = true) {
 
 
 // ============================================================================
-// v=ist96 SMART TV BRO RELIABILITY, REMOTE SYNC ANTI-PUTUS & SAFE SEGMENT DUYURU
+// v=ist97 SMART TV BRO RELIABILITY, REMOTE SYNC ANTI-PUTUS & SAFE SEGMENT DUYURU
 // 1) Fast Supabase Credential Cache (localStorage + 2KB Range fetch -> zero 1MB stall!)
 // 2) 10s AbortController timeout on tvSbFetch (never freezes in BEKLENİYOR!)
 // 3) WebSocket Activity Watchdog + 8s Lightweight tv_config Remote Poller
@@ -11066,7 +11066,7 @@ async function refreshCredsFromAppJs78(silent = false) {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 8000);
     // Try 2 KB Range header first (GitHub Pages supports Range -> 500x smaller than 1 MB!)
-    const r = await fetch("app.js?v=ist96", {
+    const r = await fetch("app.js?v=ist97", {
       cache: "no-store",
       headers: { Range: "bytes=0-2048" },
       signal: ctrl ? ctrl.signal : undefined
@@ -11081,7 +11081,7 @@ async function refreshCredsFromAppJs78(silent = false) {
   try {
     const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to2 = setTimeout(() => { try { ctrl2 && ctrl2.abort(); } catch (_) {} }, 12000);
-    const r2 = await fetch("app.js?v=ist96", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
+    const r2 = await fetch("app.js?v=ist97", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
     clearTimeout(to2);
     if (r2.ok) return tryParse(await r2.text());
   } catch (_) {}
@@ -11257,7 +11257,7 @@ async function pollTvConfigFast78() {
   }
 }
 
-// [ist96] Consolidated into single 10s fallback poller (WS Broadcast handles instant <1s)
+// [ist97] Consolidated into single 10s fallback poller (WS Broadcast handles instant <1s)
 
 // --- 3. SAFE SEGMENT DUYURU ENGINE (ZERO 4096px GPU BLANKING ON HP & TV BRO!) ---
 DEFAULT_TV_CONFIG.tickerCfg = { enabled: true, speed: "normal", includeManevi: true, includeDaily: true };
@@ -11412,13 +11412,13 @@ if (typeof applyDarkGlassCanvasToHadisImg52 === "function") {
 
 
 // ============================================================================
-// v=ist96 MASTER TV BRO ENGINE:
+// v=ist97 MASTER TV BRO ENGINE:
 // 1) Streaming Credential Loader (Zero broken gzip `Range` header + fast abort!)
 // 2) Instant First-Wave `tv_config` Boot (<1s) + Decoupled `tvUnlocked`
 //    (Prevents `tvUnlocked=false` deadlock & premature 21:45 Gece Modu trap!)
 // 3) Full `sleep_override` (`force_on` / `force_off` / `auto`) + `sleepEnabled` in sig
 // 4) 100% Background Stage Freeze during Sleep & Namaz (Zero edge flicker / zero ghost screen!)
-// 5) Remote `hard_reload` Command + `sw.js?v=ist96` Registration & Auto-Update on TV Bro!
+// 5) Remote `hard_reload` Command + `sw.js?v=ist97` Registration & Auto-Update on TV Bro!
 // ============================================================================
 window._tvServerConfigLoaded79 = Boolean(IS_DEMO_MODE);
 let _tvWasSuspended79 = false;
@@ -11442,7 +11442,7 @@ refreshCredsFromAppJs78 = async function (silent = false) {
   try {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 22000);
-    const r = await fetch(`app.js?v=ist96&_cb=${silent ? "0" : Date.now()}`, {
+    const r = await fetch(`app.js?v=ist97&_cb=${silent ? "0" : Date.now()}`, {
       cache: "no-store",
       signal: ctrl ? ctrl.signal : undefined
     });
@@ -11586,7 +11586,7 @@ updateIst50OverlaysAndModes = function () {
     const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
       ? "Kumanda ile Açık"
       : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist96 • Uyku: ${modeTxt}`;
+    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist97 • Uyku: ${modeTxt}`;
     setTextIfChanged73("tvSleepStatusLine79", stTxt);
     $("tvSleepStatusLine79").classList.toggle("is-offline", Boolean(isOff));
   }
@@ -11726,10 +11726,10 @@ if (!IS_DEMO_MODE) {
   }, 120);
 }
 
-// 6) REGISTER `sw.js?v=ist96` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
+// 6) REGISTER `sw.js?v=ist97` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=ist96", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=ist97", { updateViaCache: "none" })
       .then((reg) => {
         setInterval(() => { reg.update().catch(() => {}); }, 5 * 60 * 1000);
       })
@@ -11738,7 +11738,7 @@ if ("serviceWorker" in navigator) {
   let _tvSwReloading79 = false;
   navigator.serviceWorker.addEventListener("message", (ev) => {
     const d = ev && ev.data;
-    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist96" && !_tvSwReloading79) {
+    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist97" && !_tvSwReloading79) {
       _tvSwReloading79 = true;
       setTimeout(() => window.location.reload(), 600);
     }
@@ -11747,7 +11747,7 @@ if ("serviceWorker" in navigator) {
 
 
 // ============================================================================
-// v=ist96 SMART TV BRO COMPLETE SYNC & PHOTO ENGINE:
+// v=ist97 SMART TV BRO COMPLETE SYNC & PHOTO ENGINE:
 // 1) Lightweight 4KB `tv_config` Remote Poller (`TV_CONFIG_LIGHT_COLS_80` — NO `gallery`!)
 //    -> Every Remote button from HP reaches TV Bro in 1-6s without 7.5s timeout!
 // 2) Non-Destructive Core `fetchLiveTvData()` (25s timeouts, failed calls NEVER wipe data!)
@@ -12237,7 +12237,7 @@ if (!IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist96 OPTION B: ⚡ GÜNÜN EN HIZLI GRUBU (RATA-RATA JAM SETOR TERCEPAT)
+// v=ist97 OPTION B: ⚡ GÜNÜN EN HIZLI GRUBU (RATA-RATA JAM SETOR TERCEPAT)
 // - Evaluates ALL non-holiday groups (Hafızlık & Hazırlık) that completed today
 //   with 0 Vermedi and >=1 Verdi (İzin / Hasta / 3 Aylık Kontrol tolerated).
 // - Picks the group with the LOWEST average Verdi time (`Ort. HH:MM`).
@@ -12316,7 +12316,7 @@ if (typeof resolveHudLeaderGroupId58 === "function") {
 
 
 // ============================================================================
-// v=ist96 DETERMINISTIC CROSS-DEVICE `KURTULDU` SYNC (HP === LAPTOP === TV BRO)
+// v=ist97 DETERMINISTIC CROSS-DEVICE `KURTULDU` SYNC (HP === LAPTOP === TV BRO)
 // 1) Derives today's freed students directly from attendance logs (`tvLogs` / `tvHzLogs`):
 //    Any student who entered today with an active >=2 consecutive `Vermedi` streak,
 //    gave `Verdi` today, and now has <3 weekly `Vermedi` (out of RedZone) is ALWAYS
@@ -12506,7 +12506,7 @@ getTvConfigSig54 = function () {
 
 
 // ============================================================================
-// v=ist96 ZERO-RELOAD LIVE MEDIA, PHOTO, GALLERY, HADIS & ROSTER WATCHER
+// v=ist97 ZERO-RELOAD LIVE MEDIA, PHOTO, GALLERY, HADIS & ROSTER WATCHER
 // Piggybacks on the existing 6-second 4KB poller (0 extra timers, 0 GPU load!)
 // ============================================================================
 let _tvInitialPhotoSyncDone83 = false;
@@ -12629,7 +12629,7 @@ applyLightTvConfigRow80 = function (row) {
   }
 };
 
-// v=ist96 FIX: Preserve server `rawTheme` separately from runtime Auto-Theme (`tvConfig.theme`)
+// v=ist97 FIX: Preserve server `rawTheme` separately from runtime Auto-Theme (`tvConfig.theme`)
 // so the 1-second clock resolver NEVER causes a false config-signature mismatch on the 6-second poller!
 DEFAULT_TV_CONFIG.rawTheme = DEFAULT_TV_CONFIG.theme;
 
@@ -12684,7 +12684,7 @@ getTvConfigSig54 = function () {
 
 
 // ============================================================================
-// v=ist96 HAFTA SONU GALA MASTER UPGRADE:
+// v=ist97 HAFTA SONU GALA MASTER UPGRADE:
 // 1) All 8 reliability fixes across HP, Laptop & TV Bro (Babak 0-5 + Audio + Video >5m + Ders Priority)
 // 2) Revisi 1: Dynamic 3-Column Broadcast Championship Scoreboard for Babak 1
 // 3) Revisi 2: Deluxe Nominee Plaques (with Hoca Portraits) + Live Scanner HUD + Decelerating Roulette
@@ -13202,7 +13202,7 @@ showCurrentSlide = function (resetSub = true, useStinger = true) {
 
 
 // ============================================================================
-// v=ist96 SABAHIN İLKLERİ • EN HIZLI İLK 5 (POST-MORNING ROTATION + 2s GPU FLIP)
+// v=ist97 SABAHIN İLKLERİ • EN HIZLI İLK 5 (POST-MORNING ROTATION + 2s GPU FLIP)
 // 1) Appears in regular slide rotation IMMEDIATELY AFTER `morning` once the
 //    Sabahın İlkleri window has ended AND >= 5 students have given `Verdi` today!
 // 2) Ordered #1 -> #5 left-to-right with Gold/Crown (#1), Silver (#2), Bronze (#3)
@@ -13470,7 +13470,7 @@ if (IS_DEMO_MODE) {
 
 
 // ============================================================================
-// v=ist96 MASTER BILINGUAL TV ENGINE (ALTERNATING ENGLISH <-> BANGLA • ZERO TURKISH)
+// v=ist97 MASTER BILINGUAL TV ENGINE (ALTERNATING ENGLISH <-> BANGLA • ZERO TURKISH)
 // + SUB-SECOND REMOTE HP -> TV WEBSOCKET BROADCAST RECEIVER + ANTI-DROP POLLER
 // - Alternates 100% English <-> 100% Bangla per full tour (and every 45s in
 //   locked single-screen modes: Morning Live, Class in Session, Holiday, Prayer, Sleep).
@@ -13678,8 +13678,8 @@ function syncStaticTvShellLang87(force = false) {
       : `JHENAIDAH FARUKIYE <span>• LIVE TRACKING BOARD</span>`;
   }
   setTextIfChanged73("tvSubMeta", bn
-    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist96"
-    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist96");
+    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist97"
+    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist97");
   setTextIfChanged73("tvGuestWelcomeBadge", bn
     ? "🎓 আমাদের মাদ্রাসায় স্বাগতম"
     : "🎓 Welcome to Our Madrasah");
@@ -13954,7 +13954,7 @@ updateIst50OverlaysAndModes = function () {
       const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
         ? (bn ? "রিমোট লক" : "Remote Active")
         : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist96 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
+      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist97 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
     }
   }
 
@@ -16091,7 +16091,7 @@ pollTvConfigFast78 = async function () {
   }
 };
 
-// [ist96] Single clean 10s fallback heartbeat (WS + REST Broadcast handles instant <1s commands)
+// [ist97] Single clean 10s fallback heartbeat (WS + REST Broadcast handles instant <1s commands)
 setInterval(() => {
   if (!IS_DEMO_MODE) void pollTvConfigFast78();
 }, 10000);
@@ -16101,7 +16101,7 @@ syncStaticTvShellLang87(true);
 
 
 // ============================================================================
-// v=ist78 / ist96 DEEP-AUDIT BILINGUAL & REMOTE ANTI-DOUBLE-JUMP PATCHES (TV):
+// v=ist78 / ist97 DEEP-AUDIT BILINGUAL & REMOTE ANTI-DOUBLE-JUMP PATCHES (TV):
 // - Fix #1A: `getActiveHsLang74()` honors `tvConfig.tvLangMode` (`en` / `bn` / `auto`)
 // - Fix #1B: Hafta Sonu English dictionary removes Turkish `HAFIZLIK / HAZIRLIK` terms
 // - Fix #1C: Hafta Sonu Babak 3 `juzLbl` & `weekMilestones` localized to EN / BN
@@ -16231,7 +16231,7 @@ applyFastRemotePacket87 = async function (packet) {
 
 
 // ============================================================================
-// v=ist81 / ist96 MASTER TV ENGINE UPGRADE:
+// v=ist81 / ist97 MASTER TV ENGINE UPGRADE:
 // 1) Sabahın İlkleri (`morning`, `morning_top5`, Fastest Group, Morning Flashes)
 //    strictly exclusive to `Hafızlık` & `Hafızlık B` (excludes `Hazırlık`, while
 //    preserving 30-Day `En Uzun Seri` streaks across all students)
@@ -17004,7 +17004,7 @@ applyLightTvConfigRow80 = function (row) {
 
 
 // ============================================================================
-// v=ist83 / ist96 MASTER STABILITY, AUDIO, PRE-HS ANNOUNCEMENT & HS->TATİL ENGINE
+// v=ist83 / ist97 MASTER STABILITY, AUDIO, PRE-HS ANNOUNCEMENT & HS->TATİL ENGINE
 // (INCLUDES ALL 7 DEEP-AUDIT EDGE-CASE & ANTI-STUCK FIXES):
 // 1) Page-Aware (`key::subPage`) Slide Timer Preservation & Single Unified Watchdog
 //    (Multi-page slides NEVER get truncated to 2.5s or prematurely cut by Watchdog!)
@@ -17871,7 +17871,7 @@ setInterval(() => {
 
 
 // ============================================================================
-// v=ist86 / ist96 HAFTA SONU 3 SCHEDULED VIDEOS + POST-END MODE (`tatil` vs `normal`)
+// v=ist86 / ist97 HAFTA SONU 3 SCHEDULED VIDEOS + POST-END MODE (`tatil` vs `normal`)
 // + FINAL 10-MINUTE LOCK VIDEO LINEUP + TV BOOT & TRANSITION HARDENING
 // - 100% Language-Independent Pure Helpers (ZERO boot recursion cycles!)
 // - Active `hs_video` Grace Completion (NEVER cut off mid-video at end time!)
@@ -18341,7 +18341,7 @@ renderHsPreAnnounceSlide93 = function (an) {
   };
 };
 
-// --- BOOT & FIRST-RENDER SELF-RECOVERY GUARD (`v=ist96`) ---
+// --- BOOT & FIRST-RENDER SELF-RECOVERY GUARD (`v=ist97`) ---
 // Ensures Smart TV Bro NEVER remains stuck on "Preparing live broadcast board..."
 // even if router Wi-Fi comes online late or initial `groups`/`students` query times out!
 let _bootRetryInFlight96 = false;
@@ -18381,3 +18381,343 @@ setInterval(() => {
     void refreshLoop(true, false).finally(() => { _bootRetryInFlight96 = false; });
   }
 }, 10000);
+
+
+// ============================================================================
+// v=ist87 / ist97 SIFIR ZAYİAT AI SQUAD + COMEBACK HEROES + LIVE CELEBRATION POP-UP
+// ============================================================================
+
+const _origNormCfg97 = normalizeTvConfig;
+normalizeTvConfig = function (raw) {
+  const out = _origNormCfg97(raw);
+  const c = raw || {};
+  const en = (c.enabled_slides && typeof c.enabled_slides === "object") ? c.enabled_slides : {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  const mRaw = (meta.hs_ai_media && typeof meta.hs_ai_media === "object") ? meta.hs_ai_media : {};
+  const ai = out.hsAiMedia || { hero: {}, sad: {}, hoca: {}, dersSlots: [], morningTop5: {} };
+  ["heroDaily1", "heroDaily2", "heroDaily3"].forEach(k => {
+    ai[k] = (mRaw[k] && typeof mRaw[k] === "object") ? mRaw[k] : {};
+  });
+  out.hsAiMedia = ai;
+  out.livePopupEnabled = (meta.live_popup_enabled !== false);
+  return out;
+};
+
+function getDailyAiSetIndex97(bdt) {
+  const d = (bdt && bdt.dow !== undefined) ? bdt.dow : _origGetBdtNow87().dow;
+  if (d === 1 || d === 4) return 0;
+  if (d === 2 || d === 5) return 1;
+  return 2;
+}
+
+function resolveDailySquadAiPhoto97(sid, bdt) {
+  const idStr = String(sid || "").trim();
+  if (!idStr) return null;
+  const ai = tvConfig.hsAiMedia || {};
+  const sets = [ai.heroDaily1 || {}, ai.heroDaily2 || {}, ai.heroDaily3 || {}];
+  const primaryIdx = getDailyAiSetIndex97(bdt);
+  const order = [primaryIdx, (primaryIdx + 1) % 3, (primaryIdx + 2) % 3];
+  for (let i = 0; i < order.length; i++) {
+    const u = sets[order[i]][idStr];
+    if (u) return { url: u, setNum: order[i] + 1, isFallback: i > 0 };
+  }
+  if (ai.morningTop5 && ai.morningTop5[idStr]) {
+    return { url: ai.morningTop5[idStr], setNum: 0, isFallback: true };
+  }
+  return null;
+}
+
+function computeZeroMissGroups97(an) {
+  const bdt = (an && an.bdt) || getBdtNow();
+  const todayISO = (an && an.effectiveTodayISO) || bdt.iso;
+  const hafMap = new Map(), hzMap = new Map();
+  (tvLogs || []).forEach(l => {
+    const key = `${l.date}__${l.studentId}`;
+    const prev = hafMap.get(key);
+    if (!prev || String(l.updatedAt || "") >= String(prev.updatedAt || "")) hafMap.set(key, l);
+  });
+  (tvHzLogs || []).forEach(l => {
+    const key = `${l.date}__${l.studentId}`;
+    const prev = hzMap.get(key);
+    if (!prev || String(l.updatedAt || "") >= String(prev.updatedAt || "")) hzMap.set(key, l);
+  });
+
+  const qualified = [], nearMiss = [], failedOther = [], pendingGroups = [];
+  (tvGroups || []).filter(g => g && g.id).forEach(g => {
+    const isHz = normalizeNevi(g.nevi) === "HAZIRLIK";
+    const sts = isHz ? (tvHzStudents || []).filter(s => (s.group || "HAZIRLIK") === g.id) : (tvStudents || []).filter(s => s.group === g.id);
+    if (!sts.length) return;
+    if (!IS_DEMO_MODE && isHolidayForGroup(g.id, todayISO)) return;
+
+    const m = isHz ? hzMap : hafMap;
+    let verdiCnt = 0, vermediCnt = 0, leaveCnt = 0, missingCnt = 0, latestTs = 0;
+    const members = [];
+
+    sts.forEach(st => {
+      const rec = m.get(`${todayISO}__${st.id}`);
+      const status = rec ? String(rec.status || "") : "";
+      const ts = rec && rec.updatedAt ? Date.parse(rec.updatedAt) : 0;
+      if (Number.isFinite(ts) && ts > latestTs) latestTs = ts;
+      let kind = "pending";
+      if (isVerdi(status)) { verdiCnt++; kind = "verdi"; }
+      else if (isVermedi(status)) { vermediCnt++; kind = "vermedi"; }
+      else if (status) { leaveCnt++; kind = "leave"; }
+      else { missingCnt++; kind = "pending"; }
+      members.push({ id: st.id, name: formatName(st.name), juz: isHz ? 0 : (Number(st.juz) || 1), dersMode: isHz ? "HZ" : String(st.dersMode || "YENI").toUpperCase(), photoUrl: resolveLiveStudentPhoto82(st.id, st.photoUrl), kind });
+    });
+
+    const hocaPhoto = (tvConfig.hsAiMedia && tvConfig.hsAiMedia.hoca && tvConfig.hsAiMedia.hoca[g.id]) || "";
+    const row = { id: g.id, title: g.title || g.id, leader: formatName(g.leader || ""), hocaPhoto, total: sts.length, verdi: verdiCnt, vermedi: vermediCnt, leave: leaveCnt, missing: missingCnt, latestTs, members };
+    if (missingCnt > 0) pendingGroups.push(row);
+    else if (vermediCnt === 0 && verdiCnt > 0) qualified.push(row);
+    else if (vermediCnt <= 2) nearMiss.push(row);
+    else failedOther.push(row);
+  });
+
+  qualified.sort((a, b) => (a.latestTs - b.latestTs) || (b.verdi - a.verdi) || a.title.localeCompare(b.title, "tr"));
+  nearMiss.sort((a, b) => (a.vermedi - b.vermedi) || a.title.localeCompare(b.title, "tr"));
+  return { qualified, nearMiss, failedOther, pendingGroups };
+}
+
+let _zm97Timers = [];
+function clearZeroMissTimers97() { _zm97Timers.forEach(t => clearTimeout(t)); _zm97Timers = []; }
+
+function startZeroMissFlipSequence97(rootId) {
+  clearZeroMissTimers97();
+  const root = $(rootId);
+  if (!root) return;
+  const slots = Array.from(root.querySelectorAll("[data-zm97-slot]"));
+  if (!slots.length) return;
+  if (tvConfig.animMode === "sabit") {
+    slots.forEach(sl => { sl.classList.add("is-visible"); const c = sl.querySelector("[data-zm97-card]"); if (c) c.classList.add("is-flipped"); });
+    return;
+  }
+  slots.forEach((sl, idx) => {
+    _zm97Timers.push(setTimeout(() => { if (document.body.contains(sl)) sl.classList.add("is-visible"); }, 100 + idx * 180));
+    _zm97Timers.push(setTimeout(() => { if (!document.body.contains(sl)) return; const c = sl.querySelector("[data-zm97-card]"); if (c) c.classList.add("is-flipped"); }, 2100 + idx * 160));
+  });
+}
+
+function renderZeroMissSquadSlide97(an, subPage) {
+  const bn = isBn87();
+  const bdt = (an && an.bdt) || getBdtNow();
+  const info = computeZeroMissGroups97(an);
+  const qList = info.qualified;
+
+  if (!qList.length || subPage >= qList.length) {
+    const failedAll = [...info.nearMiss, ...info.failedOther];
+    const showFailed = !tvConfig.guestMode;
+    return {
+      totalPages: Math.max(1, qList.length + 1),
+      durMs: Math.max((tvConfig.slideSec || 16) * 1000, 16000),
+      slideMode: "zero_miss", confetti: false, redzone: false,
+      stinger: bn ? "🎯 জিরো-মিস চ্যালেঞ্জ" : "🎯 ZERO-MISS CHALLENGE",
+      html: `<div class="tv-slide-wrap"><div class="tv-slide-head"><div class="tv-slide-title"><span class="tv-title-ico">🎯</span><span>${bn ? "জিরো-মিস এআই স্কোয়াড • চ্যালেঞ্জ বোর্ড" : "ZERO-MISS AI SQUAD • CHALLENGE RECAP"}</span></div><span class="tv-slide-pill">${bn ? `${qList.length} গ্রুপ সফল • ${info.pendingGroups.length} অপেক্ষমাণ` : `${qList.length} Qualified • ${info.pendingGroups.length} Pending`}</span></div><div class="zm97-recap-cols"><div class="zm97-recap-panel is-amber"><div class="zm97-recap-head">${showFailed ? (bn ? "⚡ খুব কাছাকাছি! (মিস তালিকা)" : "⚡ SO CLOSE! (MISSED TODAY)") : (bn ? "🏆 সফল গ্রুপসমূহ" : "🏆 QUALIFIED GROUPS")}</div>${showFailed ? (failedAll.length ? failedAll.slice(0, 8).map(g => `<div class="zm97-recap-item ${g.vermedi <= 2 ? "is-close" : ""}"><span>${g.vermedi <= 2 ? "🔥" : "•"} ${esc(g.title)}</span><span class="zm97-recap-tag">${bn ? `${g.vermedi} জন বাকি` : `${g.vermedi} Vermedi`}</span></div>`).join("") : `<div class="zm97-recap-item"><span>✨ ${bn ? "কোনো মিস নেই!" : "Zero misses today!"}</span></div>`) : (qList.length ? qList.map((g, i) => `<div class="zm97-recap-item is-close"><span>#${i + 1} ${esc(g.title)}</span><span class="zm97-recap-tag">100%</span></div>`).join("") : `<div class="zm97-recap-item"><span>⏳ ${bn ? "ফলাফল প্রস্তুত হচ্ছে" : "Results updating"}</span></div>`)}</div><div class="zm97-recap-panel"><div class="zm97-recap-head">${bn ? "⏳ হাজিরা অপেক্ষমাণ গ্রুপ" : "⏳ WAITING FOR ATTENDANCE"}</div>${info.pendingGroups.length ? info.pendingGroups.slice(0, 8).map(g => `<div class="zm97-recap-item"><span>${esc(g.title)}</span><span class="zm97-recap-tag">${g.total - g.missing}/${g.total}</span></div>`).join("") : `<div class="zm97-recap-item"><span>✅ ${bn ? "সকল গ্রুপের হাজিরা সম্পন্ন" : "All groups completed"}</span></div>`}</div></div></div>`
+    };
+  }
+
+  const grp = qList[subPage % qList.length];
+  const members = grp.members.slice(0, 10);
+  const colsCls = members.length <= 4 ? "cols-2" : (members.length <= 6 ? "cols-3" : (members.length <= 8 ? "cols-4" : "cols-5"));
+  const setNum = getDailyAiSetIndex97(bdt) + 1;
+  const doneClock = grp.latestTs ? fmtSecHhMm(Math.floor(((grp.latestTs + 6 * 3600000) % 86400000) / 1000)) : "";
+
+  const cardsHtml = members.map((m, idx) => {
+    const aiPick = resolveDailySquadAiPhoto97(m.id, bdt);
+    const backSrc = (aiPick && aiPick.url) || m.photoUrl || "";
+    const metaTxt = m.juz > 0 ? (m.dersMode === "HAFIZ" ? (bn ? "হাফেজ" : "Hafiz") : (bn ? `${m.juz} পারা` : `Juz ${m.juz}`)) : (bn ? "নাযেরা" : "Nazera");
+    return `<div class="zm97-slot" data-zm97-slot="${idx}"><div class="zm97-card" data-zm97-card="${idx}">${m.kind === "leave" ? `<span class="zm97-leave-badge">${bn ? "ছুটি/অসুস্থ" : "Leave/Sick"}</span>` : ""}<div class="zm97-face is-front"><div class="zm97-front-av">${m.photoUrl ? `<img src="${esc(m.photoUrl)}" alt="" />` : esc(getInitials(m.name))}</div><div class="zm97-info"><div class="zm97-name">${esc(m.name)}</div><div class="zm97-meta">${esc(metaTxt)}</div></div></div><div class="zm97-face is-back">${backSrc ? `<img class="zm97-back-img" src="${esc(backSrc)}" alt="" />` : `<div class="zm97-front-av">${esc(getInitials(m.name))}</div>`}<div class="zm97-scrim"></div><div class="zm97-info"><div class="zm97-name">${esc(m.name)}</div><div class="zm97-meta">${esc(metaTxt)}</div></div></div></div></div>`;
+  }).join("");
+
+  return {
+    totalPages: qList.length + 1, durMs: 16500, slideMode: "zero_miss", confetti: true, redzone: false,
+    stinger: bn ? `🏆 জিরো-মিস • ${grp.title}` : `🏆 ZERO-MISS • ${grp.title}`,
+    html: `<div class="tv-slide-wrap"><div class="tv-slide-head"><div class="tv-slide-title"><span class="tv-title-ico">🏆</span><span>${bn ? "জিরো-মিস এআই স্কোয়াড" : "ZERO-MISS AI SQUAD"} • ${esc(grp.title)}</span></div><span class="tv-slide-pill">#${subPage + 1} ${bn ? "দ্রুততম সম্পন্ন" : "Fastest"} ${doneClock ? `• ${doneClock}` : ""}</span></div><div id="tvZeroMissStage97" class="zm97-stage"><div class="zm97-left"><span class="zm97-rank-chip">🏆 100% ZERO MISS</span><div class="zm97-hoca-ring">${grp.hocaPhoto ? `<img src="${esc(grp.hocaPhoto)}" alt="" />` : `<div class="zm97-hoca-init">${esc(getInitials(grp.leader || grp.title))}</div>`}</div><div><div class="zm97-grp-title">${esc(grp.title)}</div><div class="zm97-hoca-name">${esc(grp.leader || "")}</div></div><div class="zm97-stats-row"><div class="zm97-stat-box"><div class="zm97-stat-val">${grp.verdi}/${grp.total}</div><div class="zm97-stat-lbl">${bn ? "সম্পন্ন" : "Verdi"}</div></div><div class="zm97-stat-box"><div class="zm97-stat-val">0</div><div class="zm97-stat-lbl">${bn ? "বাকি" : "Missed"}</div></div></div><div class="zm97-set-tag">✨ AI Set ${setNum}/3</div></div><div class="zm97-grid ${colsCls}">${cardsHtml}</div></div></div>`
+  };
+}
+
+function computeComebackHeroes97(bdt) {
+  const curMon = getMondayISO(bdt.iso);
+  const prevMon = addDaysISO(curMon, -7);
+  const prev2Mon = addDaysISO(curMon, -14);
+  const usePrevWeek = (bdt.dow === 1 || bdt.dow === 2);
+  const baseMon = usePrevWeek ? prev2Mon : prevMon;
+  const evalMon = usePrevWeek ? prevMon : curMon;
+  const baseEnd = addDaysISO(baseMon, 6);
+  const evalEnd = usePrevWeek ? addDaysISO(evalMon, 6) : bdt.iso;
+
+  const hafMap = new Map(), hzMap = new Map();
+  (tvLogs || []).forEach(l => hafMap.set(`${l.date}__${l.studentId}`, l.status));
+  (tvHzLogs || []).forEach(l => hzMap.set(`${l.date}__${l.studentId}`, l.status));
+  const countMiss = (sid, gid, isHz, sISO, eISO) => {
+    const m = isHz ? hzMap : hafMap;
+    let cnt = 0, d = sISO;
+    while (d <= eISO) { if (!isHolidayForGroup(gid, d) && isVermedi(m.get(`${d}__${sid}`) || "")) cnt++; d = addDaysISO(d, 1); }
+    return cnt;
+  };
+  const roster = [
+    ...(tvStudents || []).map(s => ({ id: s.id, name: s.name, group: s.group, isHz: false, photoUrl: s.photoUrl })),
+    ...(tvHzStudents || []).map(s => ({ id: s.id, name: s.name, group: s.group || "HAZIRLIK", isHz: true, photoUrl: s.photoUrl }))
+  ];
+  const grpById = new Map((tvGroups || []).map(g => [g.id, g]));
+  const heroes = [];
+  roster.forEach(st => {
+    const prevMiss = countMiss(st.id, st.group, st.isHz, baseMon, baseEnd);
+    const nowMiss = countMiss(st.id, st.group, st.isHz, evalMon, evalEnd);
+    if (prevMiss >= 3 && nowMiss < prevMiss) {
+      const g = grpById.get(st.group);
+      heroes.push({ id: st.id, name: formatName(st.name), groupTitle: (g && g.title) || st.group, photoUrl: resolveLiveStudentPhoto82(st.id, st.photoUrl), delta: prevMiss - nowMiss, isZeroNow: nowMiss === 0 });
+    }
+  });
+  heroes.sort((a, b) => (b.delta - a.delta) || (Number(b.isZeroNow) - Number(a.isZeroNow)) || a.name.localeCompare(b.name, "tr"));
+  return { heroes: heroes.slice(0, 8), usePrevWeek };
+}
+
+function renderComebackHeroesSlide97(an) {
+  const bn = isBn87();
+  const bdt = (an && an.bdt) || getBdtNow();
+  const cb = computeComebackHeroes97(bdt);
+  const cards = cb.heroes.map((h, idx) => {
+    const aiPick = resolveDailySquadAiPhoto97(h.id, bdt);
+    const backSrc = (aiPick && aiPick.url) || h.photoUrl || "";
+    const tagTxt = h.isZeroNow ? (bn ? "🔥 ১০০% প্রত্যাবর্তন" : "🔥 100% COMEBACK") : (bn ? `↑ ${h.delta} ধাপ উন্নতি` : `↑ ${h.delta} BETTER`);
+    return `<div class="zm97-slot" data-zm97-slot="${idx}"><div class="zm97-card" data-zm97-card="${idx}"><span class="cb97-badge">${esc(tagTxt)}</span><div class="zm97-face is-front"><div class="zm97-front-av">${h.photoUrl ? `<img src="${esc(h.photoUrl)}" alt="" />` : esc(getInitials(h.name))}</div><div class="zm97-info"><div class="zm97-name">${esc(h.name)}</div><div class="zm97-meta">${esc(h.groupTitle)}</div></div></div><div class="zm97-face is-back">${backSrc ? `<img class="zm97-back-img" src="${esc(backSrc)}" alt="" />` : `<div class="zm97-front-av">${esc(getInitials(h.name))}</div>`}<div class="zm97-scrim"></div><div class="zm97-info"><div class="zm97-name">${esc(h.name)}</div><div class="zm97-meta">${esc(h.groupTitle)}</div></div></div></div></div>`;
+  }).join("");
+
+  return {
+    totalPages: 1, durMs: 16000, slideMode: "zero_miss", confetti: true, redzone: false,
+    stinger: bn ? "🔥 কামব্যাক হিরোস" : "🔥 COMEBACK HEROES",
+    html: `<div class="tv-slide-wrap"><div class="tv-slide-head"><div class="tv-slide-title"><span class="tv-title-ico">🔥</span><span>${bn ? "কামব্যাক হিরোস • ঘুরে দাঁড়ানো তারকা" : "COMEBACK HEROES • RISING STARS"}</span></div><span class="tv-slide-pill">${cb.usePrevWeek ? (bn ? "গত সপ্তাহের সাফল্য" : "Last Week Recap") : (bn ? "এই সপ্তাহের উন্নতি" : "This Week Surge")}</span></div><div id="tvComebackStage97" class="cb97-grid">${cards}</div></div>`
+  };
+}
+
+const _origBuildSlides97 = buildActiveSlidesList;
+buildActiveSlidesList = function (an) {
+  const list = _origBuildSlides97(an);
+  if (!Array.isArray(list) || !list.length) return list;
+  const k0 = list[0] || "";
+  if (k0 === "holiday_day" || k0 === "ders_active" || k0 === "morning" || k0 === "pre_hs_announce" || String(k0).startsWith("hs_")) return list;
+  const out = list.slice();
+  if (tvConfig.enabledSlides && tvConfig.enabledSlides.zero_miss_squad !== false && !out.includes("zero_miss_squad")) {
+    out.splice(Math.min(2, out.length), 0, "zero_miss_squad");
+  }
+  const cb = computeComebackHeroes97((an && an.bdt) || getBdtNow());
+  if (tvConfig.enabledSlides && tvConfig.enabledSlides.comeback_heroes !== false && cb.heroes.length > 0 && !out.includes("comeback_heroes")) {
+    out.splice(Math.min(3, out.length), 0, "comeback_heroes");
+  }
+  return out;
+};
+
+const _origRenderSlide97 = renderSlideHtml;
+renderSlideHtml = function (key, an, subPage) {
+  if (key === "zero_miss_squad") return renderZeroMissSquadSlide97(an, subPage);
+  if (key === "comeback_heroes") return renderComebackHeroesSlide97(an);
+  return _origRenderSlide97(key, an, subPage);
+};
+
+PROTECTED_CHOREO_SLIDES_93.add("zero_miss_squad");
+PROTECTED_CHOREO_SLIDES_93.add("comeback_heroes");
+
+const _origShowSlide97 = showCurrentSlide;
+showCurrentSlide = function (resetSub = true, useStinger = true) {
+  clearZeroMissTimers97();
+  const res = _origShowSlide97(resetSub, useStinger);
+  const key = tvSlides[tvSlideIdx];
+  if (key === "zero_miss_squad") {
+    _zm97Timers.push(setTimeout(() => startZeroMissFlipSequence97("tvZeroMissStage97"), useStinger ? 320 : 60));
+  } else if (key === "comeback_heroes") {
+    _zm97Timers.push(setTimeout(() => startZeroMissFlipSequence97("tvComebackStage97"), useStinger ? 320 : 60));
+  }
+  return res;
+};
+
+const _celebQueue97 = [];
+let _celebActive97 = false, _celebHideTimer97 = null, _prevBonusUnlocked97 = null, _prevMorningTop1Id97 = "";
+const _celebSeenKeys97 = new Set();
+
+function isPopupBlocked97() {
+  if (tvConfig.livePopupEnabled === false) return true;
+  if (!tvUnlocked || isTvScreenSuspended79()) return true;
+  const curKey = (tvSlides && tvSlides[tvSlideIdx]) || "";
+  if (curKey === "video" || curKey === "hs_video" || curKey === "ders_active" || curKey === "holiday_day" || curKey === "pre_hs_announce") return true;
+  if ($("tvNoticeOverlay") && !$("tvNoticeOverlay").classList.contains("hidden")) return true;
+  return false;
+}
+
+function enqueueLiveCelebration97(dedupKey, item) {
+  if (tvConfig.livePopupEnabled === false) return;
+  if (dedupKey) { if (_celebSeenKeys97.has(dedupKey)) return; _celebSeenKeys97.add(dedupKey); }
+  if (_celebQueue97.length >= 6) _celebQueue97.shift();
+  _celebQueue97.push(item);
+  drainLiveCelebrationQueue97();
+}
+
+function drainLiveCelebrationQueue97() {
+  if (_celebActive97 || !_celebQueue97.length) return;
+  if (isPopupBlocked97()) {
+    clearTimeout(_celebHideTimer97);
+    _celebHideTimer97 = setTimeout(drainLiveCelebrationQueue97, 2500);
+    return;
+  }
+  const pop = $("tvLiveCelebrationPopup97");
+  if (!pop) return;
+  const it = _celebQueue97.shift();
+  _celebActive97 = true;
+  const br = $("tvBreakingBanner");
+  if (br) br.classList.add("hidden");
+  const av = $("tvCelebAvatar97");
+  if (av) av.innerHTML = it.photoUrl ? `<img src="${esc(it.photoUrl)}" alt="" />` : esc(it.emoji || "🏆");
+  if ($("tvCelebKicker97")) $("tvCelebKicker97").textContent = it.kicker || "LIVE CELEBRATION";
+  if ($("tvCelebTitle97")) $("tvCelebTitle97").textContent = it.title || "";
+  if ($("tvCelebSub97")) $("tvCelebSub97").textContent = it.sub || "";
+  if ($("tvCelebBadge97")) $("tvCelebBadge97").textContent = it.badge || "⚡ LIVE";
+  pop.classList.remove("hidden");
+  requestAnimationFrame(() => pop.classList.add("is-open"));
+  if (tvConfig.soundChime && typeof playSoftChime50 === "function") { try { playSoftChime50("gentle"); } catch (_) {} }
+  clearTimeout(_celebHideTimer97);
+  _celebHideTimer97 = setTimeout(() => {
+    pop.classList.remove("is-open");
+    _celebHideTimer97 = setTimeout(() => { pop.classList.add("hidden"); _celebActive97 = false; drainLiveCelebrationQueue97(); }, 320);
+  }, 5500);
+}
+
+const _origRefresh97 = refreshLoop;
+refreshLoop = async function (isFirst = false, checkBreaking = false) {
+  await _origRefresh97(isFirst, checkBreaking);
+  if (IS_DEMO_MODE || !window._tvCoreDataLoaded80) return;
+  const an = computeAllTvAnalytics();
+  const bn = isBn87();
+  const zm = computeZeroMissGroups97(an);
+  zm.qualified.forEach(g => {
+    enqueueLiveCelebration97(`zm_${an.effectiveTodayISO}_${g.id}`, {
+      photoUrl: g.hocaPhoto, emoji: "🏆",
+      kicker: bn ? "জিরো-মিস লকড" : "ZERO-MISS LOCKED",
+      title: g.title,
+      sub: bn ? `আজ ১০০% সম্পন্ন (${g.verdi}/${g.total})` : `100% Completed Today (${g.verdi}/${g.total})`,
+      badge: "🏆 0 MISS"
+    });
+  });
+  if (typeof computeMorningAndStreaks50 === "function") {
+    const ms = computeMorningAndStreaks50(an);
+    const top1 = ms && ms.earlyList && ms.earlyList[0];
+    if (top1 && top1.id && top1.id !== _prevMorningTop1Id97) {
+      _prevMorningTop1Id97 = top1.id;
+      enqueueLiveCelebration97(`m1_${an.effectiveTodayISO}_${top1.id}`, {
+        photoUrl: resolveLiveStudentPhoto82(top1.id, top1.photoUrl), emoji: "🌅",
+        kicker: bn ? "আজকের ১ম দ্রুততম" : "MORNING #1 FASTEST",
+        title: top1.name, sub: `${top1.groupTitle} • ${top1.timeStr}`, badge: "⚡ #1"
+      });
+    }
+  }
+  if (typeof evaluateVideoBonusState91 === "function") {
+    const vb = evaluateVideoBonusState91(an);
+    if (_prevBonusUnlocked97 === false && vb.unlocked === true) {
+      enqueueLiveCelebration97(`vb_${an.effectiveTodayISO}`, {
+        emoji: "🔓", kicker: bn ? "বোনাস ভিডিও আনলক" : "BONUS VIDEO UNLOCKED",
+        title: bn ? "আজকের বোনাস ভিডিও সক্রিয়" : "Today's Bonus Video Unlocked",
+        sub: bn ? `মাত্র ${vb.missCount} জন বাকি` : `Only ${vb.missCount} missed today`, badge: "🔓 UNLOCKED"
+      });
+    }
+    _prevBonusUnlocked97 = Boolean(vb.unlocked);
+  }
+};

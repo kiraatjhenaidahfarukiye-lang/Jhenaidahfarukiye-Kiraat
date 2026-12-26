@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist86)
+   Jhenaidah Farukiye - İstanbul İznik & Boğaz Edition (Ultra-Fast Mobile CSS • v=ist87)
    ========================================================================== */
 :root,
 body[data-theme="iznik"] {
@@ -7536,7 +7536,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist86 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
+   v=ist87 / ist58 SMART TV KUMANDASI — 🚨 DERS DEVAM EDİYOR HIZLI KONTROL
    ========================================================================== */
 .tv-rem-ders-box {
   padding: 12px 13px;
@@ -7610,13 +7610,13 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
   color: #fffdf7;
 }
 
-/* v=ist86: Pazar / Tatil Remote Box Subtle Accent */
+/* v=ist87: Pazar / Tatil Remote Box Subtle Accent */
 .tv-rem-ders-box.is-hol-62 {
   background: linear-gradient(145deg, rgba(14, 42, 52, 0.88), rgba(6, 20, 34, 0.94));
   border-color: rgba(52, 211, 153, 0.45);
 }
 
-/* v=ist86: Vocab 3D Concept Remote Box */
+/* v=ist87: Vocab 3D Concept Remote Box */
 .tv-rem-ders-box.is-vocab-63 {
   background: linear-gradient(145deg, rgba(12, 34, 68, 0.88), rgba(6, 16, 36, 0.94));
   border-color: rgba(56, 189, 248, 0.45);
@@ -7624,7 +7624,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist86 / ist86 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
+   v=ist87 / ist87 WHATSAPP CAPTION BOX + AYLIK 3-AYLIK RAPOR DASHBOARD
    ========================================================================== */
 .wa-caption-box-64 {
   margin: 8px 0 4px;
@@ -7742,7 +7742,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist86 / ist86 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
+   v=ist87 / ist87 REDESIGNED AYLIK RAPOR + DAİMİ SINAV BELGESİ & DÖNEM KARNESİ
    ========================================================================== */
 .subpage-head { position: relative; z-index: 4; }
 .acc-btn.is-daimi-feat-65 {
@@ -8122,7 +8122,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist86 / ist86 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
+   v=ist87 / ist87 DİJİTAL İMZA KARTLARI + ULTRA NET VEKTÖR A4 YAZDIRMA (@media print)
    ========================================================================== */
 .sig66-block {
   background: #fffdf7;
@@ -8221,7 +8221,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist86 / ist86 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
+   v=ist87 / ist87 YÖNETİCİ SUB-PİLLS HIDDEN FİX + MANUEL AYLIK ARŞİV YÜKLEYİCİ
    ========================================================================== */
 .yon-sub-pills.hidden,
 #yonSubSwitchPills.hidden,
@@ -8282,7 +8282,7 @@ body[data-theme="gece"] .hub-period-tab.hub-tab-sabah {
 
 
 /* ==========================================================================
-   v=ist86 / ist86 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
+   v=ist87 / ist87 SUBPAGE HEADER WEATHER CLEARANCE + LUXURY GRUP GRAFİK & SIRALAMA
    ========================================================================== */
 /* Ensure ← Ana Sayfa is NEVER obscured by top-right sun/cloud seasonal ornaments */
 .subpage-head { position: relative; z-index: 12 !important; }
@@ -8727,7 +8727,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 
 
 /* ==========================================================================
-   v=ist86 / ist86 PAZAR & TATİL ERİŞİM KAPATMA KARTI + GRAFİK MADİNG BUTONU
+   v=ist87 / ist87 PAZAR & TATİL ERİŞİM KAPATMA KARTI + GRAFİK MADİNG BUTONU
    ========================================================================== */
 .dash69-mading-cta-row {
   margin: -4px 0 13px;
@@ -8849,7 +8849,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 
 
 /* ==========================================================================
-   v=ist86 / ist86 İŞLEMLER REORGANIZATION + 20:00 REMINDER + QUEUE PILL
+   v=ist87 / ist87 İŞLEMLER REORGANIZATION + 20:00 REMINDER + QUEUE PILL
    ========================================================================== */
 .isl70-queue-strip {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -8873,7 +8873,7 @@ body[data-season="gunesli"] .subpage-shell::before { z-index: 2 !important; opac
 #islemlerSheetOverlay .sheet-grp-daimi .sheet-group-head { border-left: 4px solid #0a2640; padding-left: 10px; }
 
 
-/* v=ist86 Mobile Home Safe-Area Dock, Segmented Tabs & Weather Ornament Z-Index Fix */
+/* v=ist87 Mobile Home Safe-Area Dock, Segmented Tabs & Weather Ornament Z-Index Fix */
 #pageHome {
   padding-bottom: 92px !important;
 }
@@ -8923,7 +8923,7 @@ body[data-season="gunesli"] #pageHome .btn-pdf-mading::after {
 
 
 /* ==========================================================================
-   v=ist86 / ist96 COMPREHENSIVE LAYERING & DOCK CENTERING FIX
+   v=ist87 / ist97 COMPREHENSIVE LAYERING & DOCK CENTERING FIX
    1) .home-bottom-dock: Reset left:50% & translateX(-50%) so sticky dock is
       100% centered and aligned on Desktop, Tablet, and Mobile (zero shift, zero overlap!)
    2) ALL 10 Seasonal Themes (kis, yagmur, yaz, gece, seher, deniz, ayaz,
@@ -9007,7 +9007,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist86 / ist96 HAFTA SONU AI GALERİ & 15 DERS POSTERİ YÖNETİM STÜDYOSU
+   v=ist87 / ist97 HAFTA SONU AI GALERİ & 15 DERS POSTERİ YÖNETİM STÜDYOSU
    ========================================================================== */
 #yoneticiTabTv[data-tv-sub="hs_ai"] .tv-sec-content:not(.tv-sub-hs_ai) { display: none !important; }
 #yoneticiTabTv[data-tv-sub="hs_ai"] #saveTvConfigBtn { margin-top: 8px; }
@@ -9210,7 +9210,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist86 / ist96 NAMAZ CUSTOM SCHEDULE & GALA v3 AUDIO MP3 SLOTS
+   v=ist87 / ist97 NAMAZ CUSTOM SCHEDULE & GALA v3 AUDIO MP3 SLOTS
    ========================================================================== */
 .namaz75-cfg-box {
   background: #fffdf7;
@@ -9269,7 +9269,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist86 / ist96 GÜNLÜK DERS & HAZIRLIK EZBER STATUS TIMESTAMP BADGE
+   v=ist87 / ist97 GÜNLÜK DERS & HAZIRLIK EZBER STATUS TIMESTAMP BADGE
    ========================================================================== */
 .ders-time-chip-76 {
   display: inline-flex;
@@ -9292,7 +9292,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist86 / ist96 KAYAN ALT DUYURU AYARLARI
+   v=ist87 / ist97 KAYAN ALT DUYURU AYARLARI
    ========================================================================== */
 .duyuru78-grid {
   display: grid;
@@ -9306,7 +9306,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ==========================================================================
-   v=ist86 / ist96 TV REMOTE SLEEP & MAINTENANCE CONTROLS
+   v=ist87 / ist97 TV REMOTE SLEEP & MAINTENANCE CONTROLS
    ========================================================================== */
 .tv-rem-ders-box.is-sleep-79 {
   border-color: rgba(167, 139, 250, 0.45);
@@ -9319,7 +9319,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ============================================================================
-   v=ist86 / ist96 SABAH İLK 5 SLOTU & YENİ AY SUPABASE STORAGE TEMİZLİK PANELİ
+   v=ist87 / ist97 SABAH İLK 5 SLOTU & YENİ AY SUPABASE STORAGE TEMİZLİK PANELİ
    ============================================================================ */
 .hs86-monthly-clear-box {
   background: #fff8f6;
@@ -9417,7 +9417,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ============================================================================
-   v=ist86 / ist96 CLEAN BİLDİRİMLER, AYARLAR BİLDİRİM KARTI, SABAH WA/PDF & REMOTE NAMAZ
+   v=ist87 / ist97 CLEAN BİLDİRİMLER, AYARLAR BİLDİRİM KARTI, SABAH WA/PDF & REMOTE NAMAZ
    ============================================================================ */
 .notif-pref-card.is-compact-87 {
   padding: 10px 12px !important;
@@ -9631,7 +9631,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ============================================================================
-   v=ist86 / ist96 TÜM İŞLEMLER KONSEP B (3 KATEGORİ SEKME & FERAH EDİTORYAL KARTLAR)
+   v=ist87 / ist97 TÜM İŞLEMLER KONSEP B (3 KATEGORİ SEKME & FERAH EDİTORYAL KARTLAR)
    ============================================================================ */
 .isl90-sheet-card {
   background: #faf7f0 !important;
@@ -9844,7 +9844,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ============================================================================
-   v=ist86 / ist96 REMOTE MUTE BUTTON & VIDEO BONUS LOCK CONFIG UI
+   v=ist87 / ist97 REMOTE MUTE BUTTON & VIDEO BONUS LOCK CONFIG UI
    ============================================================================ */
 .tv-rem-controls.is-quad-91 {
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
@@ -9900,7 +9900,7 @@ body[data-season] .subpage-shell::after {
 
 
 /* ============================================================================
-   v=ist86 / ist96 YÖNETİCİ GAYA A (3 KATEGORİ TAB: UYGULAMA | SMART TV | SİSTEM)
+   v=ist87 / ist97 YÖNETİCİ GAYA A (3 KATEGORİ TAB: UYGULAMA | SMART TV | SİSTEM)
    + 3 ZAMANLI HAFTA SONU VİDEO SLOT KARTLARI
    ============================================================================ */
 .yon-hub-95 {
@@ -10010,4 +10010,28 @@ body[data-theme="gece"] .hs95-vslot-card {
 }
 body[data-theme="gece"] .hs95-vslot-head {
   color: #fde047;
+}
+
+
+/* ============================================================================
+   v=ist87 / ist97 AI SANTRİ 6-SLOT COMPACT GRID (3x2 ON MOBILE, NO OVERFLOW)
+   ============================================================================ */
+.hs74-slot-pair.is-hs97-six {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  width: 100%;
+}
+.hs74-slot-pair.is-hs97-six .hs86-slot-group {
+  min-width: 0;
+  justify-content: space-between;
+}
+.hs74-slot-pair.is-hs97-six .hs74-mini-slot {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 5px !important;
+  font-size: 0.65rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist99)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist100)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -540,7 +540,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist99", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist100", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -11066,7 +11066,7 @@ async function refreshCredsFromAppJs78(silent = false) {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 8000);
     // Try 2 KB Range header first (GitHub Pages supports Range -> 500x smaller than 1 MB!)
-    const r = await fetch("app.js?v=ist99", {
+    const r = await fetch("app.js?v=ist100", {
       cache: "no-store",
       headers: { Range: "bytes=0-2048" },
       signal: ctrl ? ctrl.signal : undefined
@@ -11081,7 +11081,7 @@ async function refreshCredsFromAppJs78(silent = false) {
   try {
     const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to2 = setTimeout(() => { try { ctrl2 && ctrl2.abort(); } catch (_) {} }, 12000);
-    const r2 = await fetch("app.js?v=ist99", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
+    const r2 = await fetch("app.js?v=ist100", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
     clearTimeout(to2);
     if (r2.ok) return tryParse(await r2.text());
   } catch (_) {}
@@ -11420,7 +11420,7 @@ if (typeof applyDarkGlassCanvasToHadisImg52 === "function") {
 //    (Prevents `tvUnlocked=false` deadlock & premature 21:45 Gece Modu trap!)
 // 3) Full `sleep_override` (`force_on` / `force_off` / `auto`) + `sleepEnabled` in sig
 // 4) 100% Background Stage Freeze during Sleep & Namaz (Zero edge flicker / zero ghost screen!)
-// 5) Remote `hard_reload` Command + `sw.js?v=ist99` Registration & Auto-Update on TV Bro!
+// 5) Remote `hard_reload` Command + `sw.js?v=ist100` Registration & Auto-Update on TV Bro!
 // ============================================================================
 window._tvServerConfigLoaded79 = Boolean(IS_DEMO_MODE);
 let _tvWasSuspended79 = false;
@@ -11444,7 +11444,7 @@ refreshCredsFromAppJs78 = async function (silent = false) {
   try {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 22000);
-    const r = await fetch(`app.js?v=ist99&_cb=${silent ? "0" : Date.now()}`, {
+    const r = await fetch(`app.js?v=ist100&_cb=${silent ? "0" : Date.now()}`, {
       cache: "no-store",
       signal: ctrl ? ctrl.signal : undefined
     });
@@ -11588,7 +11588,7 @@ updateIst50OverlaysAndModes = function () {
     const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
       ? "Kumanda ile Açık"
       : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist99 • Uyku: ${modeTxt}`;
+    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist100 • Uyku: ${modeTxt}`;
     setTextIfChanged73("tvSleepStatusLine79", stTxt);
     $("tvSleepStatusLine79").classList.toggle("is-offline", Boolean(isOff));
   }
@@ -11728,10 +11728,10 @@ if (!IS_DEMO_MODE) {
   }, 120);
 }
 
-// 6) REGISTER `sw.js?v=ist99` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
+// 6) REGISTER `sw.js?v=ist100` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=ist99", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=ist100", { updateViaCache: "none" })
       .then((reg) => {
         setInterval(() => { reg.update().catch(() => {}); }, 5 * 60 * 1000);
       })
@@ -11740,7 +11740,7 @@ if ("serviceWorker" in navigator) {
   let _tvSwReloading79 = false;
   navigator.serviceWorker.addEventListener("message", (ev) => {
     const d = ev && ev.data;
-    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist99" && !_tvSwReloading79) {
+    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist100" && !_tvSwReloading79) {
       _tvSwReloading79 = true;
       setTimeout(() => window.location.reload(), 600);
     }
@@ -13680,8 +13680,8 @@ function syncStaticTvShellLang87(force = false) {
       : `JHENAIDAH FARUKIYE <span>• LIVE TRACKING BOARD</span>`;
   }
   setTextIfChanged73("tvSubMeta", bn
-    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist99"
-    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist99");
+    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist100"
+    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist100");
   setTextIfChanged73("tvGuestWelcomeBadge", bn
     ? "🎓 আমাদের মাদ্রাসায় স্বাগতম"
     : "🎓 Welcome to Our Madrasah");
@@ -13956,7 +13956,7 @@ updateIst50OverlaysAndModes = function () {
       const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
         ? (bn ? "রিমোট লক" : "Remote Active")
         : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist99 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
+      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist100 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
     }
   }
 
@@ -16402,7 +16402,12 @@ function shouldCurrentVideoOutputSound91() {
 function updateVideoSoundPillDom91(isMutedNow) {
   const pill = document.querySelector(".tv-video-sound-pill");
   if (!pill) return;
-  const bn = isBn87();
+  const frameEl = $("tvVideoFrame91");
+  const vModeNow = frameEl ? (frameEl.getAttribute("data-vmode91") || "") : "";
+  const isBonusLockSlide = vModeNow === "bonus_teaser" || vModeNow === "bonus_unlocked"
+    || _tvVideoRuntime91.phase === "teaser" || _tvVideoRuntime91.phase === "locked"
+    || _tvVideoRuntime91.phase === "intro" || _tvVideoRuntime91.phase === "unlocked_playing";
+  const bn = isBonusLockSlide ? true : isBn87();
   if (_tvVideoRuntime91.phase === "teaser") {
     pill.textContent = bn ? "🔇 ৫ সে. প্রিভিউ (নিঃশব্দ)" : "🔇 5s Teaser (Muted)";
   } else {
@@ -16517,7 +16522,8 @@ function evaluateVideoBonusState91(an) {
   };
 }
 
-function buildVideoBonusOverlayCopy91(st, bn) {
+function buildVideoBonusOverlayCopy91(st, _bnIgnored) {
+  const bn = true; // [ist100] Video Bonus Lock slide is strictly Bangla-only!
   if (st.unlocked) {
     return {
       overlayCls: "is-unlocked-intro",
@@ -16619,38 +16625,33 @@ function buildVideoBonusOverlayCopy91(st, bn) {
 }
 
 renderVideoCinemaSlide52 = function () {
-  const bn = isBn87();
   const an = computeAllTvAnalytics();
   const st = evaluateVideoBonusState91(an);
   const url = String(tvConfig.specialVideoUrl || "").trim();
+  const isLockMode = (st.mode === "bonus_lock") && Boolean(url);
+  // [ist100] Video Bonus Lock slide is strictly Bangla-only regardless of TV EN/BN cycle!
+  const bn = (st.mode === "bonus_lock") ? true : isBn87();
   const rawTitle = String(tvConfig.specialVideoTitle || "").trim();
   const title = (!rawTitle || /Haftanın Özel Tebrik Videosu|Ayın Birincisi|Günün Ödül/i.test(rawTitle))
     ? (st.mode === "bonus_lock"
-        ? (bn ? "বিশেষ বোনাস ও সম্মাননা ভিডিও" : "Special Bonus & Tribute Video")
+        ? "বিশেষ বোনাস ও সম্মাননা ভিডিও"
         : (bn ? "বিশেষ অভিনন্দন ও সম্মাননা ভিডিও" : "Special Congratulations & Tribute Video"))
     : rawTitle;
 
-  const isLockMode = (st.mode === "bonus_lock") && Boolean(url);
-  const copy = isLockMode ? buildVideoBonusOverlayCopy91(st, bn) : null;
+  const copy = isLockMode ? buildVideoBonusOverlayCopy91(st, true) : null;
 
-  // Initial `<video>` attributes:
-  // - In `bonus_lock` unlocked: starts paused & muted behind the 4.8s Bonus Intro card, then plays full with sound!
-  // - In `bonus_lock` locked/teaser: starts autoplay & muted for 5.0s, then pauses & shows Padlock Vault!
-  // - In `normal`: starts autoplay, muted if `!tvConfig.soundChime || tvConfig.specialVideoMuted !== false`.
   const normalMuted = (tvConfig.soundChime === false) || (tvConfig.specialVideoMuted !== false);
   const initAutoplay = isLockMode ? (!st.unlocked) : true;
   const initMuted = isLockMode ? true : normalMuted;
 
   const topPillInit = !isLockMode
     ? (bn ? "🎬 ভিডিও চলছে" : "🎬 VIDEO PLAYING")
-    : (st.unlocked
-        ? (bn ? "🔓 বোনাস আনলক হয়েছে!" : "🔓 BONUS UNLOCKED!")
-        : (bn ? "🔒 ৫ সে. প্রিভিউ চলছে..." : "🔒 5s TEASER PREVIEW..."));
+    : (st.unlocked ? "🔓 বোনাস আনলক হয়েছে!" : "🔒 ৫ সে. প্রিভিউ চলছে...");
 
   const soundPillInit = isLockMode
     ? (st.unlocked
-        ? ((tvConfig.soundChime !== false) ? (bn ? "🔊 সশব্দ বোনাস" : "🔊 Bonus Sound On") : (bn ? "🔇 নিঃশব্দ" : "🔇 Muted"))
-        : (bn ? "🔇 ৫ সে. প্রিভিউ (নিঃশব্দ)" : "🔇 5s Teaser (Muted)"))
+        ? ((tvConfig.soundChime !== false) ? "🔊 সশব্দ বোনাস" : "🔇 নিঃশব্দ")
+        : "🔇 ৫ সে. প্রিভিউ (নিঃশব্দ)")
     : (initMuted ? (bn ? "🔇 নিঃশব্দ" : "🔇 Muted") : (bn ? "🔊 সশব্দ" : "🔊 Sound On"));
 
   return {
@@ -16661,9 +16662,9 @@ renderVideoCinemaSlide52 = function () {
     redzone: false,
     isVideo: true,
     stinger: isLockMode
-      ? (st.unlocked ? (bn ? "🔓 বোনাস ভিডিও আনলক!" : "🔓 BONUS VIDEO UNLOCKED!") : (bn ? "🔒 বোনাস ভিডিও প্রিভিউ" : "🔒 BONUS VIDEO TEASER"))
+      ? (st.unlocked ? "🔓 বোনাস ভিডিও আনলক!" : "🔒 বোনাস ভিডিও প্রিভিউ")
       : (bn ? "বিশেষ ভিডিও সম্প্রচার" : "SPECIAL VIDEO BROADCAST"),
-    html: `<div class="tv-slide-wrap">
+    html: `<div class="tv-slide-wrap ${st.mode === "bonus_lock" ? "is-bn-vlock-100" : ""}" ${st.mode === "bonus_lock" ? 'lang="bn"' : ""}>
       <div class="tv-slide-head">
         <div class="tv-slide-title"><span class="tv-title-ico">${ICONS.play}</span><span>${esc(title)}</span></div>
         <span id="tvVideoLivePill" class="tv-slide-pill">${esc(topPillInit)}</span>
@@ -16750,9 +16751,8 @@ attachCinemaVideoController52 = function () {
       // In 5s Teaser Mode, lock immediately once currentTime reaches 5.0s!
       if (_tvVideoRuntime91.phase === "teaser") {
         const rem = Math.max(1, Math.ceil(5 - cur));
-        const bn = isBn87();
         if ($("tvVlockTeaserSec91")) {
-          $("tvVlockTeaserSec91").textContent = bn ? `প্রিভিউ: ${rem} সে.` : `Preview: ${rem}s`;
+          $("tvVlockTeaserSec91").textContent = `প্রিভিউ: ${rem} সে.`;
         }
         const tRatio = Math.max(0, Math.min(1, cur / 5));
         if ($("tvVideoProgFill")) $("tvVideoProgFill").style.width = `${(tRatio * 100).toFixed(1)}%`;
@@ -16778,9 +16778,9 @@ attachCinemaVideoController52 = function () {
       const txt = `${fmtVideoMmSs52(cur)} / ${dur > 0 ? fmtVideoMmSs52(dur) : "--:--"}`;
       if ($("tvVideoTimeLbl")) $("tvVideoTimeLbl").textContent = txt;
       if ($("tvVideoLivePill")) {
-        const bn = isBn87();
+        const bn = (vMode === "bonus_unlocked" || vMode === "bonus_teaser") ? true : isBn87();
         const tag = vMode === "bonus_unlocked"
-          ? (bn ? "🔓 বোনাস ভিডিও চলছে" : "🔓 BONUS PLAYING")
+          ? "🔓 বোনাস ভিডিও চলছে"
           : (bn ? "🎬 ভিডিও চলছে" : "🎬 VIDEO PLAYING");
         $("tvVideoLivePill").textContent = `${tag} • ${txt}`;
       }
@@ -16799,9 +16799,8 @@ attachCinemaVideoController52 = function () {
     $("tvVlockTeaserBadge91")?.classList.add("hidden");
     const ov = $("tvVideoLockOverlay91");
     if (ov) ov.classList.remove("hidden");
-    const bn = isBn87();
     if ($("tvVideoLivePill")) {
-      $("tvVideoLivePill").textContent = bn ? "🔒 ভিডিও লক করা আছে" : "🔒 VIDEO LOCKED";
+      $("tvVideoLivePill").textContent = "🔒 ভিডিও লক করা আছে";
     }
 
     const lockHoldMs = 9000;
@@ -16868,7 +16867,7 @@ attachCinemaVideoController52 = function () {
 
     vid.addEventListener("ended", () => { setTimeout(advanceNext, 600); });
     vid.addEventListener("error", () => {
-      if ($("tvVideoLivePill")) $("tvVideoLivePill").textContent = isBn87() ? "⚠️ ভিডিও লোড হয়নি" : "⚠️ Unable to load video";
+      if ($("tvVideoLivePill")) $("tvVideoLivePill").textContent = "⚠️ ভিডিও লোড হয়নি";
       tvVideoFallbackTimer52 = setTimeout(advanceNext, 4500);
     });
 
@@ -18835,7 +18834,7 @@ function renderZeroMissSquadSlide97(an, subPage) {
     confetti: true,
     redzone: false,
     stinger: bn ? `🏆 জিরো-মিস • ${grp.title}` : `🏆 ZERO-MISS • ${grp.title}`,
-    html: `<div class="tv-slide-wrap"><div class="tv-slide-head"><div class="tv-slide-title"><span class="tv-title-ico">🏆</span><span>${bn ? "জিরো-মিস এআই স্কোয়াড" : "ZERO-MISS AI SQUAD"} • ${esc(grp.title)}${esc(partSuffix)}</span></div><span class="tv-slide-pill">#${curPage.rank} ${bn ? "দ্রুততম সম্পন্ন" : "Fastest"} ${doneClock ? `• ${doneClock}` : ""}</span></div><div id="tvZeroMissStage97" class="zm97-stage"><div class="zm97-left"><span class="zm97-rank-chip">🏆 100% ZERO MISS</span><div class="zm97-hoca-ring">${hocaAvHtml}</div><div><div class="zm97-grp-title">${esc(grp.title)}</div><div class="zm97-hoca-name">${esc(grp.leader || "")}</div></div><div class="zm97-stats-row"><div class="zm97-stat-box"><div class="zm97-stat-val">${grp.verdi}/${grp.total}</div><div class="zm97-stat-lbl">${bn ? "সম্পন্ন" : "Verdi"}</div></div><div class="zm97-stat-box"><div class="zm97-stat-val">0</div><div class="zm97-stat-lbl">${bn ? "বাকি" : "Missed"}</div></div></div><div class="zm97-set-tag">✨ AI Set ${setNum}/3</div></div><div class="zm97-grid ${colsCls}">${cardsHtml}</div></div></div>`
+    html: `<div class="tv-slide-wrap"><div class="tv-slide-head"><div class="tv-slide-title"><span class="tv-title-ico">🏆</span><span>${bn ? "জিরো-মিস এআই স্কোয়াড" : "ZERO-MISS AI SQUAD"} • ${esc(grp.title)}${esc(partSuffix)}</span></div><span class="tv-slide-pill">#${curPage.rank} ${bn ? "দ্রুততম সম্পন্ন" : "Fastest"} ${doneClock ? `• ${doneClock}` : ""}</span></div><div id="tvZeroMissStage97" class="zm97-stage"><div class="zm97-left"><span class="zm97-rank-chip">🏆 100% ZERO MISS</span><div class="zm97-hoca-ring">${hocaAvHtml}</div><div><div class="zm97-grp-title">${esc(grp.title)}</div><div class="zm97-hoca-name">${esc(grp.leader || "")}</div></div><div class="zm97-stats-row"><div class="zm97-stat-box"><div class="zm97-stat-val">${grp.verdi}/${grp.total}</div><div class="zm97-stat-lbl">${bn ? "সম্পন্ন" : "Completed"}</div></div><div class="zm97-stat-box"><div class="zm97-stat-val">0</div><div class="zm97-stat-lbl">${bn ? "বাকি" : "Missed"}</div></div></div><div class="zm97-set-tag">✨ AI Set ${setNum}/3</div></div><div class="zm97-grid ${colsCls}">${cardsHtml}</div></div></div>`
   };
 }
 
@@ -19195,10 +19194,10 @@ refreshLoop = async function (isFirst = false, checkBreaking = false) {
     if (!_prevBonusUnlocked97 && vb.unlocked === true) {
       enqueueLiveCelebration97(`vb_${todayISO}`, {
         emoji: "🔓",
-        kicker: bn ? "বোনাস ভিডিও আনলক" : "BONUS VIDEO UNLOCKED",
-        title: bn ? "আজকের বোনাস ভিডিও সক্রিয়" : "Today's Bonus Video Unlocked",
-        sub: bn ? `মাত্র ${vb.missCount} জন বাকি` : `Only ${vb.missCount} missed today`,
-        badge: "🔓 UNLOCKED"
+        kicker: "🔓 বোনাস ভিডিও আনলক",
+        title: "আজকের বোনাস ভিডিও সক্রিয় হয়েছে!",
+        sub: `আজ মাত্র ${vb.missCount} জন বাকি`,
+        badge: "🔓 আনলকড"
       });
     }
     _prevBonusUnlocked97 = Boolean(vb.unlocked);

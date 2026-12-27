@@ -2283,8 +2283,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist99 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist99";
+      ? `Jhenaidah Farukiye • v.ist100 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist100";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10878,7 +10878,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist99", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist100", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -17472,7 +17472,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist99</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist100</span>
       </div>
     </div>
   </div>`;
@@ -22734,7 +22734,7 @@ if ($("hs74PreviewTvBtn")) {
     if (typeof broadcastTvRemoteFast87 === "function") {
       broadcastTvRemoteFast87({ hs_config: { ...cfg }, ...(slpOv ? { sleep_override: slpOv } : {}) });
     }
-    await persistHsMeta74("📺 Hafta Sonu Finali (Babak 0'dan) 10 dakikalığına TV'de açıldı!");
+    await persistHsMeta74("📺 Hafta Sonu Finali (Bölüm 0'dan) 10 dakikalığına TV'de açıldı!");
   });
 }
 
@@ -22836,11 +22836,11 @@ if ($("tvNamazAutoBtn75")) $("tvNamazAutoBtn75").addEventListener("click", () =>
 
 // --- GALA v3 AUDIO MP3 SLOTS (BABAK 0..4 -> tv-media/audio/babak-{0..4}.mp3) ---
 const HS75_AUDIO_META = [
-  { key: "b0", lbl: "⏳ Babak 0 • Geri Sayım", defDesc: "Dahili: Saat Tik-Tak + Kalp Atışı" },
-  { key: "b1", lbl: "📊 Babak 1 • The Verdict", defDesc: "Dahili: Yükselen Gerilim + Damga" },
-  { key: "b2", lbl: "👑 Babak 2 • Şampiyon Reveal", defDesc: "Dahili: Rulet + Zafer Fanfarı" },
-  { key: "b3", lbl: "🌟 Babak 3 • Hall of Legends", defDesc: "Dahili: Altın Armonik Pad" },
-  { key: "b4", lbl: "🌧️ Babak 4 • Muhasebe", defDesc: "Dahili: Yağmur + Derin Ney" }
+  { key: "b0", lbl: "⏳ Bölüm 0 • Geri Sayım", defDesc: "Dahili: Saat Tik-Tak + Kalp Atışı" },
+  { key: "b1", lbl: "📊 Bölüm 1 • Haftalık Değerlendirme", defDesc: "Dahili: Yükselen Gerilim + Damga" },
+  { key: "b2", lbl: "👑 Bölüm 2 • Şampiyon İlanı", defDesc: "Dahili: Rulet + Zafer Fanfarı" },
+  { key: "b3", lbl: "🌟 Bölüm 3 • Yıldızlar Sahnesi", defDesc: "Dahili: Altın Armonik Pad" },
+  { key: "b4", lbl: "🌧️ Bölüm 4 • Muhasebe", defDesc: "Dahili: Yağmur + Derin Ney" }
 ];
 
 function getHsAudioMap75() {
@@ -22899,7 +22899,7 @@ if ($("hs75AudioList")) {
           const ext = (file.name.split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp3";
           const pubUrl = await uploadBlobToTvMediaBucket74(`audio/babak_${k}.${ext}`, file, file.type || "audio/mpeg");
           getHsAudioMap75()[k] = pubUrl;
-          await persistHsMeta74("✅ Babak MP3 sesi yüklendi ve kaydedildi!");
+          await persistHsMeta74("✅ Bölüm MP3 sesi yüklendi ve kaydedildi!");
           renderHs75AudioList();
         } catch (err) { showToast("⚠️ " + (err.message || err)); }
       });
@@ -23184,7 +23184,7 @@ if ($("tvSaveNamazSlotsBtn78")) {
       await sendTvRemotePatch50(m => {
         if (slots) m.namaz_custom_slots = slots;
         m.namaz_dur_min = durMin;
-      }, "🕌 Medrese namaz vakitleri kaydedildi (HP & Smart TV senkron!)");
+      }, "🕌 Medrese namaz vakitleri kaydedildi (Telefon & Smart TV senkron!)");
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -23316,7 +23316,7 @@ if ($("remHsPreviewOnBtn79")) {
       m.hs_config.previewNonce = Date.now();
       // Also temporarily wake TV if it was sleeping!
       m.sleep_override = { mode: "force_off", expiresAt: Date.now() + 15 * 60 * 1000, ts: Date.now() };
-    }, "🏆 Hafta Sonu Gala (Babak 0 Geri Sayım'dan) 10 dk TV'de başlatıldı!");
+    }, "🏆 Hafta Sonu Finali (Bölüm 0 Geri Sayım'dan) 10 dk TV'de başlatıldı!");
     syncRemoteSleepUi79();
   });
 }
@@ -24246,8 +24246,8 @@ document.addEventListener("click", async (e) => {
 
   const catLabels = {
     morningTop5: "Sabah İlk 5 (Aylık Özel Poster)",
-    hero: "AI Heroik (Babak 3)",
-    sad: "AI Reflektif (Babak 4)",
+    hero: "AI Hafta Sonu (Bölüm 3)",
+    sad: "AI Reflektif (Bölüm 4)",
     hoca: "Grup Hocası Fotoğrafları",
     dersSlots: "15 Ders Devam Ediyor Posteri"
   };
@@ -26270,7 +26270,7 @@ if ($("hs74SaveCfgBtn")) {
 if (typeof TV_SLIDE_LABELS_45 === "object") {
   Object.assign(TV_SLIDE_LABELS_45, {
     zero_miss_squad: "🏆 Sıfır Zayiat AI",
-    comeback_heroes: "🔥 Comeback Heroes"
+    comeback_heroes: "🔥 Yükselen Yıldızlar"
   });
 }
 if (typeof SLIDE_KEY_TO_CHK_56 === "object") {
@@ -26507,7 +26507,7 @@ document.addEventListener("click", async (e) => {
     heroDaily2:  { label: "AI Günlük 2 (Sıfır Zayiat • Sal/Cum)", folder: "ai-daily-2", isSt: true },
     heroDaily3:  { label: "AI Günlük 3 (Sıfır Zayiat • Çar/Cmt)", folder: "ai-daily-3", isSt: true },
     hero:        { label: "AI Hafta Sonu (Cumartesi Finali)", folder: "ai-hero", isSt: true },
-    sad:         { label: "AI Reflektif (Babak 4 Muhasebe)", folder: "ai-sad", isSt: true },
+    sad:         { label: "AI Reflektif (Bölüm 4 • Muhasebe)", folder: "ai-sad", isSt: true },
     hoca:        { label: "Grup Hocası Fotoğrafları", folder: "hoca", isHoca: true },
     dersSlots:   { label: "15 Ders Devam Ediyor Posteri", folder: "ders-santri", isPoster: true }
   };

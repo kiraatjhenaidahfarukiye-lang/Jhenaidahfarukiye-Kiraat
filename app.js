@@ -2283,8 +2283,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist100 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist100";
+      ? `Jhenaidah Farukiye • v.ist101 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist101";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -4331,15 +4331,38 @@ function renderHazirlikGroupSwitcher(barEl, activeVal, includeAll = true) {
   barEl.innerHTML = htmlStr;
 }
 
+const _deletedHzPhotoIds101 = new Set();
+
+function mergeHazirlikStudentsPreservePhotos101(rawRows) {
+  const prevPhotos = new Map();
+  (hazirlikStudents || []).forEach(s => {
+    if (s && s.id && s.photoUrl && !_deletedHzPhotoIds101.has(s.id)) {
+      prevPhotos.set(s.id, s.photoUrl);
+    }
+  });
+  return (rawRows || []).map(r => {
+    const norm = normalizeHazirlikStudentRow(r);
+    if (!norm.photoUrl && !_deletedHzPhotoIds101.has(norm.id) && prevPhotos.has(norm.id)) {
+      norm.photoUrl = prevPhotos.get(norm.id);
+    }
+    return norm;
+  });
+}
+
 async function loadHazirlikForDate(hDate) {
   if (!isSupabaseConfigured()) return;
   try {
+    const hasPhotosInMem = (hazirlikStudents || []).some(s => s && s.photoUrl);
+    const hzSel = hasPhotosInMem
+      ? "/hazirlik_students?select=id,name,wa_phone,level,page_note,group_id&order=id.asc"
+      : "/hazirlik_students?select=id,name,wa_phone,level,page_note,group_id,photo_url&order=id.asc";
     const [stRows, logRows] = await Promise.all([
-      sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note,group_id&order=id.asc")
+      sbFetch(hzSel)
+        .catch(() => sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note,group_id&order=id.asc"))
         .catch(() => sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note&order=id.asc")),
       sbFetch(`/hazirlik_logs?log_date=eq.${hDate}&select=student_id,status,lesson_note`)
     ]);
-    hazirlikStudents = (stRows || []).map(normalizeHazirlikStudentRow);
+    hazirlikStudents = mergeHazirlikStudentsPreservePhotos101(stRows);
     const logMap = new Map();
     (logRows || []).forEach(l => logMap.set(String(l.student_id), l));
     hazirlikEntries = {};
@@ -4563,6 +4586,7 @@ function renderHazirlikPage() {
         if (!f) return;
         try {
           hs.photoUrl = await compressImageFileToDataUrl(f, 240, 240, 0.78, true);
+          _deletedHzPhotoIds101.delete(hs.id);
           renderHazirlikPage();
           showToast("📷 Fotoğraf eklendi — Talebeleri Kaydet butonuna basın!");
         } catch (err) {
@@ -4574,6 +4598,7 @@ function renderHazirlikPage() {
     if (hzPhDel) {
       hzPhDel.addEventListener("click", () => {
         hs.photoUrl = "";
+        _deletedHzPhotoIds101.add(hs.id);
         renderHazirlikPage();
       });
     }
@@ -4681,6 +4706,13 @@ $("saveHazirlikStudentsBtn").addEventListener("click", async () => {
     groupId: (s.groupId || defaultHzGid || "").trim(),
     photoUrl: String(s.photoUrl || "").trim()
   }));
+  const rpcPayloadHz101 = clean.map(s => {
+    const obj = { id: s.id, name: s.name, waPhone: s.waPhone, level: s.level, pageNote: s.pageNote, groupId: s.groupId };
+    if (s.photoUrl || _deletedHzPhotoIds101.has(s.id)) {
+      obj.photoUrl = s.photoUrl;
+    }
+    return obj;
+  });
   const delIds = deletedHazirlikStudentIds.slice();
   deletedHazirlikStudentIds = [];
   hazirlikStudents = clean;
@@ -4704,9 +4736,11 @@ $("saveHazirlikStudentsBtn").addEventListener("click", async () => {
     }
 
     try {
-      const res = await sbRpc("save_hazirlik_students", { p_students: clean, p_deleted_ids: delIds });
+      const res = await sbRpc("save_hazirlik_students", { p_students: rpcPayloadHz101, p_deleted_ids: delIds });
       if (!res || !res.ok) throw new Error((res && res.error) || "Kaydedilemedi.");
-      if (Array.isArray(res.students)) hazirlikStudents = res.students.map(normalizeHazirlikStudentRow);
+      _deletedHzPhotoIds101.clear();
+      if (Array.isArray(res.students)) hazirlikStudents = mergeHazirlikStudentsPreservePhotos101(res.students);
+      scheduleSaveBootSnapshot();
     } catch (_) {
       for (const did of delIds) {
         if (!did) continue;
@@ -6556,7 +6590,7 @@ async function loadNamazFromServer(nDate, force = false) {
     }
 
     if (Array.isArray(hzRows)) {
-      hazirlikStudents = hzRows.map(normalizeHazirlikStudentRow);
+      hazirlikStudents = mergeHazirlikStudentsPreservePhotos101(hzRows);
     }
 
     if (Array.isArray(extraRows)) {
@@ -10878,7 +10912,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist100", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist101", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -17472,7 +17506,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist100</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist101</span>
       </div>
     </div>
   </div>`;

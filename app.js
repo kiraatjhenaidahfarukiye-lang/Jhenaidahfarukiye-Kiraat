@@ -2283,8 +2283,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist98 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist98";
+      ? `Jhenaidah Farukiye • v.ist99 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist99";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10878,7 +10878,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist98", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist99", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -13617,7 +13617,7 @@ async function openAndLoadYoneticiTvTab() {
   populateYoneticiTvFields();
   if (!isSupabaseConfigured() || _tvAdminLoaded) return;
   try {
-    const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=*`);
+    const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=id,access_key,theme,anim_mode,slide_sec,race_mode,vermedi_style,ticker_text,hadis_ar,hadis_tr,hadis_bn,special_video_url,special_video_title,special_video_muted,enabled_slides,updated_at`);
     if (Array.isArray(rows) && rows[0]) {
       tvAdminConfig = { ...tvAdminConfig, ...rows[0] };
       if (!Array.isArray(tvAdminConfig.gallery)) tvAdminConfig.gallery = [];
@@ -14243,7 +14243,7 @@ if ($("hdSaveScheduleBtn")) {
     setManeviAdminHint("hdSaveStatus", "⏳ TV programı sunucuya gönderiliyor...", "info");
     try {
       if (!_tvAdminLoaded) {
-        const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=*`).catch(() => []);
+        const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=id,access_key,theme,anim_mode,slide_sec,race_mode,vermedi_style,ticker_text,hadis_ar,hadis_tr,hadis_bn,special_video_url,special_video_title,special_video_muted,enabled_slides,updated_at`).catch(() => []);
         if (Array.isArray(rows) && rows[0]) { tvAdminConfig = { ...tvAdminConfig, ...rows[0] }; _tvAdminLoaded = true; }
       }
       await persistTvConfigSafe45(tvAdminConfig);
@@ -14261,7 +14261,7 @@ async function bootLoadTvScheduleForHome45() {
   if (_tvMetaBootLoaded45 || !isSupabaseConfigured()) { renderHomeDersQuickCard(); return; }
   _tvMetaBootLoaded45 = true;
   try {
-    const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=*`);
+    const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=id,access_key,theme,anim_mode,slide_sec,race_mode,vermedi_style,ticker_text,hadis_ar,hadis_tr,hadis_bn,special_video_url,special_video_title,special_video_muted,enabled_slides,updated_at`);
     if (Array.isArray(rows) && rows[0]) {
       tvAdminConfig = { ...tvAdminConfig, ...rows[0] }; _tvAdminLoaded = true;
       ensureTvMetaHydrated45(); renderHomeDersQuickCard();
@@ -14736,7 +14736,7 @@ function recordMorningTapAndMilestone50(studentId, isSetor, fastestGrpObj = null
     if (!isSupabaseConfigured() || !navigator.onLine) return;
     try {
       if (!_tvAdminLoaded) {
-        const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=*`).catch(() => []);
+        const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=id,access_key,theme,anim_mode,slide_sec,race_mode,vermedi_style,ticker_text,hadis_ar,hadis_tr,hadis_bn,special_video_url,special_video_title,special_video_muted,enabled_slides,updated_at`).catch(() => []);
         if (Array.isArray(rows) && rows[0]) {
           const srv = rows[0];
           const srvMeta = (srv.enabled_slides && srv.enabled_slides._meta) || {};
@@ -14871,7 +14871,7 @@ async function sendTvRemotePatch50(mutatorFn, okMsg) {
   if (!isSupabaseConfigured()) { showToast("Supabase ayarlı değil."); return; }
   try {
     if (!_tvAdminLoaded) {
-      const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=*`).catch(() => []);
+      const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=id,access_key,theme,anim_mode,slide_sec,race_mode,vermedi_style,ticker_text,hadis_ar,hadis_tr,hadis_bn,special_video_url,special_video_title,special_video_muted,enabled_slides,updated_at`).catch(() => []);
       if (Array.isArray(rows) && rows[0]) { tvAdminConfig = { ...tvAdminConfig, ...rows[0] }; _tvAdminLoaded = true; ensureTvMetaHydrated45(); }
     }
     if (!tvAdminConfig.enabled_slides || typeof tvAdminConfig.enabled_slides !== "object") tvAdminConfig.enabled_slides = {};
@@ -14888,7 +14888,7 @@ async function openTvRemoteSheet50() {
   const ov = $("tvRemoteSheetOverlay"); if (!ov) return;
   if (!_tvAdminLoaded && isSupabaseConfigured()) {
     try {
-      const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=*`);
+      const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=id,access_key,theme,anim_mode,slide_sec,race_mode,vermedi_style,ticker_text,hadis_ar,hadis_tr,hadis_bn,special_video_url,special_video_title,special_video_muted,enabled_slides,updated_at`);
       if (Array.isArray(rows) && rows[0]) { tvAdminConfig = { ...tvAdminConfig, ...rows[0] }; _tvAdminLoaded = true; ensureTvMetaHydrated45(); }
     } catch (_) {}
   }
@@ -15316,7 +15316,7 @@ async function flushMorningTapsToServer54() {
 
   try {
     // ALWAYS fetch latest server tv_config so Hoca A & Hoca B NEVER overwrite each other's timestamps!
-    const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=*`).catch(() => []);
+    const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=id,access_key,theme,anim_mode,slide_sec,race_mode,vermedi_style,ticker_text,hadis_ar,hadis_tr,hadis_bn,special_video_url,special_video_title,special_video_muted,enabled_slides,updated_at`).catch(() => []);
     if (Array.isArray(rows) && rows[0]) {
       tvAdminConfig = { ...tvAdminConfig, ...rows[0] };
       _tvAdminLoaded = true;
@@ -15457,7 +15457,7 @@ const NOTIF_SLOT_DEFAULTS_54 = {
 async function populateNotifScheduleAdmin54() {
   if (!_tvAdminLoaded && isSupabaseConfigured()) {
     try {
-      const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=*`);
+      const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=id,access_key,theme,anim_mode,slide_sec,race_mode,vermedi_style,ticker_text,hadis_ar,hadis_tr,hadis_bn,special_video_url,special_video_title,special_video_muted,enabled_slides,updated_at`);
       if (Array.isArray(rows) && rows[0]) { tvAdminConfig = { ...tvAdminConfig, ...rows[0] }; _tvAdminLoaded = true; ensureTvMetaHydrated45(); }
     } catch (_) {}
   }
@@ -15653,7 +15653,7 @@ async function flushFreedTodayToServer55() {
   if (!Object.keys(adds).length && !removes.size) return;
 
   try {
-    const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=*`).catch(() => []);
+    const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=id,access_key,theme,anim_mode,slide_sec,race_mode,vermedi_style,ticker_text,hadis_ar,hadis_tr,hadis_bn,special_video_url,special_video_title,special_video_muted,enabled_slides,updated_at`).catch(() => []);
     if (Array.isArray(rows) && rows[0]) {
       tvAdminConfig = { ...tvAdminConfig, ...rows[0] };
       _tvAdminLoaded = true;
@@ -17472,7 +17472,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist98</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist99</span>
       </div>
     </div>
   </div>`;
@@ -23035,7 +23035,7 @@ function getTickerCfg78(metaObj) {
 async function syncLatestTvConfigFromServer78(refreshUi = true) {
   if (!isSupabaseConfigured()) return false;
   try {
-    const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=*`);
+    const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=id,access_key,theme,anim_mode,slide_sec,race_mode,vermedi_style,ticker_text,hadis_ar,hadis_tr,hadis_bn,special_video_url,special_video_title,special_video_muted,enabled_slides,updated_at`);
     if (Array.isArray(rows) && rows[0]) {
       tvAdminConfig = { ...tvAdminConfig, ...rows[0] };
       _tvAdminLoaded = true;
@@ -23054,7 +23054,7 @@ async function syncLatestTvConfigFromServer78(refreshUi = true) {
 sendTvRemotePatch50 = async function (mutatorFn, okMsg) {
   if (!isSupabaseConfigured()) { showToast("Supabase ayarlı değil."); return; }
   try {
-    const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=*`).catch(() => []);
+    const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=id,access_key,theme,anim_mode,slide_sec,race_mode,vermedi_style,ticker_text,hadis_ar,hadis_tr,hadis_bn,special_video_url,special_video_title,special_video_muted,enabled_slides,updated_at`).catch(() => []);
     if (Array.isArray(rows) && rows[0]) {
       tvAdminConfig = { ...tvAdminConfig, ...rows[0] };
       _tvAdminLoaded = true;
@@ -26724,5 +26724,295 @@ populateYoneticiTvFields = function () {
   if ($("tvLivePopupChk97")) $("tvLivePopupChk97").checked = meta.live_popup_enabled !== false;
   if (typeof renderTvSlideOrderAdmin45 === "function" && $("tvSlideOrderList")) {
     renderTvSlideOrderAdmin45();
+  }
+};
+
+
+// ============================================================================
+// v=ist89 / ist99 SUPABASE EGRESS SAVER ENGINE (HP / LAPTOP APP)
+// - Lazy-loads `tv_config.gallery` (~0.5–1 MB base64) ONLY when opening `📸 Galeri`
+//   or before a full `persistTvConfigSafe45` save (never on app startup or Remote open!)
+// - Scopes `hadith_schedules` in `fetchCoreBootData` to active/adjacent months
+// - Upgrades 20s Home auto-sync -> 90s ~4 KB Delta Log Sync (skips base64 `photo_url`
+//   and `hadith_schedules` re-downloads while keeping live attendance & Juz current)
+// - Adds 10s freshness guard on `syncLatestTvConfigFromServer78` to avoid back-to-back duplicate fetches
+// ============================================================================
+
+const APP_TV_LIGHT_COLS_99 = "id,access_key,theme,anim_mode,slide_sec,race_mode,vermedi_style,ticker_text,hadis_ar,hadis_tr,hadis_bn,special_video_url,special_video_title,special_video_muted,enabled_slides,updated_at";
+let _tvAdminGalleryLoaded99 = false;
+let _tvAdminGalleryLoadingPromise99 = null;
+let _lastTvLightFetchMs99 = 0;
+let _lastLightHomeSyncMs99 = 0;
+
+async function ensureTvAdminGalleryLoaded99(force = false) {
+  if ((_tvAdminGalleryLoaded99 && !force) || !isSupabaseConfigured()) return;
+  if (_tvAdminGalleryLoadingPromise99) return await _tvAdminGalleryLoadingPromise99;
+  _tvAdminGalleryLoadingPromise99 = (async () => {
+    try {
+      const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__gal_${Date.now()}&select=gallery`, {}, 25000);
+      if (Array.isArray(rows) && rows[0] && Array.isArray(rows[0].gallery)) {
+        tvAdminConfig.gallery = rows[0].gallery;
+        _tvAdminGalleryLoaded99 = true;
+        // Hydrate UI WITHOUT triggering `persistGalleryImmediate83()` auto-upload!
+        const prevSyncFlag = (typeof _galSyncingPop83 !== "undefined") ? _galSyncingPop83 : false;
+        try {
+          if (typeof _galSyncingPop83 !== "undefined") _galSyncingPop83 = true;
+          if (typeof renderTvGalleryAdminList === "function") renderTvGalleryAdminList();
+          if (typeof getLocalGalSig83 === "function" && typeof _lastGalSig83 !== "undefined") {
+            _lastGalSig83 = getLocalGalSig83();
+          }
+        } finally {
+          if (typeof _galSyncingPop83 !== "undefined") _galSyncingPop83 = prevSyncFlag;
+        }
+      }
+    } catch (_) {}
+    finally {
+      _tvAdminGalleryLoadingPromise99 = null;
+    }
+  })();
+  return await _tvAdminGalleryLoadingPromise99;
+}
+
+// 1) Lightweight startup & Yönetici/Remote `tv_config` sync (preserves any loaded `gallery` in memory)
+bootLoadTvScheduleForHome45 = async function () {
+  if (_tvMetaBootLoaded45 || !isSupabaseConfigured()) {
+    if (typeof renderHomeDersQuickCard === "function") renderHomeDersQuickCard();
+    return;
+  }
+  _tvMetaBootLoaded45 = true;
+  try {
+    const rows = await sbFetch(`/tv_config?id=eq.main&select=${APP_TV_LIGHT_COLS_99}`, {}, 12000);
+    if (Array.isArray(rows) && rows[0]) {
+      const keepGal = Array.isArray(tvAdminConfig.gallery) ? tvAdminConfig.gallery : [];
+      tvAdminConfig = { ...tvAdminConfig, ...rows[0], gallery: keepGal };
+      _tvAdminLoaded = true;
+      _lastTvLightFetchMs99 = Date.now();
+      _lastTvMetaSyncMs87 = Date.now();
+      ensureTvMetaHydrated45();
+      if (typeof renderHomeDersQuickCard === "function") renderHomeDersQuickCard();
+    }
+  } catch (_) {}
+};
+
+syncLatestTvConfigFromServer78 = async function (refreshUi = true, forceNetwork = false) {
+  if (!isSupabaseConfigured()) return false;
+  if (!forceNetwork && _tvAdminLoaded && (Date.now() - _lastTvLightFetchMs99) < 10000) {
+    if (typeof applyPendingHsDeletesToLocalConfig98 === "function") applyPendingHsDeletesToLocalConfig98();
+    if (refreshUi && typeof populateYoneticiTvFields === "function") populateYoneticiTvFields();
+    return true;
+  }
+  try {
+    const rows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__cb_${Date.now()}&select=${APP_TV_LIGHT_COLS_99}`, {}, 12000);
+    if (Array.isArray(rows) && rows[0]) {
+      const keepGal = Array.isArray(tvAdminConfig.gallery) ? tvAdminConfig.gallery : [];
+      tvAdminConfig = { ...tvAdminConfig, ...rows[0], gallery: keepGal };
+      _tvAdminLoaded = true;
+      _lastTvLightFetchMs99 = Date.now();
+      _lastTvMetaSyncMs87 = Date.now();
+      ensureTvMetaHydrated45();
+      if (typeof applyPendingHsDeletesToLocalConfig98 === "function") applyPendingHsDeletesToLocalConfig98();
+      if (typeof renderHomeDersQuickCard === "function") renderHomeDersQuickCard();
+      if (refreshUi && typeof populateYoneticiTvFields === "function") populateYoneticiTvFields();
+      return true;
+    }
+  } catch (_) {}
+  return false;
+};
+
+// Lazy-load `gallery` whenever Admin opens the `📸 Galeri` sub-tab or picks a new gallery image
+document.addEventListener("click", (e) => {
+  if (e.target.closest('[data-tvsub="gal"]')) {
+    void ensureTvAdminGalleryLoaded99(false);
+  }
+});
+if ($("tvGalleryFileInput")) {
+  $("tvGalleryFileInput").addEventListener("click", () => {
+    void ensureTvAdminGalleryLoaded99(false);
+  }, true);
+}
+
+// Ensure full `persistTvConfigSafe45` never overwrites server `gallery` with `[]` if `📸 Galeri` wasn't opened yet!
+const _origPersistTvSafe99 = persistTvConfigSafe45;
+persistTvConfigSafe45 = async function (cfgObj) {
+  if (!_tvAdminGalleryLoaded99 && isSupabaseConfigured() && cfgObj && (!Array.isArray(cfgObj.gallery) || !cfgObj.gallery.length)) {
+    await ensureTvAdminGalleryLoaded99(false);
+    if (Array.isArray(tvAdminConfig.gallery) && tvAdminConfig.gallery.length) {
+      cfgObj.gallery = tvAdminConfig.gallery.slice(0, 8);
+    }
+  }
+  return await _origPersistTvSafe99(cfgObj);
+};
+
+// 2) Scope `fetchCoreBootData` so `hadith_schedules` only downloads active & adjacent months (instead of all historical base64 PDFs)
+fetchCoreBootData = async function (dateStr) {
+  if (!isSupabaseConfigured()) throw new Error("Supabase URL veya Anon Key ayarlanmamış.");
+  const ym = dateStr.slice(0, 7);
+  const range = getMonthRange(ym);
+  const firstMon = (typeof getMondayISOForDate === "function") ? getMondayISOForDate(range.start) : range.start;
+  const firstPrevSat = (typeof addDaysToISO === "function") ? addDaysToISO(firstMon, -2) : firstMon;
+  const logStart = firstPrevSat < range.start ? firstPrevSat : range.start;
+  const prevYm = (typeof shiftYearMonth64 === "function") ? shiftYearMonth64(ym, -1) : ym;
+  const nextYm = (typeof shiftYearMonth64 === "function") ? shiftYearMonth64(ym, 1) : ym;
+
+  const [settingsRows, groupRows, studentRows, holidayRows, logRows, examNoteRows, hzStudentRows, hzEzberLogRows, hadithSchedRows, notifLogRows, maneviPlanRows, maneviCfgRows] = await Promise.all([
+    sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin,ui_theme,ui_corner,ui_anim")
+      .catch(() => sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin").catch(() => [])),
+    sbFetch("/groups?select=id,title,leader,flower,nevi&order=sort_order.asc,id.asc")
+      .catch(() => sbFetch("/groups?select=id,title,leader,flower&order=sort_order.asc,id.asc")),
+    sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,sayfa,hafiz_pages,ders_mode,awaiting_tur_choice,photo_url&order=id.asc")
+      .catch(() => sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,sayfa,hafiz_pages,ders_mode,awaiting_tur_choice&order=id.asc"))
+      .catch(() => sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,ders_mode,awaiting_tur_choice&order=id.asc")),
+    sbFetch("/holidays?select=id,group_id,type,start_date,end_date,note&order=start_date.asc").catch(() => []),
+    sbFetch(`/attendance_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,sayfa,hafiz_pages,ders_mode,tur_choice_action,created_at&order=id.asc&limit=5000`)
+      .catch(() => sbFetch(`/attendance_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`)),
+    sbFetch(`/exam_notes?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,note_text`).catch(() => []),
+    sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note,group_id,photo_url&order=id.asc")
+      .catch(() => sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note,group_id&order=id.asc"))
+      .catch(() => sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note&order=id.asc").catch(() => [])),
+    sbFetch(`/hazirlik_ezber_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,updated_at&order=id.asc&limit=5000`)
+      .catch(() => sbFetch(`/hazirlik_ezber_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status&order=id.asc&limit=5000`).catch(() => [])),
+    sbFetch(`/hadith_schedules?month_ym=in.(${ym},${prevYm},${nextYm})&select=id,month_ym,week_no,hadith_text&order=month_ym.asc,week_no.asc`).catch(() => []),
+    sbFetch("/notifications_log?notif_type=neq.weekly_miss_marker&select=id,notif_type,notif_date,severity,title,body,trend_text,meta,created_at&order=created_at.desc&limit=20").catch(() => []),
+    sbFetch("/manevi_sohbet_plans?select=week_no,month_label,start_date,end_date,mevzu,hoca_name&order=start_date.asc,week_no.asc").catch(() => null),
+    sbFetch("/manevi_program_config?id=eq.main&select=sali_hocas,burde_hocas,sali_offset,burde_offset,cuma_offset,overrides").catch(() => null)
+  ]);
+
+  const setRow = (settingsRows && settingsRows[0]) || null;
+  if (setRow) {
+    if (setRow.app_pin) APP_PIN = String(setRow.app_pin).trim();
+    if (setRow.yonetici_pin) YONETICI_PIN = String(setRow.yonetici_pin).trim();
+  }
+  const mappedDesign = setRow ? {
+    theme: String(setRow.ui_theme || currentDesign.theme || "iznik").trim(),
+    corner: String(setRow.ui_corner || currentDesign.corner || "standart").trim(),
+    anim: String(setRow.ui_anim || currentDesign.anim || "acik").trim()
+  } : null;
+
+  const mappedGroups = (groupRows || []).map((g, idx) => ({
+    id: String(g.id || `Grup ${idx + 1}`).trim(),
+    title: String(g.title || g.id || `Grup ${idx + 1}`).trim(),
+    leader: String(g.leader || `Hoca ${idx + 1}`).trim(),
+    flower: String(g.flower || EMOJI.flowers[idx % EMOJI.flowers.length]).trim(),
+    nevi: normalizeGroupNevi(g.nevi)
+  }));
+  const defGrp = (mappedGroups[0] && mappedGroups[0].id) || "Agus He";
+  const mappedStudents = sortStudentsList((studentRows || []).map(s => normalizeStudentRow(s, defGrp)));
+  const mappedHolidays = (holidayRows || []).map(h => ({
+    id: String(h.id).trim(),
+    groupId: String(h.group_id || "ALL").trim() || "ALL",
+    type: String(h.type || "TATIL").trim() || "TATIL",
+    start: String(h.start_date || "").slice(0, 10),
+    end: String(h.end_date || h.start_date || "").slice(0, 10),
+    note: String(h.note || "").trim()
+  }));
+  const mappedExamNotes = {};
+  (examNoteRows || []).forEach(n => {
+    const dt = String(n.log_date || "").slice(0, 10);
+    const gid = String(n.group_id || "").trim();
+    if (dt && gid && n.note_text) mappedExamNotes[`${gid}__${dt}`] = String(n.note_text).trim();
+  });
+
+  lastSyncTimeStr = getNowTimeHHMM();
+  lastSyncEpoch = Date.now();
+  _lastLightHomeSyncMs99 = Date.now();
+
+  return {
+    ok: true,
+    ym,
+    groups: mappedGroups,
+    students: mappedStudents,
+    holidays: mappedHolidays,
+    logs: (logRows || []).map(normalizeLogRow),
+    hazirlikStudents: (hzStudentRows || []).map(normalizeHazirlikStudentRow),
+    hazirlikEzberLogs: (hzEzberLogRows || []).map(normalizeHazirlikEzberLogRow),
+    examNotes: mappedExamNotes,
+    hadithText: (setRow && setRow.hadith_text) || currentHadithText,
+    hadithSchedules: (hadithSchedRows || []).map(h => ({
+      id: String(h.id || "").trim(),
+      monthYm: String(h.month_ym || h.monthYm || "").trim(),
+      weekNo: Math.max(1, Number(h.week_no ?? h.weekNo) || 1),
+      hadithText: String(h.hadith_text ?? h.hadithText ?? "").trim()
+    })).filter(h => h.monthYm && h.hadithText),
+    appPin: (setRow && setRow.app_pin) ? String(setRow.app_pin).trim() : APP_PIN,
+    yoneticiPin: (setRow && setRow.yonetici_pin) ? String(setRow.yonetici_pin).trim() : YONETICI_PIN,
+    maneviPlans: Array.isArray(maneviPlanRows) && maneviPlanRows.length ? maneviPlanRows : null,
+    maneviConfig: (Array.isArray(maneviCfgRows) && maneviCfgRows[0]) ? maneviCfgRows[0] : null,
+    notificationsLog: (notifLogRows || []).map(n => ({
+      id: String(n.id || "").trim(),
+      notifType: String(n.notif_type || n.notifType || "info").trim(),
+      notifDate: String(n.notif_date || n.notifDate || "").slice(0, 10),
+      severity: String(n.severity || "info").trim(),
+      title: String(n.title || "").trim(),
+      body: String(n.body || "").trim(),
+      trendText: String(n.trend_text ?? n.trendText ?? "").trim(),
+      meta: (n.meta && typeof n.meta === "object") ? n.meta : {},
+      createdAt: String(n.created_at || n.createdAt || "")
+    })).filter(n => n.id && n.title),
+    design: mappedDesign
+  };
+};
+
+// 3) Lightweight 90s Background Delta Sync on Home (~3–5 KB, ZERO `photo_url` or `hadith_schedules` download!)
+const _origSyncLatestLogs99 = syncLatestLogsFromServer;
+syncLatestLogsFromServer = async function (forceFull = false) {
+  const todayISO = getTodayISO();
+  const todayYm = todayISO.slice(0, 7);
+  if (forceFull || !hasFetchedInitialData || !loadedMonthsSet.has(todayYm)) {
+    return await _origSyncLatestLogs99(forceFull);
+  }
+  if (!isSupabaseConfigured() || !currentPin || isSyncingNow || inFlightWrites > 0 || !navigator.onLine) return;
+  if (getOfflineSyncQueue().length > 0) {
+    await flushOfflineSyncQueue(true);
+  }
+  if ((Date.now() - Math.max(lastSyncEpoch, _lastLightHomeSyncMs99)) < 88000) return;
+
+  isSyncingNow = true;
+  try {
+    const twoDaysAgoISO = (typeof addDaysToISO === "function") ? addDaysToISO(todayISO, -2) : todayISO;
+    const [logRows, hzRows, stMetaRows] = await Promise.all([
+      sbFetch(`/attendance_logs?log_date=gte.${twoDaysAgoISO}&log_date=lte.${todayISO}&select=log_date,group_id,student_id,student_name,status,juz,tur,sayfa,hafiz_pages,ders_mode,tur_choice_action,created_at&order=id.asc&limit=1200`).catch(() => null),
+      sbFetch(`/hazirlik_ezber_logs?log_date=gte.${twoDaysAgoISO}&log_date=lte.${todayISO}&select=log_date,group_id,student_id,student_name,status,updated_at&order=id.asc&limit=1200`).catch(() => null),
+      sbFetch("/students?select=id,group_id,juz,tur,sayfa,hafiz_pages,ders_mode,awaiting_tur_choice&order=id.asc").catch(() => null)
+    ]);
+
+    if (Array.isArray(logRows)) {
+      allLogs = allLogs.filter(l => l.date < twoDaysAgoISO || l.date > todayISO).concat(logRows.map(normalizeLogRow));
+      rebuildIndexes();
+    }
+    if (Array.isArray(hzRows)) {
+      allHazirlikEzberLogs = allHazirlikEzberLogs.filter(l => l.date < twoDaysAgoISO || l.date > todayISO).concat(hzRows.map(normalizeHazirlikEzberLogRow));
+      rebuildHazirlikEzberIndexes();
+    }
+    if (Array.isArray(stMetaRows) && stMetaRows.length) {
+      const metaMap = new Map(stMetaRows.map(r => [String(r.id).trim(), r]));
+      students.forEach(st => {
+        const m = metaMap.get(st.id);
+        if (m && !st._dirty) {
+          if (m.group_id) st.group = String(m.group_id).trim();
+          if (m.juz !== undefined) st.juz = Number(m.juz) || st.juz;
+          if (m.tur !== undefined) st.tur = Number(m.tur) || st.tur;
+          if (m.sayfa !== undefined) st.sayfa = Number(m.sayfa) || st.sayfa;
+          if (m.hafiz_pages !== undefined) st.hafizPages = Number(m.hafiz_pages) || st.hafizPages;
+          if (m.ders_mode) st.dersMode = normalizeDersMode(m.ders_mode);
+          if (m.awaiting_tur_choice !== undefined) st.awaitingTurChoice = Boolean(m.awaiting_tur_choice);
+        }
+      });
+    }
+
+    lastSyncTimeStr = getNowTimeHHMM();
+    lastSyncEpoch = Date.now();
+    _lastLightHomeSyncMs99 = Date.now();
+    scheduleSaveBootSnapshot();
+
+    if (!pageHome.classList.contains("hidden")) {
+      renderMissingStudentsHome();
+      renderMissingHazirlikEzberHome();
+    }
+    if (!pageGunlukGroups.classList.contains("hidden") || !pageTalebeGroups.classList.contains("hidden") || !pageRaporGroups.classList.contains("hidden")) {
+      renderGroupSelectionPages();
+    }
+  } catch (_) {}
+  finally {
+    isSyncingNow = false;
   }
 };

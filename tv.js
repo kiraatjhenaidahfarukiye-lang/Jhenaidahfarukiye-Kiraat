@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist98)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist99)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -540,7 +540,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist98", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist99", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -11066,7 +11066,7 @@ async function refreshCredsFromAppJs78(silent = false) {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 8000);
     // Try 2 KB Range header first (GitHub Pages supports Range -> 500x smaller than 1 MB!)
-    const r = await fetch("app.js?v=ist98", {
+    const r = await fetch("app.js?v=ist99", {
       cache: "no-store",
       headers: { Range: "bytes=0-2048" },
       signal: ctrl ? ctrl.signal : undefined
@@ -11081,7 +11081,7 @@ async function refreshCredsFromAppJs78(silent = false) {
   try {
     const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to2 = setTimeout(() => { try { ctrl2 && ctrl2.abort(); } catch (_) {} }, 12000);
-    const r2 = await fetch("app.js?v=ist98", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
+    const r2 = await fetch("app.js?v=ist99", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
     clearTimeout(to2);
     if (r2.ok) return tryParse(await r2.text());
   } catch (_) {}
@@ -11146,13 +11146,15 @@ connectRealtimeSocket = function () {
         if (msg.event === "postgres_changes") {
           const tbl = msg.payload?.data?.table || msg.payload?.table || String(msg.topic || "").split(":").pop() || "";
           if (tbl === "tv_config") {
-            void pollTvConfigFast78();
+            void pollTvConfigFast78(true);
           } else if (tbl === "hadith_schedules") {
             if (typeof refreshHadithOnly80 === "function") void refreshHadithOnly80();
           } else if (tbl === "attendance_logs" || tbl === "hazirlik_ezber_logs") {
-            void refreshLoop(false, true);
+            if (typeof scheduleRealtimeLogRefresh99 === "function") scheduleRealtimeLogRefresh99(true, false);
+            else void refreshLoop(false, true);
           } else if (tbl) {
-            void refreshLoop(false, false);
+            if (typeof scheduleRealtimeLogRefresh99 === "function") scheduleRealtimeLogRefresh99(false, true);
+            else void refreshLoop(false, false);
           }
         }
       } catch (_) {}
@@ -11418,7 +11420,7 @@ if (typeof applyDarkGlassCanvasToHadisImg52 === "function") {
 //    (Prevents `tvUnlocked=false` deadlock & premature 21:45 Gece Modu trap!)
 // 3) Full `sleep_override` (`force_on` / `force_off` / `auto`) + `sleepEnabled` in sig
 // 4) 100% Background Stage Freeze during Sleep & Namaz (Zero edge flicker / zero ghost screen!)
-// 5) Remote `hard_reload` Command + `sw.js?v=ist98` Registration & Auto-Update on TV Bro!
+// 5) Remote `hard_reload` Command + `sw.js?v=ist99` Registration & Auto-Update on TV Bro!
 // ============================================================================
 window._tvServerConfigLoaded79 = Boolean(IS_DEMO_MODE);
 let _tvWasSuspended79 = false;
@@ -11442,7 +11444,7 @@ refreshCredsFromAppJs78 = async function (silent = false) {
   try {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 22000);
-    const r = await fetch(`app.js?v=ist98&_cb=${silent ? "0" : Date.now()}`, {
+    const r = await fetch(`app.js?v=ist99&_cb=${silent ? "0" : Date.now()}`, {
       cache: "no-store",
       signal: ctrl ? ctrl.signal : undefined
     });
@@ -11586,7 +11588,7 @@ updateIst50OverlaysAndModes = function () {
     const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
       ? "Kumanda ile Açık"
       : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist98 • Uyku: ${modeTxt}`;
+    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist99 • Uyku: ${modeTxt}`;
     setTextIfChanged73("tvSleepStatusLine79", stTxt);
     $("tvSleepStatusLine79").classList.toggle("is-offline", Boolean(isOff));
   }
@@ -11726,10 +11728,10 @@ if (!IS_DEMO_MODE) {
   }, 120);
 }
 
-// 6) REGISTER `sw.js?v=ist98` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
+// 6) REGISTER `sw.js?v=ist99` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=ist98", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=ist99", { updateViaCache: "none" })
       .then((reg) => {
         setInterval(() => { reg.update().catch(() => {}); }, 5 * 60 * 1000);
       })
@@ -11738,7 +11740,7 @@ if ("serviceWorker" in navigator) {
   let _tvSwReloading79 = false;
   navigator.serviceWorker.addEventListener("message", (ev) => {
     const d = ev && ev.data;
-    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist98" && !_tvSwReloading79) {
+    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist99" && !_tvSwReloading79) {
       _tvSwReloading79 = true;
       setTimeout(() => window.location.reload(), 600);
     }
@@ -13678,8 +13680,8 @@ function syncStaticTvShellLang87(force = false) {
       : `JHENAIDAH FARUKIYE <span>• LIVE TRACKING BOARD</span>`;
   }
   setTextIfChanged73("tvSubMeta", bn
-    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist98"
-    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist98");
+    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist99"
+    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist99");
   setTextIfChanged73("tvGuestWelcomeBadge", bn
     ? "🎓 আমাদের মাদ্রাসায় স্বাগতম"
     : "🎓 Welcome to Our Madrasah");
@@ -13954,7 +13956,7 @@ updateIst50OverlaysAndModes = function () {
       const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
         ? (bn ? "রিমোট লক" : "Remote Active")
         : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist98 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
+      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist99 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
     }
   }
 
@@ -16076,17 +16078,21 @@ if (!IS_DEMO_MODE && rtSocket) {
 // Anti-Drop Wrapper on `pollTvConfigFast78`: if a signal arrives while a poll is already in-flight,
 // queue an immediate follow-up poll instead of dropping the update!
 const _origPollFast87 = pollTvConfigFast78;
-pollTvConfigFast78 = async function () {
+let _fastCfgRepollForce99 = false;
+pollTvConfigFast78 = async function (forceFull = false) {
   if (_fastCfgPolling78) {
     _fastCfgNeedsRepoll87 = true;
+    if (forceFull) _fastCfgRepollForce99 = true;
     return;
   }
   try {
-    await _origPollFast87();
+    await _origPollFast87(forceFull);
   } finally {
     if (_fastCfgNeedsRepoll87) {
+      const nextForce = _fastCfgRepollForce99;
       _fastCfgNeedsRepoll87 = false;
-      setTimeout(() => { void pollTvConfigFast78(); }, 1500);
+      _fastCfgRepollForce99 = false;
+      setTimeout(() => { void pollTvConfigFast78(nextForce); }, 1500);
     }
   }
 };
@@ -19197,4 +19203,237 @@ refreshLoop = async function (isFirst = false, checkBreaking = false) {
     }
     _prevBonusUnlocked97 = Boolean(vb.unlocked);
   }
+};
+
+
+// ============================================================================
+// v=ist89 / ist99 SUPABASE EGRESS SAVER ENGINE (SMART TV)
+// - 60-byte `updated_at` stamp check before downloading `tv_config` (20s awake / 60s sleep)
+// - Explicit instant bypass (`pollTvConfigFast78(true)`) on WebSocket `tv_config` events & online recovery
+// - Two-Tier `fetchLiveTvData`: Full 10-table load on boot / date rollover / 45-min / roster change;
+//   ~2–4 KB 3-day Delta Log sync on live attendance & 5-min fallback checks!
+// - 900ms Realtime burst coalescing (`scheduleRealtimeLogRefresh99`) + full pause during Sleep/Namaz
+// - IndexedDB version-gated Student Photos & Gallery (eliminates blind 10-min base64 re-downloads)
+// ============================================================================
+
+let _tvLastCfgUpdatedAt99 = "";
+let _lastCfgCheckMs99 = 0;
+let _lastPeriodicRefreshMs99 = Date.now();
+let _lastFullBootDateISO99 = "";
+let _lastFullRosterSyncMs99 = 0;
+let _forceFullTvDataNext99 = false;
+let _rtLogDebounceTimer99 = null;
+let _rtPendingBreaking99 = false;
+let _rtDirectExec99 = false;
+let _wasSuspended99 = false;
+
+window.addEventListener("online", () => {
+  if (!IS_DEMO_MODE) {
+    _forceFullTvDataNext99 = true;
+    void pollTvConfigFast78(true);
+  }
+});
+
+// Track `updated_at` & detect `roster_ver` / `manevi_ver` bumps whenever full light config is applied
+const _origApplyLightRow99 = applyLightTvConfigRow80;
+applyLightTvConfigRow80 = function (row) {
+  if (row && row.updated_at) {
+    _tvLastCfgUpdatedAt99 = String(row.updated_at);
+  }
+  const prevRosterVer = (typeof _verState83 === "object" && _verState83.roster) || 0;
+  const prevManeviVer = (typeof _verState83 === "object" && _verState83.manevi) || 0;
+  const meta = (row && row.enabled_slides && row.enabled_slides._meta) || {};
+  if (_verState83 && _verState83.init) {
+    if ((Number(meta.roster_ver) || 0) !== prevRosterVer || (Number(meta.manevi_ver) || 0) !== prevManeviVer) {
+      _forceFullTvDataNext99 = true;
+    }
+  }
+  return _origApplyLightRow99(row);
+};
+
+// 1) 60-Byte Stamp-Gated Config Poller (throttles 10s interval -> 20s awake / 60s sleeping; instant on `forceFull = true`)
+const _origPollFast99 = pollTvConfigFast78;
+pollTvConfigFast78 = async function (forceFull = false) {
+  if (IS_DEMO_MODE) return;
+  const now = Date.now();
+  const bdt = _origGetBdtNow87();
+  const sleeping = (typeof isSleepWindowNow50 === "function") && isSleepWindowNow50(bdt);
+
+  if (!forceFull && window._tvServerConfigLoaded79) {
+    const minGapMs = sleeping ? 58000 : 19000;
+    if (now - _lastCfgCheckMs99 < minGapMs) return;
+  }
+  _lastCfgCheckMs99 = now;
+
+  if (!forceFull && window._tvServerConfigLoaded79 && _tvLastCfgUpdatedAt99) {
+    if (_fastCfgPolling78) return;
+    if (!(await resolveSupabaseCredentials())) return;
+    try {
+      const stRows = await tvSbFetch("/tv_config?id=eq.main&select=updated_at", 8000);
+      if (Array.isArray(stRows) && stRows[0] && stRows[0].updated_at) {
+        if (String(stRows[0].updated_at) === _tvLastCfgUpdatedAt99) {
+          return; // Unchanged on server -> ~60 bytes total, 0 KB config download!
+        }
+      }
+    } catch (_) {
+      return;
+    }
+  }
+  return await _origPollFast99(true);
+};
+
+// 2) IndexedDB Version-Gated Photo & Gallery Sync (skips blind 10-min base64 re-downloads when version unchanged)
+const _origSyncGallery99 = syncTvGallery80;
+syncTvGallery80 = async function (force = false) {
+  if (IS_DEMO_MODE) return false;
+  const srvVer = Number(_tvGalleryVer80) || 0;
+  if (!force && _tvGalleryCache80.length > 0) {
+    try {
+      const cachedMeta = await idbGet80("gallery_ver_meta_99");
+      if (cachedMeta && Number(cachedMeta.ver) === srvVer && (srvVer > 0 || (Date.now() - Number(cachedMeta.ts || 0)) < 24 * 3600000)) {
+        _tvGalleryFetchedOnce80 = true;
+        if (!tvConfig.gallery || !tvConfig.gallery.length) tvConfig.gallery = _tvGalleryCache80.slice();
+        return false;
+      }
+    } catch (_) {}
+  }
+  const ok = await _origSyncGallery99(force);
+  if (ok) {
+    void idbSet80("gallery_ver_meta_99", { ver: Number(_tvGalleryVer80) || 0, ts: Date.now() });
+  }
+  return ok;
+};
+
+let _lastKnownPhotosVer99 = -1;
+const _origSyncPhotos99 = syncTvPhotosChunked80;
+syncTvPhotosChunked80 = async function (includeGallery = true) {
+  if (IS_DEMO_MODE) return;
+  const curPhotosVer = Number((typeof _verState83 === "object" && _verState83.photos) || 0);
+
+  if (_studentPhotoMap80.size > 0) {
+    try {
+      const cachedMeta = await idbGet80("photos_ver_meta_99");
+      const sameVer = Boolean(cachedMeta && Number(cachedMeta.ver) === curPhotosVer);
+      const freshEnough = curPhotosVer > 0 || Boolean(cachedMeta && (Date.now() - Number(cachedMeta.ts || 0)) < 18 * 3600000);
+      if (sameVer && freshEnough) {
+        _lastKnownPhotosVer99 = curPhotosVer;
+        applyPhotoMapsToLiveLists80();
+        if (includeGallery) await syncTvGallery80(false);
+        return;
+      }
+    } catch (_) {}
+  }
+
+  await _origSyncPhotos99(includeGallery);
+  _lastKnownPhotosVer99 = curPhotosVer;
+  void idbSet80("photos_ver_meta_99", { ver: curPhotosVer, ts: Date.now() });
+};
+
+// 3) Two-Tier `fetchLiveTvData`: Full 10-table load on boot/rollover/45m; ~2–4 KB 3-day Delta Log sync otherwise!
+const _origFetchLiveTv99 = fetchLiveTvData;
+fetchLiveTvData = async function () {
+  if (IS_DEMO_MODE) return await _origFetchLiveTv99();
+  const bdt = getBdtNow();
+  const needFull = !window._tvCoreDataLoaded80
+    || _forceFullTvDataNext99
+    || (_lastFullBootDateISO99 !== bdt.iso)
+    || ((Date.now() - _lastFullRosterSyncMs99) > 45 * 60 * 1000);
+
+  if (needFull) {
+    _forceFullTvDataNext99 = false;
+    const res = await _origFetchLiveTv99();
+    if (window._tvCoreDataLoaded80) {
+      _lastFullBootDateISO99 = bdt.iso;
+      _lastFullRosterSyncMs99 = Date.now();
+    }
+    return res;
+  }
+
+  // Tier 2: Ultra-light 3-day Delta Logs + tiny student juz/mode metadata (NO photos, NO 36-day logs, NO hadis!)
+  if (!(await resolveSupabaseCredentials())) return;
+  const twoDaysAgoISO = addDaysISO(bdt.iso, -2);
+  const weekSun = addDaysISO(getMondayISO(bdt.iso), 6);
+
+  const [logRows, hzLogRows, stRows] = await Promise.all([
+    tvSbFetch(`/attendance_logs?log_date=gte.${twoDaysAgoISO}&log_date=lte.${weekSun}&select=id,log_date,group_id,student_id,status,created_at&order=id.asc&limit=1800`, 15000).catch(() => null),
+    tvSbFetch(`/hazirlik_ezber_logs?log_date=gte.${twoDaysAgoISO}&log_date=lte.${weekSun}&select=id,log_date,group_id,student_id,status,updated_at&order=id.asc&limit=1800`, 15000).catch(() => null),
+    tvSbFetch("/students?select=id,name,group_id,juz,tur,ders_mode&order=id.asc", 12000).catch(() => null)
+  ]);
+
+  if (Array.isArray(logRows)) {
+    const older = (tvLogs || []).filter(l => l.date < twoDaysAgoISO || l.date > weekSun);
+    const recent = logRows.map(l => ({
+      date: String(l.log_date || "").slice(0, 10),
+      studentId: String(l.student_id || "").trim(),
+      status: String(l.status || "").trim(),
+      updatedAt: String(l.created_at || l.updated_at || "")
+    }));
+    tvLogs = older.concat(recent);
+  }
+  if (Array.isArray(hzLogRows)) {
+    const olderHz = (tvHzLogs || []).filter(l => l.date < twoDaysAgoISO || l.date > weekSun);
+    const recentHz = hzLogRows.map(l => ({
+      date: String(l.log_date || "").slice(0, 10),
+      studentId: String(l.student_id || "").trim(),
+      status: String(l.status || "").trim(),
+      updatedAt: String(l.updated_at || "")
+    }));
+    tvHzLogs = olderHz.concat(recentHz);
+  }
+  if (Array.isArray(stRows) && stRows.length) {
+    tvStudents = stRows.map(s => {
+      const sid = String(s.id).trim();
+      return {
+        id: sid,
+        name: String(s.name || "").trim(),
+        group: String(s.group_id || "").trim(),
+        juz: Number(s.juz) || 1,
+        dersMode: String(s.ders_mode || "YENI").toUpperCase(),
+        photoUrl: _studentPhotoMap80.get(sid) || ""
+      };
+    }).filter(s => s.name);
+  }
+  invalidateTvAnalyticsCache75();
+};
+
+// 4) Explicit Realtime Burst Coalescer (900ms) + 5-Minute Active Fallback Interval (0 KB during Night Sleep!)
+function scheduleRealtimeLogRefresh99(checkBreaking = true, forceFullTables = false) {
+  if (IS_DEMO_MODE) return;
+  if (forceFullTables) _forceFullTvDataNext99 = true;
+  if (checkBreaking) _rtPendingBreaking99 = true;
+  if (typeof isTvScreenSuspended79 === "function" && isTvScreenSuspended79()) {
+    _wasSuspended99 = true;
+    return;
+  }
+  clearTimeout(_rtLogDebounceTimer99);
+  _rtLogDebounceTimer99 = setTimeout(() => {
+    const wantBrk = _rtPendingBreaking99;
+    _rtPendingBreaking99 = false;
+    _rtDirectExec99 = true;
+    void refreshLoop(false, wantBrk).finally(() => { _rtDirectExec99 = false; });
+  }, 900);
+}
+
+const _origRefresh99 = refreshLoop;
+refreshLoop = async function (isFirst = false, checkBreaking = false) {
+  if (!isFirst && !IS_DEMO_MODE) {
+    const suspended = (typeof isTvScreenSuspended79 === "function") && isTvScreenSuspended79();
+    if (suspended) {
+      _wasSuspended99 = true;
+      return;
+    }
+    // Allow immediate execution if triggered by debounced Realtime event, roster/manevi version bump, or waking from Sleep/Namaz!
+    const immediateReason = _rtDirectExec99 || _forceFullTvDataNext99 || _wasSuspended99;
+    if (!immediateReason) {
+      if ((Date.now() - _lastPeriodicRefreshMs99) < 295000) return; // 5-minute periodic fallback
+    }
+    _wasSuspended99 = false;
+    _lastPeriodicRefreshMs99 = Date.now();
+  }
+  const res = await _origRefresh99(isFirst, checkBreaking);
+  // If Realtime just updated attendance logs, gently refresh non-protected slide in place so live counts update in ~1s!
+  if (_rtDirectExec99 && tvUnlocked && !isTvScreenSuspended79() && typeof safeBackgroundSlideSync93 === "function") {
+    safeBackgroundSlideSync93("rt_log");
+  }
+  return res;
 };

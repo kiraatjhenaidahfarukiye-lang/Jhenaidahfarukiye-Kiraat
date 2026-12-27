@@ -2283,8 +2283,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist96 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist96";
+      ? `Jhenaidah Farukiye • v.ist98 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist98";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10878,7 +10878,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist96", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist98", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -17472,7 +17472,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist96</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist98</span>
       </div>
     </div>
   </div>`;
@@ -25191,7 +25191,8 @@ persistTvConfigSafe45 = async function (cfgObj) {
         const locM = (lm.hs_ai_media && typeof lm.hs_ai_media === "object") ? lm.hs_ai_media : {};
         const mergeCat = (cat) => {
           const base = _clearedHsCats86.has(cat) ? {} : { ...(srvM[cat] || {}) };
-          const out = { ...base, ...(locM[cat] || {}) };
+          const loc = _clearedHsCats86.has(cat) ? {} : { ...(locM[cat] || {}) };
+          const out = { ...base, ...loc };
           if (_deletedHsKeys86[cat]) _deletedHsKeys86[cat].forEach(k => { delete out[k]; });
           return out;
         };
@@ -25200,6 +25201,9 @@ persistTvConfigSafe45 = async function (cfgObj) {
         const hasAnyLocSlot = locSlots.some(sl => sl && (sl.url || (Array.isArray(sl.studentIds) && sl.studentIds.some(Boolean))));
         lm.hs_ai_media = {
           morningTop5: mergeCat("morningTop5"),
+          heroDaily1: mergeCat("heroDaily1"),
+          heroDaily2: mergeCat("heroDaily2"),
+          heroDaily3: mergeCat("heroDaily3"),
           hero: mergeCat("hero"),
           sad: mergeCat("sad"),
           hoca: mergeCat("hoca"),
@@ -26259,8 +26263,8 @@ if ($("hs74SaveCfgBtn")) {
 
 
 // ============================================================================
-// v=ist87 / ist97 SIFIR ZAYİAT AI SQUAD (3 GÜNLÜK + 1 HAFTA SONU SET)
-// + COMEBACK HEROES + LIVE CELEBRATION POP-UP ADMIN WIRING
+// v=ist88 / ist98 UNIFIED ATOMIC AI PHOTO DELETE/CLEAR ENGINE + SIFIR ZAYİAT AI
+// + COMEBACK HEROES + LIVE CELEBRATION POP-UP + SLIDE ORDER PERSISTENCE
 // ============================================================================
 
 if (typeof TV_SLIDE_LABELS_45 === "object") {
@@ -26269,61 +26273,306 @@ if (typeof TV_SLIDE_LABELS_45 === "object") {
     comeback_heroes: "🔥 Comeback Heroes"
   });
 }
+if (typeof SLIDE_KEY_TO_CHK_56 === "object") {
+  Object.assign(SLIDE_KEY_TO_CHK_56, {
+    zero_miss_squad: "tvSlideZeroMissChk98",
+    comeback_heroes: "tvSlideComebackChk98"
+  });
+}
 
 const AI97_CATS = ["morningTop5", "heroDaily1", "heroDaily2", "heroDaily3", "hero", "sad"];
+const ALL_HS_MAP_CATS_98 = ["morningTop5", "heroDaily1", "heroDaily2", "heroDaily3", "hero", "sad", "hoca"];
+const _deletedDersSlotIdxs98 = new Set();
 
-const _origGetHsMedia97 = getHsMediaStore74;
+ALL_HS_MAP_CATS_98.concat(["audio"]).forEach(k => {
+  if (!_deletedHsKeys86[k]) _deletedHsKeys86[k] = new Set();
+});
+
+const _origGetHsMedia98 = getHsMediaStore74;
 getHsMediaStore74 = function () {
-  const st = _origGetHsMedia97();
+  const st = _origGetHsMedia98();
   AI97_CATS.forEach(k => {
     if (!st[k] || typeof st[k] !== "object") st[k] = {};
   });
+  if (!st.hoca || typeof st.hoca !== "object") st.hoca = {};
   return st;
 };
 
-const _origGetKindMeta97 = getKindMeta86;
+const _origGetKindMeta98 = getKindMeta86;
 getKindMeta86 = function (rawKind) {
   if (rawKind === "heroDaily1") return { key: "heroDaily1", folder: "ai-daily-1", label: "AI Günlük 1", maxW: 800, maxH: 960, q: 0.85 };
   if (rawKind === "heroDaily2") return { key: "heroDaily2", folder: "ai-daily-2", label: "AI Günlük 2", maxW: 800, maxH: 960, q: 0.85 };
   if (rawKind === "heroDaily3") return { key: "heroDaily3", folder: "ai-daily-3", label: "AI Günlük 3", maxW: 800, maxH: 960, q: 0.85 };
   if (rawKind === "hero") return { key: "hero", folder: "ai-hero", label: "AI Hafta Sonu", maxW: 800, maxH: 960, q: 0.86 };
-  return _origGetKindMeta97(rawKind);
+  return _origGetKindMeta98(rawKind);
 };
 
-AI97_CATS.forEach(k => {
-  if (!_deletedHsKeys86[k]) _deletedHsKeys86[k] = new Set();
-});
+// Evict deleted `tv-media` images/files from local Browser & Service Worker `farukiye-tv-media-v1` cache immediately!
+async function purgeLocalTvMediaCache98(pathsOrUrls) {
+  if (typeof caches === "undefined" || !caches || typeof caches.open !== "function") return;
+  const relPaths = (Array.isArray(pathsOrUrls) ? pathsOrUrls : [pathsOrUrls])
+    .map(extractTvMediaObjPath86)
+    .filter(Boolean);
+  if (!relPaths.length) return;
+  try {
+    const cache = await caches.open("farukiye-tv-media-v1");
+    const keys = await cache.keys();
+    await Promise.all(keys.map(req => {
+      try {
+        const u = new URL(req.url);
+        const hit = relPaths.some(rp => u.pathname.endsWith("/" + rp) || u.pathname.includes("/tv-media/" + rp));
+        if (hit) return cache.delete(req);
+      } catch (_) {}
+      return false;
+    }));
+  } catch (_) {}
+}
 
-const _origPersistHs97 = persistHsMeta74;
+// Wrap `deleteFromTvMediaBucket86` so every Storage delete ALSO purges local SW media cache!
+const _origDelBucket98 = deleteFromTvMediaBucket86;
+deleteFromTvMediaBucket86 = async function (pathsOrUrls) {
+  await purgeLocalTvMediaCache98(pathsOrUrls);
+  return await _origDelBucket98(pathsOrUrls);
+};
+
+// Track single 15-poster slot clear & upload so in-flight background fetches never resurrect a cleared poster
+document.addEventListener("click", (e) => {
+  const posterDel = e.target.closest("[data-hs74-poster-del]");
+  if (posterDel) {
+    const idx = Number(posterDel.getAttribute("data-hs74-poster-del"));
+    if (Number.isFinite(idx) && idx >= 0) _deletedDersSlotIdxs98.add(idx);
+  }
+  const posterUp = e.target.closest("[data-hs74-poster-up]");
+  if (posterUp) {
+    const idx = Number(posterUp.getAttribute("data-hs74-poster-up"));
+    if (Number.isFinite(idx) && idx >= 0) _deletedDersSlotIdxs98.delete(idx);
+  }
+  const hocaUp = e.target.closest("[data-hs74-hoca-up]");
+  if (hocaUp) {
+    const gid = hocaUp.getAttribute("data-hs74-hoca-up");
+    if (gid && _deletedHsKeys86.hoca) _deletedHsKeys86.hoca.delete(gid);
+  }
+  const audUp = e.target.closest("[data-hs75-aud-up]");
+  if (audUp) {
+    const k = audUp.getAttribute("data-hs75-aud-up");
+    if (k && _deletedHsKeys86.audio) _deletedHsKeys86.audio.delete(k);
+  }
+}, true);
+
+// Helper: strip any in-flight pending deletes/clears from `tvAdminConfig` so background server pulls never flash deleted items!
+function applyPendingHsDeletesToLocalConfig98() {
+  const meta = tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta;
+  if (!meta || typeof meta !== "object") return;
+  const m = meta.hs_ai_media;
+  if (m && typeof m === "object") {
+    ALL_HS_MAP_CATS_98.forEach(cat => {
+      if (_clearedHsCats86.has(cat)) m[cat] = {};
+      if (m[cat] && _deletedHsKeys86[cat] && _deletedHsKeys86[cat].size) {
+        _deletedHsKeys86[cat].forEach(k => { delete m[cat][k]; });
+      }
+    });
+    if (Array.isArray(m.dersSlots)) {
+      if (_clearedHsCats86.has("dersSlots")) {
+        m.dersSlots.forEach(sl => { if (sl) sl.url = ""; });
+      } else if (_deletedDersSlotIdxs98.size) {
+        _deletedDersSlotIdxs98.forEach(idx => { if (m.dersSlots[idx]) m.dersSlots[idx].url = ""; });
+      }
+    }
+  }
+  if (meta.hs_config && meta.hs_config.audio && _deletedHsKeys86.audio && _deletedHsKeys86.audio.size) {
+    _deletedHsKeys86.audio.forEach(k => { delete meta.hs_config.audio[k]; });
+  }
+}
+
+const _origSyncLatest78_98 = syncLatestTvConfigFromServer78;
+syncLatestTvConfigFromServer78 = async function (refreshUi = true) {
+  const ok = await _origSyncLatest78_98(false);
+  applyPendingHsDeletesToLocalConfig98();
+  if (ok && refreshUi && typeof populateYoneticiTvFields === "function") {
+    populateYoneticiTvFields();
+  }
+  return ok;
+};
+
+// UNIFIED SINGLE-SHOT ATOMIC `persistHsMeta74` (Fixes `İlk 5`, `G1..G3`, `HS Heroik`, `Reflektif`, `Hoca`, `15 Poster`, `Audio` deletes!)
 persistHsMeta74 = async function (okMsg) {
   if (!isSupabaseConfigured()) return;
+  applyPendingHsDeletesToLocalConfig98();
   const curMeta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
   const localMedia = curMeta.hs_ai_media ? JSON.parse(JSON.stringify(curMeta.hs_ai_media)) : null;
+  const localCfg = curMeta.hs_config ? JSON.parse(JSON.stringify(curMeta.hs_config)) : null;
+
+  // Snapshot pending deletes & clears WITHOUT clearing them prematurely before merge!
   const delSnap = {};
-  AI97_CATS.forEach(k => {
+  ALL_HS_MAP_CATS_98.concat(["audio"]).forEach(k => {
     delSnap[k] = new Set(_deletedHsKeys86[k] || []);
-    if (_deletedHsKeys86[k]) _deletedHsKeys86[k].clear();
   });
   const clrSnap = new Set(_clearedHsCats86);
-  _clearedHsCats86.clear();
+  const slotDelSnap = new Set(_deletedDersSlotIdxs98);
 
-  const res = await _origPersistHs97("");
+  const mergeCatMap = (catKey, prevObj, locObj) => {
+    const base = clrSnap.has(catKey) ? {} : { ...(prevObj || {}) };
+    const loc = clrSnap.has(catKey) ? {} : { ...(locObj || {}) };
+    const merged = { ...base, ...loc };
+    if (delSnap[catKey]) {
+      delSnap[catKey].forEach(k => { delete merged[k]; });
+    }
+    return merged;
+  };
+
+  let patchedMediaSnap = null;
+  let patchedVerSnap = 0;
+
   await enqueueAtomicTvMetaPatch82((meta) => {
-    if (!meta.hs_ai_media || typeof meta.hs_ai_media !== "object") meta.hs_ai_media = {};
-    const prevM = meta.hs_ai_media;
-    ["heroDaily1", "heroDaily2", "heroDaily3"].forEach(k => {
-      const base = clrSnap.has(k) ? {} : { ...(prevM[k] || {}) };
-      const loc = (localMedia && localMedia[k] && typeof localMedia[k] === "object") ? localMedia[k] : {};
-      const merged = { ...base, ...loc };
-      (delSnap[k] || []).forEach(sid => { delete merged[sid]; });
-      meta.hs_ai_media[k] = merged;
+    const prevM = (meta.hs_ai_media && typeof meta.hs_ai_media === "object") ? meta.hs_ai_media : {};
+    const locM = (localMedia && typeof localMedia === "object") ? localMedia : {};
+    const nextM = {};
+    ALL_HS_MAP_CATS_98.forEach(cat => {
+      nextM[cat] = mergeCatMap(cat, prevM[cat], locM[cat]);
     });
+
+    const rawSlots = Array.isArray(locM.dersSlots) && locM.dersSlots.length
+      ? JSON.parse(JSON.stringify(locM.dersSlots))
+      : (Array.isArray(prevM.dersSlots) ? JSON.parse(JSON.stringify(prevM.dersSlots)) : []);
+    if (clrSnap.has("dersSlots")) {
+      rawSlots.forEach(sl => { if (sl) sl.url = ""; });
+    } else if (slotDelSnap.size) {
+      slotDelSnap.forEach(idx => { if (rawSlots[idx]) rawSlots[idx].url = ""; });
+    }
+    nextM.dersSlots = rawSlots;
+    meta.hs_ai_media = nextM;
+
+    if (localCfg && typeof localCfg === "object") {
+      const prevC = (meta.hs_config && typeof meta.hs_config === "object") ? meta.hs_config : {};
+      const mergedAudio = { ...(prevC.audio || {}), ...(localCfg.audio || {}) };
+      delSnap.audio.forEach(k => { delete mergedAudio[k]; });
+      meta.hs_config = {
+        ...prevC,
+        ...localCfg,
+        audio: mergedAudio
+      };
+    }
+
     meta.ai_media_ver = Date.now();
+    patchedMediaSnap = JSON.parse(JSON.stringify(meta.hs_ai_media));
+    patchedVerSnap = meta.ai_media_ver;
   });
+
+  // Remove ONLY the snapshotted items that were just committed to Supabase
+  ALL_HS_MAP_CATS_98.concat(["audio"]).forEach(k => {
+    if (_deletedHsKeys86[k] && delSnap[k]) {
+      delSnap[k].forEach(id => _deletedHsKeys86[k].delete(id));
+    }
+  });
+  clrSnap.forEach(c => _clearedHsCats86.delete(c));
+  slotDelSnap.forEach(i => _deletedDersSlotIdxs98.delete(i));
+  _lastTvMetaSyncMs87 = Date.now();
+
+  // Instant <1s Fast Broadcast to Smart TV so deleted/uploaded AI photos update immediately!
+  if (patchedMediaSnap && typeof broadcastTvRemoteFast87 === "function") {
+    broadcastTvRemoteFast87({
+      hs_ai_media: patchedMediaSnap,
+      ai_media_ver: patchedVerSnap
+    });
+  }
+
+  // Ensure active AI Studio pane reflects the committed state
+  if ($("hs74PaneAiSt") && !$("hs74PaneAiSt").classList.contains("hidden")) {
+    renderHs74StudentChecklist();
+  } else if ($("hs74PaneHoca") && !$("hs74PaneHoca").classList.contains("hidden")) {
+    renderHs74HocaList();
+  } else if ($("hs74PaneDers15") && !$("hs74PaneDers15").classList.contains("hidden")) {
+    renderHs74Ders15Grid();
+  }
+
   if (okMsg) showToast(okMsg);
-  return res;
 };
 
+// Upgrade Bulk "Yeni Ay Temizliği" (`[data-hs86-clear-cat]`) in capture phase so ALL 8 categories
+// (`morningTop5`, `heroDaily1`, `heroDaily2`, `heroDaily3`, `hero`, `sad`, `hoca`, `dersSlots`) clear permanently!
+document.addEventListener("click", async (e) => {
+  const clrBtn = e.target.closest("[data-hs86-clear-cat]");
+  if (!clrBtn) return;
+  e.stopImmediatePropagation();
+  e.preventDefault();
+
+  const cat = clrBtn.getAttribute("data-hs86-clear-cat") || "";
+  const media = getHsMediaStore74();
+  const allSt = getAllActiveStudentsForHs74();
+  const allGrps = [...getHafizlikGroups(), ...getHazirlikGroups()];
+
+  const catMeta = {
+    morningTop5: { label: "Sabah İlk 5 (Aylık Özel Poster)", folder: "morning-top5", isSt: true },
+    heroDaily1:  { label: "AI Günlük 1 (Sıfır Zayiat • Pzt/Prş)", folder: "ai-daily-1", isSt: true },
+    heroDaily2:  { label: "AI Günlük 2 (Sıfır Zayiat • Sal/Cum)", folder: "ai-daily-2", isSt: true },
+    heroDaily3:  { label: "AI Günlük 3 (Sıfır Zayiat • Çar/Cmt)", folder: "ai-daily-3", isSt: true },
+    hero:        { label: "AI Hafta Sonu (Cumartesi Finali)", folder: "ai-hero", isSt: true },
+    sad:         { label: "AI Reflektif (Babak 4 Muhasebe)", folder: "ai-sad", isSt: true },
+    hoca:        { label: "Grup Hocası Fotoğrafları", folder: "hoca", isHoca: true },
+    dersSlots:   { label: "15 Ders Devam Ediyor Posteri", folder: "ders-santri", isPoster: true }
+  };
+  const info = catMeta[cat];
+  if (!info) return;
+
+  let toDelete = [];
+  if (info.isSt) {
+    const mapObj = media[cat] || {};
+    const keys = Object.keys(mapObj);
+    toDelete = Object.values(mapObj).filter(Boolean);
+    keys.forEach(sid => { toDelete.push(`${info.folder}/${safeIdSlug74(sid)}.jpg`); });
+    allSt.forEach(s => { if (mapObj[s.id]) toDelete.push(`${info.folder}/${safeIdSlug74(s.id)}.jpg`); });
+  } else if (info.isHoca) {
+    const mapObj = media.hoca || {};
+    const keys = Object.keys(mapObj);
+    toDelete = Object.values(mapObj).filter(Boolean);
+    keys.forEach(gid => { toDelete.push(`hoca/${safeIdSlug74(gid)}.jpg`); });
+    allGrps.forEach(g => { if (mapObj[g.id]) toDelete.push(`hoca/${safeIdSlug74(g.id)}.jpg`); });
+  } else if (info.isPoster) {
+    (media.dersSlots || []).forEach((sl, idx) => {
+      if (sl && sl.url) {
+        toDelete.push(sl.url);
+        toDelete.push(`ders-santri/slot-${String(idx + 1).padStart(2, "0")}.jpg`);
+      }
+    });
+  }
+
+  if (!toDelete.length) {
+    showToast(`ℹ️ Silinecek yüklü ${info.label} bulunamadı.`);
+    return;
+  }
+
+  const ok = window.confirm(`🗓️ YENİ AY TEMİZLİĞİ\n\n"${info.label}" kategorisindeki tüm yüklü fotoğraflar Supabase Storage bulutundan KALICI OLARAK silinecek (depolama alanı boşalır).\n\nDevam etmek istiyor musunuz?`);
+  if (!ok) return;
+
+  clrBtn.disabled = true;
+  const origTxt = clrBtn.textContent;
+  clrBtn.textContent = "⏳ Siliniyor...";
+  try {
+    if (info.isPoster) {
+      media.dersSlots.forEach(sl => { if (sl) sl.url = ""; });
+      _clearedHsCats86.add("dersSlots");
+    } else {
+      const oldKeys = Object.keys(media[cat] || {});
+      media[cat] = {};
+      _clearedHsCats86.add(cat);
+      if (_deletedHsKeys86[cat]) oldKeys.forEach(k => _deletedHsKeys86[cat].add(k));
+    }
+    renderHs74StudentChecklist();
+    renderHs74HocaList();
+    renderHs74Ders15Grid();
+
+    await deleteFromTvMediaBucket86(toDelete);
+    await persistHsMeta74(`✅ Tüm ${info.label} kalıcı olarak silindi!`);
+    renderHs74StudioAll();
+  } catch (err) {
+    showToast("⚠️ Silme hatası: " + (err.message || err));
+  } finally {
+    clrBtn.disabled = false;
+    clrBtn.textContent = origTxt;
+  }
+}, true);
+
+// Fixed Batch Face Matcher (`#hs74BatchQueueWrap` & `#hs74BatchCardsBox`)
 renderHs74BatchMatcher = function () {
   const wrap = $("hs74BatchQueueWrap");
   const box = $("hs74BatchCardsBox");
@@ -26339,6 +26588,10 @@ renderHs74BatchMatcher = function () {
   const slotMap = media[km.key] || {};
   const allSt = getAllActiveStudentsForHs74();
   const eligibleSt = km.key === "morningTop5" ? allSt.filter(s => !s.isHz) : allSt;
+  if (km.key === "morningTop5") {
+    const validIds = new Set(eligibleSt.map(s => s.id));
+    hs74BatchItems.forEach(it => { if (it.studentId && !validIds.has(it.studentId)) it.studentId = ""; });
+  }
   const pickedIds = new Set(hs74BatchItems.map(x => x.studentId).filter(Boolean));
 
   const grpOrder = [];
@@ -26374,6 +26627,7 @@ renderHs74BatchMatcher = function () {
   }
 };
 
+// Compact 3x2 AI Santri Checklist (`İlk5`, `G1`, `G2`, `G3`, `HS`, `Ref`)
 renderHs74StudentChecklist = function () {
   const box = $("hs74StudentChecklist");
   const prog = $("hs74AiProgressBar");
@@ -26392,15 +26646,16 @@ renderHs74StudentChecklist = function () {
     prog.textContent = `🌅 İlk5: ${m5Cnt}/${hafOnlySt.length} • G1: ${d1Cnt} • G2: ${d2Cnt} • G3: ${d3Cnt} • HS: ${hsCnt} • Ref: ${sadCnt}`;
   }
   if ($("hs74GlobalBadge")) {
-    $("hs74GlobalBadge").textContent = `G1:${d1Cnt} G2:${d2Cnt} G3:${d3Cnt}`;
+    $("hs74GlobalBadge").textContent = `İlk5:${m5Cnt} • G1:${d1Cnt} G2:${d2Cnt} G3:${d3Cnt}`;
   }
 
   const q = normName($("hs74SearchInp")?.value || "");
   const filtered = allSt.filter(s => {
-    const anyDaily = Boolean(media.heroDaily1[s.id] || media.heroDaily2[s.id] || media.heroDaily3[s.id]);
-    const allFull = Boolean(media.heroDaily1[s.id] && media.heroDaily2[s.id] && media.heroDaily3[s.id] && media.hero[s.id] && media.sad[s.id]);
+    const reqM5 = s.isHz ? true : Boolean(media.morningTop5[s.id]);
+    const anyLoaded = Boolean((!s.isHz && media.morningTop5[s.id]) || media.heroDaily1[s.id] || media.heroDaily2[s.id] || media.heroDaily3[s.id] || media.hero[s.id] || media.sad[s.id]);
+    const allFull = Boolean(reqM5 && media.heroDaily1[s.id] && media.heroDaily2[s.id] && media.heroDaily3[s.id] && media.hero[s.id] && media.sad[s.id]);
     if (hs74FilterMode === "missing" && allFull) return false;
-    if (hs74FilterMode === "done" && !anyDaily) return false;
+    if (hs74FilterMode === "done" && !anyLoaded) return false;
     if (q && !normName(s.name).includes(q) && !normName(s.groupTitle).includes(q)) return false;
     return true;
   });
@@ -26415,12 +26670,12 @@ renderHs74StudentChecklist = function () {
       <button type="button" class="hs74-mini-slot ${url ? "is-ok" : ""}" data-hs86-one-up="${key}" data-hs86-sid="${escHtml(sid)}">
         ${url ? `<img src="${escHtml(url)}" alt="" />✅` : "➕"} ${escHtml(lbl)}
       </button>
-      ${url ? `<button type="button" class="hs86-slot-del" data-hs86-one-del="${key}" data-hs86-sid="${escHtml(sid)}">✕</button>` : ""}
+      ${url ? `<button type="button" class="hs86-slot-del" data-hs86-one-del="${key}" data-hs86-sid="${escHtml(sid)}" title="${escHtml(lbl)} sil">✕</button>` : ""}
     </div>`;
 
   box.innerHTML = filtered.map(s => {
     const m = media;
-    const isComplete = Boolean(m.heroDaily1[s.id] && m.heroDaily2[s.id] && m.heroDaily3[s.id] && m.hero[s.id]);
+    const isComplete = Boolean((s.isHz || m.morningTop5[s.id]) && m.heroDaily1[s.id] && m.heroDaily2[s.id] && m.heroDaily3[s.id] && m.hero[s.id]);
     return `<div class="hs74-st-row is-hs86-row ${isComplete ? "is-both-ok" : ""}">
       <div class="hs74-st-info">
         <div class="hs74-st-name">${escHtml(s.name)}</div>
@@ -26438,22 +26693,36 @@ renderHs74StudentChecklist = function () {
   }).join("");
 };
 
-const _origPack97 = packTvMetaIntoConfig45;
+// Pack & populate `zero_miss_squad`, `comeback_heroes`, and `live_popup_enabled` in TV Config
+const _origPack98 = packTvMetaIntoConfig45;
 packTvMetaIntoConfig45 = function (cfg, readDom = false) {
-  const out = _origPack97(cfg, readDom);
+  const out = _origPack98(cfg, readDom);
+  const prevEn = (cfg && cfg.enabled_slides && typeof cfg.enabled_slides === "object") ? cfg.enabled_slides : {};
   const en = { ...(out.enabled_slides || {}) };
   const prevMeta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+
+  en.zero_miss_squad = (readDom && $("tvSlideZeroMissChk98"))
+    ? Boolean($("tvSlideZeroMissChk98").checked)
+    : (prevEn.zero_miss_squad !== undefined ? prevEn.zero_miss_squad !== false : (en.zero_miss_squad !== false));
+  en.comeback_heroes = (readDom && $("tvSlideComebackChk98"))
+    ? Boolean($("tvSlideComebackChk98").checked)
+    : (prevEn.comeback_heroes !== undefined ? prevEn.comeback_heroes !== false : (en.comeback_heroes !== false));
+
   const popupOn = (readDom && $("tvLivePopupChk97")) ? Boolean($("tvLivePopupChk97").checked) : (prevMeta.live_popup_enabled !== false);
   en._meta = { ...prevMeta, live_popup_enabled: popupOn };
   out.enabled_slides = en;
   return out;
 };
 
-const _origPop97 = populateYoneticiTvFields;
+const _origPop98 = populateYoneticiTvFields;
 populateYoneticiTvFields = function () {
-  _origPop97();
-  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
-  if ($("tvLivePopupChk97")) {
-    $("tvLivePopupChk97").checked = meta.live_popup_enabled !== false;
+  _origPop98();
+  const en = (tvAdminConfig && tvAdminConfig.enabled_slides && typeof tvAdminConfig.enabled_slides === "object") ? tvAdminConfig.enabled_slides : {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  if ($("tvSlideZeroMissChk98")) $("tvSlideZeroMissChk98").checked = en.zero_miss_squad !== false;
+  if ($("tvSlideComebackChk98")) $("tvSlideComebackChk98").checked = en.comeback_heroes !== false;
+  if ($("tvLivePopupChk97")) $("tvLivePopupChk97").checked = meta.live_popup_enabled !== false;
+  if (typeof renderTvSlideOrderAdmin45 === "function" && $("tvSlideOrderList")) {
+    renderTvSlideOrderAdmin45();
   }
 };

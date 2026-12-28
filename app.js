@@ -2283,8 +2283,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist101 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist101";
+      ? `Jhenaidah Farukiye • v.ist102 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist102";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10912,7 +10912,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist101", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist102", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -15181,6 +15181,7 @@ if ($("tvVideoFileInput")) {
           apikey: SUPABASE_ANON_KEY,
           Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
           "Content-Type": f.type || "video/mp4",
+          "Cache-Control": "max-age=31536000",
           "x-upsert": "true"
         },
         body: f
@@ -17506,7 +17507,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist101</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist102</span>
       </div>
     </div>
   </div>`;
@@ -22278,6 +22279,7 @@ async function uploadBlobToTvMediaBucket74(objPath, blob, contentType = "image/j
       apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
       "Content-Type": contentType,
+      "Cache-Control": "max-age=31536000",
       "x-upsert": "true"
     },
     body: blob
@@ -27049,4 +27051,539 @@ syncLatestLogsFromServer = async function (forceFull = false) {
   finally {
     isSyncingNow = false;
   }
+};
+
+
+// ============================================================================
+// v=ist92 / ist102 STAGE-2 EGRESS SAVER (INDEXEDDB PHOTO & HADITH CACHE FOR APP)
+// + TATİL / TV HADITH SOURCE SELECTOR, CLEAR PDF PLAN & INSTANT HADITH BROADCAST
+// ============================================================================
+
+const _APP_MEDIA_IDB_102 = "farukiye_app_media_idb_v102";
+const _APP_MEDIA_STORE_102 = "kv";
+const _APP_VER_LS_KEY_102 = "farukiye_known_media_ver_102";
+let _forceAppMediaFetch102 = false;
+let _appBgMediaSyncInFlight102 = false;
+
+function openAppMediaIdb102() {
+  return new Promise((resolve) => {
+    if (typeof indexedDB === "undefined") { resolve(null); return; }
+    try {
+      const req = indexedDB.open(_APP_MEDIA_IDB_102, 1);
+      req.onupgradeneeded = () => {
+        try {
+          if (!req.result.objectStoreNames.contains(_APP_MEDIA_STORE_102)) {
+            req.result.createObjectStore(_APP_MEDIA_STORE_102);
+          }
+        } catch (_) {}
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch (_) { resolve(null); }
+  });
+}
+
+async function appIdbGet102(key) {
+  const db = await openAppMediaIdb102();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(_APP_MEDIA_STORE_102, "readonly");
+      const req = tx.objectStore(_APP_MEDIA_STORE_102).get(key);
+      req.onsuccess = () => resolve(req.result ?? null);
+      req.onerror = () => resolve(null);
+    } catch (_) { resolve(null); }
+  });
+}
+
+async function appIdbSet102(key, val) {
+  const db = await openAppMediaIdb102();
+  if (!db) return;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(_APP_MEDIA_STORE_102, "readwrite");
+      tx.objectStore(_APP_MEDIA_STORE_102).put(val, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    } catch (_) { resolve(); }
+  });
+}
+
+function readKnownMediaVerLs102() {
+  try {
+    const raw = localStorage.getItem(_APP_VER_LS_KEY_102);
+    return raw ? JSON.parse(raw) : { photos: 0, hadis: 0 };
+  } catch (_) {
+    return { photos: 0, hadis: 0 };
+  }
+}
+
+function writeKnownMediaVerLs102(patch) {
+  try {
+    const cur = readKnownMediaVerLs102();
+    localStorage.setItem(_APP_VER_LS_KEY_102, JSON.stringify({ ...cur, ...patch }));
+  } catch (_) {}
+}
+
+async function persistCurrentAppPhotosToIdb102(verOverride = null) {
+  const stMap = {};
+  (students || []).forEach(s => { if (s && s.id && s.photoUrl) stMap[s.id] = s.photoUrl; });
+  const hzMap = {};
+  (hazirlikStudents || []).forEach(s => {
+    if (s && s.id && s.photoUrl && !_deletedHzPhotoIds101.has(s.id)) hzMap[s.id] = s.photoUrl;
+  });
+  const known = readKnownMediaVerLs102();
+  const ver = verOverride !== null ? Number(verOverride) || 0 : (Number(known.photos) || 0);
+  await Promise.all([
+    appIdbSet102("st_photos", stMap),
+    appIdbSet102("hz_photos", hzMap),
+    appIdbSet102("photos_meta", { initialized: true, ver, ts: Date.now() })
+  ]);
+}
+
+async function refreshAppStudentPhotosFromServer102(newPhotosVer) {
+  if (_appBgMediaSyncInFlight102 || !isSupabaseConfigured() || !navigator.onLine) return;
+  _appBgMediaSyncInFlight102 = true;
+  try {
+    const [stPhRows, hzPhRows] = await Promise.all([
+      sbFetch("/students?select=id,photo_url&order=id.asc").catch(() => null),
+      sbFetch("/hazirlik_students?select=id,photo_url&order=id.asc").catch(() => null)
+    ]);
+    const stMap = {};
+    if (Array.isArray(stPhRows)) {
+      stPhRows.forEach(r => {
+        const id = String(r.id || "").trim();
+        const ph = String(r.photo_url || "").trim();
+        if (id && ph) stMap[id] = ph;
+      });
+      (students || []).forEach(s => {
+        if (s && !s._dirty) s.photoUrl = stMap[s.id] || "";
+      });
+    }
+    const hzMap = {};
+    if (Array.isArray(hzPhRows)) {
+      hzPhRows.forEach(r => {
+        const id = String(r.id || "").trim();
+        const ph = String(r.photo_url || "").trim();
+        if (id && ph) hzMap[id] = ph;
+      });
+      (hazirlikStudents || []).forEach(hs => {
+        if (hs && !_deletedHzPhotoIds101.has(hs.id)) hs.photoUrl = hzMap[hs.id] || "";
+      });
+    }
+    const ver = Number(newPhotosVer) || 0;
+    writeKnownMediaVerLs102({ photos: ver });
+    await Promise.all([
+      appIdbSet102("st_photos", stMap),
+      appIdbSet102("hz_photos", hzMap),
+      appIdbSet102("photos_meta", { initialized: true, ver, ts: Date.now() })
+    ]);
+    scheduleSaveBootSnapshot();
+    if (!pageTalebeDetail.classList.contains("hidden")) renderTalebeDetailPage();
+    if (!pageHazirlik.classList.contains("hidden") && hazirlikActiveView === "talebeler") renderHazirlikPage();
+  } catch (_) {}
+  finally {
+    _appBgMediaSyncInFlight102 = false;
+  }
+}
+
+async function refreshAppHadithFromServer102(newHadisVer) {
+  if (!isSupabaseConfigured() || !navigator.onLine) return;
+  try {
+    const todayISO = getTodayISO();
+    const ym = todayISO.slice(0, 7);
+    const ownerYM = (typeof getHadithWeekMetaForDate === "function") ? getHadithWeekMetaForDate(todayISO).ownerYM : ym;
+    const ymList = ownerYM && ownerYM !== ym ? `${ym},${ownerYM}` : ym;
+    const rows = await sbFetch(`/hadith_schedules?month_ym=in.(${ymList})&select=id,month_ym,week_no,hadith_text&order=month_ym.asc,week_no.asc`).catch(() => null);
+    if (Array.isArray(rows)) {
+      const ver = Number(newHadisVer) || 0;
+      writeKnownMediaVerLs102({ hadis: ver });
+      await appIdbSet102("hadis_scheds", { ymList, ver, ts: Date.now(), rows });
+      hadithSchedules = rows.map(h => ({
+        id: String(h.id || "").trim(),
+        monthYm: String(h.month_ym || h.monthYm || "").trim(),
+        weekNo: Math.max(1, Number(h.week_no ?? h.weekNo) || 1),
+        hadithText: String(h.hadith_text ?? h.hadithText ?? "").trim()
+      })).filter(h => h.monthYm && h.hadithText);
+      setHadithDisplayText(getEffectiveHadithText());
+      if (typeof populateYoneticiTvFields === "function" && !pageYoneticiPanel.classList.contains("hidden")) {
+        populateYoneticiTvFields();
+      }
+    }
+  } catch (_) {}
+}
+
+// Check server `photos_ver` & `hadis_ver` whenever `tv_config` light row is loaded
+async function checkServerMediaStampsFromTvCfg102() {
+  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  const srvPhotosVer = Number(meta.photos_ver) || 0;
+  const srvHadisVer = Number(meta.hadis_ver) || 0;
+  const [pMeta, hMeta] = await Promise.all([
+    appIdbGet102("photos_meta"),
+    appIdbGet102("hadis_scheds")
+  ]);
+  if (srvPhotosVer && (!pMeta || Number(pMeta.ver) !== srvPhotosVer)) {
+    void refreshAppStudentPhotosFromServer102(srvPhotosVer);
+  } else if (srvPhotosVer) {
+    writeKnownMediaVerLs102({ photos: srvPhotosVer });
+  }
+  if (srvHadisVer && (!hMeta || Number(hMeta.ver) !== srvHadisVer)) {
+    void refreshAppHadithFromServer102(srvHadisVer);
+  } else if (srvHadisVer) {
+    writeKnownMediaVerLs102({ hadis: srvHadisVer });
+  }
+}
+
+const _origBootTvSched102 = bootLoadTvScheduleForHome45;
+bootLoadTvScheduleForHome45 = async function () {
+  const res = await _origBootTvSched102();
+  void checkServerMediaStampsFromTvCfg102();
+  return res;
+};
+
+const _origSyncTvCfg102 = syncLatestTvConfigFromServer78;
+syncLatestTvConfigFromServer78 = async function (refreshUi = true, forceNetwork = false) {
+  const ok = await _origSyncTvCfg102(refreshUi, forceNetwork);
+  if (ok) void checkServerMediaStampsFromTvCfg102();
+  return ok;
+};
+
+// Keep IndexedDB photo cache immediately up to date whenever user saves Hafızlık or Hazırlık students!
+const _origSbRpc102 = sbRpc;
+sbRpc = async function (fnName, payload = {}, timeoutMs = 15000) {
+  const res = await _origSbRpc102(fnName, payload, timeoutMs);
+  if (fnName === "save_config_and_students" || fnName === "save_hazirlik_students") {
+    setTimeout(() => { void persistCurrentAppPhotosToIdb102(); }, 120);
+  }
+  return res;
+};
+
+// Manual `🔄` button (`forceFull = true`) forces a fresh photo + hadith verification
+const _origSyncLogs102 = syncLatestLogsFromServer;
+syncLatestLogsFromServer = async function (forceFull = false) {
+  if (forceFull) _forceAppMediaFetch102 = true;
+  try {
+    return await _origSyncLogs102(forceFull);
+  } finally {
+    _forceAppMediaFetch102 = false;
+  }
+};
+
+// Stage-2 `fetchCoreBootData`: reuses IndexedDB `st_photos`, `hz_photos`, and `hadis_scheds` when version matches!
+fetchCoreBootData = async function (dateStr) {
+  if (!isSupabaseConfigured()) throw new Error("Supabase URL veya Anon Key ayarlanmamış.");
+  const ym = dateStr.slice(0, 7);
+  const range = getMonthRange(ym);
+  const firstMon = (typeof getMondayISOForDate === "function") ? getMondayISOForDate(range.start) : range.start;
+  const firstPrevSat = (typeof addDaysToISO === "function") ? addDaysToISO(firstMon, -2) : firstMon;
+  const logStart = firstPrevSat < range.start ? firstPrevSat : range.start;
+  const ownerYM = (typeof getHadithWeekMetaForDate === "function") ? getHadithWeekMetaForDate(dateStr).ownerYM : ym;
+  const ymList = (ownerYM && ownerYM !== ym) ? `${ym},${ownerYM}` : ym;
+
+  const knownVer = readKnownMediaVerLs102();
+  const [cachedStPh, cachedHzPh, pMeta, cachedHadis] = await Promise.all([
+    appIdbGet102("st_photos"),
+    appIdbGet102("hz_photos"),
+    appIdbGet102("photos_meta"),
+    appIdbGet102("hadis_scheds")
+  ]);
+
+  const canUseCachedPhotos = !_forceAppMediaFetch102
+    && pMeta && pMeta.initialized === true
+    && cachedStPh && typeof cachedStPh === "object"
+    && (!knownVer.photos || Number(pMeta.ver) === Number(knownVer.photos))
+    && ((Date.now() - Number(pMeta.ts || 0)) < 18 * 3600000);
+
+  const canUseCachedHadis = !_forceAppMediaFetch102
+    && cachedHadis && cachedHadis.ymList === ymList && Array.isArray(cachedHadis.rows)
+    && (!knownVer.hadis || Number(cachedHadis.ver) === Number(knownVer.hadis))
+    && ((Date.now() - Number(cachedHadis.ts || 0)) < 24 * 3600000);
+
+  const stQuery = canUseCachedPhotos
+    ? sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,sayfa,hafiz_pages,ders_mode,awaiting_tur_choice&order=id.asc")
+        .catch(() => sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,ders_mode,awaiting_tur_choice&order=id.asc"))
+    : sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,sayfa,hafiz_pages,ders_mode,awaiting_tur_choice,photo_url&order=id.asc")
+        .catch(() => sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,sayfa,hafiz_pages,ders_mode,awaiting_tur_choice&order=id.asc"))
+        .catch(() => sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,ders_mode,awaiting_tur_choice&order=id.asc"));
+
+  const hzQuery = canUseCachedPhotos
+    ? sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note,group_id&order=id.asc")
+        .catch(() => sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note&order=id.asc").catch(() => []))
+    : sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note,group_id,photo_url&order=id.asc")
+        .catch(() => sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note,group_id&order=id.asc"))
+        .catch(() => sbFetch("/hazirlik_students?select=id,name,wa_phone,level,page_note&order=id.asc").catch(() => []));
+
+  const hadisQuery = canUseCachedHadis
+    ? Promise.resolve(cachedHadis.rows)
+    : sbFetch(`/hadith_schedules?month_ym=in.(${ymList})&select=id,month_ym,week_no,hadith_text&order=month_ym.asc,week_no.asc`).catch(() => []);
+
+  const [settingsRows, groupRows, studentRows, holidayRows, logRows, examNoteRows, hzStudentRows, hzEzberLogRows, hadithSchedRows, notifLogRows, maneviPlanRows, maneviCfgRows] = await Promise.all([
+    sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin,ui_theme,ui_corner,ui_anim")
+      .catch(() => sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin").catch(() => [])),
+    sbFetch("/groups?select=id,title,leader,flower,nevi&order=sort_order.asc,id.asc")
+      .catch(() => sbFetch("/groups?select=id,title,leader,flower&order=sort_order.asc,id.asc")),
+    stQuery,
+    sbFetch("/holidays?select=id,group_id,type,start_date,end_date,note&order=start_date.asc").catch(() => []),
+    sbFetch(`/attendance_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,sayfa,hafiz_pages,ders_mode,tur_choice_action,created_at&order=id.asc&limit=5000`)
+      .catch(() => sbFetch(`/attendance_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,juz,tur,ders_mode,tur_choice_action&order=id.asc&limit=5000`)),
+    sbFetch(`/exam_notes?log_date=gte.${range.start}&log_date=lte.${range.end}&select=log_date,group_id,note_text`).catch(() => []),
+    hzQuery,
+    sbFetch(`/hazirlik_ezber_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status,updated_at&order=id.asc&limit=5000`)
+      .catch(() => sbFetch(`/hazirlik_ezber_logs?log_date=gte.${logStart}&log_date=lte.${range.end}&select=log_date,group_id,student_id,student_name,status&order=id.asc&limit=5000`).catch(() => [])),
+    hadisQuery,
+    sbFetch("/notifications_log?notif_type=neq.weekly_miss_marker&select=id,notif_type,notif_date,severity,title,body,trend_text,meta,created_at&order=created_at.desc&limit=20").catch(() => []),
+    sbFetch("/manevi_sohbet_plans?select=week_no,month_label,start_date,end_date,mevzu,hoca_name&order=start_date.asc,week_no.asc").catch(() => null),
+    sbFetch("/manevi_program_config?id=eq.main&select=sali_hocas,burde_hocas,sali_offset,burde_offset,cuma_offset,overrides").catch(() => null)
+  ]);
+
+  if (canUseCachedPhotos) {
+    const memStPh = new Map((students || []).filter(s => s && s.photoUrl).map(s => [s.id, s.photoUrl]));
+    const memHzPh = new Map((hazirlikStudents || []).filter(s => s && s.photoUrl && !_deletedHzPhotoIds101.has(s.id)).map(s => [s.id, s.photoUrl]));
+    (studentRows || []).forEach(r => {
+      const sid = String(r.id || "").trim();
+      if (!r.photo_url) r.photo_url = memStPh.get(sid) || cachedStPh[sid] || "";
+    });
+    (hzStudentRows || []).forEach(r => {
+      const sid = String(r.id || "").trim();
+      if (!r.photo_url && !_deletedHzPhotoIds101.has(sid)) {
+        r.photo_url = memHzPh.get(sid) || (cachedHzPh && cachedHzPh[sid]) || "";
+      }
+    });
+  } else {
+    const nextStPh = {};
+    (studentRows || []).forEach(r => {
+      const sid = String(r.id || "").trim();
+      const ph = String(r.photo_url || "").trim();
+      if (sid && ph) nextStPh[sid] = ph;
+    });
+    const nextHzPh = {};
+    (hzStudentRows || []).forEach(r => {
+      const sid = String(r.id || "").trim();
+      const ph = String(r.photo_url || "").trim();
+      if (sid && ph && !_deletedHzPhotoIds101.has(sid)) nextHzPh[sid] = ph;
+    });
+    void Promise.all([
+      appIdbSet102("st_photos", nextStPh),
+      appIdbSet102("hz_photos", nextHzPh),
+      appIdbSet102("photos_meta", { initialized: true, ver: Number(knownVer.photos) || 0, ts: Date.now() })
+    ]);
+  }
+
+  if (!canUseCachedHadis && Array.isArray(hadithSchedRows)) {
+    void appIdbSet102("hadis_scheds", {
+      ymList,
+      ver: Number(knownVer.hadis) || 0,
+      ts: Date.now(),
+      rows: hadithSchedRows
+    });
+  }
+
+  const setRow = (settingsRows && settingsRows[0]) || null;
+  if (setRow) {
+    if (setRow.app_pin) APP_PIN = String(setRow.app_pin).trim();
+    if (setRow.yonetici_pin) YONETICI_PIN = String(setRow.yonetici_pin).trim();
+  }
+  const mappedDesign = setRow ? {
+    theme: String(setRow.ui_theme || currentDesign.theme || "iznik").trim(),
+    corner: String(setRow.ui_corner || currentDesign.corner || "standart").trim(),
+    anim: String(setRow.ui_anim || currentDesign.anim || "acik").trim()
+  } : null;
+
+  const mappedGroups = (groupRows || []).map((g, idx) => ({
+    id: String(g.id || `Grup ${idx + 1}`).trim(),
+    title: String(g.title || g.id || `Grup ${idx + 1}`).trim(),
+    leader: String(g.leader || `Hoca ${idx + 1}`).trim(),
+    flower: String(g.flower || EMOJI.flowers[idx % EMOJI.flowers.length]).trim(),
+    nevi: normalizeGroupNevi(g.nevi)
+  }));
+  const defGrp = (mappedGroups[0] && mappedGroups[0].id) || "Agus He";
+  const mappedStudents = sortStudentsList((studentRows || []).map(s => normalizeStudentRow(s, defGrp)));
+  const mappedHolidays = (holidayRows || []).map(h => ({
+    id: String(h.id).trim(),
+    groupId: String(h.group_id || "ALL").trim() || "ALL",
+    type: String(h.type || "TATIL").trim() || "TATIL",
+    start: String(h.start_date || "").slice(0, 10),
+    end: String(h.end_date || h.start_date || "").slice(0, 10),
+    note: String(h.note || "").trim()
+  }));
+  const mappedExamNotes = {};
+  (examNoteRows || []).forEach(n => {
+    const dt = String(n.log_date || "").slice(0, 10);
+    const gid = String(n.group_id || "").trim();
+    if (dt && gid && n.note_text) mappedExamNotes[`${gid}__${dt}`] = String(n.note_text).trim();
+  });
+
+  lastSyncTimeStr = getNowTimeHHMM();
+  lastSyncEpoch = Date.now();
+  _lastLightHomeSyncMs99 = Date.now();
+
+  return {
+    ok: true,
+    ym,
+    groups: mappedGroups,
+    students: mappedStudents,
+    holidays: mappedHolidays,
+    logs: (logRows || []).map(normalizeLogRow),
+    hazirlikStudents: (hzStudentRows || []).map(normalizeHazirlikStudentRow),
+    hazirlikEzberLogs: (hzEzberLogRows || []).map(normalizeHazirlikEzberLogRow),
+    examNotes: mappedExamNotes,
+    hadithText: (setRow && setRow.hadith_text) || currentHadithText,
+    hadithSchedules: (hadithSchedRows || []).map(h => ({
+      id: String(h.id || "").trim(),
+      monthYm: String(h.month_ym || h.monthYm || "").trim(),
+      weekNo: Math.max(1, Number(h.week_no ?? h.weekNo) || 1),
+      hadithText: String(h.hadith_text ?? h.hadithText ?? "").trim()
+    })).filter(h => h.monthYm && h.hadithText),
+    appPin: (setRow && setRow.app_pin) ? String(setRow.app_pin).trim() : APP_PIN,
+    yoneticiPin: (setRow && setRow.yonetici_pin) ? String(setRow.yonetici_pin).trim() : YONETICI_PIN,
+    maneviPlans: Array.isArray(maneviPlanRows) && maneviPlanRows.length ? maneviPlanRows : null,
+    maneviConfig: (Array.isArray(maneviCfgRows) && maneviCfgRows[0]) ? maneviCfgRows[0] : null,
+    notificationsLog: (notifLogRows || []).map(n => ({
+      id: String(n.id || "").trim(),
+      notifType: String(n.notif_type || n.notifType || "info").trim(),
+      notifDate: String(n.notif_date || n.notifDate || "").slice(0, 10),
+      severity: String(n.severity || "info").trim(),
+      title: String(n.title || "").trim(),
+      body: String(n.body || "").trim(),
+      trendText: String(n.trend_text ?? n.trendText ?? "").trim(),
+      meta: (n.meta && typeof n.meta === "object") ? n.meta : {},
+      createdAt: String(n.created_at || n.createdAt || "")
+    })).filter(n => n.id && n.title),
+    design: mappedDesign
+  };
+};
+
+// --- HADITH SOURCE SELECTOR (`auto` vs `manual`) + CLEAR MONTH PDF + FAST TV BROADCAST ---
+const _origPack102 = packTvMetaIntoConfig45;
+packTvMetaIntoConfig45 = function (cfg, readDom = false) {
+  const out = _origPack102(cfg, readDom);
+  const en = { ...(out.enabled_slides || {}) };
+  const prevMeta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  const srcMode = (readDom && $("tvHadisSourceModeSel102"))
+    ? ($("tvHadisSourceModeSel102").value === "manual" ? "manual" : "auto")
+    : (prevMeta.hadis_source_mode === "manual" ? "manual" : "auto");
+  en._meta = { ...prevMeta, hadis_source_mode: srcMode };
+  out.enabled_slides = en;
+  return out;
+};
+
+const _origPop102 = populateYoneticiTvFields;
+populateYoneticiTvFields = function () {
+  _origPop102();
+  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  const srcMode = meta.hadis_source_mode === "manual" ? "manual" : "auto";
+  if ($("tvHadisSourceModeSel102")) $("tvHadisSourceModeSel102").value = srcMode;
+  const stEl = $("tvHadisPdfStatus");
+  if (stEl && Array.isArray(hadithSchedules) && !tvHadisDraft48.length) {
+    const todayISO = getTodayISO();
+    const ownerYM = (typeof getHadithWeekMetaForDate === "function") ? getHadithWeekMetaForDate(todayISO).ownerYM : todayISO.slice(0, 7);
+    const cnt = hadithSchedules.filter(h => h.monthYm === ownerYM || h.monthYm === todayISO.slice(0, 7)).length;
+    if (srcMode === "manual") {
+      stEl.textContent = "✍️ Manuel Metin modu aktif: TV ve Tatil ekranı aşağıdaki Arapça & Bangla metni gösterir.";
+    } else if (cnt > 0) {
+      stEl.textContent = `✅ Aktif dönem (${ownerYM}) için ${cnt} haftalık PDF Hadis planı devrede.`;
+    } else {
+      stEl.textContent = "ℹ️ Bu ay için kayıtlı PDF planı yok — TV otomatik olarak aşağıdaki Manuel Hadis metnini gösterir.";
+    }
+  }
+};
+
+// Respect `hadis_source_mode === "manual"` inside the HP app's Daimi/Manevi hadith resolver too!
+const _origResolveAppHadith102 = resolveActiveHadithForDate;
+resolveActiveHadithForDate = function (isoStr) {
+  const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+  if (meta.hadis_source_mode === "manual") {
+    const wkMeta = getHadithWeekMetaForDate(isoStr || getTodayISO());
+    const arTxt = String((tvAdminConfig && tvAdminConfig.hadis_ar) || currentHadithText || "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ").trim();
+    return {
+      text: arTxt,
+      badge: "۞ Haftalık Hadis-i Şerif ۞",
+      source: "manual",
+      mode: "manual",
+      meta: wkMeta,
+      pickedIndex: 0,
+      totalInMonth: 0
+    };
+  }
+  return _origResolveAppHadith102(isoStr);
+};
+
+// Save PDF Hadith using active Hadith week's `ownerYM` (handles cross-month weeks cleanly!) & update IndexedDB + TV immediately!
+if ($("tvSaveHadisSchedBtn")) {
+  $("tvSaveHadisSchedBtn").addEventListener("click", () => {
+    setTimeout(() => {
+      const todayISO = getTodayISO();
+      const ym = todayISO.slice(0, 7);
+      const ownerYM = (typeof getHadithWeekMetaForDate === "function") ? getHadithWeekMetaForDate(todayISO).ownerYM : ym;
+      const ymList = (ownerYM && ownerYM !== ym) ? `${ym},${ownerYM}` : ym;
+      const rowsForCache = (hadithSchedules || [])
+        .filter(h => h.monthYm === ym || h.monthYm === ownerYM)
+        .map(h => ({ id: h.id || `${h.monthYm}_w${h.weekNo}`, month_ym: h.monthYm, week_no: h.weekNo, hadith_text: h.hadithText }));
+      const stamp = Date.now();
+      writeKnownMediaVerLs102({ hadis: stamp });
+      void appIdbSet102("hadis_scheds", { ymList, ver: stamp, ts: stamp, rows: rowsForCache });
+      if (typeof broadcastTvRemoteFast87 === "function") {
+        broadcastTvRemoteFast87({ hadis_ver: stamp, hadis_source_mode: ($("tvHadisSourceModeSel102")?.value === "manual" ? "manual" : "auto") });
+      }
+    }, 650);
+  });
+}
+
+// Clear current month's PDF Hadith schedule cleanly so Manual Hadith or a fresh PDF takes effect immediately
+if ($("tvClearHadisSchedBtn102")) {
+  $("tvClearHadisSchedBtn102").addEventListener("click", async () => {
+    if (!isSupabaseConfigured()) { showToast("Supabase ayarlı değil."); return; }
+    const todayISO = getTodayISO();
+    const ym = todayISO.slice(0, 7);
+    const ownerYM = (typeof getHadithWeekMetaForDate === "function") ? getHadithWeekMetaForDate(todayISO).ownerYM : ym;
+    const targets = Array.from(new Set([ym, ownerYM].filter(Boolean)));
+    const ok = window.confirm(`🗑️ ${targets.join(" / ")} dönemine ait yüklenmiş PDF Hadis planı kaldırılacak ve TV Manuel Hadis metnine dönecek.\n\nDevam edilsin mi?`);
+    if (!ok) return;
+    const btn = $("tvClearHadisSchedBtn102");
+    btn.disabled = true;
+    try {
+      await sbFetch(`/hadith_schedules?month_ym=in.(${targets.join(",")})`, { method: "DELETE" });
+      tvHadisDraft48 = [];
+      if (typeof renderHadisPdfPreview48 === "function") renderHadisPdfPreview48();
+      hadithSchedules = (hadithSchedules || []).filter(h => !targets.includes(h.monthYm));
+      const stamp = Date.now();
+      writeKnownMediaVerLs102({ hadis: stamp });
+      await appIdbSet102("hadis_scheds", { ymList: targets.join(","), ver: stamp, ts: stamp, rows: [] });
+      setHadithDisplayText(getEffectiveHadithText());
+      populateYoneticiTvFields();
+      if (typeof broadcastTvRemoteFast87 === "function") {
+        broadcastTvRemoteFast87({ hadis_ver: stamp });
+      }
+      showToast("✅ Bu ayın PDF Hadis planı kaldırıldı!");
+    } catch (err) {
+      showToast("⚠️ Silinemedi: " + (err.message || err));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+// Broadcast manual Hadith & source mode immediately when `💾 TV Ayarlarını Kaydet` is pressed + sync `app_settings.hadith_text`
+const _origPersistTvSafe102 = persistTvConfigSafe45;
+persistTvConfigSafe45 = async function (cfgObj) {
+  const res = await _origPersistTvSafe102(cfgObj);
+  try {
+    const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+    if (tvAdminConfig && tvAdminConfig.hadis_ar) {
+      currentHadithText = String(tvAdminConfig.hadis_ar).trim();
+      setHadithDisplayText(getEffectiveHadithText());
+    }
+    if (typeof broadcastTvRemoteFast87 === "function") {
+      broadcastTvRemoteFast87({
+        hadis_source_mode: meta.hadis_source_mode === "manual" ? "manual" : "auto",
+        hadis_style: meta.hadis_style || "auto",
+        _topCols102: {
+          hadis_ar: tvAdminConfig.hadis_ar || "",
+          hadis_tr: tvAdminConfig.hadis_tr || "",
+          hadis_bn: tvAdminConfig.hadis_bn || ""
+        }
+      });
+    }
+  } catch (_) {}
+  return res;
 };

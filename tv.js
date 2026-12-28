@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist101)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist102)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -540,7 +540,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist101", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist102", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -11066,7 +11066,7 @@ async function refreshCredsFromAppJs78(silent = false) {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 8000);
     // Try 2 KB Range header first (GitHub Pages supports Range -> 500x smaller than 1 MB!)
-    const r = await fetch("app.js?v=ist101", {
+    const r = await fetch("app.js?v=ist102", {
       cache: "no-store",
       headers: { Range: "bytes=0-2048" },
       signal: ctrl ? ctrl.signal : undefined
@@ -11081,7 +11081,7 @@ async function refreshCredsFromAppJs78(silent = false) {
   try {
     const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to2 = setTimeout(() => { try { ctrl2 && ctrl2.abort(); } catch (_) {} }, 12000);
-    const r2 = await fetch("app.js?v=ist101", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
+    const r2 = await fetch("app.js?v=ist102", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
     clearTimeout(to2);
     if (r2.ok) return tryParse(await r2.text());
   } catch (_) {}
@@ -11420,7 +11420,7 @@ if (typeof applyDarkGlassCanvasToHadisImg52 === "function") {
 //    (Prevents `tvUnlocked=false` deadlock & premature 21:45 Gece Modu trap!)
 // 3) Full `sleep_override` (`force_on` / `force_off` / `auto`) + `sleepEnabled` in sig
 // 4) 100% Background Stage Freeze during Sleep & Namaz (Zero edge flicker / zero ghost screen!)
-// 5) Remote `hard_reload` Command + `sw.js?v=ist101` Registration & Auto-Update on TV Bro!
+// 5) Remote `hard_reload` Command + `sw.js?v=ist102` Registration & Auto-Update on TV Bro!
 // ============================================================================
 window._tvServerConfigLoaded79 = Boolean(IS_DEMO_MODE);
 let _tvWasSuspended79 = false;
@@ -11444,7 +11444,7 @@ refreshCredsFromAppJs78 = async function (silent = false) {
   try {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 22000);
-    const r = await fetch(`app.js?v=ist101&_cb=${silent ? "0" : Date.now()}`, {
+    const r = await fetch(`app.js?v=ist102&_cb=${silent ? "0" : Date.now()}`, {
       cache: "no-store",
       signal: ctrl ? ctrl.signal : undefined
     });
@@ -11588,7 +11588,7 @@ updateIst50OverlaysAndModes = function () {
     const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
       ? "Kumanda ile Açık"
       : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist101 • Uyku: ${modeTxt}`;
+    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist102 • Uyku: ${modeTxt}`;
     setTextIfChanged73("tvSleepStatusLine79", stTxt);
     $("tvSleepStatusLine79").classList.toggle("is-offline", Boolean(isOff));
   }
@@ -11728,10 +11728,10 @@ if (!IS_DEMO_MODE) {
   }, 120);
 }
 
-// 6) REGISTER `sw.js?v=ist101` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
+// 6) REGISTER `sw.js?v=ist102` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=ist101", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=ist102", { updateViaCache: "none" })
       .then((reg) => {
         setInterval(() => { reg.update().catch(() => {}); }, 5 * 60 * 1000);
       })
@@ -11740,7 +11740,7 @@ if ("serviceWorker" in navigator) {
   let _tvSwReloading79 = false;
   navigator.serviceWorker.addEventListener("message", (ev) => {
     const d = ev && ev.data;
-    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist101" && !_tvSwReloading79) {
+    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist102" && !_tvSwReloading79) {
       _tvSwReloading79 = true;
       setTimeout(() => window.location.reload(), 600);
     }
@@ -13680,8 +13680,8 @@ function syncStaticTvShellLang87(force = false) {
       : `JHENAIDAH FARUKIYE <span>• LIVE TRACKING BOARD</span>`;
   }
   setTextIfChanged73("tvSubMeta", bn
-    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist101"
-    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist101");
+    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist102"
+    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist102");
   setTextIfChanged73("tvGuestWelcomeBadge", bn
     ? "🎓 আমাদের মাদ্রাসায় স্বাগতম"
     : "🎓 Welcome to Our Madrasah");
@@ -13956,7 +13956,7 @@ updateIst50OverlaysAndModes = function () {
       const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
         ? (bn ? "রিমোট লক" : "Remote Active")
         : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist101 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
+      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist102 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
     }
   }
 
@@ -16672,7 +16672,7 @@ renderVideoCinemaSlide52 = function () {
       <div class="tv-video-theater">
         ${url ? `
           <div id="tvVideoFrame91" class="tv-video-frame-52" data-vmode91="${isLockMode ? (st.unlocked ? "bonus_unlocked" : "bonus_teaser") : "normal"}">
-            <video id="tvSpecialVideoEl" src="${esc(url)}" preload="auto" ${initAutoplay ? "autoplay" : ""} playsinline ${initMuted ? "muted" : ""}></video>
+            <video id="tvSpecialVideoEl" src="${esc((isLockMode && !st.unlocked && !url.includes("#")) ? (url + "#t=0,6") : url)}" preload="${isLockMode && !st.unlocked ? "metadata" : "auto"}" ${initAutoplay ? "autoplay" : ""} playsinline ${initMuted ? "muted" : ""}></video>
 
             ${isLockMode && !st.unlocked ? `
               <div id="tvVlockTeaserBadge91" class="tv-vlock91-teaser-badge">
@@ -19336,7 +19336,7 @@ fetchLiveTvData = async function () {
   const needFull = !window._tvCoreDataLoaded80
     || _forceFullTvDataNext99
     || (_lastFullBootDateISO99 !== bdt.iso)
-    || ((Date.now() - _lastFullRosterSyncMs99) > 45 * 60 * 1000);
+    || ((Date.now() - _lastFullRosterSyncMs99) > 180 * 60 * 1000);
 
   if (needFull) {
     _forceFullTvDataNext99 = false;
@@ -19433,6 +19433,392 @@ refreshLoop = async function (isFirst = false, checkBreaking = false) {
   // If Realtime just updated attendance logs, gently refresh non-protected slide in place so live counts update in ~1s!
   if (_rtDirectExec99 && tvUnlocked && !isTvScreenSuspended79() && typeof safeBackgroundSlideSync93 === "function") {
     safeBackgroundSlideSync93("rt_log");
+  }
+  return res;
+};
+
+
+// ============================================================================
+// v=ist92 / ist102 TATİL & TV HADITH LIVE SYNC + EXACT MONDAY-SUNDAY WEEK MATCH
+// + STAGE-2 EGRESS SAVER (INDEXEDDB HADITH CACHE & 3-HOUR TIER-1 INTERVAL)
+// ============================================================================
+
+DEFAULT_TV_CONFIG.hadisSourceMode = "auto";
+
+const _origNormCfg102 = normalizeTvConfig;
+normalizeTvConfig = function (raw) {
+  const out = _origNormCfg102(raw);
+  const c = raw || {};
+  const en = (c.enabled_slides && typeof c.enabled_slides === "object") ? c.enabled_slides : {};
+  const meta = (en._meta && typeof en._meta === "object") ? en._meta : {};
+  out.hadisSourceMode = (meta.hadis_source_mode === "manual") ? "manual" : "auto";
+  return out;
+};
+
+const _origGetSig102 = getTvConfigSig54;
+getTvConfigSig54 = function () {
+  return _origGetSig102()
+    + "|hsrc102:" + String((tvConfig && tvConfig.hadisSourceMode) || "auto");
+};
+
+// 1) Exact Monday–Sunday Thursday-Majority Hadith Week Calculator (100% identical to `app.js`!)
+function getTvHadithWeekMeta102(isoStr) {
+  const dt = parseISO(isoStr || _origGetBdtNow87().iso);
+  const dow = dt.getUTCDay(); // Sun=0, Mon=1..Sat=6
+  const dayOffset = dow === 0 ? 6 : (dow - 1); // Mon=0..Sun=6
+  const monMs = dt.getTime() - dayOffset * 86400000;
+  const thu = new Date(monMs + 3 * 86400000);
+
+  const ownerYear = thu.getUTCFullYear();
+  const ownerMonthIdx = thu.getUTCMonth();
+  const ownerYM = `${ownerYear}-${String(ownerMonthIdx + 1).padStart(2, "0")}`;
+
+  const firstOfMonth = new Date(Date.UTC(ownerYear, ownerMonthIdx, 1));
+  const firstDow = firstOfMonth.getUTCDay();
+  const daysToFirstThu = (4 - firstDow + 7) % 7;
+  const firstThuMs = Date.UTC(ownerYear, ownerMonthIdx, 1 + daysToFirstThu);
+  const firstMonMs = firstThuMs - 3 * 86400000;
+
+  const weekNo = Math.max(1, Math.round((monMs - firstMonMs) / (7 * 86400000)) + 1);
+  return { ownerYM, ownerYear, ownerMonthIdx, weekNo, dayOffset };
+}
+
+// Upgrade `resolveMonthlyHadithForToday` to respect `hadisSourceMode` (`auto` vs `manual`) + exact `ownerYM` & `weekNo`!
+resolveMonthlyHadithForToday = function (bdt) {
+  const bn = isBn87();
+  const mArr = bn ? MONTHS_BN_87 : MONTHS_EN_87;
+  const curBdt = bdt || getBdtNow();
+
+  if (tvConfig && tvConfig.hadisSourceMode === "manual") {
+    return {
+      text: tvConfig.hadisAr || DEFAULT_TV_CONFIG.hadisAr,
+      badge: bn ? "۞ সাপ্তাহিক হাদিস শরীফ ۞" : "۞ Hadith of the Week ۞",
+      isManual: true
+    };
+  }
+
+  const wkMeta = getTvHadithWeekMeta102(curBdt.iso);
+  let list = (tvHadithScheds || [])
+    .filter(x => x.monthYm === wkMeta.ownerYM && x.text)
+    .sort((a, b) => a.weekNo - b.weekNo);
+  let activeMonthIdx = wkMeta.ownerMonthIdx;
+
+  // Fallback to calendar month `curBdt.ym` if cross-month `ownerYM` hasn't been uploaded yet
+  if (!list.length && wkMeta.ownerYM !== curBdt.ym) {
+    list = (tvHadithScheds || [])
+      .filter(x => x.monthYm === curBdt.ym && x.text)
+      .sort((a, b) => a.weekNo - b.weekNo);
+    activeMonthIdx = curBdt.m;
+  }
+
+  if (list.length) {
+    const mName = mArr[activeMonthIdx] || "";
+    if (wkMeta.weekNo <= list.length) {
+      const picked = list[wkMeta.weekNo - 1];
+      return {
+        text: picked.text,
+        badge: bn ? `۞ ${mName} • সপ্তাহ ${wkMeta.weekNo} ۞` : `۞ ${mName} • Week ${wkMeta.weekNo} ۞`
+      };
+    }
+    const rotIdx = wkMeta.dayOffset % list.length;
+    const picked = list[rotIdx];
+    return {
+      text: picked.text,
+      badge: bn
+        ? `۞ ${mName} • সপ্তাহ ${wkMeta.weekNo} (${rotIdx + 1}/${list.length}) ۞`
+        : `۞ ${mName} • Week ${wkMeta.weekNo} (${rotIdx + 1}/${list.length}) ۞`
+    };
+  }
+
+  return {
+    text: (tvConfig && tvConfig.hadisAr) || DEFAULT_TV_CONFIG.hadisAr,
+    badge: bn ? "۞ সাপ্তাহিক হাদিস শরীফ ۞" : "۞ Hadith of the Week ۞"
+  };
+};
+
+// 2) Live In-Place Tatil (`holiday_day`) Hadith & Language Updater (`tickHolidayStageInPlace62`)
+let _lastHolDomSig102 = "";
+
+function buildHolidayHadisInnerHtml102(had, bdt) {
+  const isImg = Boolean(had && had.text && had.text.startsWith("img:data:image/"));
+  if (isImg) {
+    const style = (typeof resolveEffectiveHadisStyle52 === "function") ? resolveEffectiveHadisStyle52(bdt) : "dark";
+    const isIvory = style === "ivory";
+    const rawSrc = had.text.slice(4);
+    const cacheKey = "v63_" + rawSrc;
+    const cachedSrc = (!isIvory && tvHadisDarkCache52.has(cacheKey)) ? tvHadisDarkCache52.get(cacheKey) : rawSrc;
+    const cls = isIvory
+      ? "tv-hol63-pdf-img is-ivory-102"
+      : `tv-hol63-pdf-img ${tvHadisDarkCache52.has(cacheKey) ? "is-converted-63" : "is-dark-pending-63"}`;
+    return {
+      isImg: true,
+      isIvory,
+      html: `<div class="tv-hol63-pdf-wrap"${isIvory ? ' style="background:#fdfaf2;border-radius:14px;padding:10px;"' : ""}>
+        <img id="tvHolHadisPdfImg62" src="${esc(cachedSrc)}" data-raw-src="${esc(rawSrc)}" data-hstyle="${isIvory ? "ivory" : "dark"}" alt="Weekly Hadith" class="${cls}" />
+      </div>`
+    };
+  }
+  const arTxt = (had && had.text) || (tvConfig && tvConfig.hadisAr) || "";
+  const bnTxt = (tvConfig && tvConfig.hadisBn) || "";
+  const trTxt = (!bnTxt && tvConfig && tvConfig.hadisTr) ? tvConfig.hadisTr : "";
+  const subTxt = bnTxt || trTxt;
+  return {
+    isImg: false,
+    isIvory: false,
+    html: `<div class="tv-hol63-ar">${esc(arTxt)}</div>
+      ${subTxt ? `<div class="tv-hol63-sep" aria-hidden="true">❖ ۞ ❖</div><div class="tv-hol63-bn">${esc(subTxt)}</div>` : ""}`
+  };
+}
+
+// Upgrade `hydrateHolidayHadisPdfImg62` so it only dark-converts when `data-hstyle !== "ivory"`
+const _origHydrateHolPdf102 = hydrateHolidayHadisPdfImg62;
+hydrateHolidayHadisPdfImg62 = function () {
+  const img = $("tvHolHadisPdfImg62");
+  if (!img) return;
+  if (img.getAttribute("data-hstyle") === "ivory") return;
+  _origHydrateHolPdf102();
+};
+
+// Upgrade `renderHolidaySlide62` to use `buildHolidayHadisInnerHtml102` and stamp `_lastHolDomSig102`
+const _origRenderHol102 = renderHolidaySlide62;
+renderHolidaySlide62 = function (an) {
+  const res = _origRenderHol102(an);
+  const bdt = (an && an.bdt) || getBdtNow();
+  const bn = isBn87();
+  const had = resolveMonthlyHadithForToday(bdt);
+  const style = (typeof resolveEffectiveHadisStyle52 === "function") ? resolveEffectiveHadisStyle52(bdt) : "dark";
+  _lastHolDomSig102 = [
+    bn ? "bn" : "en",
+    tvConfig.hadisSourceMode || "auto",
+    style,
+    (had && had.badge) || "",
+    (had && had.text) || "",
+    tvConfig.hadisAr || "",
+    tvConfig.hadisBn || "",
+    tvConfig.hadisTr || ""
+  ].join("||");
+
+  // Ensure Ivory style or Turkish fallback renders consistently on first paint too
+  const built = buildHolidayHadisInnerHtml102(had, bdt);
+  res.html = res.html.replace(
+    /<div class="tv-hol63-hadis-body">[\s\S]*?<\/div>\s*<\/div>\s*<\/div>\s*<\/div>\s*<\/div>$/,
+    `<div class="tv-hol63-hadis-body">${built.html}</div></div></div></div></div>`
+  );
+  return res;
+};
+
+const _origTickHol102 = tickHolidayStageInPlace62;
+tickHolidayStageInPlace62 = function () {
+  const root = $("tvHolidayStageRoot62");
+  if (!root) return;
+  _origTickHol102();
+
+  const bdt = getBdtNow();
+  const bn = isBn87();
+  const hi = getActiveHolidayInfo62(bdt);
+  const subEl = root.querySelector(".tv-hol63-sub");
+  if (subEl && subEl.textContent !== hi.subtitle) subEl.textContent = hi.subtitle;
+  const cdLblEl = root.querySelector(".tv-hol63-cd-lbl");
+  const wantCdLbl = bn ? "বাকি সময়:" : "TIME REMAINING:";
+  if (cdLblEl && cdLblEl.textContent !== wantCdLbl) cdLblEl.textContent = wantCdLbl;
+
+  const had = resolveMonthlyHadithForToday(bdt);
+  const style = (typeof resolveEffectiveHadisStyle52 === "function") ? resolveEffectiveHadisStyle52(bdt) : "dark";
+  const nextSig = [
+    bn ? "bn" : "en",
+    tvConfig.hadisSourceMode || "auto",
+    style,
+    (had && had.badge) || "",
+    (had && had.text) || "",
+    tvConfig.hadisAr || "",
+    tvConfig.hadisBn || "",
+    tvConfig.hadisTr || ""
+  ].join("||");
+
+  if (nextSig !== _lastHolDomSig102) {
+    _lastHolDomSig102 = nextSig;
+    const ribEl = root.querySelector(".tv-hol63-hadis-ribbon");
+    if (ribEl) ribEl.textContent = bn ? "۞ সাপ্তাহিক হাদিস শরীফ ۞" : "۞ HADITH OF THE WEEK ۞";
+    const bdgEl = root.querySelector(".tv-hol63-hadis-badge");
+    if (bdgEl) bdgEl.textContent = (had && had.badge) || (bn ? "সাপ্তাহিক হাদিস" : "WEEKLY HADITH");
+    const bodyEl = root.querySelector(".tv-hol63-hadis-body");
+    if (bodyEl) {
+      const built = buildHolidayHadisInnerHtml102(had, bdt);
+      bodyEl.innerHTML = built.html;
+      if (built.isImg && !built.isIvory) {
+        setTimeout(hydrateHolidayHadisPdfImg62, 40);
+      }
+    }
+  }
+};
+
+// 3) Stage-2 Egress Saver: IndexedDB Version-Gated Cache for `hadith_schedules` on Smart TV!
+let _tvHadithCacheYmList102 = "";
+let _tvHadithCacheVer102 = -1;
+let _tvHadithCacheTs102 = 0;
+
+function getRequiredTvHadithYmList102(bdt) {
+  const cur = bdt || _origGetBdtNow87();
+  const wk = getTvHadithWeekMeta102(cur.iso);
+  return (wk.ownerYM && wk.ownerYM !== cur.ym) ? `${cur.ym},${wk.ownerYM}` : cur.ym;
+}
+
+async function hydrateTvHadithFromIdb102() {
+  if (IS_DEMO_MODE) return false;
+  try {
+    const cached = await idbGet80("tv_hadith_scheds_102");
+    if (!cached || typeof cached !== "object" || !Array.isArray(cached.rows)) return false;
+    const bdt = _origGetBdtNow87();
+    const wantList = getRequiredTvHadithYmList102(bdt);
+    if (cached.ymList !== wantList) return false;
+    if ((Date.now() - Number(cached.ts || 0)) > 48 * 3600000) return false;
+
+    tvHadithScheds = cached.rows;
+    _tvHadithCacheYmList102 = cached.ymList;
+    _tvHadithCacheVer102 = Number(cached.ver) || 0;
+    _tvHadithCacheTs102 = Number(cached.ts) || Date.now();
+    _tvLastHadithYm80 = bdt.ym;
+    _tvLastHadithSyncMs80 = Date.now();
+    if ($("tvHolidayStageRoot62")) tickHolidayStageInPlace62();
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+if (!IS_DEMO_MODE) {
+  void hydrateTvHadithFromIdb102();
+}
+
+// Upgrade `refreshHadithOnly80` to fetch both `ym` & `ownerYM`, persist to IndexedDB, and immediately update Tatil or Hadith slide!
+refreshHadithOnly80 = async function (force = true) {
+  if (IS_DEMO_MODE) return;
+  if (!(await resolveSupabaseCredentials())) return;
+  const bdt = _origGetBdtNow87();
+  const wantList = getRequiredTvHadithYmList102(bdt);
+  const curVer = Number((typeof _verState83 === "object" && _verState83.hadis) || 0);
+
+  if (!force && _tvHadithCacheYmList102 === wantList && _tvHadithCacheVer102 === curVer && (Date.now() - _tvHadithCacheTs102) < 12 * 3600000) {
+    _tvLastHadithYm80 = bdt.ym;
+    _tvLastHadithSyncMs80 = Date.now();
+    return;
+  }
+
+  try {
+    const rows = await tvSbFetch(`/hadith_schedules?month_ym=in.(${wantList})&select=month_ym,week_no,hadith_text&order=month_ym.asc,week_no.asc`, 30000);
+    if (Array.isArray(rows)) {
+      tvHadithScheds = rows.map(h => ({
+        monthYm: String(h.month_ym || ""),
+        weekNo: Number(h.week_no) || 1,
+        text: String(h.hadith_text || "").trim()
+      }));
+      _tvHadithCacheYmList102 = wantList;
+      _tvHadithCacheVer102 = curVer;
+      _tvHadithCacheTs102 = Date.now();
+      _tvLastHadithSyncMs80 = Date.now();
+      _tvLastHadithYm80 = bdt.ym;
+      void idbSet80("tv_hadith_scheds_102", {
+        ymList: wantList,
+        ver: curVer,
+        ts: _tvHadithCacheTs102,
+        rows: tvHadithScheds
+      });
+      invalidateTvAnalyticsCache75();
+      if ($("tvHolidayStageRoot62")) {
+        tickHolidayStageInPlace62();
+      } else {
+        const curKey = (tvSlides && tvSlides[tvSlideIdx]) || "";
+        if (curKey === "hadis" || curKey === "hadis_gallery") {
+          showCurrentSlide(false, false);
+        }
+      }
+    }
+  } catch (_) {}
+};
+
+// Before `fetchLiveTvData` runs Tier-1 full sync, hydrate/keep `_tvLastHadithSyncMs80` fresh if IndexedDB cache matches `hadis_ver`,
+// preventing `fetchLiveTvData` from re-downloading ~1 MB base64 PDF Hadith images every periodic sync or morning reload!
+const _origFetchLiveTv102 = fetchLiveTvData;
+fetchLiveTvData = async function () {
+  if (!IS_DEMO_MODE) {
+    const bdt = _origGetBdtNow87();
+    const wantList = getRequiredTvHadithYmList102(bdt);
+    const curVer = Number((typeof _verState83 === "object" && _verState83.hadis) || 0);
+    if (_tvHadithCacheYmList102 !== wantList) {
+      await hydrateTvHadithFromIdb102();
+    }
+    const cacheValid = (_tvHadithCacheYmList102 === wantList)
+      && (curVer === 0 || _tvHadithCacheVer102 === curVer)
+      && ((Date.now() - _tvHadithCacheTs102) < 24 * 3600000);
+
+    if (cacheValid && tvHadithScheds.length > 0) {
+      // Keep `_origFetchLiveTv99`'s `needHadith` false -> 0 bytes downloaded for `hadith_schedules`!
+      _tvLastHadithYm80 = bdt.ym;
+      _tvLastHadithSyncMs80 = Date.now();
+    } else if (!cacheValid) {
+      // Fetch multi-month `in.(ym,ownerYM)` cleanly via `refreshHadithOnly80(true)` and mark fresh
+      await refreshHadithOnly80(true);
+      if (_tvHadithCacheYmList102 === wantList && tvHadithScheds.length > 0) {
+        _tvLastHadithYm80 = bdt.ym;
+        _tvLastHadithSyncMs80 = Date.now();
+      } else if (_tvHadithCacheYmList102 === wantList && tvHadithScheds.length === 0) {
+        // Legitimately empty PDF schedule for this month -> still suppress redundant query inside `_origFetchLiveTv99`!
+        const dummyHadithGuard = [{ monthYm: "__empty__", weekNo: 1, text: "" }];
+        tvHadithScheds = dummyHadithGuard;
+        _tvLastHadithYm80 = bdt.ym;
+        _tvLastHadithSyncMs80 = Date.now();
+        try {
+          const res = await _origFetchLiveTv102();
+          if (tvHadithScheds === dummyHadithGuard) tvHadithScheds = [];
+          if ($("tvHolidayStageRoot62")) tickHolidayStageInPlace62();
+          return res;
+        } catch (e) {
+          if (tvHadithScheds === dummyHadithGuard) tvHadithScheds = [];
+          throw e;
+        }
+      }
+    }
+  }
+  const res = await _origFetchLiveTv102();
+  if ($("tvHolidayStageRoot62")) tickHolidayStageInPlace62();
+  return res;
+};
+
+// Instant `<1s` Fast Broadcast reception for Hadith source mode, manual Hadith text, style & `hadis_ver`!
+const _origApplyFast102 = applyFastRemotePacket87;
+applyFastRemotePacket87 = async function (packet) {
+  let hadisTouched = false;
+  if (packet && packet.deltaMeta && typeof packet.deltaMeta === "object") {
+    const dm = packet.deltaMeta;
+    if (dm.hadis_source_mode !== undefined) {
+      tvConfig.hadisSourceMode = dm.hadis_source_mode === "manual" ? "manual" : "auto";
+      hadisTouched = true;
+    }
+    if (dm.hadis_style !== undefined) {
+      tvConfig.hadisStyle = dm.hadis_style;
+      hadisTouched = true;
+    }
+    if (dm._topCols102 && typeof dm._topCols102 === "object") {
+      if (dm._topCols102.hadis_ar !== undefined) tvConfig.hadisAr = String(dm._topCols102.hadis_ar || DEFAULT_TV_CONFIG.hadisAr).trim();
+      if (dm._topCols102.hadis_tr !== undefined) tvConfig.hadisTr = String(dm._topCols102.hadis_tr || "").trim();
+      if (dm._topCols102.hadis_bn !== undefined) tvConfig.hadisBn = String(dm._topCols102.hadis_bn || "").trim();
+      hadisTouched = true;
+    }
+    if (dm.hadis_ver && Number(dm.hadis_ver) !== _tvHadithCacheVer102) {
+      if (typeof _verState83 === "object") _verState83.hadis = Number(dm.hadis_ver) || 0;
+      void refreshHadithOnly80(true);
+    }
+  }
+  const res = await _origApplyFast102(packet);
+  if (hadisTouched && tvUnlocked) {
+    if ($("tvHolidayStageRoot62")) {
+      tickHolidayStageInPlace62();
+    } else {
+      const curKey = (tvSlides && tvSlides[tvSlideIdx]) || "";
+      if (curKey === "hadis" || curKey === "hadis_gallery") {
+        showCurrentSlide(false, false);
+      }
+    }
   }
   return res;
 };

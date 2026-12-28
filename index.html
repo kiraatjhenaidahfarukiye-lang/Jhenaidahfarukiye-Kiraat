@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="medrese.jpg">
-  <link rel="stylesheet" href="style.css?v=ist91">
+  <link rel="stylesheet" href="style.css?v=ist92">
   <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         media="print" onload="this.media='all'">
@@ -730,7 +730,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist101</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist102</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -2166,16 +2166,24 @@
             Ayda 1 kez tek sayfa (4 Hadis) veya çok sayfalı PDF yükleyin: başlık ve dipnot temizlenir, 1–4. hafta otomatik bölünür (%100 yerel). Pazartesi otomatik değişir; 5. haftada günlük döner.
           </div>
           <div style="margin-bottom:8px;">
-            <span class="field-lbl">Hadis TV Görünümü (Tam Ekran Slayt)</span>
+            <span class="field-lbl">Hadis Kaynağı (TV &amp; Tatil Ekranı)</span>
+            <select id="tvHadisSourceModeSel102" style="width:100%;">
+              <option value="auto">🤖 Otomatik: Aylık PDF Planı (Yoksa Manuel Metin)</option>
+              <option value="manual">✍️ Sadece Manuel Metin (Aşağıdaki Arapça &amp; Bangla Kutusu)</option>
+            </select>
+          </div>
+          <div style="margin-bottom:8px;">
+            <span class="field-lbl">Hadis TV Görünümü (Tam Ekran &amp; Tatil Slaytı)</span>
             <select id="tvHadisStyleSel" style="width:100%;">
               <option value="auto">✨ Koyu Mushaf Camı (Önerilen • Beyaz Kutusuz Altın Kaligrafi)</option>
-              <option value="ivory">📜 Mushaf Ivory (Gaya A • Asıl Kırmızı &amp; Mavi)</option>
-              <option value="dark">✨ Dark Glass Luminous (Gaya B • Koyu Camda Parlayan)</option>
+              <option value="ivory">📜 Mushaf Fildişi (Stil A • Orijinal Kırmızı &amp; Mavi)</option>
+              <option value="dark">✨ Parlak Koyu Cam (Stil B • Koyu Camda Parlayan)</option>
             </select>
           </div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
             <input id="tvHadisPdfInput" type="file" accept="application/pdf" style="flex:1;min-width:170px;" />
             <button id="tvSaveHadisSchedBtn" class="st-btn" type="button">💾 Aylık Hadis Planını Kaydet</button>
+            <button id="tvClearHadisSchedBtn102" class="hadis-mini-btn" type="button" title="Seçili ayın PDF hadis planını kaldır">🗑️ Bu Ayın PDF'ini Sil</button>
           </div>
           <div id="tvHadisPdfStatus" class="privacy-mini-note" style="margin-top:6px;font-weight:700;">Mevcut aylık hadis planı bekleniyor (PDF seçin)</div>
           <div id="tvHadisPdfPreviewList" style="margin-top:8px;display:flex;flex-direction:column;gap:8px;"></div>
@@ -3182,8 +3190,8 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="karne-assets.js?v=ist101" defer></script>
-  <script src="app.js?v=ist101" defer></script>
+  <script src="karne-assets.js?v=ist102" defer></script>
+  <script src="app.js?v=ist102" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

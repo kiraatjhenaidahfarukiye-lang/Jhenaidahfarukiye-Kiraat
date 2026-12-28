@@ -2283,8 +2283,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist102 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist102";
+      ? `Jhenaidah Farukiye • v.ist103 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist103";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -10912,7 +10912,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist102", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist103", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -17507,7 +17507,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist102</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist103</span>
       </div>
     </div>
   </div>`;
@@ -27586,4 +27586,198 @@ persistTvConfigSafe45 = async function (cfgObj) {
     }
   } catch (_) {}
   return res;
+};
+
+
+// ============================================================================
+// v=ist93 / ist103 DERS SCHEDULE OVERLAP FIX + DEDICATED SAVE & FLEXIBLE PARSER
+// - Fixes Mon/Wed/Thu/Fri 14:30-15:15 Special Class swallowing overlapping daily slots (e.g. 14:30-16:00)
+// - Accepts both `14:30-16:00` and `14.30-16.00` formats with live slot count indicator
+// - Adds 1-click `💾 Ders Saatlerini Kaydet (Telefon & TV)` with `<1s` Fast Broadcast + `ders_override` reset
+// ============================================================================
+
+function subtractSpecialIntervals103(sVal, eVal, specials, startKey, endKey) {
+  let slices = [[sVal, eVal]];
+  for (let i = 0; i < specials.length; i++) {
+    const sp = specials[i];
+    const spS = Number(sp[startKey]), spE = Number(sp[endKey]);
+    if (!(spE > spS)) continue;
+    const next = [];
+    for (let j = 0; j < slices.length; j++) {
+      const [a, b] = slices[j];
+      if (b <= spS || a >= spE) {
+        next.push([a, b]);
+      } else {
+        if (a < spS) next.push([a, spS]);
+        if (b > spE) next.push([spE, b]);
+      }
+    }
+    slices = next;
+    if (!slices.length) break;
+  }
+  return slices.filter(([a, b]) => b > a);
+}
+
+// Upgrade `parseDersSlotsText58` to support both `:` and `.` separators (e.g. `14.30-16.00` or `14:30-16:00`)
+parseDersSlotsText58 = function (rawText) {
+  const txt = String(rawText || "").trim();
+  if (!txt) return null;
+  const parts = txt.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+  const out = [];
+  parts.forEach((p, idx) => {
+    const m = p.match(/^(\d{1,2})[:.](\d{2})\s*[-–—]\s*(\d{1,2})[:.](\d{2})(?:\s*\(([^)]+)\))?$/);
+    if (m) {
+      const sh = Number(m[1]), sm = Number(m[2]), eh = Number(m[3]), em = Number(m[4]);
+      if (sh >= 0 && sh <= 23 && sm >= 0 && sm <= 59 && eh >= 0 && eh <= 23 && em >= 0 && em <= 59) {
+        const st = `${String(sh).padStart(2, "0")}:${String(sm).padStart(2, "0")}`;
+        const en = `${String(eh).padStart(2, "0")}:${String(em).padStart(2, "0")}`;
+        if (en > st) out.push({ start: st, end: en, title: (m[5] || "").trim() || `${idx + 1}. Ders Oturumu` });
+      }
+    }
+  });
+  return out.length ? out : null;
+};
+
+function updateDersSlotsHint103() {
+  const inp = $("tvDersSlotsInput");
+  const hint = $("tvDersSlotsStatus103");
+  if (!inp || !hint) return;
+  const raw = String(inp.value || "").trim();
+  if (!raw) {
+    hint.textContent = "ℹ️ Boş bırakılırsa varsayılan 8 ders oturumu kullanılır.";
+    hint.style.color = "#64748b";
+    return;
+  }
+  const tokens = raw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+  const parsed = parseDersSlotsText58(raw) || [];
+  if (parsed.length === tokens.length && parsed.length > 0) {
+    hint.textContent = `✅ ${parsed.length} ders oturumu geçerli (${parsed.map(s => `${s.start}–${s.end}`).slice(0, 4).join(", ")}${parsed.length > 4 ? "…" : ""})`;
+    hint.style.color = "#059669";
+  } else if (parsed.length > 0) {
+    hint.textContent = `⚠️ ${parsed.length}/${tokens.length} oturum okundu — hatalı formatlı satırları "SS:DD-SS:DD" biçiminde kontrol edin.`;
+    hint.style.color = "#b45309";
+  } else {
+    hint.textContent = "⚠️ Geçerli saat bulunamadı! Örnek format: 14:30-16:00, 18:15-19:55";
+    hint.style.color = "#dc2626";
+  }
+}
+
+if ($("tvDersSlotsInput")) {
+  $("tvDersSlotsInput").addEventListener("input", updateDersSlotsHint103);
+}
+if ($("tvResetDersSlotsBtn")) {
+  $("tvResetDersSlotsBtn").addEventListener("click", () => { setTimeout(updateDersSlotsHint103, 20); });
+}
+
+const _origPop103 = populateYoneticiTvFields;
+populateYoneticiTvFields = function () {
+  _origPop103();
+  updateDersSlotsHint103();
+};
+
+// Dedicated 1-click Save button for Ders Schedule (`#tvSaveDersSlotsBtn103`) -> Fast `<1s` push & clears stale `ders_override`!
+if ($("tvSaveDersSlotsBtn103")) {
+  $("tvSaveDersSlotsBtn103").addEventListener("click", async () => {
+    const raw = $("tvDersSlotsInput") ? $("tvDersSlotsInput").value : "";
+    const parsed = parseDersSlotsText58(raw);
+    if (String(raw || "").trim() && (!parsed || !parsed.length)) {
+      showToast("⚠️ Saat formatı hatalı! Örnek: 14:30-16:00");
+      return;
+    }
+    const dersScreenOn = $("tvDersScreenChk") ? Boolean($("tvDersScreenChk").checked) : true;
+    const dersTheme = ($("tvDersThemeSel") && $("tvDersThemeSel").value) || "rotate";
+    const dersRotSec = $("tvDersRotSecInp") ? Math.min(300, Math.max(15, Number($("tvDersRotSecInp").value) || 45)) : 45;
+    if ($("tvDersSlotsInput") && parsed) {
+      $("tvDersSlotsInput").value = formatDersSlotsToText58(parsed);
+      updateDersSlotsHint103();
+    }
+    const btn = $("tvSaveDersSlotsBtn103");
+    btn.disabled = true;
+    try {
+      await sendTvRemotePatch50(m => {
+        m.ders_custom_slots = parsed;
+        m.ders_screen_enabled = dersScreenOn;
+        m.ders_theme = dersTheme;
+        m.ders_rot_sec = dersRotSec;
+        m.ders_override = { mode: "auto", expiresAt: 0, ts: Date.now() };
+      }, `🚨 Ders saatleri (${parsed ? parsed.length : 8} oturum) anında TV'ye gönderildi!`);
+      if (typeof syncRemoteDersUi58 === "function") {
+        syncRemoteDersUi58((tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {});
+      }
+      if (typeof renderHomeDersQuickCard === "function") renderHomeDersQuickCard();
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+// When main `saveTvConfigBtn` is pressed, also reset stale `ders_override` to `auto` so newly edited Ders slots apply immediately!
+if ($("saveTvConfigBtn")) {
+  $("saveTvConfigBtn").addEventListener("click", () => {
+    if (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) {
+      tvAdminConfig.enabled_slides._meta.ders_override = { mode: "auto", expiresAt: 0, ts: Date.now() };
+    }
+  }, true);
+}
+
+// Upgrade `renderHomeDersQuickCard` so HP Home card ALSO respects custom Ders slots & interval subtraction (never drops 15:15–16:00!)
+renderHomeDersQuickCard = function () {
+  const dersOut = $("homeNextDersVal"), namazOut = $("homeNextNamazVal"), namazLbl = $("homeNextNamazLbl");
+  if (!dersOut && !namazOut) return;
+  const bdtDt = new Date(Date.now() + 6 * 3600 * 1000);
+  const y = bdtDt.getUTCFullYear(), m1 = bdtDt.getUTCMonth() + 1, d = bdtDt.getUTCDate(), dow = bdtDt.getUTCDay();
+  const iso = `${y}-${String(m1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const nowMin = bdtDt.getUTCHours() * 60 + bdtDt.getUTCMinutes();
+  const isSatMorning = (dow === 6 && nowMin < 780);
+  const isWeekend = (dow === 0) || (dow === 6 && !isSatMorning);
+  const ovMap = (tvScheduleState45.overrides && tvScheduleState45.overrides[iso]) || {};
+
+  const specials = (tvScheduleState45.specials || TV_DEFAULT_SCHEDULE_46.specials)
+    .filter(sp => Array.isArray(sp.days) && sp.days.includes(dow))
+    .map(sp => {
+      const ov = ovMap[sp.id] || {};
+      if (ov.cancelled) return null;
+      const stM = _parseHhMm45(sp.start || "14:30") + (Number(ov.shiftMin) || 0);
+      return { isSpecial: true, title: sp.title, stM, enM: stM + (Number(sp.durMin) || 45), started: Boolean(ov.started) };
+    }).filter(Boolean);
+
+  if (dow === 6 && tvScheduleState45.saturday && tvScheduleState45.saturday.enabled) {
+    const ov = ovMap["sp_sat"] || {};
+    if (!ov.cancelled) {
+      const stM = _parseHhMm45(tvScheduleState45.saturday.start || "14:30") + (Number(ov.shiftMin) || 0);
+      specials.push({ isSpecial: true, title: tvScheduleState45.saturday.title || "Hafta Sonu Dersi", stM, enM: stM + 45, started: Boolean(ov.started) });
+    }
+  }
+
+  const allSlots = specials.slice();
+  if (!isWeekend) {
+    const meta = (tvAdminConfig && tvAdminConfig.enabled_slides && tvAdminConfig.enabled_slides._meta) || {};
+    const baseSlots = (Array.isArray(meta.ders_custom_slots) && meta.ders_custom_slots.length)
+      ? meta.ders_custom_slots
+      : WEEKDAY_SLOTS_46;
+    baseSlots.forEach(sl => {
+      const sM = _parseHhMm45(sl.start), eM = _parseHhMm45(sl.end);
+      if (eM <= sM) return;
+      if (isSatMorning && sM >= 780) return;
+      const remainders = subtractSpecialIntervals103(sM, eM, specials, "stM", "enM");
+      remainders.forEach(([rs, re]) => {
+        allSlots.push({ isSpecial: false, title: sl.title || "", stM: rs, enM: re, started: false });
+      });
+    });
+  }
+  allSlots.sort((a, b) => a.stM - b.stM);
+
+  const actD = allSlots.find(s => s.started || (nowMin >= s.stM && nowMin < s.enM));
+  const nxtD = allSlots.find(s => s.stM > nowMin);
+  if (dersOut) {
+    if (actD) dersOut.textContent = actD.isSpecial ? `🟢 ${actD.title} (${_fmtMin45(actD.stM)})` : `🟢 Ders Devam Ediyor (${_fmtMin45(actD.stM)}–${_fmtMin45(actD.enM)})`;
+    else if (nxtD) dersOut.textContent = nxtD.isSpecial ? `${nxtD.title} • ${_fmtMin45(nxtD.stM)}` : `Sonraki Ders • ${_fmtMin45(nxtD.stM)}`;
+    else dersOut.textContent = isWeekend ? "Hafta Sonu Programı" : "Dersler tamamlandı";
+  }
+
+  const namazSrc = isWeekend ? calcWeekendPrayersLocal46(y, m1, d) : (typeof getCustomWeekdayNamaz75 === "function" ? getCustomWeekdayNamaz75() : WEEKDAY_NAMAZ_46);
+  const nList = namazSrc.map(n => ({ ...n, m: _parseHhMm45(n.time) })).sort((a, b) => a.m - b.m);
+  const nxtN = nList.find(n => n.m >= nowMin) || nList[0];
+  if (namazLbl) namazLbl.textContent = isWeekend ? "GENEL NAMAZ (HAFTA SONU)" : "MEDRESE NAMAZI";
+  if (namazOut && nxtN) namazOut.textContent = `${nxtN.name} • ${nxtN.time}`;
 };

@@ -6,8 +6,10 @@ const HADIS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzpkA4-ttXX_oV
 // Opsional (untuk Web Push layar kunci HP): Tempel VAPID Public Key Anda (lihat PANDUAN_PASANG_PUSH_NOTIFIKASI.md)
 const VAPID_PUBLIC_KEY = "BBSYKmbJN-T8N8wWaKdlttakFeZVzBpgAZNwZmEbIp-lHrkdeDC7BTmlYAOBGPmzQ_gy7bY4o9W8lNh-YfrHT24";
 
-let APP_PIN = "1234";
-let YONETICI_PIN = "1888";
+let APP_PIN = "";
+let YONETICI_PIN = "";
+let _yoneticiPinLen106 = Number(localStorage.getItem("farukiye_yon_len_106")) || 4;
+let _verifiedYonPin106 = "";
 
 const STORAGE_KEYS = {
   bootSnapshot: "farukiye_sb_boot_snap_v14",
@@ -893,8 +895,8 @@ async function fetchCoreBootData(dateStr) {
   const logStart = firstPrevSat < range.start ? firstPrevSat : range.start;
 
   const [settingsRows, groupRows, studentRows, holidayRows, logRows, examNoteRows, hzStudentRows, hzEzberLogRows, hadithSchedRows, notifLogRows, maneviPlanRows, maneviCfgRows] = await Promise.all([
-    sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin,ui_theme,ui_corner,ui_anim")
-      .catch(() => sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin").catch(() => [])),
+    sbFetch("/app_settings?id=eq.main&select=hadith_text,ui_theme,ui_corner,ui_anim")
+      .catch(() => sbFetch("/app_settings?id=eq.main&select=hadith_text").catch(() => [])),
     sbFetch("/groups?select=id,title,leader,flower,nevi&order=sort_order.asc,id.asc")
       .catch(() => sbFetch("/groups?select=id,title,leader,flower&order=sort_order.asc,id.asc")),
     sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,sayfa,hafiz_pages,ders_mode,awaiting_tur_choice,photo_url&order=id.asc")
@@ -1059,8 +1061,6 @@ function scheduleSaveBootSnapshot() {
         hadithSchedules,
         maneviPlans: maneviSohbetPlans,
         maneviConfig: maneviProgramConfig,
-        appPin: APP_PIN,
-        yoneticiPin: YONETICI_PIN,
         design: currentDesign
       };
       localStorage.setItem(STORAGE_KEYS.bootSnapshot, JSON.stringify(snap));
@@ -2333,8 +2333,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist105 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist105";
+      ? `Jhenaidah Farukiye • v.ist106 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist106";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -7138,7 +7138,7 @@ $("openYoneticiBtn").addEventListener("click", async () => {
       hasFetchedInitialData = true;
       applyServerPayload(fresh, currentDate, { skipDailyRebuild: true });
       if (!pageYoneticiPanel.classList.contains("hidden")) populateYoneticiPanelFields();
-      else if (!pageYoneticiAuth.classList.contains("hidden")) renderYoneticiPinDots();
+      else if (!pageYoneticiAuth.classList.contains("hidden")) { await refreshYoneticiPinMeta106(); renderYoneticiPinDots(); }
     } catch (_) {}
   }
 });
@@ -7267,7 +7267,9 @@ $("waBengaliBtn").addEventListener("click", () => {
 let yoneticiPinBusy = false;
 
 function getYoneticiExpectedPinLen() {
-  return Math.min(6, Math.max(4, String(YONETICI_PIN || "1888").trim().length));
+  const raw = String(_verifiedYonPin106 || YONETICI_PIN || "").trim();
+  const len = raw.length >= 4 ? raw.length : (_yoneticiPinLen106 || 4);
+  return Math.min(6, Math.max(4, len));
 }
 
 function renderYoneticiPinDots() {
@@ -7377,14 +7379,24 @@ $("yoneticiUnlockBtn").addEventListener("click", async () => {
   btn.disabled = true;
   if ($("yoneticiAuthStatus")) $("yoneticiAuthStatus").innerHTML = `<span class="spinner"></span> Doğrulanıyor...`;
   try {
+    let yonOk106 = false;
     if (isSupabaseConfigured()) {
-      const fresh = await fetchCoreBootData(getTodayISO()).catch(() => null);
+      const [ver106, fresh] = await Promise.all([
+        verifyPinWithServer106(enteredY, "yonetici"),
+        fetchCoreBootData(getTodayISO()).catch(() => null)
+      ]);
       if (fresh) {
         hasFetchedInitialData = true;
         applyServerPayload(fresh, currentDate, { skipDailyRebuild: true });
       }
+      yonOk106 = Boolean(ver106 && ver106.ok);
+    } else {
+      yonOk106 = (enteredY === String(YONETICI_PIN || "1888").trim());
     }
-    if (enteredY === String(YONETICI_PIN).trim()) {
+    if (yonOk106) {
+      _verifiedYonPin106 = enteredY;
+      YONETICI_PIN = enteredY;
+      setYoneticiPinLen106(enteredY.length);
       yoneticiUnlocked = true;
       resetYoneticiPinEntry(true);
       if (typeof showYoneticiBentoHub50 === "function") showYoneticiBentoHub50();
@@ -7536,16 +7548,23 @@ $("saveTalebeBtn").addEventListener("click", async () => {
 
 // Direct REST fallback for Yönetici Paneli so settings NEVER fail silently to save on server
 async function saveYoneticiDirectRestFallback(cleanGroups, delGids, nextHadith, nextAppPin, nextYoneticiPin) {
-  await sbFetch("/app_settings?on_conflict=id", {
-    method: "POST",
-    headers: { Prefer: "resolution=merge-duplicates" },
-    body: JSON.stringify([{
-      id: "main",
-      hadith_text: nextHadith,
-      app_pin: nextAppPin,
-      yonetici_pin: nextYoneticiPin,
-      updated_at: new Date().toISOString()
-    }])
+  await sbRpc("update_farukiye_pins_106", {
+    p_current_yonetici_pin: _verifiedYonPin106 || YONETICI_PIN,
+    p_new_app_pin: nextAppPin,
+    p_new_yonetici_pin: nextYoneticiPin,
+    p_hadith_text: nextHadith
+  }).catch(async () => {
+    await sbFetch("/app_settings?on_conflict=id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify([{
+        id: "main",
+        hadith_text: nextHadith,
+        app_pin: nextAppPin,
+        yonetici_pin: nextYoneticiPin,
+        updated_at: new Date().toISOString()
+      }])
+    }).catch(() => {});
   });
 
   if (cleanGroups.length > 0) {
@@ -7598,9 +7617,9 @@ $("saveYoneticiBtn").addEventListener("click", async () => {
   commitPendingHolidayInput(true);
 
   const nextAppPin = $("editAppPinInput").value.trim() || APP_PIN;
-  const nextYoneticiPin = $("editYoneticiPinInput").value.trim() || YONETICI_PIN;
-  if (nextAppPin.length !== 4) { showToast("Giriş PIN kodu 4 haneli olmalıdır!"); return; }
-  if (nextYoneticiPin.length < 4) { showToast("Yönetici PIN kodu en az 4 haneli olmalıdır!"); return; }
+  const nextYoneticiPin = $("editYoneticiPinInput").value.trim() || _verifiedYonPin106 || YONETICI_PIN;
+  if (nextAppPin && !/^[0-9]{4}$/.test(nextAppPin)) { showToast("Giriş PIN kodu 4 haneli rakam olmalıdır!"); return; }
+  if (nextYoneticiPin && !/^[0-9]{4,6}$/.test(nextYoneticiPin)) { showToast("Yönetici PIN kodu 4-6 haneli rakam olmalıdır!"); return; }
 
   const nextHadith = currentHadithText || "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ";
   const cleanGroups = groups.map((g, i) => ({
@@ -7638,9 +7657,22 @@ $("saveYoneticiBtn").addEventListener("click", async () => {
       data = await saveYoneticiDirectRestFallback(cleanGroups, delGids, nextHadith, nextAppPin, nextYoneticiPin);
     }
 
+    if (nextAppPin && nextYoneticiPin) {
+      const pinRes106 = await sbRpc("update_farukiye_pins_106", {
+        p_current_yonetici_pin: _verifiedYonPin106 || YONETICI_PIN || nextYoneticiPin,
+        p_new_app_pin: nextAppPin,
+        p_new_yonetici_pin: nextYoneticiPin,
+        p_hadith_text: nextHadith
+      }).catch(() => null);
+      if (pinRes106 && pinRes106.ok === false) {
+        throw new Error(pinRes106.error || "Yönetici PIN doğrulaması başarısız.");
+      }
+      _verifiedYonPin106 = nextYoneticiPin;
+      setYoneticiPinLen106(nextYoneticiPin.length);
+    }
     deletedGroupIds = [];
-    APP_PIN = nextAppPin;
-    YONETICI_PIN = nextYoneticiPin;
+    if (nextAppPin) APP_PIN = nextAppPin;
+    if (nextYoneticiPin) YONETICI_PIN = nextYoneticiPin;
     currentHadithText = nextHadith;
     setHadithDisplayText(getEffectiveHadithText());
 
@@ -7988,11 +8020,14 @@ pinSubmitBtn.addEventListener("click", async () => {
 
   try {
     const todayISO = getTodayISO();
-    let data = null;
-    if (prewarmBootPromise) {
-      data = await prewarmBootPromise;
-      prewarmBootPromise = null;
-    }
+    const bootTask106 = prewarmBootPromise
+      ? (() => { const p = prewarmBootPromise; prewarmBootPromise = null; return p; })()
+      : null;
+    const [ver106, preData] = await Promise.all([
+      verifyPinWithServer106(entered, "app"),
+      bootTask106 || fetchCoreBootData(todayISO)
+    ]);
+    let data = preData;
     if (!data || !data.ok) {
       data = await fetchCoreBootData(todayISO);
     }
@@ -8000,10 +8035,14 @@ pinSubmitBtn.addEventListener("click", async () => {
       throw new Error("Sunucudan veri alınamadı. İnternet bağlantınızı ve Supabase ayarlarınızı kontrol edin.");
     }
 
-    if (entered !== APP_PIN && entered !== YONETICI_PIN) {
+    if (!ver106 || !ver106.ok) {
       pinEntryBusy = false;
       triggerPinShake("Hatalı PIN kodu!");
       return;
+    }
+    if (ver106.role === "yonetici") {
+      _verifiedYonPin106 = entered;
+      YONETICI_PIN = entered;
     }
 
     currentPin = entered;
@@ -8054,6 +8093,9 @@ pinSubmitBtn.addEventListener("click", async () => {
 
 $("logoutBtn").addEventListener("click", () => {
   currentPin = "";
+  _verifiedYonPin106 = "";
+  APP_PIN = "";
+  YONETICI_PIN = "";
   yoneticiUnlocked = false;
   hasFetchedInitialData = false;
   historyLoaded = false;
@@ -10980,7 +11022,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist105", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist106", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -11367,7 +11409,8 @@ if ($("togglePushBtn")) {
         const ep = existing.endpoint;
         await existing.unsubscribe().catch(() => {});
         if (ep && isSupabaseConfigured()) {
-          await sbFetch(`/push_subscriptions?endpoint=eq.${encodeURIComponent(ep)}`, { method: "DELETE" }).catch(() => {});
+          await sbRpc("delete_push_subscription", { p_endpoint: ep })
+            .catch(() => sbFetch(`/push_subscriptions?endpoint=eq.${encodeURIComponent(ep)}`, { method: "DELETE" }).catch(() => {}));
         }
         await updatePushUiState();
         setPushInlineStatus("🔕 Bu cihazda bildirimler kapatıldı.", "info");
@@ -11786,14 +11829,19 @@ async function downloadFullSemesterArchiveJson() {
 
     if (isSupabaseConfigured()) {
       const results = await Promise.all(
-        tables.map(t => sbFetch(`/${t}?select=*&limit=20000`).catch(() => null))
+        tables.map(t => {
+          const cols = (t === "app_settings")
+            ? "id,hadith_text,ui_theme,ui_corner,ui_anim,updated_at"
+            : "*";
+          return sbFetch(`/${t}?select=${cols}&limit=20000`).catch(() => null);
+        })
       );
       tables.forEach((t, i) => {
         archive.tables[t] = Array.isArray(results[i]) ? results[i] : [];
       });
-      // Push aboneliklerinin gizli anahtarlarını dışa aktarma; sadece cihaz sayısı özeti kaydet
-      const subsMeta = await sbFetch("/push_subscriptions?select=device_label,topic_hafizlik,topic_hazirlik,topic_mufredat,topic_hadis,updated_at").catch(() => []);
-      archive.pushSubscribersCount = Array.isArray(subsMeta) ? subsMeta.length : 0;
+      // Push aboneliklerinin gizli anahtarlarını dışa aktarma; sadece güvenli RPC ile cihaz sayısı özeti kaydet
+      const subsCntRes = await sbRpc("get_push_subscribers_count", {}).catch(() => null);
+      archive.pushSubscribersCount = (subsCntRes && Number.isFinite(Number(subsCntRes.count))) ? Number(subsCntRes.count) : 0;
     } else {
       archive.tables.groups = groups;
       archive.tables.students = students;
@@ -17629,7 +17677,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist105</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist106</span>
       </div>
     </div>
   </div>`;
@@ -27008,8 +27056,8 @@ fetchCoreBootData = async function (dateStr) {
   const nextYm = (typeof shiftYearMonth64 === "function") ? shiftYearMonth64(ym, 1) : ym;
 
   const [settingsRows, groupRows, studentRows, holidayRows, logRows, examNoteRows, hzStudentRows, hzEzberLogRows, hadithSchedRows, notifLogRows, maneviPlanRows, maneviCfgRows] = await Promise.all([
-    sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin,ui_theme,ui_corner,ui_anim")
-      .catch(() => sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin").catch(() => [])),
+    sbFetch("/app_settings?id=eq.main&select=hadith_text,ui_theme,ui_corner,ui_anim")
+      .catch(() => sbFetch("/app_settings?id=eq.main&select=hadith_text").catch(() => [])),
     sbFetch("/groups?select=id,title,leader,flower,nevi&order=sort_order.asc,id.asc")
       .catch(() => sbFetch("/groups?select=id,title,leader,flower&order=sort_order.asc,id.asc")),
     sbFetch("/students?select=id,name,group_id,wa_phone,juz,tur,sayfa,hafiz_pages,ders_mode,awaiting_tur_choice,photo_url&order=id.asc")
@@ -27435,8 +27483,8 @@ fetchCoreBootData = async function (dateStr) {
     : sbFetch(`/hadith_schedules?month_ym=in.(${ymList})&select=id,month_ym,week_no,hadith_text&order=month_ym.asc,week_no.asc`).catch(() => []);
 
   const [settingsRows, groupRows, studentRows, holidayRows, logRows, examNoteRows, hzStudentRows, hzEzberLogRows, hadithSchedRows, notifLogRows, maneviPlanRows, maneviCfgRows] = await Promise.all([
-    sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin,ui_theme,ui_corner,ui_anim")
-      .catch(() => sbFetch("/app_settings?id=eq.main&select=hadith_text,app_pin,yonetici_pin").catch(() => [])),
+    sbFetch("/app_settings?id=eq.main&select=hadith_text,ui_theme,ui_corner,ui_anim")
+      .catch(() => sbFetch("/app_settings?id=eq.main&select=hadith_text").catch(() => [])),
     sbFetch("/groups?select=id,title,leader,flower,nevi&order=sort_order.asc,id.asc")
       .catch(() => sbFetch("/groups?select=id,title,leader,flower&order=sort_order.asc,id.asc")),
     stQuery,
@@ -28102,4 +28150,69 @@ if ($("runStorageMigrationBtn105")) {
   $("runStorageMigrationBtn105").addEventListener("click", () => {
     void runFullBase64ToStorageMigration105();
   });
+}
+
+
+// ============================================================================
+// v=ist106 TAHAP 3: SUNUCU TARAFLI PIN DOĞRULAMA & RLS GÜVENLİK MOTORU
+// - `app_pin` ve `yonetici_pin` artık ağ üzerinden tarayıcıya açık indirilmez!
+// - Doğrulama PostgreSQL `verify_farukiye_pin` (SECURITY DEFINER) içinde yapılır.
+// - SQL yaması henüz çalıştırılmamışsa bile kesintisiz geriye dönük yedek içerir.
+// ============================================================================
+
+function setYoneticiPinLen106(len) {
+  const n = Math.min(6, Math.max(4, Number(len) || 4));
+  _yoneticiPinLen106 = n;
+  try { localStorage.setItem("farukiye_yon_len_106", String(n)); } catch (_) {}
+}
+
+async function refreshYoneticiPinMeta106() {
+  if (!isSupabaseConfigured() || !navigator.onLine) return;
+  try {
+    const res = await sbRpc("verify_farukiye_pin", { p_pin: "", p_scope: "meta" }, 8000);
+    if (res && Number(res.yon_len) >= 4) {
+      setYoneticiPinLen106(res.yon_len);
+    }
+  } catch (_) {}
+}
+
+async function verifyPinWithServer106(enteredPin, scope = "app") {
+  const clean = String(enteredPin || "").trim();
+  if (!clean) return { ok: false };
+  try {
+    const res = await sbRpc("verify_farukiye_pin", { p_pin: clean, p_scope: scope }, 12000);
+    if (res && typeof res === "object") {
+      if (Number(res.yon_len) >= 4) setYoneticiPinLen106(res.yon_len);
+      if (res.ok) {
+        if (res.app_pin) APP_PIN = String(res.app_pin).trim();
+        if (res.yonetici_pin) {
+          YONETICI_PIN = String(res.yonetici_pin).trim();
+          _verifiedYonPin106 = YONETICI_PIN;
+        }
+      }
+      return res;
+    }
+  } catch (rpcErr) {
+    // Eğer Ağ/Çevrimdışı hatası ise üst katmandaki offlineSnap yakalayıcısına fırlat
+    if (typeof isLikelyNetworkError === "function" && isLikelyNetworkError(rpcErr)) {
+      throw rpcErr;
+    }
+    // Geriye dönük uyumluluk: SQL ist106 henüz çalıştırılmadıysa eski tablodan 1 kez kontrol et
+    const rows = await sbFetch("/app_settings?id=eq.main&select=app_pin,yonetici_pin", {}, 10000).catch(() => null);
+    const row = (Array.isArray(rows) && rows[0]) || null;
+    if (row && (row.app_pin || row.yonetici_pin)) {
+      const sApp = String(row.app_pin || "1234").trim();
+      const sYon = String(row.yonetici_pin || "1888").trim();
+      setYoneticiPinLen106(sYon.length);
+      const ok = scope === "yonetici" ? (clean === sYon) : (clean === sApp || clean === sYon);
+      if (ok && (scope === "yonetici" || clean === sYon)) {
+        APP_PIN = sApp;
+        YONETICI_PIN = sYon;
+        _verifiedYonPin106 = sYon;
+      }
+      return { ok, role: clean === sYon ? "yonetici" : (clean === sApp ? "hoca" : "none"), yon_len: sYon.length };
+    }
+    throw rpcErr;
+  }
+  return { ok: false };
 }

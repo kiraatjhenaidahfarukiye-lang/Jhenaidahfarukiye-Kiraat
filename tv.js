@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist103)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist104)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -540,7 +540,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist103", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist104", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -1395,7 +1395,7 @@ $("tvKeySubmitBtn")?.addEventListener("click", () => { const v = ($("tvKeyInput"
 document.addEventListener("keydown", e => { if (!tvUnlocked) return; if (e.key === "ArrowRight") $("tvNextSlideBtn")?.click(); else if (e.key === "ArrowLeft") $("tvPrevSlideBtn")?.click(); else if (e.key === " ") { e.preventDefault(); $("tvPauseBtn")?.click(); } });
 
 setInterval(() => { try { updateHeaderClockAndTicker(null); } catch (_) {} }, 1000);
-setInterval(() => { if (tvUnlocked && !IS_DEMO_MODE) void refreshLoop(false, true); }, 45000);
+setInterval(() => { if (tvUnlocked && !IS_DEMO_MODE) void refreshLoop(false, true); }, 120000);
 window.addEventListener("DOMContentLoaded", () => {
   try { fitTvCanvas(); } catch (_) {}
   try { startAmbientCanvasLoop(); } catch (_) {}
@@ -11092,7 +11092,7 @@ async function refreshCredsFromAppJs78(silent = false) {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 8000);
     // Try 2 KB Range header first (GitHub Pages supports Range -> 500x smaller than 1 MB!)
-    const r = await fetch("app.js?v=ist103", {
+    const r = await fetch("app.js?v=ist104", {
       cache: "no-store",
       headers: { Range: "bytes=0-2048" },
       signal: ctrl ? ctrl.signal : undefined
@@ -11107,7 +11107,7 @@ async function refreshCredsFromAppJs78(silent = false) {
   try {
     const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to2 = setTimeout(() => { try { ctrl2 && ctrl2.abort(); } catch (_) {} }, 12000);
-    const r2 = await fetch("app.js?v=ist103", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
+    const r2 = await fetch("app.js?v=ist104", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
     clearTimeout(to2);
     if (r2.ok) return tryParse(await r2.text());
   } catch (_) {}
@@ -11470,7 +11470,7 @@ refreshCredsFromAppJs78 = async function (silent = false) {
   try {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 22000);
-    const r = await fetch(`app.js?v=ist103&_cb=${silent ? "0" : Date.now()}`, {
+    const r = await fetch(`app.js?v=ist104&_cb=${silent ? "0" : Date.now()}`, {
       cache: "no-store",
       signal: ctrl ? ctrl.signal : undefined
     });
@@ -11614,7 +11614,7 @@ updateIst50OverlaysAndModes = function () {
     const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
       ? "Kumanda ile Açık"
       : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist103 • Uyku: ${modeTxt}`;
+    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist104 • Uyku: ${modeTxt}`;
     setTextIfChanged73("tvSleepStatusLine79", stTxt);
     $("tvSleepStatusLine79").classList.toggle("is-offline", Boolean(isOff));
   }
@@ -11757,7 +11757,7 @@ if (!IS_DEMO_MODE) {
 // 6) REGISTER `sw.js?v=ist103` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=ist103", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=ist104", { updateViaCache: "none" })
       .then((reg) => {
         setInterval(() => { reg.update().catch(() => {}); }, 5 * 60 * 1000);
       })
@@ -11766,7 +11766,7 @@ if ("serviceWorker" in navigator) {
   let _tvSwReloading79 = false;
   navigator.serviceWorker.addEventListener("message", (ev) => {
     const d = ev && ev.data;
-    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist103" && !_tvSwReloading79) {
+    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist104" && !_tvSwReloading79) {
       _tvSwReloading79 = true;
       setTimeout(() => window.location.reload(), 600);
     }
@@ -13706,8 +13706,8 @@ function syncStaticTvShellLang87(force = false) {
       : `JHENAIDAH FARUKIYE <span>• LIVE TRACKING BOARD</span>`;
   }
   setTextIfChanged73("tvSubMeta", bn
-    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist103"
-    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist103");
+    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist104"
+    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist104");
   setTextIfChanged73("tvGuestWelcomeBadge", bn
     ? "🎓 আমাদের মাদ্রাসায় স্বাগতম"
     : "🎓 Welcome to Our Madrasah");
@@ -13982,7 +13982,7 @@ updateIst50OverlaysAndModes = function () {
       const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
         ? (bn ? "রিমোট লক" : "Remote Active")
         : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist103 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
+      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist104 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
     }
   }
 
@@ -16071,13 +16071,15 @@ connectRealtimeSocket = function () {
         if (msg.event === "postgres_changes") {
           const tbl = msg.payload?.data?.table || msg.payload?.table || String(msg.topic || "").split(":").pop() || "";
           if (tbl === "tv_config") {
-            void pollTvConfigFast78();
+            void pollTvConfigFast78(true);
           } else if (tbl === "hadith_schedules") {
-            if (typeof refreshHadithOnly80 === "function") void refreshHadithOnly80();
+            if (typeof refreshHadithOnly80 === "function") void refreshHadithOnly80(true);
           } else if (tbl === "attendance_logs" || tbl === "hazirlik_ezber_logs") {
-            void refreshLoop(false, true);
+            if (typeof scheduleRealtimeLogRefresh99 === "function") scheduleRealtimeLogRefresh99(true, false);
+            else void refreshLoop(false, true);
           } else if (tbl) {
-            void refreshLoop(false, false);
+            if (typeof scheduleRealtimeLogRefresh99 === "function") scheduleRealtimeLogRefresh99(false, true);
+            else void refreshLoop(false, false);
           }
         }
       } catch (_) {}
@@ -19285,7 +19287,8 @@ pollTvConfigFast78 = async function (forceFull = false) {
   const sleeping = (typeof isSleepWindowNow50 === "function") && isSleepWindowNow50(bdt);
 
   if (!forceFull && window._tvServerConfigLoaded79) {
-    const minGapMs = sleeping ? 58000 : 19000;
+    const wsAlive104 = Boolean(rtSocket && rtSocket.readyState === 1);
+    const minGapMs = sleeping ? (wsAlive104 ? 175000 : 58000) : (wsAlive104 ? 44000 : 19000);
     if (now - _lastCfgCheckMs99 < minGapMs) return;
   }
   _lastCfgCheckMs99 = now;
@@ -19436,7 +19439,7 @@ function scheduleRealtimeLogRefresh99(checkBreaking = true, forceFullTables = fa
     _rtPendingBreaking99 = false;
     _rtDirectExec99 = true;
     void refreshLoop(false, wantBrk).finally(() => { _rtDirectExec99 = false; });
-  }, 900);
+  }, 2000);
 }
 
 const _origRefresh99 = refreshLoop;
@@ -19450,7 +19453,9 @@ refreshLoop = async function (isFirst = false, checkBreaking = false) {
     // Allow immediate execution if triggered by debounced Realtime event, roster/manevi version bump, or waking from Sleep/Namaz!
     const immediateReason = _rtDirectExec99 || _forceFullTvDataNext99 || _wasSuspended99;
     if (!immediateReason) {
-      if ((Date.now() - _lastPeriodicRefreshMs99) < 295000) return; // 5-minute periodic fallback
+      const wsAlive104 = Boolean(rtSocket && rtSocket.readyState === 1);
+      const periodicGap104 = wsAlive104 ? 595000 : 295000;
+      if ((Date.now() - _lastPeriodicRefreshMs99) < periodicGap104) return;
     }
     _wasSuspended99 = false;
     _lastPeriodicRefreshMs99 = Date.now();

@@ -1532,6 +1532,23 @@ function getGroupFlower(gid) {
 }
 function getStudentsByGroup(gid) { return _studentsByGroup.get(gid) || []; }
 
+const _deletedStPhotoIds104 = new Set();
+function mergeStudentsPreservePhotos104(rawRows, defGrp) {
+  const prevPhotos = new Map();
+  (students || []).forEach(s => {
+    if (s && s.id && s.photoUrl && !_deletedStPhotoIds104.has(s.id)) {
+      prevPhotos.set(s.id, s.photoUrl);
+    }
+  });
+  return sortStudentsList((rawRows || []).map(r => {
+    const norm = normalizeStudentRow(r, defGrp);
+    if (!norm.photoUrl && !_deletedStPhotoIds104.has(norm.id) && prevPhotos.has(norm.id)) {
+      norm.photoUrl = prevPhotos.get(norm.id);
+    }
+    return norm;
+  }));
+}
+
 function applyServerPayload(data, targetDate, opts = {}) {
   if (!data || typeof data !== "object") return;
   if (data.appPin) APP_PIN = String(data.appPin);
@@ -1549,13 +1566,13 @@ function applyServerPayload(data, targetDate, opts = {}) {
 
   if (Array.isArray(data.students)) {
     const defGrp = (groups[0] && groups[0].id) || "Agus He";
-    students = sortStudentsList(data.students.map(s => normalizeStudentRow(s, defGrp)));
+    students = mergeStudentsPreservePhotos104(data.students, defGrp);
   }
 
   if (Array.isArray(data.holidays)) holidays = data.holidays;
   if (Array.isArray(data.logs)) mergeLogsForMonth(data.ym || targetDate.slice(0, 7), data.logs);
   if (Array.isArray(data.hazirlikStudents)) {
-    hazirlikStudents = data.hazirlikStudents.map(normalizeHazirlikStudentRow);
+    hazirlikStudents = mergeHazirlikStudentsPreservePhotos101(data.hazirlikStudents);
   }
   if (Array.isArray(data.hazirlikEzberLogs)) {
     mergeHazirlikEzberLogsForMonth(data.ym || targetDate.slice(0, 7), data.hazirlikEzberLogs);
@@ -1614,12 +1631,33 @@ function applyServerPayload(data, targetDate, opts = {}) {
 }
 
 function applySavePayload(data, dateStr, records, groupId) {
-  if (Array.isArray(data.students)) {
-    const defGrp = (groups[0] && groups[0].id) || "Agus He";
-    students = sortStudentsList(data.students.map(s => normalizeStudentRow(s, defGrp)));
+  const defGrp = (groups[0] && groups[0].id) || "Agus He";
+  if (Array.isArray(data.updatedStudents) && data.updatedStudents.length) {
+    const byId = new Map(data.updatedStudents.map(r => {
+      const n = normalizeStudentRow(r, defGrp);
+      return [n.id, n];
+    }));
+    students.forEach(st => {
+      const upd = byId.get(st.id);
+      if (upd) {
+        st.juz = upd.juz;
+        st.tur = upd.tur;
+        st.sayfa = upd.sayfa;
+        st.hafizPages = upd.hafizPages;
+        st.dersMode = upd.dersMode;
+        st.awaitingTurChoice = upd.awaitingTurChoice;
+        if (upd.group) st.group = upd.group;
+      }
+    });
+  } else if (Array.isArray(data.students)) {
+    students = mergeStudentsPreservePhotos104(data.students, defGrp);
   }
   if (Array.isArray(data.monthLogs)) {
     mergeLogsForMonth(data.ym || dateStr.slice(0, 7), data.monthLogs);
+  } else if (Array.isArray(data.dateLogs) && dateStr) {
+    const normDateLogs = data.dateLogs.map(normalizeLogRow);
+    const updKeys = new Set(normDateLogs.map(l => `${l.date}__${l.studentId}`));
+    allLogs = allLogs.filter(l => !updKeys.has(`${l.date}__${l.studentId}`)).concat(normDateLogs);
   } else if (records && records.length && dateStr) {
     const updatedMap = new Map();
     records.forEach(r => {
@@ -2283,8 +2321,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist103 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist103";
+      ? `Jhenaidah Farukiye • v.ist104 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist104";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -4014,6 +4052,7 @@ function renderTalebeDetailPage() {
         if (!f) return;
         try {
           st.photoUrl = await compressImageFileToDataUrl(f, 240, 240, 0.78, true);
+          _deletedStPhotoIds104.delete(st.id);
           st._dirty = true;
           renderTalebeDetailPage();
           showToast("📷 Fotoğraf eklendi — kaydetmeyi unutmayın!");
@@ -4026,6 +4065,7 @@ function renderTalebeDetailPage() {
     if (phDel) {
       phDel.addEventListener("click", () => {
         st.photoUrl = "";
+        _deletedStPhotoIds104.add(st.id);
         st._dirty = true;
         renderTalebeDetailPage();
       });
@@ -4786,7 +4826,7 @@ $("saveHazirlikYoklamaBtn").addEventListener("click", async () => {
   try {
     const res = await sbRpc("save_hazirlik_attendance", { p_date: hDate, p_records: records });
     if (!res || !res.ok) throw new Error((res && res.error) || "Kaydedilemedi.");
-    if (Array.isArray(res.students)) hazirlikStudents = res.students.map(normalizeHazirlikStudentRow);
+    if (Array.isArray(res.students)) hazirlikStudents = mergeHazirlikStudentsPreservePhotos101(res.students);
   } catch (err) {
     showToast("Hata: " + err.message);
   } finally {
@@ -5600,6 +5640,11 @@ async function executeHazirlikEzberSave(records, totalCount, showBlessing = true
 
     if (Array.isArray(data.monthLogs)) {
       mergeHazirlikEzberLogsForMonth(data.ym || saveDate.slice(0, 7), data.monthLogs);
+    } else if (Array.isArray(data.dateLogs)) {
+      const normHzDate = data.dateLogs.map(normalizeHazirlikEzberLogRow);
+      const updHzKeys = new Set(normHzDate.map(l => `${l.date}__${l.studentId}`));
+      allHazirlikEzberLogs = allHazirlikEzberLogs.filter(l => !updHzKeys.has(`${l.date}__${l.studentId}`)).concat(normHzDate);
+      rebuildHazirlikEzberIndexes();
     }
     buildHazirlikEzberEntriesForDate(currentEzberDate);
     lastSyncTimeStr = getNowTimeHHMM();
@@ -7458,6 +7503,7 @@ $("saveTalebeBtn").addEventListener("click", async () => {
       students: data.students,
       logs: Array.isArray(data.monthLogs) ? data.monthLogs : undefined
     }, currentDate, { skipDailyRebuild: false });
+    _deletedStPhotoIds104.clear();
     if (!pageTalebeDetail.classList.contains("hidden")) renderTalebeDetailPage();
   } catch (err) {
     showToast("Kayıt hatası: " + err.message);
@@ -7716,7 +7762,7 @@ async function executeGunlukSave(records, totalCount, showBlessing = true) {
     const data = await sbRpc("save_attendance_batch", { p_date: saveDate, p_group_id: saveGroup, p_records: deltaRecords });
     if (!data || !data.ok) throw new Error((data && data.error) || "Kaydedilemedi.");
     historyLoaded = false;
-    applySavePayload({ ym: data.ym || saveDate.slice(0, 7), students: data.students || students, monthLogs: data.monthLogs }, saveDate, deltaRecords, saveGroup);
+    applySavePayload({ ym: data.ym || saveDate.slice(0, 7), students: data.students, updatedStudents: data.updatedStudents, monthLogs: data.monthLogs, dateLogs: data.dateLogs }, saveDate, deltaRecords, saveGroup);
     if (!pageGunlukDetail.classList.contains("hidden") && selectedGunlukGroupId === saveGroup && currentDate === saveDate) {
       renderGunlukDetailPage();
     }
@@ -7775,7 +7821,7 @@ setInterval(() => {
   if (document.visibilityState === "visible" && currentPin && !pageHome.classList.contains("hidden")) {
     syncLatestLogsFromServer(false);
   }
-}, 20000);
+}, 120000);
 
 // --- INSTANT PRE-WARMED LOGIN, TACTILE KEYPAD & SNAPSHOT BOOT ---
 const pinDotsEl = $("pinDots");
@@ -10912,7 +10958,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist103", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist104", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -13954,8 +14000,46 @@ function packTvMetaIntoConfig45(cfg, readDom = false) {
 async function persistTvConfigSafe45(cfgObj) {
   const fullCfg = packTvMetaIntoConfig45(cfgObj);
   tvAdminConfig = fullCfg;
+  const includeGal104 = Boolean(typeof _tvAdminGalleryLoaded99 !== "undefined" && _tvAdminGalleryLoaded99)
+    || (Array.isArray(fullCfg.gallery) && fullCfg.gallery.length > 0);
+
+  // v=ist104 Egress Saver: For non-gallery updates (morning taps, remote buttons, settings),
+  // PATCH tv_config WITHOUT touching `gallery` -> 0 KB gallery download & 0 KB gallery upload!
+  if (!includeGal104) {
+    try {
+      const patchRow = {
+        access_key: fullCfg.access_key || "farukiye",
+        theme: fullCfg.theme || "gece",
+        anim_mode: fullCfg.anim_mode || "acik",
+        slide_sec: fullCfg.slide_sec || 16,
+        race_mode: fullCfg.race_mode || "f1",
+        vermedi_style: fullCfg.vermedi_style || "dramatic",
+        ticker_text: fullCfg.ticker_text || "",
+        hadis_ar: fullCfg.hadis_ar || "",
+        hadis_tr: fullCfg.hadis_tr || "",
+        hadis_bn: fullCfg.hadis_bn || "",
+        special_video_url: fullCfg.special_video_url || "",
+        special_video_title: fullCfg.special_video_title || "",
+        special_video_muted: fullCfg.special_video_muted !== false,
+        enabled_slides: fullCfg.enabled_slides,
+        updated_at: new Date().toISOString()
+      };
+      await sbFetch("/tv_config?id=eq.main", {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify(patchRow)
+      }, 15000);
+      return;
+    } catch (_) {}
+  }
+
+  const rpcPayload = includeGal104 ? fullCfg : (() => {
+    const { gallery, ...withoutGal } = fullCfg;
+    return withoutGal;
+  })();
+
   try {
-    const res = await sbRpc("save_tv_config", { p_config: fullCfg }, 25000);
+    const res = await sbRpc("save_tv_config", { p_config: rpcPayload }, 25000);
     if (!res || !res.ok) throw new Error((res && res.error) || "RPC yok");
   } catch (_) {
     const baseRow = {
@@ -13970,13 +14054,13 @@ async function persistTvConfigSafe45(cfgObj) {
       hadis_ar: fullCfg.hadis_ar || "",
       hadis_tr: fullCfg.hadis_tr || "",
       hadis_bn: fullCfg.hadis_bn || "",
-      gallery: fullCfg.gallery || [],
       special_video_url: fullCfg.special_video_url || "",
       special_video_title: fullCfg.special_video_title || "",
       special_video_muted: fullCfg.special_video_muted !== false,
       enabled_slides: fullCfg.enabled_slides,
       updated_at: new Date().toISOString()
     };
+    if (includeGal104) baseRow.gallery = fullCfg.gallery || [];
     await sbFetch("/tv_config?on_conflict=id", {
       method: "POST",
       headers: { Prefer: "resolution=merge-duplicates" },
@@ -14884,7 +14968,7 @@ function onHazirlikStatusTapAutoSave50(hs, opt) {
     inFlightWrites++;
     try {
       const res = await sbRpc("save_hazirlik_attendance", { p_date: hDate, p_records: records });
-      if (res && res.ok && Array.isArray(res.students)) hazirlikStudents = res.students.map(normalizeHazirlikStudentRow);
+      if (res && res.ok && Array.isArray(res.students)) hazirlikStudents = mergeHazirlikStudentsPreservePhotos101(res.students);
       const gid = getEffectiveHazirlikGroupId() || "HAZIRLIK";
       const doneKey = `hz__${hDate}__${gid}`;
       if (visible.length > 0 && filled.length >= visible.length && !_groupDoneCelebrated50.has(doneKey)) {
@@ -15270,7 +15354,7 @@ async function flushPendingHazirlikAutoSave53() {
   inFlightWrites++;
   try {
     const res = await sbRpc("save_hazirlik_attendance", { p_date: hDate, p_records: records });
-    if (res && res.ok && Array.isArray(res.students)) hazirlikStudents = res.students.map(normalizeHazirlikStudentRow);
+    if (res && res.ok && Array.isArray(res.students)) hazirlikStudents = mergeHazirlikStudentsPreservePhotos101(res.students);
   } catch (_) {} finally { inFlightWrites--; }
 }
 
@@ -15426,7 +15510,7 @@ recordMorningTapAndMilestone50 = function (studentId, isSetor, fastestGrpObj = n
     _pendingMilestones54.push({ ...milestoneObj, dateISO: todayISO, ts: nowMs });
   }
   clearTimeout(_tvMetaFlushTimer50);
-  _tvMetaFlushTimer50 = setTimeout(() => { void flushMorningTapsToServer54(); }, 900);
+  _tvMetaFlushTimer50 = setTimeout(() => { void flushMorningTapsToServer54(); }, 2500);
 };
 
 // 3) HAZIRLIK EZBER TEK DOKUNUŞ AUTO-SAVE (Home -> Hazırlık Ezber)
@@ -17507,7 +17591,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist103</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist104</span>
       </div>
     </div>
   </div>`;
@@ -26867,15 +26951,10 @@ if ($("tvGalleryFileInput")) {
   }, true);
 }
 
-// Ensure full `persistTvConfigSafe45` never overwrites server `gallery` with `[]` if `📸 Galeri` wasn't opened yet!
+// v=ist104: `persistTvConfigSafe45` now uses gallery-free PATCH & SQL preservation when `📸 Galeri` wasn't opened,
+// eliminating ~1–2 MB base64 gallery download on every morning attendance tap & remote action!
 const _origPersistTvSafe99 = persistTvConfigSafe45;
 persistTvConfigSafe45 = async function (cfgObj) {
-  if (!_tvAdminGalleryLoaded99 && isSupabaseConfigured() && cfgObj && (!Array.isArray(cfgObj.gallery) || !cfgObj.gallery.length)) {
-    await ensureTvAdminGalleryLoaded99(false);
-    if (Array.isArray(tvAdminConfig.gallery) && tvAdminConfig.gallery.length) {
-      cfgObj.gallery = tvAdminConfig.gallery.slice(0, 8);
-    }
-  }
   return await _origPersistTvSafe99(cfgObj);
 };
 
@@ -27000,7 +27079,7 @@ syncLatestLogsFromServer = async function (forceFull = false) {
   if (getOfflineSyncQueue().length > 0) {
     await flushOfflineSyncQueue(true);
   }
-  if ((Date.now() - Math.max(lastSyncEpoch, _lastLightHomeSyncMs99)) < 88000) return;
+  if ((Date.now() - Math.max(lastSyncEpoch, _lastLightHomeSyncMs99)) < 118000) return;
 
   isSyncingNow = true;
   try {

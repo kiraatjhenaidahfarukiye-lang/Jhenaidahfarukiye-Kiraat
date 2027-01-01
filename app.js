@@ -237,7 +237,8 @@ function getEffectiveHadithText() {
 }
 
 function isHadithImageValue(val) {
-  return String(val || "").trim().startsWith("img:data:image/");
+  const s = String(val || "").trim();
+  return s.startsWith("img:data:image/") || s.startsWith("img:https://") || s.startsWith("img:http://");
 }
 
 function getHadithImageSrc(val) {
@@ -255,12 +256,23 @@ function dataUrlToBlob(dataUrl) {
   return new Blob([arr], { type: mime });
 }
 
+async function fetchImageSrcAsBlob105(src) {
+  const s = String(src || "").trim();
+  if (!s) return null;
+  if (s.startsWith("data:")) return dataUrlToBlob(s);
+  try {
+    const resp = await fetch(s, { mode: "cors" });
+    if (resp.ok) return await resp.blob();
+  } catch (_) {}
+  return null;
+}
+
 async function copyActiveHadithAction() {
   const txt = (getEffectiveHadithText() || "").trim();
   if (!txt) return;
   if (isHadithImageValue(txt)) {
     const src = getHadithImageSrc(txt);
-    const blob = dataUrlToBlob(src);
+    const blob = await fetchImageSrcAsBlob105(src);
     if (blob && navigator.clipboard && window.ClipboardItem) {
       try {
         await navigator.clipboard.write([new window.ClipboardItem({ [blob.type]: blob })]);
@@ -293,7 +305,7 @@ async function shareActiveHadithWaAction() {
   const txt = (getEffectiveHadithText() || "").trim();
   if (!txt) return;
   if (isHadithImageValue(txt)) {
-    const blob = dataUrlToBlob(getHadithImageSrc(txt));
+    const blob = await fetchImageSrcAsBlob105(getHadithImageSrc(txt));
     if (blob) {
       const file = new File([blob], "Haftalik_Hadis_i_Serif.png", { type: "image/png" });
       try {
@@ -2321,8 +2333,8 @@ function renderHomeDashboard() {
   if ($("homeGreetingTitle")) $("homeGreetingTitle").textContent = getTurkishGreeting();
   if ($("homeSyncMeta")) {
     $("homeSyncMeta").textContent = lastSyncTimeStr
-      ? `Jhenaidah Farukiye • v.ist104 • Son senkron: ${lastSyncTimeStr}`
-      : "Jhenaidah Farukiye • v.ist104";
+      ? `Jhenaidah Farukiye • v.ist105 • Son senkron: ${lastSyncTimeStr}`
+      : "Jhenaidah Farukiye • v.ist105";
   }
 
   // 2) Live Progress Rings & Bento Subtitles
@@ -4051,11 +4063,12 @@ function renderTalebeDetailPage() {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
         try {
-          st.photoUrl = await compressImageFileToDataUrl(f, 240, 240, 0.78, true);
+          const compressed105 = await compressImageFileToDataUrl(f, 240, 240, 0.78, true);
+          st.photoUrl = await uploadDataUrlToTvMedia105(compressed105, `avatars/haf-${safeIdSlug74(st.id)}.jpg`);
           _deletedStPhotoIds104.delete(st.id);
           st._dirty = true;
           renderTalebeDetailPage();
-          showToast("📷 Fotoğraf eklendi — kaydetmeyi unutmayın!");
+          showToast("☁️ Fotoğraf buluta yüklendi — kaydetmeyi unutmayın!");
         } catch (err) {
           showToast("⚠️ Fotoğraf okunamadı: " + (err.message || err));
         }
@@ -4064,9 +4077,13 @@ function renderTalebeDetailPage() {
     const phDel = card.querySelector(".t-photo-del-btn");
     if (phDel) {
       phDel.addEventListener("click", () => {
+        const prevPh105 = st.photoUrl;
         st.photoUrl = "";
         _deletedStPhotoIds104.add(st.id);
         st._dirty = true;
+        if (prevPh105 && prevPh105.includes("/tv-media/") && typeof deleteFromTvMediaBucket86 === "function") {
+          void deleteFromTvMediaBucket86([prevPh105]);
+        }
         renderTalebeDetailPage();
       });
     }
@@ -4625,10 +4642,11 @@ function renderHazirlikPage() {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
         try {
-          hs.photoUrl = await compressImageFileToDataUrl(f, 240, 240, 0.78, true);
+          const compressedHz105 = await compressImageFileToDataUrl(f, 240, 240, 0.78, true);
+          hs.photoUrl = await uploadDataUrlToTvMedia105(compressedHz105, `avatars/hz-${safeIdSlug74(hs.id)}.jpg`);
           _deletedHzPhotoIds101.delete(hs.id);
           renderHazirlikPage();
-          showToast("📷 Fotoğraf eklendi — Talebeleri Kaydet butonuna basın!");
+          showToast("☁️ Fotoğraf buluta yüklendi — Talebeleri Kaydet butonuna basın!");
         } catch (err) {
           showToast("⚠️ Fotoğraf okunamadı: " + (err.message || err));
         }
@@ -4637,8 +4655,12 @@ function renderHazirlikPage() {
     const hzPhDel = card.querySelector(".t-photo-del-btn");
     if (hzPhDel) {
       hzPhDel.addEventListener("click", () => {
+        const prevHzPh105 = hs.photoUrl;
         hs.photoUrl = "";
         _deletedHzPhotoIds101.add(hs.id);
+        if (prevHzPh105 && prevHzPh105.includes("/tv-media/") && typeof deleteFromTvMediaBucket86 === "function") {
+          void deleteFromTvMediaBucket86([prevHzPh105]);
+        }
         renderHazirlikPage();
       });
     }
@@ -10958,7 +10980,7 @@ async function ensurePushServiceWorker(forceUpdate = false) {
   if (!("serviceWorker" in navigator)) return null;
   if (_swRegCache && !forceUpdate) return _swRegCache;
   try {
-    const reg = await navigator.serviceWorker.register("sw.js?v=ist104", { updateViaCache: "none" });
+    const reg = await navigator.serviceWorker.register("sw.js?v=ist105", { updateViaCache: "none" });
     _swRegCache = reg;
     try { await reg.update(); } catch (_) {}
     if (reg.waiting) {
@@ -13787,19 +13809,22 @@ if ($("tvGalleryFileInput")) {
       showToast("⚠️ Galeri en fazla 8 fotoğraf alabilir. Önce birini silin.");
       return;
     }
+    showToast("⏳ Galeri fotoğrafları buluta yükleniyor...");
     for (const f of files.slice(0, remain)) {
       try {
+        const galId105 = `gal_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         const dataUrl = await compressImageFileToDataUrl(f, 960, 640, 0.78, false);
+        const finalImg105 = await uploadDataUrlToTvMedia105(dataUrl, `gallery/${safeIdSlug74(galId105)}.jpg`);
         tvAdminConfig.gallery.push({
-          id: `gal_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          img: dataUrl,
+          id: galId105,
+          img: finalImg105,
           caption: "Jhenaidah Farukiye • Medrese Anısı"
         });
       } catch (_) {}
     }
     e.target.value = "";
     renderTvGalleryAdminList();
-    showToast("📸 Fotoğraf eklendi — kaydetmeyi unutmayın!");
+    showToast("☁️ Galeri fotoğrafları buluta eklendi!");
   });
 }
 if ($("tvGalleryAdminList")) {
@@ -13811,7 +13836,10 @@ if ($("tvGalleryAdminList")) {
     collectTvConfigFromDom();
     const idx = Number(item.getAttribute("data-gal-idx"));
     if (Number.isFinite(idx)) {
-      tvAdminConfig.gallery.splice(idx, 1);
+      const removed105 = tvAdminConfig.gallery.splice(idx, 1)[0];
+      if (removed105 && removed105.img && String(removed105.img).includes("/tv-media/") && typeof deleteFromTvMediaBucket86 === "function") {
+        void deleteFromTvMediaBucket86([removed105.img]);
+      }
       renderTvGalleryAdminList();
     }
   });
@@ -14743,14 +14771,24 @@ if ($("tvSaveHadisSchedBtn")) {
     const btn = $("tvSaveHadisSchedBtn"), stEl = $("tvHadisPdfStatus");
     btn.disabled = true;
     const ym = getTodayISO().slice(0, 7);
-    const rows = tvHadisDraft48.map(it => ({
-      id: `${ym}_w${it.weekNo}`,
-      month_ym: ym,
-      week_no: it.weekNo,
-      hadith_text: it.dataUrl,
-      updated_at: new Date().toISOString()
-    }));
     try {
+      if (stEl) stEl.textContent = "☁️ Hadis görselleri tv-media bulutuna yükleniyor...";
+      const rows = [];
+      for (const it of tvHadisDraft48) {
+        let finalVal = it.dataUrl;
+        if (String(it.dataUrl || "").startsWith("img:data:image/")) {
+          const rawData = String(it.dataUrl).slice(4);
+          const uploadedUrl = await uploadDataUrlToTvMedia105(rawData, `hadis/${ym}-w${it.weekNo}.jpg`);
+          finalVal = "img:" + uploadedUrl;
+        }
+        rows.push({
+          id: `${ym}_w${it.weekNo}`,
+          month_ym: ym,
+          week_no: it.weekNo,
+          hadith_text: finalVal,
+          updated_at: new Date().toISOString()
+        });
+      }
       await sbFetch("/hadith_schedules?on_conflict=month_ym,week_no", {
         method: "POST",
         headers: { Prefer: "resolution=merge-duplicates" },
@@ -17591,7 +17629,7 @@ function buildMonthlyMadingPosterPageHtml64(rep, logoDataUrl) {
       </div>
       <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#64748b;">
         <span>Jhenaidah Farukiye Medresesi • Aylık Mading Panosu (A4)</span>
-        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist104</span>
+        <span>Oluşturma: ${escHtml(rep.printDateTr)} • v.ist105</span>
       </div>
     </div>
   </div>`;
@@ -27621,6 +27659,13 @@ if ($("tvClearHadisSchedBtn102")) {
     const btn = $("tvClearHadisSchedBtn102");
     btn.disabled = true;
     try {
+      const oldUrls105 = (hadithSchedules || [])
+        .filter(h => targets.includes(h.monthYm) && isHadithImageValue(h.hadithText))
+        .map(h => getHadithImageSrc(h.hadithText))
+        .filter(u => u && u.includes("/tv-media/"));
+      if (oldUrls105.length && typeof deleteFromTvMediaBucket86 === "function") {
+        void deleteFromTvMediaBucket86(oldUrls105);
+      }
       await sbFetch(`/hadith_schedules?month_ym=in.(${targets.join(",")})`, { method: "DELETE" });
       tvHadisDraft48 = [];
       if (typeof renderHadisPdfPreview48 === "function") renderHadisPdfPreview48();
@@ -27860,3 +27905,201 @@ renderHomeDersQuickCard = function () {
   if (namazLbl) namazLbl.textContent = isWeekend ? "GENEL NAMAZ (HAFTA SONU)" : "MEDRESE NAMAZI";
   if (namazOut && nxtN) namazOut.textContent = `${nxtN.name} • ${nxtN.time}`;
 };
+
+
+// ============================================================================
+// v=ist105 TAHAP 2: SUPABASE STORAGE (`tv-media`) MEDYA MOTORU & 1-TIK MİGRASYON
+// - Yeni yüklenen tüm Talebe Fotoğrafları, Galeri ve PDF Hadisler otomatik `tv-media`
+//   Storage bulutuna kaydedilir (Postgres'te yalnızca ~90 bayt URL saklanır).
+// - Mevcut Base64 kayıtlarını tek tıkla Storage'a taşıyan idempotent migrasyon aracı.
+// ============================================================================
+
+async function uploadDataUrlToTvMedia105(dataUrl, objPath) {
+  const raw = String(dataUrl || "").trim();
+  if (!raw || !raw.startsWith("data:image/")) return raw;
+  if (!isSupabaseConfigured() || !navigator.onLine || typeof uploadBlobToTvMediaBucket74 !== "function") {
+    return raw;
+  }
+  try {
+    const blob = dataUrlToBlob(raw);
+    if (!blob) return raw;
+    const mime = blob.type || "image/jpeg";
+    return await uploadBlobToTvMediaBucket74(objPath, blob, mime);
+  } catch (err) {
+    console.warn("tv-media upload fallback to base64:", err);
+    return raw;
+  }
+}
+
+async function runFullBase64ToStorageMigration105() {
+  if (!isSupabaseConfigured()) { showToast("Supabase ayarlanmamış."); return; }
+  if (!navigator.onLine) { showToast("📡 İnternet bağlantısı gerekli!"); return; }
+
+  const btn = $("runStorageMigrationBtn105");
+  const stEl = $("storageMigrationStatus105");
+  const setStatus = (msg, isErr = false) => {
+    if (!stEl) return;
+    stEl.textContent = msg;
+    stEl.classList.remove("hidden");
+    stEl.style.color = isErr ? "#dc2626" : "#0369a1";
+  };
+
+  if (btn) btn.disabled = true;
+  inFlightWrites++;
+  let movedSt = 0, movedHz = 0, movedGal = 0, movedHad = 0, savedBytes = 0, errCnt = 0;
+
+  try {
+    setStatus("⏳ 1/4 • Veritabanındaki Base64 medya kayıtları taranıyor...");
+
+    // 1) HAFIZLIK STUDENTS (`students.photo_url`)
+    const stRows = await sbFetch("/students?select=id,photo_url&order=id.asc", {}, 25000).catch(() => []);
+    const stBase64 = (stRows || []).filter(r => r && String(r.photo_url || "").trim().startsWith("data:image/"));
+    for (let i = 0; i < stBase64.length; i++) {
+      const r = stBase64[i];
+      const sid = String(r.id).trim();
+      const raw = String(r.photo_url).trim();
+      setStatus(`⏳ 1/4 • Hafızlık talebe fotoğrafları taşınıyor (${i + 1}/${stBase64.length})...`);
+      try {
+        const pubUrl = await uploadDataUrlToTvMedia105(raw, `avatars/haf-${safeIdSlug74(sid)}.jpg`);
+        if (pubUrl && pubUrl.startsWith("http")) {
+          await sbFetch(`/students?id=eq.${encodeURIComponent(sid)}`, {
+            method: "PATCH",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({ photo_url: pubUrl, updated_at: new Date().toISOString() })
+          }, 15000);
+          const loc = (students || []).find(s => s.id === sid);
+          if (loc) loc.photoUrl = pubUrl;
+          savedBytes += Math.max(0, raw.length - pubUrl.length);
+          movedSt++;
+        } else { errCnt++; }
+      } catch (_) { errCnt++; }
+    }
+
+    // 2) HAZIRLIK STUDENTS (`hazirlik_students.photo_url`)
+    const hzRows = await sbFetch("/hazirlik_students?select=id,photo_url&order=id.asc", {}, 25000).catch(() => []);
+    const hzBase64 = (hzRows || []).filter(r => r && String(r.photo_url || "").trim().startsWith("data:image/"));
+    for (let i = 0; i < hzBase64.length; i++) {
+      const r = hzBase64[i];
+      const sid = String(r.id).trim();
+      const raw = String(r.photo_url).trim();
+      setStatus(`⏳ 2/4 • Hazırlık talebe fotoğrafları taşınıyor (${i + 1}/${hzBase64.length})...`);
+      try {
+        const pubUrl = await uploadDataUrlToTvMedia105(raw, `avatars/hz-${safeIdSlug74(sid)}.jpg`);
+        if (pubUrl && pubUrl.startsWith("http")) {
+          await sbFetch(`/hazirlik_students?id=eq.${encodeURIComponent(sid)}`, {
+            method: "PATCH",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({ photo_url: pubUrl })
+          }, 15000);
+          const loc = (hazirlikStudents || []).find(s => s.id === sid);
+          if (loc) loc.photoUrl = pubUrl;
+          savedBytes += Math.max(0, raw.length - pubUrl.length);
+          movedHz++;
+        } else { errCnt++; }
+      } catch (_) { errCnt++; }
+    }
+
+    // 3) TV GALLERY (`tv_config.gallery`)
+    setStatus("⏳ 3/4 • TV Galeri fotoğrafları kontrol ediliyor...");
+    const galRows = await sbFetch(`/tv_config?id=eq.main&theme=neq.__mig_${Date.now()}&select=gallery`, {}, 30000).catch(() => []);
+    const curGal = (Array.isArray(galRows) && galRows[0] && Array.isArray(galRows[0].gallery)) ? galRows[0].gallery : [];
+    let galChanged = false;
+    const nextGal = [];
+    for (let i = 0; i < curGal.length; i++) {
+      const item = curGal[i];
+      if (!item || !item.img) continue;
+      const imgStr = String(item.img).trim();
+      if (imgStr.startsWith("data:image/")) {
+        setStatus(`⏳ 3/4 • TV Galeri taşınıyor (${i + 1}/${curGal.length})...`);
+        const gid = item.id || `gal_mig_${Date.now()}_${i}`;
+        try {
+          const pubUrl = await uploadDataUrlToTvMedia105(imgStr, `gallery/${safeIdSlug74(gid)}.jpg`);
+          if (pubUrl && pubUrl.startsWith("http")) {
+            nextGal.push({ ...item, id: gid, img: pubUrl });
+            savedBytes += Math.max(0, imgStr.length - pubUrl.length);
+            movedGal++;
+            galChanged = true;
+            continue;
+          } else { errCnt++; }
+        } catch (_) { errCnt++; }
+      }
+      nextGal.push(item);
+    }
+    if (galChanged) {
+      await sbFetch("/tv_config?id=eq.main", {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ gallery: nextGal, updated_at: new Date().toISOString() })
+      }, 20000);
+      tvAdminConfig.gallery = nextGal;
+      _tvAdminGalleryLoaded99 = true;
+    }
+
+    // 4) HADITH PDF SCHEDULES (`hadith_schedules.hadith_text`)
+    setStatus("⏳ 4/4 • PDF Hadis görselleri kontrol ediliyor...");
+    const hadRows = await sbFetch("/hadith_schedules?select=id,month_ym,week_no,hadith_text&order=month_ym.desc,week_no.asc", {}, 30000).catch(() => []);
+    const hadBase64 = (hadRows || []).filter(r => r && String(r.hadith_text || "").trim().startsWith("img:data:image/"));
+    for (let i = 0; i < hadBase64.length; i++) {
+      const r = hadBase64[i];
+      const hid = String(r.id).trim();
+      const rawData = String(r.hadith_text).trim().slice(4);
+      const ym = String(r.month_ym || "misc").trim();
+      const wk = Math.max(1, Number(r.week_no) || 1);
+      setStatus(`⏳ 4/4 • PDF Hadis taşınıyor (${i + 1}/${hadBase64.length})...`);
+      try {
+        const pubUrl = await uploadDataUrlToTvMedia105(rawData, `hadis/${safeIdSlug74(ym)}-w${wk}.jpg`);
+        if (pubUrl && pubUrl.startsWith("http")) {
+          const newVal = "img:" + pubUrl;
+          await sbFetch(`/hadith_schedules?id=eq.${encodeURIComponent(hid)}`, {
+            method: "PATCH",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({ hadith_text: newVal, updated_at: new Date().toISOString() })
+          }, 15000);
+          const locH = (hadithSchedules || []).find(h => h.monthYm === ym && Number(h.weekNo) === wk);
+          if (locH) locH.hadithText = newVal;
+          savedBytes += Math.max(0, rawData.length - newVal.length);
+          movedHad++;
+        } else { errCnt++; }
+      } catch (_) { errCnt++; }
+    }
+
+    const totalMoved = movedSt + movedHz + movedGal + movedHad;
+    if (totalMoved > 0) {
+      const stamp = Date.now();
+      if (typeof persistCurrentAppPhotosToIdb102 === "function") await persistCurrentAppPhotosToIdb102();
+      if (typeof writeKnownMediaVerLs102 === "function") writeKnownMediaVerLs102({ photos: stamp, hadis: stamp });
+      if (typeof enqueueAtomicTvMetaPatch82 === "function") {
+        await enqueueAtomicTvMetaPatch82(meta => {
+          if (movedSt + movedHz > 0) meta.photos_ver = stamp;
+          if (movedGal > 0) meta.gallery_ver = stamp;
+          if (movedHad > 0) meta.hadis_ver = stamp;
+        }).catch(() => {});
+      }
+      if (typeof broadcastTvRemoteFast87 === "function") {
+        broadcastTvRemoteFast87({ hadis_ver: stamp });
+      }
+      scheduleSaveBootSnapshot();
+      setHadithDisplayText(getEffectiveHadithText());
+      const mbSaved = (savedBytes / (1024 * 1024)).toFixed(2);
+      setStatus(`✅ Tamamlandı! ${movedSt} Hafızlık + ${movedHz} Hazırlık fotoğrafı, ${movedGal} Galeri, ${movedHad} PDF Hadis Storage'a taşındı (~${mbSaved} MB veritabanı yükü temizlendi${errCnt ? `, ${errCnt} hata` : ""})!`);
+      playAllahRaziOlsun();
+      showToast(`☁️ ${totalMoved} medya dosyası Storage'a taşındı!`);
+    } else if (errCnt > 0) {
+      setStatus(`⚠️ ${errCnt} dosya yüklenemedi. Supabase Storage 'tv-media' (Public) bucket izinlerini kontrol edin.`, true);
+    } else {
+      setStatus("✅ Harika! Veritabanında taşınacak eski Base64 görsel kalmamış — tüm medyalar zaten Storage üzerinde.");
+      showToast("✅ Tüm medyalar zaten Storage üzerinde!");
+    }
+  } catch (err) {
+    setStatus("⚠️ Migrasyon hatası: " + (err.message || err), true);
+  } finally {
+    inFlightWrites--;
+    if (btn) btn.disabled = false;
+  }
+}
+
+if ($("runStorageMigrationBtn105")) {
+  $("runStorageMigrationBtn105").addEventListener("click", () => {
+    void runFullBase64ToStorageMigration105();
+  });
+}

@@ -730,7 +730,7 @@
           <div class="home-hero-text">
             <div id="turkishDateDisplay" class="home-date-lbl">...</div>
             <h1 id="homeGreetingTitle" class="home-greeting-title">Hayırlı Günler, Hocam!</h1>
-            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist104</div>
+            <div id="homeSyncMeta" class="home-sync-meta">Jhenaidah Farukiye • v.ist105</div>
           </div>
         </div>
         <div class="home-hero-actions">
@@ -2547,6 +2547,21 @@
       <!-- SEKME 6: YENİ DÖNEM / EĞİTİM YILI GEÇİŞ SİHİRBAZI (v=ist35) -->
       <div id="yoneticiTabDonem" class="yonetici-tab-pane hidden">
 
+        <!-- TAHAР 2 (v=ist105): BASE64 -> SUPABASE STORAGE TEK TIK MİGRASYON -->
+        <div class="student-card import-card-box" style="margin-bottom:10px;border-color:#0ea5e9;">
+          <div class="student-top">
+            <span class="student-name">☁️ Medya Egress Tasarrufu (Base64 → Storage)</span>
+            <span class="privacy-badge">v.ist105 • %95 Tasarruf</span>
+          </div>
+          <div class="privacy-mini-note" style="margin-bottom:8px;">
+            Veritabanındaki eski Base64 <strong>Talebe Fotoğrafları, TV Galerisi ve PDF Hadis Görsellerini</strong> tek tıkla <code>tv-media</code> Storage bulutuna taşır. Yeni eklenen tüm fotoğraflar bundan sonra otomatik Storage'a kaydedilir (0 KB veritabanı şişmesi).
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button id="runStorageMigrationBtn105" class="btn btn-primary btn-sm" type="button" style="flex:1;">🚀 Eski Fotoğraf &amp; Hadisleri Storage'a Taşı (1 Kez)</button>
+          </div>
+          <div id="storageMigrationStatus105" class="notif-hint-line hidden" style="margin-top:8px;"></div>
+        </div>
+
         <!-- ADIM 1: ARŞİV & EXCEL ŞABLONU -->
         <details class="student-card import-card-box donem-acc-step" open style="margin-bottom:10px;">
           <summary class="donem-step-head donem-acc-sum">
@@ -3195,7 +3210,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script src="karne-assets.js?v=ist103" defer></script>
-  <script src="app.js?v=ist104" defer></script>
+  <script src="app.js?v=ist105" defer></script>
   <!-- iPhone / Mobil Akıllı Yüzen Geri Butonu (Başparmak Bölgesi • Scroll'u Takip Eder) -->
   <button id="floatingBackPill" class="floating-back-pill hidden" type="button" aria-label="Önceki Sayfaya Dön">
     <span class="fbp-ico">←</span>

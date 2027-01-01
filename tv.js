@@ -1,5 +1,5 @@
 // ============================================================================
-// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist104)
+// JHENAİDAH FARUKİYE • CINEMA BROADCAST HUD STUDIO MOTORU (tv.js?v=ist105)
 // - 7 Tema + Opsi A Header Ornameni (Kartlara 0% Temas) + Auto-Tema Pola A/B
 // - 6 Yarış Modu (F1, MotoGP, Uzay Roket, Hızlı Tren, At Yarışı, Boğaz)
 //   + Pilot Fotoğrafı ("Sadece Setor Edenler Pilot Olur!" • 2.5s/3s Dönüşüm) + Komik Balonlar
@@ -412,6 +412,7 @@ function startAmbientCanvasLoop() {
 // YARDIMCILAR, DERS/NAMAZ ŞERİDİ & AYLIK HADİS
 // ============================================================================
 function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function isTvHadisImage105(t) { const s = String(t || "").trim(); return s.startsWith("img:data:image/") || s.startsWith("img:https://") || s.startsWith("img:http://"); }
 function getBdtNow() {
   const bdt = new Date(Date.now() + 6 * 60 * 60 * 1000);
   const y = bdt.getUTCFullYear(), m = bdt.getUTCMonth(), d = bdt.getUTCDate(), dow = bdt.getUTCDay();
@@ -540,7 +541,7 @@ function updateProgramAndNamazStrip() {
 async function resolveSupabaseCredentials() {
   if (TV_SUPABASE_URL && TV_SUPABASE_ANON_KEY) return true;
   try {
-    const r = await fetch("app.js?v=ist104", { cache: "no-store" });
+    const r = await fetch("app.js?v=ist105", { cache: "no-store" });
     if (r.ok) {
       const t = await r.text();
       const u = t.match(/const\s+SUPABASE_URL\s*=\s*["']([^"']+)["']/);
@@ -1132,7 +1133,7 @@ function renderSlideHtml(key, an, subPage) {
 
   if (key === "hadis_gallery") {
     const had = resolveMonthlyHadithForToday(an.bdt);
-    const isImg = had.text.startsWith("img:data:image/");
+    const isImg = isTvHadisImage105(had.text);
     const gal = tvConfig.gallery.length ? tvConfig.gallery : [{ img: "medrese.jpg", caption: "Jhenaidah Farukiye Medresesi • Hayırlı Dersler" }];
     const g = gal[tvGalleryIdx % gal.length];
     return {
@@ -1989,7 +1990,7 @@ function applyDarkGlassCanvasToHadisImg52(imgEl, rawSrc) {
 
 function renderHadisFullSlide52(an) {
   const had = resolveMonthlyHadithForToday(an.bdt);
-  const isImg = had.text.startsWith("img:data:image/");
+  const isImg = isTvHadisImage105(had.text);
   const style = resolveEffectiveHadisStyle52(an.bdt);
   const isIvory = style === "ivory";
   const styleLbl = isIvory ? "📜 Mushaf Ivory" : "✨ Dark Glass";
@@ -1999,7 +2000,7 @@ function renderHadisFullSlide52(an) {
     // PDF 3-dil görseli varsa eski manuel Türkçe/Bengali metni gizlenir (çift hadis olmaz!)
     const rawSrc = had.text.slice(4);
     const cachedSrc = (!isIvory && tvHadisDarkCache52.has(rawSrc)) ? tvHadisDarkCache52.get(rawSrc) : rawSrc;
-    innerHtml = `<img id="tvHadisFullImg" src="${esc(cachedSrc)}" data-raw-hadis="${esc(rawSrc)}" data-hadis-style="${style}" alt="Hadis-i Şerif" class="tv-hadis-full-img" />`;
+    innerHtml = `<img id="tvHadisFullImg" crossorigin="anonymous" src="${esc(cachedSrc)}" data-raw-hadis="${esc(rawSrc)}" data-hadis-style="${style}" alt="Hadis-i Şerif" class="tv-hadis-full-img" />`;
   } else {
     innerHtml = `
       <div class="tv-hadis-ar-full">${esc(had.text)}</div>
@@ -7014,7 +7015,7 @@ function getActiveHolidayInfo62(bdt) {
 function renderHolidaySlide62(an) {
   const hi = getActiveHolidayInfo62(an.bdt);
   const had = resolveMonthlyHadithForToday(an.bdt);
-  const isImg = Boolean(had && had.text && had.text.startsWith("img:data:image/"));
+  const isImg = Boolean(had && had.text && isTvHadisImage105(had.text));
   const hStyle = typeof resolveEffectiveHadisStyle52 === "function" ? resolveEffectiveHadisStyle52(an.bdt) : "dark";
   const barCls = isImg && hStyle === "ivory" ? "is-pdf-ivory" : "";
 
@@ -7024,7 +7025,7 @@ function renderHolidaySlide62(an) {
     hadisInnerHtml = `
       <div class="tv-hol-hadis-kicker">${esc(had.badge || "۞ HAFTANIN HADİS-İ ŞERİFİ ۞")}</div>
       <div class="tv-hol-hadis-img-wrap">
-        <img id="tvHolHadisPdfImg62" src="${esc(rawSrc)}" data-raw-src="${esc(rawSrc)}" data-hstyle="${esc(hStyle)}" alt="Haftanın Hadisi" class="tv-hol-hadis-img" />
+        <img id="tvHolHadisPdfImg62" crossorigin="anonymous" src="${esc(rawSrc)}" data-raw-src="${esc(rawSrc)}" data-hstyle="${esc(hStyle)}" alt="Haftanın Hadisi" class="tv-hol-hadis-img" />
       </div>`;
   } else {
     hadisInnerHtml = `
@@ -7293,7 +7294,7 @@ applyDarkGlassCanvasToHadisImg52 = function (imgEl, rawSrc) {
 // Upgrade Regular Full-Screen Hadis Slide with Ornate Gold Mushaf Frame (No Ugly White Sheet!)
 renderHadisFullSlide52 = function (an) {
   const had = resolveMonthlyHadithForToday(an.bdt);
-  const isImg = Boolean(had && had.text && had.text.startsWith("img:data:image/"));
+  const isImg = Boolean(had && had.text && isTvHadisImage105(had.text));
   const style = resolveEffectiveHadisStyle52(an.bdt);
   const isIvory = style === "ivory";
 
@@ -7302,7 +7303,7 @@ renderHadisFullSlide52 = function (an) {
     const rawSrc = had.text.slice(4);
     const cacheKey = "v63_" + rawSrc;
     const cachedSrc = (!isIvory && tvHadisDarkCache52.has(cacheKey)) ? tvHadisDarkCache52.get(cacheKey) : rawSrc;
-    innerHtml = `<img id="tvHadisFullImg" src="${esc(cachedSrc)}" data-raw-hadis="${esc(rawSrc)}" data-hadis-style="${style}" alt="Hadis-i Şerif" class="tv-hadis-full-img is-mushaf-63 ${!isIvory ? "is-dark-pending-63" : ""}" />`;
+    innerHtml = `<img id="tvHadisFullImg" crossorigin="anonymous" src="${esc(cachedSrc)}" data-raw-hadis="${esc(rawSrc)}" data-hadis-style="${style}" alt="Hadis-i Şerif" class="tv-hadis-full-img is-mushaf-63 ${!isIvory ? "is-dark-pending-63" : ""}" />`;
   } else {
     innerHtml = `
       <div class="tv-hadis-ar-full">${esc((had && had.text) || tvConfig.hadisAr || "")}</div>
@@ -7339,7 +7340,7 @@ renderHadisFullSlide52 = function (an) {
 renderHolidaySlide62 = function (an) {
   const hi = getActiveHolidayInfo62(an.bdt);
   const had = resolveMonthlyHadithForToday(an.bdt);
-  const isImg = Boolean(had && had.text && had.text.startsWith("img:data:image/"));
+  const isImg = Boolean(had && had.text && isTvHadisImage105(had.text));
 
   let hadisInnerHtml = "";
   if (isImg) {
@@ -7348,7 +7349,7 @@ renderHolidaySlide62 = function (an) {
     const cachedSrc = tvHadisDarkCache52.has(cacheKey) ? tvHadisDarkCache52.get(cacheKey) : rawSrc;
     hadisInnerHtml = `
       <div class="tv-hol63-pdf-wrap">
-        <img id="tvHolHadisPdfImg62" src="${esc(cachedSrc)}" data-raw-src="${esc(rawSrc)}" data-hstyle="dark" alt="Haftanın Hadisi" class="tv-hol63-pdf-img ${tvHadisDarkCache52.has(cacheKey) ? "is-converted-63" : "is-dark-pending-63"}" />
+        <img id="tvHolHadisPdfImg62" crossorigin="anonymous" src="${esc(cachedSrc)}" data-raw-src="${esc(rawSrc)}" data-hstyle="dark" alt="Haftanın Hadisi" class="tv-hol63-pdf-img ${tvHadisDarkCache52.has(cacheKey) ? "is-converted-63" : "is-dark-pending-63"}" />
       </div>`;
   } else {
     hadisInnerHtml = `
@@ -11092,7 +11093,7 @@ async function refreshCredsFromAppJs78(silent = false) {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 8000);
     // Try 2 KB Range header first (GitHub Pages supports Range -> 500x smaller than 1 MB!)
-    const r = await fetch("app.js?v=ist104", {
+    const r = await fetch("app.js?v=ist105", {
       cache: "no-store",
       headers: { Range: "bytes=0-2048" },
       signal: ctrl ? ctrl.signal : undefined
@@ -11107,7 +11108,7 @@ async function refreshCredsFromAppJs78(silent = false) {
   try {
     const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to2 = setTimeout(() => { try { ctrl2 && ctrl2.abort(); } catch (_) {} }, 12000);
-    const r2 = await fetch("app.js?v=ist104", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
+    const r2 = await fetch("app.js?v=ist105", { cache: "no-store", signal: ctrl2 ? ctrl2.signal : undefined });
     clearTimeout(to2);
     if (r2.ok) return tryParse(await r2.text());
   } catch (_) {}
@@ -11470,7 +11471,7 @@ refreshCredsFromAppJs78 = async function (silent = false) {
   try {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const to = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (_) {} }, 22000);
-    const r = await fetch(`app.js?v=ist104&_cb=${silent ? "0" : Date.now()}`, {
+    const r = await fetch(`app.js?v=ist105&_cb=${silent ? "0" : Date.now()}`, {
       cache: "no-store",
       signal: ctrl ? ctrl.signal : undefined
     });
@@ -11614,7 +11615,7 @@ updateIst50OverlaysAndModes = function () {
     const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
       ? "Kumanda ile Açık"
       : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist104 • Uyku: ${modeTxt}`;
+    const stTxt = `${isOff ? "○ BEKLENİYOR" : "● CANLI"} • v.ist105 • Uyku: ${modeTxt}`;
     setTextIfChanged73("tvSleepStatusLine79", stTxt);
     $("tvSleepStatusLine79").classList.toggle("is-offline", Boolean(isOff));
   }
@@ -11757,7 +11758,7 @@ if (!IS_DEMO_MODE) {
 // 6) REGISTER `sw.js?v=ist103` DIRECTLY ON TV BRO + SILENT AUTO-UPDATE ON NEW DEPLOY!
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=ist104", { updateViaCache: "none" })
+    navigator.serviceWorker.register("sw.js?v=ist105", { updateViaCache: "none" })
       .then((reg) => {
         setInterval(() => { reg.update().catch(() => {}); }, 5 * 60 * 1000);
       })
@@ -11766,7 +11767,7 @@ if ("serviceWorker" in navigator) {
   let _tvSwReloading79 = false;
   navigator.serviceWorker.addEventListener("message", (ev) => {
     const d = ev && ev.data;
-    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist104" && !_tvSwReloading79) {
+    if (d && d.type === "FARUKIYE_SW_UPDATED" && d.version && d.version !== "ist105" && !_tvSwReloading79) {
       _tvSwReloading79 = true;
       setTimeout(() => window.location.reload(), 600);
     }
@@ -13706,8 +13707,8 @@ function syncStaticTvShellLang87(force = false) {
       : `JHENAIDAH FARUKIYE <span>• LIVE TRACKING BOARD</span>`;
   }
   setTextIfChanged73("tvSubMeta", bn
-    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist104"
-    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist104");
+    ? "হিফয • হিফয বি • নাযেরা • তুর্কি কর্নার • v.ist105"
+    : "Hifz • Hifz B • Nazera • Turkish Corner • v.ist105");
   setTextIfChanged73("tvGuestWelcomeBadge", bn
     ? "🎓 আমাদের মাদ্রাসায় স্বাগতম"
     : "🎓 Welcome to Our Madrasah");
@@ -13982,7 +13983,7 @@ updateIst50OverlaysAndModes = function () {
       const modeTxt = (ov && ov.mode === "force_on" && (!ov.expiresAt || Date.now() < Number(ov.expiresAt)))
         ? (bn ? "রিমোট লক" : "Remote Active")
         : `${tvConfig.sleepStart || "21:45"}–${tvConfig.sleepEnd || "04:45"}`;
-      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist104 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
+      setTextIfChanged73("tvSleepStatusLine79", `${isOff ? (bn ? "○ অপেক্ষমাণ" : "○ WAITING") : (bn ? "● লাইভ" : "● LIVE")} • v.ist105 • ${bn ? "বিশ্রাম" : "Rest"}: ${modeTxt}`);
     }
   }
 
@@ -15033,7 +15034,7 @@ resolveMonthlyHadithForToday = function (bdt) {
 renderHadisFullSlide52 = function (an) {
   const bn = isBn87();
   const had = resolveMonthlyHadithForToday(an.bdt);
-  const isImg = Boolean(had && had.text && had.text.startsWith("img:data:image/"));
+  const isImg = Boolean(had && had.text && isTvHadisImage105(had.text));
   const style = resolveEffectiveHadisStyle52(an.bdt);
   const isIvory = style === "ivory";
 
@@ -15042,7 +15043,7 @@ renderHadisFullSlide52 = function (an) {
     const rawSrc = had.text.slice(4);
     const cacheKey = "v63_" + rawSrc;
     const cachedSrc = (!isIvory && tvHadisDarkCache52.has(cacheKey)) ? tvHadisDarkCache52.get(cacheKey) : rawSrc;
-    innerHtml = `<img id="tvHadisFullImg" src="${esc(cachedSrc)}" data-raw-hadis="${esc(rawSrc)}" data-hadis-style="${style}" alt="Hadith" class="tv-hadis-full-img is-mushaf-63 ${!isIvory ? "is-dark-pending-63" : ""}" />`;
+    innerHtml = `<img id="tvHadisFullImg" crossorigin="anonymous" src="${esc(cachedSrc)}" data-raw-hadis="${esc(rawSrc)}" data-hadis-style="${style}" alt="Hadith" class="tv-hadis-full-img is-mushaf-63 ${!isIvory ? "is-dark-pending-63" : ""}" />`;
   } else {
     innerHtml = `
       <div class="tv-hadis-ar-full">${esc((had && had.text) || tvConfig.hadisAr || "")}</div>
@@ -15746,7 +15747,7 @@ renderHolidaySlide62 = function (an) {
   const bn = isBn87();
   const hi = getActiveHolidayInfo62(an.bdt);
   const had = resolveMonthlyHadithForToday(an.bdt);
-  const isImg = Boolean(had && had.text && had.text.startsWith("img:data:image/"));
+  const isImg = Boolean(had && had.text && isTvHadisImage105(had.text));
 
   let hadisInnerHtml = "";
   if (isImg) {
@@ -15755,7 +15756,7 @@ renderHolidaySlide62 = function (an) {
     const cachedSrc = tvHadisDarkCache52.has(cacheKey) ? tvHadisDarkCache52.get(cacheKey) : rawSrc;
     hadisInnerHtml = `
       <div class="tv-hol63-pdf-wrap">
-        <img id="tvHolHadisPdfImg62" src="${esc(cachedSrc)}" data-raw-src="${esc(rawSrc)}" data-hstyle="dark" alt="Weekly Hadith" class="tv-hol63-pdf-img ${tvHadisDarkCache52.has(cacheKey) ? "is-converted-63" : "is-dark-pending-63"}" />
+        <img id="tvHolHadisPdfImg62" crossorigin="anonymous" src="${esc(cachedSrc)}" data-raw-src="${esc(rawSrc)}" data-hstyle="dark" alt="Weekly Hadith" class="tv-hol63-pdf-img ${tvHadisDarkCache52.has(cacheKey) ? "is-converted-63" : "is-dark-pending-63"}" />
       </div>`;
   } else {
     hadisInnerHtml = `
@@ -15893,7 +15894,7 @@ renderSlideHtml = function (key, an, subPage) {
 
   if (key === "hadis_gallery") {
     const had = resolveMonthlyHadithForToday(an.bdt);
-    const isImg = had.text.startsWith("img:data:image/");
+    const isImg = isTvHadisImage105(had.text);
     const gal = tvConfig.gallery.length ? tvConfig.gallery : [{ img: "medrese.jpg", caption: "" }];
     const g = gal[tvGalleryIdx % gal.length];
     return {
@@ -19571,7 +19572,7 @@ resolveMonthlyHadithForToday = function (bdt) {
 let _lastHolDomSig102 = "";
 
 function buildHolidayHadisInnerHtml102(had, bdt) {
-  const isImg = Boolean(had && had.text && had.text.startsWith("img:data:image/"));
+  const isImg = Boolean(had && had.text && isTvHadisImage105(had.text));
   if (isImg) {
     const style = (typeof resolveEffectiveHadisStyle52 === "function") ? resolveEffectiveHadisStyle52(bdt) : "dark";
     const isIvory = style === "ivory";
@@ -19585,7 +19586,7 @@ function buildHolidayHadisInnerHtml102(had, bdt) {
       isImg: true,
       isIvory,
       html: `<div class="tv-hol63-pdf-wrap"${isIvory ? ' style="background:#fdfaf2;border-radius:14px;padding:10px;"' : ""}>
-        <img id="tvHolHadisPdfImg62" src="${esc(cachedSrc)}" data-raw-src="${esc(rawSrc)}" data-hstyle="${isIvory ? "ivory" : "dark"}" alt="Weekly Hadith" class="${cls}" />
+        <img id="tvHolHadisPdfImg62" crossorigin="anonymous" src="${esc(cachedSrc)}" data-raw-src="${esc(rawSrc)}" data-hstyle="${isIvory ? "ivory" : "dark"}" alt="Weekly Hadith" class="${cls}" />
       </div>`
     };
   }
